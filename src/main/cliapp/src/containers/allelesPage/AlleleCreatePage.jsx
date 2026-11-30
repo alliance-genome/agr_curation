@@ -12,7 +12,7 @@ import { StickyFooter } from '../../components/StickyFooter';
 import { LoadingOverlay } from '../../components/LoadingOverlay';
 import { SaveProgressOverlay } from '../../components/SaveProgressOverlay';
 import { useSaveProgress } from '../../hooks/useSaveProgress';
-import { errorMessageOf, getIdentifier } from '../../utils/utils';
+import { encodeIdentifier, errorMessageOf, getIdentifier } from '../../utils/utils';
 import { buildCreatePayload, buildAlleleCopy } from './utils';
 import { capitalize } from '../../utils/utils';
 import { processErrors } from '../../utils/processErrors';
@@ -127,7 +127,7 @@ export default function AlleleCreatePage() {
 		if (closeAfterSubmit) {
 			// The curator sees everything saved before the page moves on; saving again meanwhile is not offered.
 			setIsLeaving(true);
-			if (await saveProgress.finish()) navigate(`/allele/${getIdentifier(allele)}`);
+			if (await saveProgress.finish()) navigate(`/allele/${encodeIdentifier(getIdentifier(allele))}`);
 		} else {
 			// The form keeps the saved allele's values and rows, copied as Clone copies them, so the next allele
 			// can be entered as a small change to this one.

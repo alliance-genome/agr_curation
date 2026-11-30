@@ -108,6 +108,22 @@ describe('<GeneCreatePage />', { timeout: 60000 }, () => {
 		expect(replaceRows).not.toHaveBeenCalled();
 	});
 
+	it('opens a saved gene whose identifier carries URL-reserved characters at its encoded path', async () => {
+		const savedGene = { ...createdGene, primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2' };
+		createGene.mockResolvedValue({ data: { entity: savedGene } });
+		saveGeneDetail.mockResolvedValue({ data: { entity: savedGene } });
+		const user = userEvent.setup();
+		renderPage();
+
+		await typeSymbol(user, 'abc');
+		await user.click(button('Save & Close'));
+
+		await waitFor(
+			() => expect(navigate).toHaveBeenCalledWith('/gene/WB:WBsf%23Cjap.Contig6%23376%23%2B%23SL2'),
+			NAVIGATION_WAIT
+		);
+	});
+
 	it('shows the messages the API returns for a gene it rejects, and stays on the page', async () => {
 		const user = userEvent.setup();
 		createGene.mockRejectedValue({

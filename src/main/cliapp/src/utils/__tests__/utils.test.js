@@ -1,4 +1,11 @@
-import { capitalize, errorMessageOf, getRefString, removeInvalidFilters, removeInvalidSorts } from '../utils';
+import {
+	capitalize,
+	encodeIdentifier,
+	errorMessageOf,
+	getRefString,
+	removeInvalidFilters,
+	removeInvalidSorts,
+} from '../utils';
 
 describe('removeInvalidFilters', () => {
 	it('All Valid fields', () => {
@@ -247,5 +254,16 @@ describe('errorMessageOf', () => {
 describe('capitalize', () => {
 	it('Puts the first letter in upper case and leaves the rest', () => {
 		expect(capitalize('gene associations')).toEqual('Gene associations');
+	});
+});
+
+describe('encodeIdentifier', () => {
+	it('Encodes the characters that would end or change a URL path', () => {
+		expect(encodeIdentifier('WB:WBsf#Cjap.Contig6#376#+#SL2')).toEqual('WB:WBsf%23Cjap.Contig6%23376%23%2B%23SL2');
+		expect(encodeIdentifier('MGI:1?a=b/c')).toEqual('MGI:1%3Fa%3Db%2Fc');
+	});
+
+	it('Leaves the colons of a curie readable', () => {
+		expect(encodeIdentifier('AGRKB:105000001495029')).toEqual('AGRKB:105000001495029');
 	});
 });

@@ -12,7 +12,7 @@ import { SaveProgressOverlay } from '../../components/SaveProgressOverlay';
 import { useSaveProgress } from '../../hooks/useSaveProgress';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { seedResourceDescriptors } from '../../components/crossReferences/utils';
-import { errorMessageOf, getIdentifier } from '../../utils/utils';
+import { encodeIdentifier, errorMessageOf, getIdentifier } from '../../utils/utils';
 import { processErrors } from '../affectedGenomicModelPage/utils';
 import { useTransgenicToolReducer } from './detail/useTransgenicToolReducer';
 import { useTransgenicToolAssociations } from './detail/useTransgenicToolAssociations';
@@ -160,7 +160,8 @@ export default function TransgenicToolCreatePage() {
 			// As on the other create pages, Save & Close opens the new tool's detail page. A tool whose curie could not
 			// be minted has no identifier to open it by, so the curator goes back to the table instead.
 			const identifier = getIdentifier(saved);
-			if (await saveProgress.finish()) navigate(identifier ? `/transgenic-tool/${identifier}` : '/transgenicTools');
+			if (await saveProgress.finish())
+				navigate(identifier ? `/transgenic-tool/${encodeIdentifier(identifier)}` : '/transgenicTools');
 		} else {
 			// The form starts over for the next tool from the one just saved, so it can be entered as a small change to it
 			await showTransgenicTool(buildDuplicateTransgenicTool(saved));

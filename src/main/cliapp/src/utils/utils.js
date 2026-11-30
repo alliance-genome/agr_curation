@@ -152,6 +152,17 @@ export const errorMessageOf = (error) =>
  */
 export const capitalize = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
+/**
+ * Percent-encodes an identifier for use as one URL path segment. Characters such as #, ? and /
+ * that would otherwise end or split the segment are encoded, as is every other reserved
+ * character; colons are left as-is, since they are legal in a path segment and appear in every
+ * curie.
+ *
+ * @param {string} identifier a curie, primary external id or MOD internal id
+ * @returns {string} the identifier, safe to place between two slashes of a path
+ */
+export const encodeIdentifier = (identifier) => encodeURIComponent(identifier).replace(/%3A/g, ':');
+
 export function getIdentifier(data) {
 	if (!data) {
 		return null;
