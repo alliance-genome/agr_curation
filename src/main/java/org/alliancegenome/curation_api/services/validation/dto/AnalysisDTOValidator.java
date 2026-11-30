@@ -65,7 +65,7 @@ public class AnalysisDTOValidator extends AuditedObjectDTOValidator<Analysis, An
 		if (analysis.getRelatedNotes() != null) {
 			analysis.getRelatedNotes().clear();
 		}
-		List<Note> validatedNotes = validateNotes(dto.getRelatedNoteDtos(), null);
+		List<Note> validatedNotes = validateNotes(dto.getNoteDtos(), null);
 		if (CollectionUtils.isNotEmpty(validatedNotes)) {
 			if (analysis.getRelatedNotes() == null) {
 				analysis.setRelatedNotes(new ArrayList<>());

@@ -43,7 +43,7 @@ public class HTPExpressionDatasetSampleAnnotationDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("expression_assay_curie")
-	private String expressionAssayUsedCurie;
+	private String expressionAssayCurie;
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("htp_expression_sample_age_dto")
@@ -66,7 +66,7 @@ public class HTPExpressionDatasetSampleAnnotationDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("genetic_sex_name")
-	private String geneticSex;
+	private String geneticSexName;
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("sequencing_format")
@@ -78,7 +78,7 @@ public class HTPExpressionDatasetSampleAnnotationDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsAndLists.class })
 	@JsonProperty("note_dtos")
-	private List<NoteDTO> relatedNoteDtos;
+	private List<NoteDTO> noteDtos;
 
 	@JsonView({ CurationView.FieldsAndLists.class })
 	@JsonProperty("dataset_ids")
