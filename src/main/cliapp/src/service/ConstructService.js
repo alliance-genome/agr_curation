@@ -1,6 +1,7 @@
 import { BaseAuthService } from './BaseAuthService';
 import { DeletionService } from './DeletionService';
 import { Endpoints } from '../constants/Endpoints';
+import { encodeIdentifier } from '../utils/utils';
 
 export class ConstructService extends BaseAuthService {
 	saveConstruct(updatedConstruct) {
@@ -21,6 +22,6 @@ export class ConstructService extends BaseAuthService {
 	}
 
 	async getConstruct(identifier) {
-		return this.api.get(`/construct/${identifier}`);
+		return this.api.get(`/construct/${encodeIdentifier(identifier)}`);
 	}
 }
