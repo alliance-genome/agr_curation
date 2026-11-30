@@ -14,6 +14,8 @@ import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.entities.base.SubmittedObject;
 import org.alliancegenome.curation_api.view.CurationView;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.search.engine.backend.types.Aggregable;
 import org.hibernate.search.engine.backend.types.Searchable;
 import org.hibernate.search.engine.backend.types.Sortable;
@@ -52,6 +54,11 @@ import lombok.ToString;
  * or a NucleicAcidSequenceRecord. They share no table, so there is one column per subject type and the
  * table's CHECK requires exactly one of them; {@link #getSubject()} returns whichever is set. The LinkML
  * abstract parent NucleicAcidReagentAssociation is folded in here, as it has only this one subclass.
+ *
+ * The subjects are loaded by separate SELECTs (FetchMode.SELECT): joined into the association's own SELECT,
+ * the three subject hierarchies (each Reagent subclass, a primer pair's two Oligos with theirs) pass
+ * PostgreSQL's 1664-column limit. Not LAZY: a proxy of the abstract NucleicAcidReagent would serialize with
+ * its proxy class as the JSON type id, which cannot be read back.
  */
 @Indexed
 @Entity
@@ -77,6 +84,7 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 	@IndexedEmbedded(includePaths = { "curie", "primaryExternalId", "modInternalId", "name", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword", "name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
+	@Fetch(FetchMode.SELECT)
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonIgnoreProperties({
 		"nucleicAcidReagentSynonyms", "references", "crossReferences", "reagentPrimerPairs", "derivedFromReagents",
@@ -89,6 +97,7 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 	@IndexedEmbedded(includePaths = { "curie", "primaryExternalId", "modInternalId", "name", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword", "name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
+	@Fetch(FetchMode.SELECT)
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonIgnoreProperties({ "references", "crossReferences", "relatedNotes" })
 	private PrimerPair primerPairSubject;
@@ -96,6 +105,7 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 	@IndexedEmbedded(includePaths = { "curie", "primaryExternalId", "modInternalId", "name", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword", "name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
+	@Fetch(FetchMode.SELECT)
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonIgnoreProperties({ "references", "crossReferences", "relatedNotes", "nucleicAcidSources", "reagentSequences" })
 	private NucleicAcidSequenceRecord sequenceRecordSubject;
