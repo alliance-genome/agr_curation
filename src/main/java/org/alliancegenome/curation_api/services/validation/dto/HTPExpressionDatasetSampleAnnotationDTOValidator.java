@@ -86,7 +86,7 @@ public class HTPExpressionDatasetSampleAnnotationDTOValidator extends AuditedObj
 		}
 
 		htpSampleAnnotation.setHtpExpressionSampleType(validateRequiredOntologyTerm(obiTermService, "htp_expression_sample_type_curie", dto.getHtpExpressionSampleTypeCurie()));
-		htpSampleAnnotation.setExpressionAssayUsed(validateRequiredOntologyTerm(mmoTermService, "expression_assay_curie", dto.getExpressionAssayUsedCurie()));
+		htpSampleAnnotation.setExpressionAssayUsed(validateRequiredOntologyTerm(mmoTermService, "expression_assay_curie", dto.getExpressionAssayCurie()));
 
 		if (dto.getHtpExpressionSampleAgeDto() != null) {
 			ObjectResponse<BioSampleAge> ageResponse = bioSampleAgeDtoValidator.validateBioSampleAgeDTO(dto.getHtpExpressionSampleAgeDto(), htpSampleAnnotation.getHtpExpressionSampleAge());
@@ -137,7 +137,7 @@ public class HTPExpressionDatasetSampleAnnotationDTOValidator extends AuditedObj
 		}
 
 		htpSampleAnnotation.setTaxon(validateTaxon("taxon_curie", dto.getTaxonCurie()));
-		htpSampleAnnotation.setGeneticSex(validateTermInVocabulary("genetic_sex", dto.getGeneticSex(), VocabularyConstants.GENETIC_SEX_VOCABULARY));
+		htpSampleAnnotation.setGeneticSex(validateTermInVocabulary("genetic_sex_name", dto.getGeneticSexName(), VocabularyConstants.GENETIC_SEX_VOCABULARY));
 		htpSampleAnnotation.setSequencingFormat(validateTermInVocabulary("sequencing_format", dto.getSequencingFormat(), VocabularyConstants.HTP_DATASET_SAMPLE_SEQUENCE_FORMAT_VOCABULARY));
 		htpSampleAnnotation.setAssemblyVersions(handleStringListField(dto.getAssemblyVersions()));
 
@@ -146,7 +146,7 @@ public class HTPExpressionDatasetSampleAnnotationDTOValidator extends AuditedObj
 		if (htpSampleAnnotation.getRelatedNotes() != null) {
 			htpSampleAnnotation.getRelatedNotes().clear();
 		}
-		List<Note> validatedNotes = validateNotes(dto.getRelatedNoteDtos(), VocabularyConstants.HTP_DATASET_SAMPLE_NOTE_TYPE_VOCABULARY_TERM_SET);
+		List<Note> validatedNotes = validateNotes(dto.getNoteDtos(), VocabularyConstants.HTP_DATASET_SAMPLE_NOTE_TYPE_VOCABULARY_TERM_SET);
 		if (CollectionUtils.isNotEmpty(validatedNotes)) {
 			if (htpSampleAnnotation.getRelatedNotes() == null) {
 				htpSampleAnnotation.setRelatedNotes(new ArrayList<>());

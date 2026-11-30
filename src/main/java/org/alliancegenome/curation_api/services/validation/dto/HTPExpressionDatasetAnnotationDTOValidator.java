@@ -100,7 +100,7 @@ public class HTPExpressionDatasetAnnotationDTOValidator extends AuditedObjectDTO
 			htpAnnotation.setReferences(null);
 		}
 
-		htpAnnotation.setRelatedNote(validateNote(dto.getRelatedNoteDto(), VocabularyConstants.HTP_DATASET_NOTE_TYPE_VOCABULARY_TERM_SET));
+		htpAnnotation.setRelatedNote(validateNote(dto.getNoteDto(), VocabularyConstants.HTP_DATASET_NOTE_TYPE_VOCABULARY_TERM_SET));
 
 		if (dto.getNumberOfChannels() != null && dto.getNumberOfChannels() != 1 && dto.getNumberOfChannels() != 2) {
 			response.addErrorMessage("number_of_channels", ValidationConstants.INVALID_MESSAGE);
