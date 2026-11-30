@@ -108,8 +108,21 @@ describe('<GeneCreatePage />', { timeout: 60000 }, () => {
 		expect(replaceRows).not.toHaveBeenCalled();
 	});
 
-	it('opens a saved gene whose identifier carries URL-reserved characters at its encoded path', async () => {
+	it('opens a saved gene by its curie even when it has a primary external ID', async () => {
 		const savedGene = { ...createdGene, primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2' };
+		createGene.mockResolvedValue({ data: { entity: savedGene } });
+		saveGeneDetail.mockResolvedValue({ data: { entity: savedGene } });
+		const user = userEvent.setup();
+		renderPage();
+
+		await typeSymbol(user, 'abc');
+		await user.click(button('Save & Close'));
+
+		await waitFor(() => expect(navigate).toHaveBeenCalledWith(`/gene/${createdGene.curie}`), NAVIGATION_WAIT);
+	});
+
+	it('opens a saved gene with no curie at its encoded primary external ID', async () => {
+		const savedGene = { ...createdGene, curie: null, primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2' };
 		createGene.mockResolvedValue({ data: { entity: savedGene } });
 		saveGeneDetail.mockResolvedValue({ data: { entity: savedGene } });
 		const user = userEvent.setup();

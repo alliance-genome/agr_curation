@@ -272,10 +272,24 @@ describe('<TransgenicToolCreatePage />', { timeout: 30000 }, () => {
 		expect(replaceTransgenicToolAssociations).not.toHaveBeenCalled();
 	});
 
-	it('opens the detail page of a tool whose identifier carries URL-reserved characters', async () => {
+	it('opens the detail page of a saved tool by its curie even when it has a primary external ID', async () => {
 		createTransgenicTool.mockImplementation((payload) =>
 			Promise.resolve({
 				data: { entity: { ...created(payload), primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2' } },
+			})
+		);
+		const user = userEvent.setup();
+		await renderReadyPage();
+
+		await click(user, 'Save & Close');
+
+		expect(await screen.findByText('Detail page of AGRKB:122000000000099', {}, PAGE_LOAD_WAIT)).toBeInTheDocument();
+	});
+
+	it('opens the detail page of a saved tool with no curie by its primary external ID, whatever characters it carries', async () => {
+		createTransgenicTool.mockImplementation((payload) =>
+			Promise.resolve({
+				data: { entity: { ...created(payload), curie: null, primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2' } },
 			})
 		);
 		const user = userEvent.setup();

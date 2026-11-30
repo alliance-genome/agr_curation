@@ -13,7 +13,7 @@ import { LoadingOverlay } from '../../components/LoadingOverlay';
 import { SubResourcesProvider } from '../../components/SubResourcesContext';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { useSaveProgress } from '../../hooks/useSaveProgress';
-import { capitalize, encodeIdentifier, errorMessageOf, getIdentifier } from '../../utils/utils';
+import { capitalize, encodeIdentifier, errorMessageOf, getDetailIdentifier, getIdentifier } from '../../utils/utils';
 import { useGeneReducer } from './useGeneReducer';
 import { useGeneSubResources } from './useGeneSubResources';
 import {
@@ -110,7 +110,7 @@ export default function GeneCreatePage() {
 		if (closeAfterSubmit) {
 			// The curator sees everything saved before the page moves on; saving again meanwhile is not offered.
 			setIsLeaving(true);
-			if (await saveProgress.finish()) navigate(`/gene/${encodeIdentifier(getIdentifier(gene))}`);
+			if (await saveProgress.finish()) navigate(`/gene/${encodeIdentifier(getDetailIdentifier(gene))}`);
 		} else {
 			// The form keeps the saved gene's values and rows, so the next gene can be entered as a small change to
 			// this one.

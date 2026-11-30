@@ -11,7 +11,7 @@ import { StickyHeader } from '../../components/StickyHeader';
 import { StickyFooter } from '../../components/StickyFooter';
 import { LoadingOverlay } from '../../components/LoadingOverlay';
 import { buildAgmCopy, processErrors } from './utils';
-import { encodeIdentifier, getIdentifier } from '../../utils/utils';
+import { encodeIdentifier, getDetailIdentifier, getIdentifier } from '../../utils/utils';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { AGMForm, AGM_CREATE_TOGGLEABLE_FIELDS } from './AGMForm';
 import { useCopyAgmSource } from './useCopyAgmSource';
@@ -90,7 +90,7 @@ export default function AffectedGenomicModelCreatePage() {
 					// Same as Allele/Variant's create pages: land on the new record's detail page
 					// rather than just closing. A curator-created AGM has no MOD identifier, so this
 					// is its minted AGRKB curie.
-					navigate(`/agm/${encodeIdentifier(getIdentifier(agm))}`);
+					navigate(`/agm/${encodeIdentifier(getDetailIdentifier(agm))}`);
 				} else {
 					// The form keeps the saved AGM's values, copied as Clone copies them, so the
 					// next AGM can be entered as a small change to this one.

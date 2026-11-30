@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Tooltip } from 'primereact/tooltip';
-import { encodeIdentifier, getGenomicEntityName, getGenomicEntityText, getIdentifier } from '../../../utils/utils';
+import {
+	encodeIdentifier,
+	getDetailIdentifier,
+	getGenomicEntityName,
+	getGenomicEntityText,
+	getIdentifier,
+} from '../../../utils/utils';
 
 export const GenomicEntityTemplate = ({ genomicEntity, detailPage }) => {
 	if (!genomicEntity) return null;
@@ -13,9 +19,10 @@ export const GenomicEntityTemplate = ({ genomicEntity, detailPage }) => {
 	const tooltipTemplate = `Identifier: ${identifier}${subjectName ? `<br/> Name: ${subjectName}` : ''}`;
 
 	const withDetailPageLink = (content) => {
-		if (!detailPage || !identifier) return content;
+		const detailIdentifier = getDetailIdentifier(genomicEntity);
+		if (!detailPage || !detailIdentifier) return content;
 		return (
-			<Link to={`/${detailPage.toLowerCase()}/${encodeIdentifier(identifier)}`} target="_blank">
+			<Link to={`/${detailPage.toLowerCase()}/${encodeIdentifier(detailIdentifier)}`} target="_blank">
 				{content}
 			</Link>
 		);

@@ -46,7 +46,7 @@ import { CrossReferencesTemplate } from '../../components/Templates/CrossReferen
 import { CountDialogTemplate } from '../../components/Templates/dialog/CountDialogTemplate';
 
 import { Toast } from 'primereact/toast';
-import { getIdentifier } from '../../utils/utils';
+import { getDetailIdentifier, getIdentifier } from '../../utils/utils';
 import { getDefaultTableState } from '../../service/TableStateService';
 import { FILTER_CONFIGS } from '../../constants/FilterFields';
 import { StringTemplate } from '../../components/Templates/StringTemplate';
@@ -720,7 +720,7 @@ export const AllelesTable = () => {
 				body: (rowData) => (
 					<TruncatedReferencesTemplate
 						references={rowData.references}
-						identifier={rowData.primaryExternalId}
+						identifier={getDetailIdentifier(rowData)}
 						detailPage="Allele"
 					/>
 				),

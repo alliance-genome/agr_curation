@@ -163,6 +163,15 @@ export const capitalize = (text) => `${text.charAt(0).toUpperCase()}${text.slice
  */
 export const encodeIdentifier = (identifier) => encodeURIComponent(identifier).replace(/%3A/g, ':');
 
+/**
+ * The identifier a detail-page link or request uses for an entity: its AGRKB curie, which names
+ * exactly one entity, or getIdentifier's choice when it has none.
+ *
+ * @param {Object} entity
+ * @returns {string|null}
+ */
+export const getDetailIdentifier = (entity) => entity?.curie || getIdentifier(entity);
+
 export function getIdentifier(data) {
 	if (!data) {
 		return null;

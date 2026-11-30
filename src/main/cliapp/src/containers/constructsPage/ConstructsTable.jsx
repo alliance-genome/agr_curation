@@ -4,6 +4,7 @@ import { GenericDataTable } from '../../components/GenericDataTable/GenericDataT
 import { CassettesDialog } from './CassettesDialog';
 import { CassettesEditDialog } from './CassettesEditDialog';
 import { cassetteLabel } from './utils';
+import { getDetailIdentifier } from '../../utils/utils';
 import { SymbolReadOnlyDialog } from '../nameSlotAnnotations/dialogs/SymbolReadOnlyDialog';
 import { FullNameReadOnlyDialog } from '../nameSlotAnnotations/dialogs/FullNameReadOnlyDialog';
 import { SynonymsReadOnlyDialog } from '../nameSlotAnnotations/dialogs/SynonymsReadOnlyDialog';
@@ -313,7 +314,7 @@ export const ConstructsTable = () => {
 				body: (rowData) => (
 					<TruncatedReferencesTemplate
 						references={rowData.references}
-						identifier={rowData.primaryExternalId}
+						identifier={getDetailIdentifier(rowData)}
 						detailPage="Construct"
 					/>
 				),

@@ -154,6 +154,24 @@ describe('GenomicEntityTemplate', () => {
 		);
 	});
 
+	it('should link to the curie while showing the primary external ID', () => {
+		const genomicEntity = {
+			curie: 'AGRKB:105000001495029',
+			primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2',
+		};
+
+		const result = render(
+			<MemoryRouter>
+				<GenomicEntityTemplate genomicEntity={genomicEntity} detailPage="gene" />
+			</MemoryRouter>
+		);
+
+		expect(result.getByText('WB:WBsf#Cjap.Contig6#376#+#SL2').closest('a')).toHaveAttribute(
+			'href',
+			'/gene/AGRKB:105000001495029'
+		);
+	});
+
 	it('should not link when detailPage is not provided', () => {
 		const genomicEntity = {
 			alleleSymbol: {

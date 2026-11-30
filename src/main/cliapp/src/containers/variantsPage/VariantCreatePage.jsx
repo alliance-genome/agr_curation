@@ -10,7 +10,7 @@ import { useVariantReducer } from './useVariantReducer';
 import { StickyHeader } from '../../components/StickyHeader';
 import { StickyFooter } from '../../components/StickyFooter';
 import { LoadingOverlay } from '../../components/LoadingOverlay';
-import { encodeIdentifier, getIdentifier } from '../../utils/utils';
+import { encodeIdentifier, getDetailIdentifier, getIdentifier } from '../../utils/utils';
 import { buildCreatePayload, buildVariantCopy, processErrors } from './utils';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { VariantForm, VARIANT_CREATE_TOGGLEABLE_FIELDS } from './VariantForm';
@@ -48,7 +48,7 @@ export default function VariantCreatePage() {
 				});
 
 				if (closeAfterSubmit) {
-					navigate(`/variant/${encodeIdentifier(getIdentifier(variant))}`);
+					navigate(`/variant/${encodeIdentifier(getDetailIdentifier(variant))}`);
 				} else {
 					// The form keeps the saved variant's values, so the next variant can be entered as a
 					// small change to this one.

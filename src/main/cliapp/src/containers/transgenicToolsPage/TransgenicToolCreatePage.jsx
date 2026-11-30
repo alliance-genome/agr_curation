@@ -12,7 +12,7 @@ import { SaveProgressOverlay } from '../../components/SaveProgressOverlay';
 import { useSaveProgress } from '../../hooks/useSaveProgress';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { seedResourceDescriptors } from '../../components/crossReferences/utils';
-import { encodeIdentifier, errorMessageOf, getIdentifier } from '../../utils/utils';
+import { encodeIdentifier, errorMessageOf, getDetailIdentifier, getIdentifier } from '../../utils/utils';
 import { processErrors } from '../affectedGenomicModelPage/utils';
 import { useTransgenicToolReducer } from './detail/useTransgenicToolReducer';
 import { useTransgenicToolAssociations } from './detail/useTransgenicToolAssociations';
@@ -157,9 +157,10 @@ export default function TransgenicToolCreatePage() {
 		if (closeAfterSubmit) {
 			// The curator sees everything saved before the page moves on; saving again meanwhile is not offered.
 			setIsLeaving(true);
-			// As on the other create pages, Save & Close opens the new tool's detail page. A tool whose curie could not
-			// be minted has no identifier to open it by, so the curator goes back to the table instead.
-			const identifier = getIdentifier(saved);
+			// As on the other create pages, Save & Close opens the new tool's detail page. A tool with no identifier at
+			// all (no curie could be minted and none was entered) has nothing to open it by, so the curator goes back to
+			// the table instead.
+			const identifier = getDetailIdentifier(saved);
 			if (await saveProgress.finish())
 				navigate(identifier ? `/transgenic-tool/${encodeIdentifier(identifier)}` : '/transgenicTools');
 		} else {

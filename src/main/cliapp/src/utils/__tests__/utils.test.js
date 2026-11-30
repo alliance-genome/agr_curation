@@ -2,6 +2,7 @@ import {
 	capitalize,
 	encodeIdentifier,
 	errorMessageOf,
+	getDetailIdentifier,
 	getRefString,
 	removeInvalidFilters,
 	removeInvalidSorts,
@@ -265,5 +266,24 @@ describe('encodeIdentifier', () => {
 
 	it('Leaves the colons of a curie readable', () => {
 		expect(encodeIdentifier('AGRKB:105000001495029')).toEqual('AGRKB:105000001495029');
+	});
+});
+
+describe('getDetailIdentifier', () => {
+	it('Prefers the curie over the primary external ID', () => {
+		expect(getDetailIdentifier({ curie: 'AGRKB:105000001495029', primaryExternalId: 'WB:WBsf#SL2' })).toEqual(
+			'AGRKB:105000001495029'
+		);
+	});
+
+	it('Falls back to the primary external ID, then the MOD internal ID, without a curie', () => {
+		expect(getDetailIdentifier({ curie: null, primaryExternalId: 'WB:WBsf#SL2', modInternalId: 'm1' })).toEqual(
+			'WB:WBsf#SL2'
+		);
+		expect(getDetailIdentifier({ modInternalId: 'm1' })).toEqual('m1');
+	});
+
+	it('Gives null for no entity', () => {
+		expect(getDetailIdentifier(undefined)).toBeNull();
 	});
 });
