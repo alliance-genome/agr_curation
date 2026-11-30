@@ -95,7 +95,7 @@ ALTER TABLE primerpair_crossreference ADD CONSTRAINT primerpair_crossreference_x
 CREATE INDEX primerpair_crossreference_primerpair_index ON primerpair_crossreference USING btree (primerpair_id);
 CREATE INDEX primerpair_crossreference_xref_index ON primerpair_crossreference USING btree (crossreferences_id);
 
--- The PCR product's primer pair, deferred from v0.55.0.8 until primerpair existed.
+-- The PCR product's primer pair, deferred from v0.55.0.9 until primerpair existed.
 ALTER TABLE pcrproduct ADD CONSTRAINT pcrproduct_pcrprimerpair_id_fk FOREIGN KEY (pcrprimerpair_id) REFERENCES primerpair (id);
 
 -- reagent_primer_pairs: primer pairs used in preparing or using any nucleic-acid reagent.

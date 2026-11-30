@@ -8,7 +8,7 @@
 -- Vocabulary-term slots are plain FKs to vocabularyterm. The vocabularies themselves (SCRUM-6943) are
 -- not needed for the columns, only for validating which terms a curator or load may pick.
 --
--- pcrproduct.pcrprimerpair_id is created here; its FK is added in v0.55.0.9 together with the
+-- pcrproduct.pcrprimerpair_id is created here; its FK is added in v0.55.0.10 together with the
 -- primerpair table it references.
 
 -- ---------------------------------------------------------------------------------------------
