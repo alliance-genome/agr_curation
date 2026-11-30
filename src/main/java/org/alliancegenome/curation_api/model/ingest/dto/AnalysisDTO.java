@@ -32,6 +32,6 @@ public class AnalysisDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsAndLists.class })
 	@JsonProperty("note_dtos")
-	private List<NoteDTO> relatedNoteDtos;
+	private List<NoteDTO> noteDtos;
 
 }

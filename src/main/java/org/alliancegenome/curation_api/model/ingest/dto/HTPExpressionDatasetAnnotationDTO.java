@@ -40,7 +40,7 @@ public class HTPExpressionDatasetAnnotationDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("note_dto")
-	private NoteDTO relatedNoteDto;
+	private NoteDTO noteDto;
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("number_of_channels")
