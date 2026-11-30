@@ -3,7 +3,7 @@ import { Toast } from 'primereact/toast';
 import { Button } from 'primereact/button';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
 import { ProgressSpinner } from 'primereact/progressspinner';
-import { useParams } from 'react-router-dom';
+import { useDetailIdentifier } from '../../hooks/useDetailIdentifier';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { TransgenicToolService } from '../../service/TransgenicToolService';
 import ErrorBoundary from '../../components/Error/ErrorBoundary';
@@ -31,7 +31,7 @@ const errorDetail = (error) =>
  * tab (SCRUM-6691).
  */
 export default function TransgenicToolDetailPage() {
-	const { identifier } = useParams();
+	const identifier = useDetailIdentifier();
 	const transgenicToolService = useMemo(() => new TransgenicToolService(), []);
 	const toastSuccess = useRef(null);
 	const toastError = useRef(null);

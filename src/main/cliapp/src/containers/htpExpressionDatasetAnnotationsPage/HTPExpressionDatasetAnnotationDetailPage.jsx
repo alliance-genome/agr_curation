@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useDetailIdentifier } from '../../hooks/useDetailIdentifier';
 import { useQuery } from '@tanstack/react-query';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
@@ -48,7 +48,7 @@ const datasetSampleAnnotationsFilter = (datasetCurie) =>
  * its own sample annotations, scoped via fixedFilters on the shared sample annotations table.
  */
 export default function HTPExpressionDatasetAnnotationDetailPage() {
-	const { identifier } = useParams();
+	const identifier = useDetailIdentifier();
 	const htpExpressionDatasetAnnotationService = useMemo(() => new HTPExpressionDatasetAnnotationService(), []);
 	const { visibleFields, setVisibleFields, showAllFields, isVisible } = useFormFieldVisibility(
 		'HTPExpressionDatasetDetail',

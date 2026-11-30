@@ -3,7 +3,7 @@ import { Toast } from 'primereact/toast';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
 import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
-import { useParams } from 'react-router-dom';
+import { useDetailIdentifier } from '../../hooks/useDetailIdentifier';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ConstructService } from '../../service/ConstructService';
 import ErrorBoundary from '../../components/Error/ErrorBoundary';
@@ -22,7 +22,7 @@ import { getPendingConstructFields } from './utils';
 import { ConstructForm } from './ConstructForm';
 
 export default function ConstructDetailPage() {
-	const { identifier } = useParams();
+	const identifier = useDetailIdentifier();
 	const { constructState, constructDispatch } = useConstructReducer();
 	const constructService = useMemo(() => new ConstructService(), []);
 	const toastSuccess = useRef(null);
