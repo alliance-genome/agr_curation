@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useDetailIdentifier } from '../../hooks/useDetailIdentifier';
 import { useQuery } from '@tanstack/react-query';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
@@ -58,7 +58,7 @@ const locationText = (site) => {
  * Read-only detail page for a single HTP Expression Dataset Sample Annotation (SCRUM-6534).
  */
 export default function HTPExpressionDatasetSampleAnnotationDetailPage() {
-	const { identifier } = useParams();
+	const identifier = useDetailIdentifier();
 	const htpExpressionDatasetSampleAnnotationService = useMemo(
 		() => new HTPExpressionDatasetSampleAnnotationService(),
 		[]

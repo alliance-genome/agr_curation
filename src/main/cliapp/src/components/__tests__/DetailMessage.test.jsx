@@ -83,4 +83,19 @@ describe('DetailMessage', () => {
 		const linkElement = result.getByRole('link', { name: text });
 		expect(linkElement).toHaveAttribute('href', expectedHref);
 	});
+
+	it('encodes an identifier carrying URL-reserved characters into the link', () => {
+		const text = 'Example Text';
+
+		const result = render(
+			<BrowserRouter>
+				<DetailMessage identifier={'WB:WBsf#Cjap.Contig6#376#+#SL2'} text={text} display={true} detailPage="Gene" />
+			</BrowserRouter>
+		);
+
+		expect(result.getByRole('link', { name: text })).toHaveAttribute(
+			'href',
+			'/gene/WB:WBsf%23Cjap.Contig6%23376%23%2B%23SL2'
+		);
+	});
 });

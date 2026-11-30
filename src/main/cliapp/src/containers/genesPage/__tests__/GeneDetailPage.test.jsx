@@ -69,6 +69,12 @@ describe('<GeneDetailPage />', { timeout: 30000 }, () => {
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Gene: SamDC (FB:FBgn0019932)');
 	});
 
+	it('reads the whole identifier when it was pasted into the address bar with a raw #', async () => {
+		renderAtGeneRoute(<GeneDetailPage />, '/gene/WB:WBsf#Cjap.Contig6#376#+#SL2');
+
+		await waitFor(() => expect(getGene).toHaveBeenCalledWith('WB:WBsf#Cjap.Contig6#376#+#SL2'), FORM_LOAD_WAIT);
+	});
+
 	it('offers Save, New Gene, Clone and Delete, with Save only once something is edited', async () => {
 		await renderLoaded();
 

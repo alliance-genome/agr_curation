@@ -3,7 +3,8 @@ import { Toast } from 'primereact/toast';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
 import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useDetailIdentifier } from '../../hooks/useDetailIdentifier';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { GeneService } from '../../service/GeneService';
 import ErrorBoundary from '../../components/Error/ErrorBoundary';
@@ -24,7 +25,7 @@ import { CopyGeneButton, NewGeneButton } from './NewGeneButton';
 import { useDeleteOrDeprecateDialogs } from '../../components/DeleteOrDeprecateDialogs';
 
 export default function GeneDetailPage() {
-	const { identifier } = useParams();
+	const identifier = useDetailIdentifier();
 	const navigate = useNavigate();
 	const { geneState, geneDispatch } = useGeneReducer();
 	const { visibleFields, setVisibleFields, showAllFields, isVisible } = useFormFieldVisibility(

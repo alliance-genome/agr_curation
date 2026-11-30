@@ -3,7 +3,8 @@ import { Toast } from 'primereact/toast';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
 import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useDetailIdentifier } from '../../hooks/useDetailIdentifier';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { VariantService } from '../../service/VariantService';
 import ErrorBoundary from '../../components/Error/ErrorBoundary';
@@ -19,7 +20,7 @@ import { CopyVariantButton, NewVariantButton } from './NewVariantButton';
 import { useDeleteOrDeprecateDialogs } from '../../components/DeleteOrDeprecateDialogs';
 
 export default function VariantDetailPage() {
-	const { identifier } = useParams();
+	const identifier = useDetailIdentifier();
 	const navigate = useNavigate();
 	const { variantState, variantDispatch } = useVariantReducer();
 	const { visibleFields, setVisibleFields, showAllFields, isVisible } = useFormFieldVisibility(

@@ -12,7 +12,7 @@ import { DataTableHeaderTemplate } from '../DataTableHeaderFooterTemplate';
 import { DuplicationAction } from '../Actions/DuplicationAction';
 import { EntityDetailsAction } from '../Actions/EntityDetailsAction';
 
-import { filterColumns, orderColumns, getIdentifier } from '../../utils/utils';
+import { filterColumns, orderColumns, getDetailIdentifier } from '../../utils/utils';
 import { useGenericDataTable } from './useGenericDataTable';
 import { useDeleteOrDeprecateDialogs } from '../DeleteOrDeprecateDialogs';
 
@@ -32,9 +32,9 @@ export const GenericDataTable = (props) => {
 		handleDuplication,
 		hasDetails = false,
 		// Overrides for a table whose detail-page route differs from its REST search endpoint, or
-		// whose entities need a different identifier resolution than getIdentifier's default.
+		// whose entities need a different identifier resolution than getDetailIdentifier's default.
 		detailsEndpoint = endpoint,
-		getDetailsIdentifier = getIdentifier,
+		getDetailsIdentifier = getDetailIdentifier,
 		dataKey = 'id',
 		deprecateOption = false,
 		modReset = false,
