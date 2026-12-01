@@ -33,10 +33,18 @@ export const cassetteDisplayValue = (cassette) => {
 
 // Restricts a cassette search to the cassettes of the given construct cassette associations.
 export const constructCassettesFilter = (constructCassetteAssociations) => {
-	const ids = (constructCassetteAssociations || [])
-		.map((association) => association?.constructCassetteAssociationObject?.id)
-		.filter(Boolean);
+	const ids = [
+		...new Set(
+			(constructCassetteAssociations || [])
+				.map((association) => association?.constructCassetteAssociationObject?.id)
+				.filter(Boolean)
+		),
+	];
 	return ids.length > 0
 		? { constructCassettesFilter: { id: { queryString: ids.join(' '), tokenOperator: 'OR' } } }
 		: null;
 };
+
+// Text typed in the cassette autosuggest without picking a suggestion is kept as a cassette with no id, so a save
+// reports it on its row as not valid rather than failing to read the whole list.
+export const asTypedCassette = (value) => (value && !value.id ? { ...value, type: 'Cassette' } : value);

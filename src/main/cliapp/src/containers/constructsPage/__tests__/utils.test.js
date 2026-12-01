@@ -1,4 +1,4 @@
-import { cassetteDisplayValue, cassetteLabel, constructCassettesFilter } from '../utils';
+import { asTypedCassette, cassetteDisplayValue, cassetteLabel, constructCassettesFilter } from '../utils';
 
 describe('cassetteLabel', () => {
 	it('uses the symbol, and the identifier when there is none', () => {
@@ -39,5 +39,20 @@ describe('cassetteDisplayValue', () => {
 		).toEqual('Tg(tnfa:EGFP) (ZFIN:ZDB-TGCONSTRCT-260422-7_cas)');
 		expect(cassetteDisplayValue({ modInternalId: 'MGI:6201321_cas' })).toEqual('MGI:6201321_cas');
 		expect(cassetteDisplayValue(undefined)).toEqual('');
+	});
+});
+
+describe('asTypedCassette', () => {
+	it('marks typed text as a cassette, so the save can report it on its row', () => {
+		expect(asTypedCassette({ primaryExternalId: 'not-a-cassette' })).toEqual({
+			primaryExternalId: 'not-a-cassette',
+			type: 'Cassette',
+		});
+	});
+
+	it('leaves a picked cassette and an emptied value alone', () => {
+		const picked = { id: 200097097, type: 'Cassette', primaryExternalId: 'ZFIN:ZDB-TGCONSTRCT-230517-1_cas' };
+		expect(asTypedCassette(picked)).toBe(picked);
+		expect(asTypedCassette(null)).toBeNull();
 	});
 });

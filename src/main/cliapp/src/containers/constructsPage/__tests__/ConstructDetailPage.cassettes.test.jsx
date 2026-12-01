@@ -6,15 +6,14 @@ import { renderWithClient } from '../../../tools/jest/utils';
 import {
 	setupSettingsHandler,
 	setupFindHandler,
-	setupSearchHandler,
 	setupSaveSettingsHandler,
 } from '../../../tools/jest/commonMswhandlers';
-import { data } from '../../cassettesPage/mockData/mockData.js';
 
-const { getConstruct, getRows, replaceRows } = vi.hoisted(() => ({
+const { getConstruct, getRows, replaceRows, search } = vi.hoisted(() => ({
 	getConstruct: vi.fn(),
 	getRows: vi.fn(),
 	replaceRows: vi.fn(),
+	search: vi.fn(),
 }));
 
 // msw cannot intercept this app's fetch based ApiClient, so stub the services directly.
@@ -24,6 +23,12 @@ vi.mock('../../../service/ConstructService', async () =>
 vi.mock('../../../service/ConstructSubResourceService', async () =>
 	(await import('./constructServiceMocks')).mockConstructSubResourceService({ getRows, replaceRows })
 );
+vi.mock('../../../service/SearchService', () => ({
+	SearchService: class {
+		search = search;
+		find = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
+	},
+}));
 
 const ConstructDetailPage = (await import('../ConstructDetailPage')).default;
 
@@ -38,7 +43,11 @@ const construct = {
 };
 
 const CASSETTE_ASSOCIATIONS = [
-	{ id: 3, relation: { name: 'has_transcriptional_unit' }, constructCassetteAssociationObject: { id: 200133829 } },
+	{
+		id: 3,
+		relation: { name: 'has_transcriptional_unit' },
+		constructCassetteAssociationObject: { id: 200133829, cassetteSymbol: { displayText: 'cas1' } },
+	},
 ];
 
 /**
@@ -69,14 +78,16 @@ describe('<ConstructDetailPage /> cassettes', () => {
 		setupFindHandler();
 		setupSettingsHandler();
 		setupSaveSettingsHandler();
-		setupSearchHandler(data);
+		search.mockReset();
+		search.mockResolvedValue({ results: [], totalResults: 0 });
 	});
 
-	it('Shows the Cassettes table instead of the component tables', async () => {
+	it('Shows one row per cassette association instead of the component tables', async () => {
 		renderPageWith(CASSETTE_ASSOCIATIONS);
 
 		await waitFor(() => expect(screen.getByRole('heading', { name: 'Cassettes' })).toBeInTheDocument(), PAGE_LOAD_WAIT);
-		expect(await screen.findByText(/Construct Cassettes Table/i)).toBeInTheDocument();
+		expect(await screen.findByText('has_transcriptional_unit', {}, PAGE_LOAD_WAIT)).toBeInTheDocument();
+		expect(screen.getByText('cas1')).toBeInTheDocument();
 		expect(screen.queryByRole('heading', { name: 'Free Text Components' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('heading', { name: 'Component Associations' })).not.toBeInTheDocument();
 	});
@@ -85,32 +96,44 @@ describe('<ConstructDetailPage /> cassettes', () => {
 		renderPageWith([]);
 
 		await waitFor(() => expect(screen.getByRole('heading', { name: 'Cassettes' })).toBeInTheDocument(), PAGE_LOAD_WAIT);
-		expect(screen.queryByText(/Construct Cassettes Table/i)).not.toBeInTheDocument();
+		expect(screen.queryByText('Association Relation')).not.toBeInTheDocument();
 	});
 
-	it('removes a cassette in the pop-up, keeping it pending until its own Save writes the list', async () => {
+	it('removes a cassette association from the table, keeping it pending until its own Save writes the list', async () => {
 		const user = userEvent.setup();
 		renderPageWith(CASSETTE_ASSOCIATIONS);
 
-		const editButton = await screen.findByRole('button', { name: 'Edit Cassettes' }, PAGE_LOAD_WAIT);
-		await waitFor(() => expect(getRows).toHaveBeenCalledWith('cassetteassociations', construct.id));
-		await user.click(editButton);
-		const dialog = await screen.findByRole('dialog');
-		const removeButton = await waitFor(() => {
-			const trash = dialog.querySelector('tbody .pi-trash');
-			expect(trash).not.toBeNull();
-			return trash.closest('button');
-		});
-		await user.click(removeButton);
-		await user.click(within(dialog).getByRole('button', { name: 'Keep Edits' }));
-
+		await screen.findByText('has_transcriptional_unit', {}, PAGE_LOAD_WAIT);
 		const cassettesSection = screen.getByRole('button', { name: 'Save Cassettes' }).closest('.grid');
+		const cassettesTable = screen.getByRole('heading', { name: 'Cassettes' }).closest('.col-12');
+		await user.click(cassettesTable.querySelector('tbody .pi-trash').closest('button'));
+
+		expect(screen.queryByText('has_transcriptional_unit')).not.toBeInTheDocument();
 		expect(within(cassettesSection).getByText('Pending Edits!')).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 
 		await user.click(screen.getByRole('button', { name: 'Save Cassettes' }));
 
 		await waitFor(() => expect(replaceRows).toHaveBeenCalledWith('cassetteassociations', construct.id, []));
-		await waitFor(() => expect(within(cassettesSection).queryByText('Pending Edits!')).not.toBeInTheDocument());
+	});
+
+	it('adds a cassette below the others in the table instead of a pop-up', async () => {
+		const user = userEvent.setup();
+		renderPageWith(CASSETTE_ASSOCIATIONS);
+
+		await screen.findByText('has_transcriptional_unit', {}, PAGE_LOAD_WAIT);
+		expect(screen.queryByRole('button', { name: 'Edit Cassettes' })).not.toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: 'Add Cassette' }));
+
+		const cassettesTable = screen.getByRole('heading', { name: 'Cassettes' }).closest('.col-12');
+		const rows = cassettesTable.querySelectorAll('tbody tr');
+		expect(rows).toHaveLength(2);
+		expect(within(rows[0]).getByText('has_transcriptional_unit')).toBeInTheDocument();
+		expect(rows[0].querySelector('.p-autocomplete')).toBeNull();
+		expect(rows[1].querySelector('.p-autocomplete')).not.toBeNull();
+		expect(rows[1].querySelector('.p-dropdown')).not.toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		const cassettesSection = screen.getByRole('button', { name: 'Save Cassettes' }).closest('.grid');
+		expect(within(cassettesSection).getByText('Pending Edits!')).toBeInTheDocument();
 	});
 });

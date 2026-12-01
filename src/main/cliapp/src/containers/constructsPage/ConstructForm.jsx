@@ -67,7 +67,7 @@ export const ConstructForm = ({ state, dispatch, pendingFields }) => {
 			<Divider />
 			<IdentifierDetailPageTemplate identifier={construct?.uniqueId} label="Unique ID" {...DETAIL_FIELD_LAYOUT} />
 			<Divider />
-			{nameSection('constructSymbol', { isSymbol: true, tableName: 'Symbol', addLabel: 'Add Symbol' })}
+			{nameSection('constructSymbol', { isSymbol: true, tableName: 'Symbol', showAddButton: false })}
 			<Divider />
 			{nameSection('constructFullName', { tableName: 'Name', addLabel: 'Add Name' })}
 			<Divider />
