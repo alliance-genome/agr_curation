@@ -361,6 +361,53 @@ describe('useAlleleSubResource', () => {
 	});
 });
 
+describe('useAlleleSubResource references', () => {
+	const storedReferences = [
+		{ type: 'Reference', id: 901, curie: 'AGRKB:101', shortCitation: 'Doe 2020' },
+		{ type: 'Reference', id: 902, curie: 'AGRKB:102', shortCitation: 'Roe 2021' },
+	];
+
+	it('Writes each reference by its curie alone', async () => {
+		getReferencesForAllele.mockResolvedValue({ data: { entities: storedReferences } });
+		replaceReferencesForAllele.mockResolvedValue({ data: { entities: [storedReferences[1]] } });
+		const { result } = renderHook(() => useAlleleSubResource('references', 77));
+		await waitFor(() => expect(result.current.rows).toHaveLength(2));
+
+		act(() => {
+			result.current.setRows(result.current.rows.slice(1));
+		});
+		await act(async () => {
+			await result.current.save();
+		});
+
+		expect(replaceReferencesForAllele.mock.calls).toEqual([[77, [{ type: 'Reference', curie: 'AGRKB:102' }]]]);
+	});
+
+	it('Marks the reference the API rejects under references', async () => {
+		getReferencesForAllele.mockResolvedValue({ data: { entities: storedReferences } });
+		replaceReferencesForAllele.mockRejectedValue({
+			response: {
+				status: 400,
+				data: {
+					errorMessage: 'Could not update References',
+					supplementalData: { errorMap: { references: { 1: { curie: 'Not a valid entry' } } } },
+				},
+			},
+		});
+		const { result } = renderHook(() => useAlleleSubResource('references', 77));
+		await waitFor(() => expect(result.current.rows).toHaveLength(2));
+		const secondRow = result.current.rows[1];
+
+		await act(async () => {
+			await result.current.save();
+		});
+
+		expect(result.current.errorMessages).toEqual({
+			[secondRow.dataKey]: { curie: { severity: 'error', message: 'Not a valid entry' } },
+		});
+	});
+});
+
 describe.each(LISTS)('useAlleleSubResource $label', ({ type, path, label, errorField, rows }) => {
 	const renderLoaded = async () => {
 		getListRows.mockImplementation((listPath) =>
