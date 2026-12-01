@@ -19,7 +19,7 @@ import { markPendingEdits } from '../../utils/pendingEdits';
 
 const OBJECT_FIELD = 'constructCassetteAssociationObject';
 
-const cassetteSearchConfig = {
+export const cassetteSearchConfig = {
 	endpoint: Endpoints.Entity.CASSETTE,
 	autocompleteFields: getAutocompleteFields(AUTOCOMPLETE_CONFIGS.cassetteAutocompleteConfig),
 	filterName: 'constructCassetteFilter',
@@ -27,21 +27,14 @@ const cassetteSearchConfig = {
 };
 
 /**
- * The construct cassettes pop-up. The cassettes a construct holds are read only and can only be removed; a new row
- * picks a cassette from the autosuggest. Keep Edits hands the rows to `onKeepEdits` when given, as the detail page
- * does, and otherwise to the construct table's row editor.
- *
- * @param {Object} props
- * @param {Function} [props.onKeepEdits] - takes the rows, each with its `dataKey`
- * @param {Object} [props.initialErrorMessages] - row errors, keyed by `dataKey`, to show when the pop-up opens
+ * The construct table's cassettes pop-up. The cassettes a construct holds are read only and can only be removed; a new
+ * row picks a cassette from the autosuggest. Keep Edits hands the rows to the construct table's row editor.
  */
 export const CassettesEditDialog = ({
 	originalCassettesData,
 	setOriginalCassettesData,
 	errorMessagesMainRow,
 	setErrorMessagesMainRow,
-	onKeepEdits,
-	initialErrorMessages,
 }) => {
 	const { originalCassettes, isInEdit, dialog, rowIndex, mainRowProps } = originalCassettesData;
 	const [localCassettes, setLocalCassettes] = useState([]);
@@ -66,7 +59,7 @@ export const CassettesEditDialog = ({
 		});
 		setLocalCassettes(_localCassettes);
 		setEditingRows({});
-		setErrorMessages(initialErrorMessages ?? {});
+		setErrorMessages({});
 	};
 
 	const hideDialog = () => {
@@ -103,14 +96,10 @@ export const CassettesEditDialog = ({
 
 	const saveDataHandler = () => {
 		const _localCassettes = structuredClone(localCassettes);
-		if (onKeepEdits) {
-			onKeepEdits(_localCassettes);
-		} else {
-			_localCassettes.forEach((row) => delete row.dataKey);
-			mainRowProps?.editorCallback?.(_localCassettes);
+		_localCassettes.forEach((row) => delete row.dataKey);
+		mainRowProps?.editorCallback?.(_localCassettes);
 
-			setErrorMessagesMainRow(markPendingEdits(errorMessagesMainRow, rowIndex, 'constructCassetteAssociations'));
-		}
+		setErrorMessagesMainRow(markPendingEdits(errorMessagesMainRow, rowIndex, 'constructCassetteAssociations'));
 
 		setOriginalCassettesData((originalCassettesData) => ({
 			...originalCassettesData,
