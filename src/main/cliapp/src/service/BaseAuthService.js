@@ -125,11 +125,7 @@ function filterHeadersForSubject(result, expectedSub) {
 	return result.headers;
 }
 
-async function resolveFreshAuthHeaders({
-	forceRefresh = false,
-	failedAccessToken = null,
-	expectedSub = null,
-} = {}) {
+async function resolveFreshAuthHeaders({ forceRefresh = false, failedAccessToken = null, expectedSub = null } = {}) {
 	if (forceRefresh && !expectedSub) {
 		return {};
 	}
@@ -169,11 +165,7 @@ async function resolveFreshAuthHeaders({
 				syncStoredTokens(accessToken, idToken);
 				const accessStr = accessToken.toString();
 				const idStr = idToken.toString();
-				const sub =
-					accessToken.payload?.sub ||
-					idToken.payload?.sub ||
-					decodeJwtSub(accessStr) ||
-					decodeJwtSub(idStr);
+				const sub = accessToken.payload?.sub || idToken.payload?.sub || decodeJwtSub(accessStr) || decodeJwtSub(idStr);
 				return {
 					accessToken: accessStr,
 					idToken: idStr,
@@ -227,8 +219,7 @@ export class BaseAuthService {
 			getHeaders: () => resolveFreshAuthHeaders({ forceRefresh: false }),
 			onUnauthorized: ({ headers } = {}) => {
 				const failedAccessToken = extractBearerToken(headers?.Authorization);
-				const expectedSub =
-					decodeJwtSub(failedAccessToken) || decodeJwtSub(headers?.SiteIdentity);
+				const expectedSub = decodeJwtSub(failedAccessToken) || decodeJwtSub(headers?.SiteIdentity);
 				return resolveFreshAuthHeaders({
 					forceRefresh: true,
 					failedAccessToken,

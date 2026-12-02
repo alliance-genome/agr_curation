@@ -188,14 +188,12 @@ describe('BaseAuthService silent Cognito token refresh', () => {
 		const userBId = makeJwt('user-b', 'b-id');
 
 		// 1. Anonymous initial PUT must NOT replay as user B if user B signs in before 401 resolves
-		mockFetchAuthSession
-			.mockResolvedValueOnce({ tokens: undefined })
-			.mockResolvedValueOnce({
-				tokens: {
-					accessToken: makeAmplifyToken(userBAccess, 'user-b'),
-					idToken: makeAmplifyToken(userBId, 'user-b'),
-				},
-			});
+		mockFetchAuthSession.mockResolvedValueOnce({ tokens: undefined }).mockResolvedValueOnce({
+			tokens: {
+				accessToken: makeAmplifyToken(userBAccess, 'user-b'),
+				idToken: makeAmplifyToken(userBId, 'user-b'),
+			},
+		});
 		global.fetch.mockResolvedValueOnce(new Response('', { status: 401 }));
 
 		const service = new BaseAuthService();
