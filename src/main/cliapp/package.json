@@ -42,7 +42,7 @@
         "start": "vite",
         "build": "vite build",
         "preview": "vite preview",
-        "test": "vitest run --maxWorkers=1"
+        "test": "vitest run --maxWorkers=2"
     },
     "eslintConfig": {
         "extends": [
