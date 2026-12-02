@@ -21,6 +21,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.KeywordFie
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonView;
 
+import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -61,6 +62,18 @@ import lombok.ToString;
 	@Index(name = "nasequencerecord_taxon_index", columnList = "taxon_id"),
 	@Index(name = "nasequencerecord_sequencerecordtype_index", columnList = "sequencerecordtype_id")
 })
+@AssociationOverride(
+	name = "relatedNotes",
+	joinTable = @JoinTable(
+		name = "nucleicacidsequencerecord_note",
+		joinColumns = @JoinColumn(name = "submittedobject_id"),
+		inverseJoinColumns = @JoinColumn(name = "relatednotes_id"),
+		indexes = {
+			@Index(name = "nasequencerecord_note_submittedobject_index", columnList = "submittedobject_id"),
+			@Index(name = "nasequencerecord_note_relatednotes_index", columnList = "relatednotes_id")
+		}
+	)
+)
 public class NucleicAcidSequenceRecord extends SubmittedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")

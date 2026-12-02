@@ -31,6 +31,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -55,6 +56,12 @@ import lombok.ToString;
 	@JsonSubTypes.Type(value = DNAClone.class, name = "DNAClone"),
 	@JsonSubTypes.Type(value = PCRProduct.class, name = "PCRProduct"),
 	@JsonSubTypes.Type(value = Oligo.class, name = "Oligo")
+})
+@Table(indexes = {
+	@Index(name = "nucleicacidreagent_name_index", columnList = "name"),
+	@Index(name = "nucleicacidreagent_taxon_index", columnList = "taxon_id"),
+	@Index(name = "nucleicacidreagent_nucleicacidreagenttype_index", columnList = "nucleicacidreagenttype_id"),
+	@Index(name = "nucleicacidreagent_reagentavailability_index", columnList = "reagentavailability_id")
 })
 public abstract class NucleicAcidReagent extends Reagent {
 

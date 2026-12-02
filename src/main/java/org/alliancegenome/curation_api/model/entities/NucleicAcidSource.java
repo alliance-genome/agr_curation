@@ -54,7 +54,14 @@ import lombok.ToString;
 	@Index(name = "nucleicacidsource_sequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
 	@Index(name = "nucleicacidsource_sourcelibrary_index", columnList = "sourcelibrary_id"),
 	@Index(name = "nucleicacidsource_createdby_index", columnList = "createdby_id"),
-	@Index(name = "nucleicacidsource_updatedby_index", columnList = "updatedby_id")
+	@Index(name = "nucleicacidsource_updatedby_index", columnList = "updatedby_id"),
+	@Index(name = "nucleicacidsource_sourcelibrarytype_index", columnList = "sourcelibrarytype_id"),
+	@Index(name = "nucleicacidsource_membershiprelation_index", columnList = "sourcelibrarymembershiprelation_id"),
+	@Index(name = "nucleicacidsource_sourcevector_index", columnList = "sourcevector_id"),
+	@Index(name = "nucleicacidsource_sourcevectortype_index", columnList = "sourcevectortype_id"),
+	@Index(name = "nucleicacidsource_sourcetissue_index", columnList = "sourcetissue_id"),
+	@Index(name = "nucleicacidsource_sourcestage_index", columnList = "sourcestage_id"),
+	@Index(name = "nucleicacidsource_sourcegeneticbackground_index", columnList = "sourcegeneticbackground_id")
 })
 public class NucleicAcidSource extends AuditedObject {
 

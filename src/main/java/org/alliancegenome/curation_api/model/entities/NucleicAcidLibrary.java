@@ -23,6 +23,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.KeywordFie
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 
+import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -60,8 +61,26 @@ import lombok.ToString;
 	@Index(name = "nucleicacidlibrary_internal_index", columnList = "internal"),
 	@Index(name = "nucleicacidlibrary_obsolete_index", columnList = "obsolete"),
 	@Index(name = "nucleicacidlibrary_name_index", columnList = "name"),
-	@Index(name = "nucleicacidlibrary_taxon_index", columnList = "taxon_id")
+	@Index(name = "nucleicacidlibrary_taxon_index", columnList = "taxon_id"),
+	@Index(name = "nucleicacidlibrary_sourcelibrarytype_index", columnList = "sourcelibrarytype_id"),
+	@Index(name = "nucleicacidlibrary_sourcevector_index", columnList = "sourcevector_id"),
+	@Index(name = "nucleicacidlibrary_sourcevectortype_index", columnList = "sourcevectortype_id"),
+	@Index(name = "nucleicacidlibrary_sourcetissue_index", columnList = "sourcetissue_id"),
+	@Index(name = "nucleicacidlibrary_sourcestage_index", columnList = "sourcestage_id"),
+	@Index(name = "nucleicacidlibrary_sourcegeneticbackground_index", columnList = "sourcegeneticbackground_id")
 })
+@AssociationOverride(
+	name = "relatedNotes",
+	joinTable = @JoinTable(
+		name = "nucleicacidlibrary_note",
+		joinColumns = @JoinColumn(name = "submittedobject_id"),
+		inverseJoinColumns = @JoinColumn(name = "relatednotes_id"),
+		indexes = {
+			@Index(name = "nucleicacidlibrary_note_submittedobject_index", columnList = "submittedobject_id"),
+			@Index(name = "nucleicacidlibrary_note_relatednotes_index", columnList = "relatednotes_id")
+		}
+	)
+)
 public class NucleicAcidLibrary extends SubmittedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
