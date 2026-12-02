@@ -29,6 +29,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -44,6 +45,11 @@ import lombok.ToString;
 @ToString(exclude = {"cloneCollectionStatuses", "cloneKnownProblems", "replacesClones", "cloneCloningSites"}, callSuper = true)
 @Schema(name = "DNAClone", description = "DNAClone: a DNA insert cloned into a vector")
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { NucleicAcidReagent.class })
+@Table(indexes = {
+	@Index(name = "dnaclone_clonevector_index", columnList = "clonevector_id"),
+	@Index(name = "dnaclone_clonevectortype_index", columnList = "clonevectortype_id"),
+	@Index(name = "dnaclone_cloneinsertorigin_index", columnList = "cloneinsertorigin_id")
+})
 public class DNAClone extends NucleicAcidReagent {
 
 	@IndexedEmbedded(includePaths = {

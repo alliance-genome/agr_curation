@@ -21,6 +21,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.KeywordFie
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 
+import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Index;
@@ -60,6 +61,18 @@ import lombok.ToString;
 	@Index(name = "primerpair_forwardoligo_index", columnList = "forwardoligo_id"),
 	@Index(name = "primerpair_reverseoligo_index", columnList = "reverseoligo_id")
 })
+@AssociationOverride(
+	name = "relatedNotes",
+	joinTable = @JoinTable(
+		name = "primerpair_note",
+		joinColumns = @JoinColumn(name = "submittedobject_id"),
+		inverseJoinColumns = @JoinColumn(name = "relatednotes_id"),
+		indexes = {
+			@Index(name = "primerpair_note_submittedobject_index", columnList = "submittedobject_id"),
+			@Index(name = "primerpair_note_relatednotes_index", columnList = "relatednotes_id")
+		}
+	)
+)
 public class PrimerPair extends SubmittedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")

@@ -20,6 +20,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -36,6 +37,10 @@ import lombok.ToString;
 @ToString(exclude = {"oligoModifications"}, callSuper = true)
 @Schema(name = "Oligo", description = "Oligo: a separately identified oligonucleotide")
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { NucleicAcidReagent.class })
+@Table(indexes = {
+	@Index(name = "oligo_oligochemicaltype_index", columnList = "oligochemicaltype_id"),
+	@Index(name = "oligo_oligosequencecontext_index", columnList = "oligosequencecontext_id")
+})
 public class Oligo extends NucleicAcidReagent {
 
 	@Column(columnDefinition = "TEXT")

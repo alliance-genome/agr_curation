@@ -30,6 +30,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 
+import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -79,6 +80,18 @@ import lombok.ToString;
 	@Index(name = "narge_internal_index", columnList = "internal"),
 	@Index(name = "narge_obsolete_index", columnList = "obsolete")
 })
+@AssociationOverride(
+	name = "evidence",
+	joinTable = @JoinTable(
+		name = "nucleicacidreagentgenomicentityassociation_reference",
+		joinColumns = @JoinColumn(name = "association_id"),
+		inverseJoinColumns = @JoinColumn(name = "evidence_id"),
+		indexes = {
+			@Index(name = "narge_reference_association_index", columnList = "association_id"),
+			@Index(name = "narge_reference_evidence_index", columnList = "evidence_id")
+		}
+	)
+)
 public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociation {
 
 	@IndexedEmbedded(includePaths = { "curie", "primaryExternalId", "modInternalId", "name", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword", "name_keyword" })
