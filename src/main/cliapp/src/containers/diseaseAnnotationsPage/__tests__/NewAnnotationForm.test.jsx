@@ -492,6 +492,19 @@ describe('<NewAnnotationForm />', () => {
 			).not.toBeInTheDocument();
 		});
 
+		it('says so in the panel when the experiments fail to load', async () => {
+			findExperiments.mockRejectedValue(new Error('network'));
+			renderForm();
+			await waitForForm();
+
+			await pick('Reference', 'Smith', /Smith 2020/);
+			fireEvent.click(getField('Experiments').querySelector('.p-dropdown'));
+
+			await waitFor(() =>
+				expect(document.querySelector('.p-dropdown-empty-message')).toHaveTextContent('Failed to load experiments')
+			);
+		});
+
 		it('keeps Experiments off until a reference is picked', async () => {
 			renderForm();
 			await waitForForm();

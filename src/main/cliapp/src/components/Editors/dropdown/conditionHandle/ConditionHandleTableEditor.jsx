@@ -19,6 +19,7 @@ import { Endpoints } from '../../../../constants/Endpoints';
  */
 export const ConditionHandleTableEditor = ({ editorOptions }) => {
 	const [handles, setHandles] = useState([]);
+	const [loadFailed, setLoadFailed] = useState(false);
 
 	if (!editorOptions.rowData?.conditionRelations || !editorOptions.rowData.conditionRelations[0]?.handle) {
 		return null;
@@ -28,10 +29,15 @@ export const ConditionHandleTableEditor = ({ editorOptions }) => {
 		const singleReferenceCurie = editorOptions.rowData.conditionRelations?.[0]?.singleReference?.curie;
 		if (!singleReferenceCurie) return;
 
+		setLoadFailed(false);
 		const searchService = new SearchService();
 		searchService
 			.find(Endpoints.Annotation.CONDITION_RELATION, 15, 0, { 'singleReference.curie': singleReferenceCurie })
-			.then((data) => setHandles(data.results?.length > 0 ? data.results : []));
+			.then((data) => setHandles(data.results?.length > 0 ? data.results : []))
+			.catch(() => {
+				setHandles([]);
+				setLoadFailed(true);
+			});
 	};
 
 	return (
@@ -55,6 +61,7 @@ export const ConditionHandleTableEditor = ({ editorOptions }) => {
 					dataKey="id"
 					placeholder={binding.value?.handle}
 					onShow={loadHandles}
+					emptyMessage={loadFailed ? 'Failed to load experiments' : undefined}
 				/>
 			)}
 		</TableField>
