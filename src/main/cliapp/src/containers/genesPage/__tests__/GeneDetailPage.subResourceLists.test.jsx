@@ -50,7 +50,7 @@ const renderLoaded = async () => {
 
 const deleteFirstRow = async (user, name) => user.click(bodyRows(name)[0].querySelector('.pi-trash').closest('button'));
 
-describe('<GeneDetailPage /> sub-resource lists', { timeout: 60000 }, () => {
+describe('<GeneDetailPage /> sub-resource lists', () => {
 	beforeEach(() => {
 		window.localStorage.removeItem('GeneDetailFormSettings');
 		[getGene, saveGeneDetail, getRows, replaceRows].forEach((stub) => stub.mockReset());

@@ -8,6 +8,9 @@ const {
 	getGeneAssociationsForAllele,
 	replaceGeneAssociationsForAllele,
 	getResourceDescriptor,
+	getListRows,
+	replaceListRows,
+	LISTS,
 } = vi.hoisted(() => ({
 	getCrossReferencesForAllele: vi.fn(),
 	replaceCrossReferencesForAllele: vi.fn(),
@@ -16,6 +19,81 @@ const {
 	getGeneAssociationsForAllele: vi.fn(),
 	replaceGeneAssociationsForAllele: vi.fn(),
 	getResourceDescriptor: vi.fn(),
+	getListRows: vi.fn(),
+	replaceListRows: vi.fn(),
+	// The lists with no list-specific behaviour, each with two rows as the API returns them.
+	LISTS: [
+		{
+			type: 'alleleSynonyms',
+			path: 'synonyms',
+			label: 'synonyms',
+			errorField: 'alleleSynonyms',
+			rows: [
+				{ id: 31, internal: false, displayText: 'syn-1', formatText: 'syn-1', nameType: { name: 'systematic_name' } },
+				{ id: 32, internal: false, displayText: 'syn-2', formatText: 'syn-2', nameType: { name: 'systematic_name' } },
+			],
+		},
+		{
+			type: 'alleleSecondaryIds',
+			path: 'secondaryids',
+			label: 'secondary IDs',
+			errorField: 'alleleSecondaryIds',
+			rows: [
+				{ id: 41, internal: false, secondaryId: 'WB:WBVar0001' },
+				{ id: 42, internal: false, secondaryId: 'WB:WBVar0002' },
+			],
+		},
+		{
+			type: 'alleleNomenclatureEvents',
+			path: 'nomenclatureevents',
+			label: 'nomenclature events',
+			errorField: 'alleleNomenclatureEvents',
+			rows: [
+				{ id: 51, internal: false, obsolete: false, nomenclatureEvent: { name: 'data_merged' } },
+				{ id: 52, internal: false, obsolete: false, nomenclatureEvent: { name: 'symbol_updated' } },
+			],
+		},
+		{
+			type: 'alleleMutationTypes',
+			path: 'mutationtypes',
+			label: 'mutation types',
+			errorField: 'alleleMutationTypes',
+			rows: [
+				{ id: 61, internal: false, mutationTypes: [{ curie: 'SO:0001', name: 'point_mutation' }] },
+				{ id: 62, internal: false, mutationTypes: [{ curie: 'SO:0002', name: 'deletion' }] },
+			],
+		},
+		{
+			type: 'alleleFunctionalImpacts',
+			path: 'functionalimpacts',
+			label: 'functional impacts',
+			errorField: 'alleleFunctionalImpacts',
+			rows: [
+				{ id: 71, internal: false, functionalImpacts: [{ name: 'amorph' }], phenotypeStatement: 'statement 1' },
+				{ id: 72, internal: false, functionalImpacts: [{ name: 'hypermorph' }], phenotypeStatement: 'statement 2' },
+			],
+		},
+		{
+			type: 'alleleInheritanceModes',
+			path: 'inheritancemodes',
+			label: 'inheritance modes',
+			errorField: 'alleleInheritanceModes',
+			rows: [
+				{ id: 81, internal: false, inheritanceMode: { name: 'dominant' }, phenotypeStatement: 'statement 1' },
+				{ id: 82, internal: false, inheritanceMode: { name: 'recessive' }, phenotypeStatement: 'statement 2' },
+			],
+		},
+		{
+			type: 'relatedNotes',
+			path: 'relatednotes',
+			label: 'related notes',
+			errorField: 'relatedNotes',
+			rows: [
+				{ id: 91, internal: false, freeText: 'note 1', noteType: { name: 'comment' } },
+				{ id: 92, internal: false, freeText: 'note 2', noteType: { name: 'comment' } },
+			],
+		},
+	],
 }));
 
 vi.mock('../../../service/AlleleSubResourceService', async () =>
@@ -23,6 +101,15 @@ vi.mock('../../../service/AlleleSubResourceService', async () =>
 		crossreferences: { get: getCrossReferencesForAllele, replace: replaceCrossReferencesForAllele },
 		references: { get: getReferencesForAllele, replace: replaceReferencesForAllele },
 		geneassociations: { get: getGeneAssociationsForAllele, replace: replaceGeneAssociationsForAllele },
+		...Object.fromEntries(
+			LISTS.map(({ path }) => [
+				path,
+				{
+					get: (alleleId) => getListRows(path, alleleId),
+					replace: (alleleId, rows) => replaceListRows(path, alleleId, rows),
+				},
+			])
+		),
 	})
 );
 
@@ -50,6 +137,8 @@ beforeEach(() => {
 		getGeneAssociationsForAllele,
 		replaceGeneAssociationsForAllele,
 		getResourceDescriptor,
+		getListRows,
+		replaceListRows,
 	].forEach((stub) => stub.mockReset());
 	getResourceDescriptor.mockResolvedValue({
 		data: { entity: { id: 9, prefix: 'PMID', resourcePages: [{ id: 1, name: 'default' }] } },
@@ -269,6 +358,113 @@ describe('useAlleleSubResource', () => {
 
 		expect(getList).toHaveBeenCalledWith(77);
 		expect(replaceList).toHaveBeenCalledWith(77, []);
+	});
+});
+
+describe('useAlleleSubResource references', () => {
+	const storedReferences = [
+		{ type: 'Reference', id: 901, curie: 'AGRKB:101', shortCitation: 'Doe 2020' },
+		{ type: 'Reference', id: 902, curie: 'AGRKB:102', shortCitation: 'Roe 2021' },
+	];
+
+	it('Writes each reference by its curie alone', async () => {
+		getReferencesForAllele.mockResolvedValue({ data: { entities: storedReferences } });
+		replaceReferencesForAllele.mockResolvedValue({ data: { entities: [storedReferences[1]] } });
+		const { result } = renderHook(() => useAlleleSubResource('references', 77));
+		await waitFor(() => expect(result.current.rows).toHaveLength(2));
+
+		act(() => {
+			result.current.setRows(result.current.rows.slice(1));
+		});
+		await act(async () => {
+			await result.current.save();
+		});
+
+		expect(replaceReferencesForAllele.mock.calls).toEqual([[77, [{ type: 'Reference', curie: 'AGRKB:102' }]]]);
+	});
+
+	it('Marks the reference the API rejects under references', async () => {
+		getReferencesForAllele.mockResolvedValue({ data: { entities: storedReferences } });
+		replaceReferencesForAllele.mockRejectedValue({
+			response: {
+				status: 400,
+				data: {
+					errorMessage: 'Could not update References',
+					supplementalData: { errorMap: { references: { 1: { curie: 'Not a valid entry' } } } },
+				},
+			},
+		});
+		const { result } = renderHook(() => useAlleleSubResource('references', 77));
+		await waitFor(() => expect(result.current.rows).toHaveLength(2));
+		const secondRow = result.current.rows[1];
+
+		await act(async () => {
+			await result.current.save();
+		});
+
+		expect(result.current.errorMessages).toEqual({
+			[secondRow.dataKey]: { curie: { severity: 'error', message: 'Not a valid entry' } },
+		});
+	});
+});
+
+describe.each(LISTS)('useAlleleSubResource $label', ({ type, path, label, errorField, rows }) => {
+	const renderLoaded = async () => {
+		getListRows.mockImplementation((listPath) =>
+			Promise.resolve({ data: { entities: listPath === path ? rows : [] } })
+		);
+		const hook = renderHook(() => useAlleleSubResource(type, 77));
+		await waitFor(() => expect(hook.result.current.rows).toHaveLength(2));
+		return hook;
+	};
+
+	it(`Reads and writes the rows through ${path}, as the API took them`, async () => {
+		replaceListRows.mockImplementation((listPath, alleleId, sentRows) =>
+			Promise.resolve({ data: { entities: sentRows } })
+		);
+		const { result } = await renderLoaded();
+
+		act(() => {
+			result.current.setRows(result.current.rows.slice(1));
+		});
+		let outcome;
+		await act(async () => {
+			outcome = await result.current.save();
+		});
+
+		expect(outcome).toEqual({ isSuccess: true });
+		expect(getListRows).toHaveBeenCalledWith(path, 77);
+		expect(replaceListRows.mock.calls).toEqual([[path, 77, [rows[1]]]]);
+	});
+
+	it(`Marks the row the API rejects under ${errorField}`, async () => {
+		replaceListRows.mockRejectedValue({
+			response: {
+				status: 400,
+				data: {
+					errorMessage: `Could not update ${label}`,
+					supplementalData: { errorMap: { [errorField]: { 1: { internal: 'Not a valid entry' } } } },
+				},
+			},
+		});
+		const { result } = await renderLoaded();
+		const secondRow = result.current.rows[1];
+
+		let outcome;
+		await act(async () => {
+			outcome = await result.current.save();
+		});
+
+		expect(outcome).toEqual({ isSuccess: false, message: `Could not update ${label}` });
+		expect(result.current.errorMessages).toEqual({
+			[secondRow.dataKey]: { internal: { severity: 'error', message: 'Not a valid entry' } },
+		});
+	});
+
+	it(`Names the rows ${label} in messages`, () => {
+		const { result } = renderHook(() => useAlleleSubResource(type));
+
+		expect(result.current.label).toBe(label);
 	});
 });
 
