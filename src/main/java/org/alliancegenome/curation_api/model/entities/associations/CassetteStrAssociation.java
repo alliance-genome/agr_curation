@@ -50,7 +50,7 @@ public class CassetteStrAssociation extends CassetteAssociation {
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@JsonIgnoreProperties({"cassetteStrAssociations", "sequenceTargetingReagentGeneAssociations"})
 	private SequenceTargetingReagent cassetteStrAssociationObject;
 
@@ -60,7 +60,7 @@ public class CassetteStrAssociation extends CassetteAssociation {
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class , CurationView.CassetteView.class})
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class, CurationView.TransgenicAllelesDocument.class })
 	@JoinTable(
 		name = "cassettestrassociation_note",
 		joinColumns = @JoinColumn(name = "cassettestrassociation_id"),

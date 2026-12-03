@@ -58,7 +58,7 @@ public class Cassette extends Reagent {
 	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleCassette", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	private CassetteSymbolSlotAnnotation cassetteSymbol;
 
 	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
@@ -91,7 +91,7 @@ public class Cassette extends Reagent {
 	@IndexedEmbedded(includePaths = { "relation.name", "relation.name_keyword", "componentSymbol", "componentSymbol_keyword", "taxon.curie_keyword", "taxonText_keyword"})
 	@OneToMany(mappedBy = "singleCassette", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
+	@JsonView({ CurationView.CassetteView.class, CurationView.CassetteSearchView.class, CurationView.TransgenicAllelesDocument.class })
 	private List<CassetteComponentSlotAnnotation> cassetteComponents;
 
 	@IndexedEmbedded(includePaths = { "uses.curie", "uses.name", "uses.curie_keyword", "uses.name_keyword" })
@@ -107,7 +107,7 @@ public class Cassette extends Reagent {
 		"cassetteGenomicEntityAssociationObject.symbol_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "cassetteAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
+	@JsonView({ CurationView.CassetteView.class, CurationView.CassetteSearchView.class, CurationView.TransgenicAllelesDocument.class })
 	private List<CassetteGenomicEntityAssociation> cassetteGenomicEntityAssociations;
 
 	@IndexedEmbedded(includePaths = {
@@ -118,7 +118,7 @@ public class Cassette extends Reagent {
 		"cassetteTransgenicToolAssociationObject.transgenicToolSymbol.formatText_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "cassetteAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
+	@JsonView({ CurationView.CassetteView.class, CurationView.CassetteSearchView.class, CurationView.TransgenicAllelesDocument.class })
 	private List<CassetteTransgenicToolAssociation> cassetteTransgenicToolAssociations;
 
 	@IndexedEmbedded(includePaths = {
@@ -127,7 +127,7 @@ public class Cassette extends Reagent {
 		"cassetteStrAssociationObject.modInternalId_keyword", "cassetteStrAssociationObject.name_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "cassetteAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
+	@JsonView({ CurationView.CassetteView.class, CurationView.CassetteSearchView.class, CurationView.TransgenicAllelesDocument.class })
 	private List<CassetteStrAssociation> cassetteStrAssociations;
 
 	// The constructs using this cassette, which block its deletion (SCRUM-6749). Not cascaded: the associations belong to
@@ -135,4 +135,13 @@ public class Cassette extends Reagent {
 	@OneToMany(mappedBy = "constructCassetteAssociationObject")
 	@JsonIgnore
 	private List<ConstructCassetteAssociation> constructCassetteAssociations;
+
+	// SubmittedObject.relatedNotes' views plus the transgenic allele document (SCRUM-6759: the cassette's
+	// description). Declared here, not on SubmittedObject, so the genes, tools and STRs in that document leave
+	// their own notes out. Same pattern as SequenceTargetingReagent.getCrossReferences().
+	@Override
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.AlleleView.class, CurationView.GeneView.class, CurationView.AffectedGenomicModelView.class, CurationView.ConstructView.class, CurationView.VariantView.class, CurationView.AlleleSummaryDocument.class, CurationView.GeneSummaryDocument.class, CurationView.VariantSummaryDocument.class, CurationView.CassetteView.class, CurationView.TransgenicToolView.class, CurationView.SequenceTargetingReagentView.class, CurationView.TransgenicAllelesDocument.class })
+	public List<Note> getRelatedNotes() {
+		return super.getRelatedNotes();
+	}
 }
