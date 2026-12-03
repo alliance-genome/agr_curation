@@ -1,5 +1,5 @@
 import React from 'react';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { renderWithClient } from '../../../tools/jest/utils';
 import { AlleleForm, ALLELE_CREATE_TOGGLEABLE_FIELDS, ALLELE_DETAIL_TOGGLEABLE_FIELDS } from '../AlleleForm';
 import { useAlleleReducer } from '../useAlleleReducer';
@@ -159,6 +159,14 @@ describe('<AlleleForm />', () => {
 			expect(ALLELE_DETAIL_TOGGLEABLE_FIELDS).toContain(field);
 			expect(ALLELE_CREATE_TOGGLEABLE_FIELDS).not.toContain(field);
 		}
+	});
+
+	it('Does not submit the form when Enter is pressed in a field', async () => {
+		const { container } = await renderWithClient(<AlleleFormHarness mode="create" />);
+
+		const input = container.querySelector('form input');
+		expect(input).not.toBeNull();
+		expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false);
 	});
 });
 
