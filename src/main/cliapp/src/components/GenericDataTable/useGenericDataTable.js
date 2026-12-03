@@ -270,7 +270,8 @@ export const useGenericDataTable = ({
 					sticky: false,
 				},
 			]);
-			let _entities = structuredClone(entities);
+			const deletedKey = entityToDelete?.id ?? entityToDelete?.curie;
+			let _entities = entities.filter((entity) => (entity?.id ?? entity?.curie) !== deletedKey);
 			if (editingRows[idToDelete]) {
 				let _editingRows = { ...editingRows };
 				delete _editingRows[idToDelete];
@@ -283,12 +284,6 @@ export const useGenericDataTable = ({
 			}
 
 			setEntities(_entities);
-			let _tableState = {
-				...tableState,
-				rows: tableState.rows - 1,
-			};
-
-			setTableState(_tableState);
 			setTotalRecords(totalRecords - 1);
 			return null;
 		}
