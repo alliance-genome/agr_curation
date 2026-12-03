@@ -22,6 +22,12 @@ describe('<EntityDetailsAction />', () => {
 		expect(container.querySelector('a')).toHaveAttribute('href', '/variant/WB:WBVar00000001');
 	});
 
+	it('Encodes an identifier carrying URL-reserved characters into the link', () => {
+		const { container } = renderAction({ identifier: 'WB:WBsf#Cjap.Contig6#376#+#SL2' });
+
+		expect(container.querySelector('a')).toHaveAttribute('href', '/variant/WB:WBsf%23Cjap.Contig6%23376%23%2B%23SL2');
+	});
+
 	it('Builds a tooltip class a browser can select on', () => {
 		// A variant's identifier is often an MD5 MOD internal id. A class cannot start with a
 		// digit, and querySelectorAll throws on the invalid selector, which took down the whole

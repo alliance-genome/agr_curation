@@ -1,4 +1,12 @@
-import { capitalize, errorMessageOf, getRefString, removeInvalidFilters, removeInvalidSorts } from '../utils';
+import {
+	capitalize,
+	encodeIdentifier,
+	errorMessageOf,
+	getDetailIdentifier,
+	getRefString,
+	removeInvalidFilters,
+	removeInvalidSorts,
+} from '../utils';
 
 describe('removeInvalidFilters', () => {
 	it('All Valid fields', () => {
@@ -247,5 +255,35 @@ describe('errorMessageOf', () => {
 describe('capitalize', () => {
 	it('Puts the first letter in upper case and leaves the rest', () => {
 		expect(capitalize('gene associations')).toEqual('Gene associations');
+	});
+});
+
+describe('encodeIdentifier', () => {
+	it('Encodes the characters that would end or change a URL path', () => {
+		expect(encodeIdentifier('WB:WBsf#Cjap.Contig6#376#+#SL2')).toEqual('WB:WBsf%23Cjap.Contig6%23376%23%2B%23SL2');
+		expect(encodeIdentifier('MGI:1?a=b/c')).toEqual('MGI:1%3Fa%3Db%2Fc');
+	});
+
+	it('Leaves the colons of a curie readable', () => {
+		expect(encodeIdentifier('AGRKB:105000001495029')).toEqual('AGRKB:105000001495029');
+	});
+});
+
+describe('getDetailIdentifier', () => {
+	it('Prefers the curie over the primary external ID', () => {
+		expect(getDetailIdentifier({ curie: 'AGRKB:105000001495029', primaryExternalId: 'WB:WBsf#SL2' })).toEqual(
+			'AGRKB:105000001495029'
+		);
+	});
+
+	it('Falls back to the primary external ID, then the MOD internal ID, without a curie', () => {
+		expect(getDetailIdentifier({ curie: null, primaryExternalId: 'WB:WBsf#SL2', modInternalId: 'm1' })).toEqual(
+			'WB:WBsf#SL2'
+		);
+		expect(getDetailIdentifier({ modInternalId: 'm1' })).toEqual('m1');
+	});
+
+	it('Gives null for no entity', () => {
+		expect(getDetailIdentifier(undefined)).toBeNull();
 	});
 });

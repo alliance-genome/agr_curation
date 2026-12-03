@@ -1,7 +1,7 @@
 import { BaseAuthService } from './BaseAuthService';
 import { DeletionService } from './DeletionService';
 import { Endpoints } from '../constants/Endpoints';
-import { getIdentifier } from '../utils/utils';
+import { encodeIdentifier, getIdentifier } from '../utils/utils';
 
 export class AffectedGenomicModelService extends BaseAuthService {
 	saveAGM(updatedAGM) {
@@ -18,6 +18,6 @@ export class AffectedGenomicModelService extends BaseAuthService {
 	}
 
 	async getAGM(identifier) {
-		return this.api.get(`/agm/${identifier}`);
+		return this.api.get(`/agm/${encodeIdentifier(identifier)}`);
 	}
 }

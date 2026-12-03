@@ -15,16 +15,21 @@ import { AutocompleteSingleTableEditor } from '../../components/Editors/autocomp
 import { Endpoints } from '../../constants/Endpoints';
 import { AUTOCOMPLETE_CONFIGS, getAutocompleteFields } from '../../constants/FilterFields';
 import { cassetteDisplayValue } from './utils';
+import { markPendingEdits } from '../../utils/pendingEdits';
 
 const OBJECT_FIELD = 'constructCassetteAssociationObject';
 
-const cassetteSearchConfig = {
+export const cassetteSearchConfig = {
 	endpoint: Endpoints.Entity.CASSETTE,
 	autocompleteFields: getAutocompleteFields(AUTOCOMPLETE_CONFIGS.cassetteAutocompleteConfig),
 	filterName: 'constructCassetteFilter',
 	valueDisplay: (item) => <div>{cassetteDisplayValue(item)}</div>,
 };
 
+/**
+ * The construct table's cassettes pop-up. The cassettes a construct holds are read only and can only be removed; a new
+ * row picks a cassette from the autosuggest. Keep Edits hands the rows to the construct table's row editor.
+ */
 export const CassettesEditDialog = ({
 	originalCassettesData,
 	setOriginalCassettesData,
@@ -49,7 +54,9 @@ export const CassettesEditDialog = ({
 
 	const showDialogHandler = () => {
 		const _localCassettes = structuredClone(originalCassettes || []);
-		_localCassettes.forEach(addDataKey);
+		_localCassettes.forEach((row) => {
+			if (!row.dataKey) addDataKey(row);
+		});
 		setLocalCassettes(_localCassettes);
 		setEditingRows({});
 		setErrorMessages({});
@@ -92,10 +99,7 @@ export const CassettesEditDialog = ({
 		_localCassettes.forEach((row) => delete row.dataKey);
 		mainRowProps?.editorCallback?.(_localCassettes);
 
-		const errorMessagesCopy = structuredClone(errorMessagesMainRow);
-		errorMessagesCopy[rowIndex] = {};
-		errorMessagesCopy[rowIndex].constructCassetteAssociations = { severity: 'warn', message: 'Pending Edits!' };
-		setErrorMessagesMainRow({ ...errorMessagesCopy });
+		setErrorMessagesMainRow(markPendingEdits(errorMessagesMainRow, rowIndex, 'constructCassetteAssociations'));
 
 		setOriginalCassettesData((originalCassettesData) => ({
 			...originalCassettesData,

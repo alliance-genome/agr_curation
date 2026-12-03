@@ -1,7 +1,7 @@
 import { BaseAuthService } from './BaseAuthService';
 import { DeletionService } from './DeletionService';
 import { Endpoints } from '../constants/Endpoints';
-import { getIdentifier } from '../utils/utils';
+import { encodeIdentifier, getIdentifier } from '../utils/utils';
 
 export class VariantService extends BaseAuthService {
 	saveVariant(updatedVariant) {
@@ -18,6 +18,6 @@ export class VariantService extends BaseAuthService {
 	}
 
 	async getVariant(curie) {
-		return this.api.get(`/variant/${curie}`);
+		return this.api.get(`/variant/${encodeIdentifier(curie)}`);
 	}
 }

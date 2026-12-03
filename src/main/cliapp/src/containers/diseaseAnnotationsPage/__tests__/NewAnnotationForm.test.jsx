@@ -492,6 +492,19 @@ describe('<NewAnnotationForm />', () => {
 			).not.toBeInTheDocument();
 		});
 
+		it('says so in the panel when the experiments fail to load', async () => {
+			findExperiments.mockRejectedValue(new Error('network'));
+			renderForm();
+			await waitForForm();
+
+			await pick('Reference', 'Smith', /Smith 2020/);
+			fireEvent.click(getField('Experiments').querySelector('.p-dropdown'));
+
+			await waitFor(() =>
+				expect(document.querySelector('.p-dropdown-empty-message')).toHaveTextContent('Failed to load experiments')
+			);
+		});
+
 		it('keeps Experiments off until a reference is picked', async () => {
 			renderForm();
 			await waitForForm();
@@ -519,6 +532,14 @@ describe('<NewAnnotationForm />', () => {
 	});
 
 	describe('field visibility', () => {
+		it('lays each field out as a narrow label, the widget, then its additional data', async () => {
+			renderForm();
+			await waitForForm();
+
+			const columns = [...getField('Disease').children].map((column) => column.className);
+			expect(columns).toEqual(['col-2', 'col-4', 'col-5']);
+		});
+
 		it('shows every optional field by default', async () => {
 			renderForm();
 			await waitForForm();

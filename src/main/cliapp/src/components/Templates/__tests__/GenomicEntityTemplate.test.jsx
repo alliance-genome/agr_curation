@@ -137,6 +137,41 @@ describe('GenomicEntityTemplate', () => {
 		expect(result.getByText('CURIE').closest('a')).toHaveAttribute('href', '/allele/CURIE');
 	});
 
+	it('should encode an identifier carrying URL-reserved characters into the link', () => {
+		const genomicEntity = {
+			primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2',
+		};
+
+		const result = render(
+			<MemoryRouter>
+				<GenomicEntityTemplate genomicEntity={genomicEntity} detailPage="gene" />
+			</MemoryRouter>
+		);
+
+		expect(result.getByText('WB:WBsf#Cjap.Contig6#376#+#SL2').closest('a')).toHaveAttribute(
+			'href',
+			'/gene/WB:WBsf%23Cjap.Contig6%23376%23%2B%23SL2'
+		);
+	});
+
+	it('should link to the curie while showing the primary external ID', () => {
+		const genomicEntity = {
+			curie: 'AGRKB:105000001495029',
+			primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2',
+		};
+
+		const result = render(
+			<MemoryRouter>
+				<GenomicEntityTemplate genomicEntity={genomicEntity} detailPage="gene" />
+			</MemoryRouter>
+		);
+
+		expect(result.getByText('WB:WBsf#Cjap.Contig6#376#+#SL2').closest('a')).toHaveAttribute(
+			'href',
+			'/gene/AGRKB:105000001495029'
+		);
+	});
+
 	it('should not link when detailPage is not provided', () => {
 		const genomicEntity = {
 			alleleSymbol: {

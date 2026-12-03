@@ -152,6 +152,26 @@ export const errorMessageOf = (error) =>
  */
 export const capitalize = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
+/**
+ * Percent-encodes an identifier for use as one URL path segment. Characters such as #, ? and /
+ * that would otherwise end or split the segment are encoded, as is every other reserved
+ * character; colons are left as-is, since they are legal in a path segment and appear in every
+ * curie.
+ *
+ * @param {string} identifier a curie, primary external id or MOD internal id
+ * @returns {string} the identifier, safe to place between two slashes of a path
+ */
+export const encodeIdentifier = (identifier) => encodeURIComponent(identifier).replace(/%3A/g, ':');
+
+/**
+ * The identifier a detail-page link or request uses for an entity: its AGRKB curie, which names
+ * exactly one entity, or getIdentifier's choice when it has none.
+ *
+ * @param {Object} entity
+ * @returns {string|null}
+ */
+export const getDetailIdentifier = (entity) => entity?.curie || getIdentifier(entity);
+
 export function getIdentifier(data) {
 	if (!data) {
 		return null;
@@ -396,38 +416,6 @@ export function buildCuratorSpeciesFilter() {
 			},
 		},
 	};
-}
-
-export function defaultAutocompleteOnChange(rowProps, event, fieldName, setFieldValue, subField = 'curie') {
-	if (!event.target.value) {
-		rowProps.editorCallback(null);
-		setFieldValue('');
-		return;
-	}
-
-	if (typeof event.target.value === 'object') {
-		rowProps.editorCallback(event.target.value);
-		setFieldValue(event.target.value?.[subField]);
-	} else {
-		const value = {};
-		value[subField] = event.target.value;
-		rowProps.editorCallback(value);
-		setFieldValue(event.target.value);
-	}
-}
-
-export function multipleAutocompleteOnChange(rowProps, event, fieldName, setFieldValue) {
-	if (!event.target.value) {
-		rowProps.editorCallback([]);
-		setFieldValue([]);
-		return;
-	}
-	let nonDuplicateRows = [];
-	if (event.target.value.length > 0) {
-		nonDuplicateRows = getUniqueItemsByProperty(event.target.value, 'id');
-	}
-	rowProps.editorCallback(nonDuplicateRows);
-	setFieldValue(nonDuplicateRows);
 }
 
 const isPropValuesEqual = (subject, target, propName) => {
