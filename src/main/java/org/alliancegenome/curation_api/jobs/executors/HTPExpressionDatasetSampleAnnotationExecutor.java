@@ -3,14 +3,11 @@ package org.alliancegenome.curation_api.jobs.executors;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.alliancegenome.curation_api.dao.ExternalDataBaseEntityDAO;
-import org.alliancegenome.curation_api.dao.HTPExpressionDatasetSampleAnnotationDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHistory;
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkManualLoad;
 import org.alliancegenome.curation_api.model.ingest.dto.HTPExpressionDatasetSampleAnnotationDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
-import org.alliancegenome.curation_api.services.ExternalDataBaseEntityService;
 import org.alliancegenome.curation_api.services.HTPExpressionDatasetSampleAnnotationService;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -21,10 +18,7 @@ public class HTPExpressionDatasetSampleAnnotationExecutor extends LoadFileExecut
 
 	private static final String INGEST_SET = "high_throughput_expression_dataset_sample_annotation_ingest_set";
 
-	@Inject ExternalDataBaseEntityService externalDataBaseEntityService;
-	@Inject ExternalDataBaseEntityDAO externalDataBaseEntityDAO;
 	@Inject HTPExpressionDatasetSampleAnnotationService htpExpressionDatasetSampleAnnotationService;
-	@Inject HTPExpressionDatasetSampleAnnotationDAO htpExpressionDatasetSampleAnnotationDAO;
 
 	// SCRUM-6715: direct LinkML DQM submission path.
 	@Override

@@ -64,6 +64,9 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		createObiTerm("HTPSAMPLETEST:Obi0001", "test sample type");
 		createMmoTerm("HTPSAMPLETEST:Mmo0001", "test assay");
 
+		Vocabulary geneticSexVocabulary = createVocabulary(VocabularyConstants.GENETIC_SEX_VOCABULARY, false);
+		createVocabularyTerm(geneticSexVocabulary, "hermaphrodite", false);
+
 		// AnatomicalSite - full field-by-field coverage of every AnatomicalSiteDTO field (structure,
 		// substructure, cellular component, ribbon terms, qualifiers, UBERON terms).
 		createAnatomicalTerm("HTPSAMPLETEST:Anat0001", "test anatomical structure");
@@ -131,6 +134,7 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 			.body("results[0].abundance", is("test abundance"))
 			.body("results[0].genomicInformation.bioSampleAllele.primaryExternalId", is("HTPSAMPLETEST:Allele0001"))
 			.body("results[0].taxon.curie", is("NCBITaxon:7227"))
+			.body("results[0].geneticSex.name", is("hermaphrodite"))
 			.body("results[0].sequencingFormat.name", is("single"))
 			.body("results[0].assemblyVersions", hasSize(1))
 			.body("results[0].relatedNotes", hasSize(1))
@@ -178,6 +182,10 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_04_invalid_sample_type.json");
 		// IV_05: the genomic information identifier resolves as neither an Allele nor an AGM.
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_05_invalid_genomic_information_biosample_id.json");
+		// IV_06: "unknown" isn't a seeded genetic_sex term (only "hermaphrodite" is, per
+		// loadRequiredEntities above).
+		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_06_invalid_genetic_sex.json");
+		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_07_invalid_taxon.json");
 	}
 
 	@Test
@@ -214,6 +222,25 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 
 	@Test
 	@Order(6)
+	public void htpDatasetSampleBulkUploadUpdateEmptyOptionalFields() throws Exception {
+		// Re-load AF_01 in full (test 5's UM_01 already cleared most of its optional fields), then
+		// submit the same sample id with optional fields present but empty (not omitted) - these must
+		// clear the same way omitted fields do in test 5.
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "AF_01_all_fields.json");
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "UE_01_update_empty_optional_fields.json");
+
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200)
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("symbol")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("abundance")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("taxon")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("geneticSex")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("sequencingFormat")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("assemblyVersions")));
+	}
+
+	@Test
+	@Order(7)
 	public void htpDatasetSampleBulkUploadMatchBySampleTitle() throws Exception {
 		// SCRUM-6585 (ported from the now-retired FMS validator): no sample id submitted - matched
 		// instead by (dataProvider, title, dataset_ids set, anatomical structure set). Submitting the

@@ -113,6 +113,8 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "IV_03_invalid_sub_series.json");
 		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "IV_04_invalid_data_provider.json");
 		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "IV_05_invalid_analysis_type_curie.json");
+		// IV_06: the reference curie doesn't resolve to any Reference, in the DB or the literature service.
+		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "IV_06_invalid_reference_curie.json");
 	}
 
 	@Test
