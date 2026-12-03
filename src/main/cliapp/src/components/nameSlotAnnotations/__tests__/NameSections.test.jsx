@@ -143,6 +143,10 @@ const SECTIONS = [
 	},
 ];
 
+// Every section renders the shared name editors through one of two tables, so the editors' own behaviour is
+// checked on one section of each: a full name and a symbol.
+const SHARED_EDITOR_SECTIONS = SECTIONS.filter(({ entity }) => entity === 'allele');
+
 // Required sections prefix their title with a marker.
 const titleText = (heading) => heading.textContent.trim().replace(/^\*/, '');
 
@@ -173,16 +177,18 @@ const pickEvidence = async (container) => {
 	await waitFor(() => expect(document.querySelector('.p-autocomplete-panel')).toBeNull());
 };
 
-describe.each(SECTIONS)('$entity $title section', ({ entity, title, field, nameTypeSet, deletable }) => {
-	const config = ENTITIES[entity];
-	const renderSection = () => {
-		const loaded = { id: 1, curie: 'AGRKB:100000000000001', [field]: name('loaded', nameTypeSet) };
-		const result = renderEntityForm({ ...config, entity: loaded });
-		return { ...result, saved: () => result.getEntity()[field] };
-	};
+/** Renders the form a section belongs to, loaded with a name in that section, and reads back the name it saves. */
+const renderSection = ({ entity, field, nameTypeSet }) => {
+	const loaded = { id: 1, curie: 'AGRKB:100000000000001', [field]: name('loaded', nameTypeSet) };
+	const result = renderEntityForm({ ...ENTITIES[entity], entity: loaded });
+	return { ...result, saved: () => result.getEntity()[field] };
+};
+
+describe.each(SECTIONS)('$entity $title section', (sectionConfig) => {
+	const { title, field, nameTypeSet, deletable } = sectionConfig;
 
 	it('shows the loaded name', () => {
-		renderSection();
+		renderSection(sectionConfig);
 
 		expect(textIn(section(title), 'Display Text')).toBe('loaded');
 		expect(textIn(section(title), 'Format Text')).toBe('loaded format');
@@ -193,52 +199,24 @@ describe.each(SECTIONS)('$entity $title section', ({ entity, title, field, nameT
 		expect(getCellByHeader(section(title), 'Evidence').textContent).toContain(EVIDENCE.curie);
 	});
 
-	it.each([
-		['Display Text', 'displayText'],
-		['Format Text', 'formatText'],
-		['Synonym URL', 'synonymUrl'],
-	])('saves typed %s', (header, property) => {
-		const { saved } = renderSection();
+	it('saves typed Display Text', () => {
+		const { saved } = renderSection(sectionConfig);
 
-		typeInColumn(section(title), header, 'typed');
+		typeInColumn(section(title), 'Display Text', 'typed');
 
-		expect(saved()[property]).toBe('typed');
-	});
-
-	it('replaces the synonym scope with the whole picked term', () => {
-		const { saved } = renderSection();
-
-		selectInColumn(section(title), 'Synonym Scope', 'synonym_scope_beta');
-
-		expect(saved().synonymScope).toEqual(vocabularyTermsFor('synonym_scope')[1]);
+		expect(saved().displayText).toBe('typed');
 	});
 
 	it('offers the name types of its term set and saves the whole picked term', () => {
-		const { saved } = renderSection();
+		const { saved } = renderSection(sectionConfig);
 
 		selectInColumn(section(title), 'Name Type', `${nameTypeSet}_beta`);
 
 		expect(saved().nameType).toEqual(termSetTermsFor(nameTypeSet)[1]);
 	});
 
-	it('saves internal as a boolean', () => {
-		const { saved } = renderSection();
-
-		selectInColumn(section(title), 'Internal', 'true');
-
-		expect(saved().internal).toBe(true);
-	});
-
-	it('saves a picked evidence alongside the existing one', async () => {
-		const { saved } = renderSection();
-
-		await pickEvidence(section(title));
-
-		expect(saved().evidence).toEqual([EVIDENCE, NEW_EVIDENCE]);
-	});
-
 	it("shows a rejected save's error on the cell that caused it", () => {
-		const { getEntity, dispatch } = renderSection();
+		const { getEntity, dispatch } = renderSection(sectionConfig);
 
 		processErrors(
 			{ supplementalData: { errorMap: { [field]: { displayText: 'Required field is empty' } } } },
@@ -252,7 +230,7 @@ describe.each(SECTIONS)('$entity $title section', ({ entity, title, field, nameT
 
 	if (deletable) {
 		it('removes the name on delete, then adds an empty one', () => {
-			const { saved } = renderSection();
+			const { saved } = renderSection(sectionConfig);
 
 			clickDeleteInRow(section(title));
 
@@ -265,7 +243,7 @@ describe.each(SECTIONS)('$entity $title section', ({ entity, title, field, nameT
 		});
 	} else {
 		it('offers no delete and no second symbol', () => {
-			renderSection();
+			renderSection(sectionConfig);
 
 			expect(columnHeaders(section(title))).not.toContain('Actions');
 			expect(section(title).querySelector('tbody button')).toBeNull();
@@ -274,7 +252,44 @@ describe.each(SECTIONS)('$entity $title section', ({ entity, title, field, nameT
 	}
 });
 
-describe.each(SECTIONS)('$entity $title section on the shared editors', ({ entity, title, field, nameTypeSet }) => {
+describe.each(SHARED_EDITOR_SECTIONS)('$entity $title section on the shared editors', (sectionConfig) => {
+	const { entity, title, field, nameTypeSet } = sectionConfig;
+
+	it.each([
+		['Format Text', 'formatText'],
+		['Synonym URL', 'synonymUrl'],
+	])('saves typed %s', (header, property) => {
+		const { saved } = renderSection(sectionConfig);
+
+		typeInColumn(section(title), header, 'typed');
+
+		expect(saved()[property]).toBe('typed');
+	});
+
+	it('replaces the synonym scope with the whole picked term', () => {
+		const { saved } = renderSection(sectionConfig);
+
+		selectInColumn(section(title), 'Synonym Scope', 'synonym_scope_beta');
+
+		expect(saved().synonymScope).toEqual(vocabularyTermsFor('synonym_scope')[1]);
+	});
+
+	it('saves internal as a boolean', () => {
+		const { saved } = renderSection(sectionConfig);
+
+		selectInColumn(section(title), 'Internal', 'true');
+
+		expect(saved().internal).toBe(true);
+	});
+
+	it('saves a picked evidence alongside the existing one', async () => {
+		const { saved } = renderSection(sectionConfig);
+
+		await pickEvidence(section(title));
+
+		expect(saved().evidence).toEqual([EVIDENCE, NEW_EVIDENCE]);
+	});
+
 	const FIELD_ERRORS = {
 		displayText: 'display text is bad',
 		formatText: 'format text is bad',
