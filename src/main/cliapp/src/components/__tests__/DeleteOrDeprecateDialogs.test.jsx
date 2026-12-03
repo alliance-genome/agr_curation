@@ -78,6 +78,20 @@ describe('useDeleteOrDeprecateDialogs', () => {
 		expect(within(dialog()).getByRole('button', { name: 'Delete' })).toBeDisabled();
 	});
 
+	it('Ticks the confirmation checkbox when its label is clicked', async () => {
+		const user = userEvent.setup();
+		render(<DialogsHarness deprecateOption onDelete={vi.fn()} onDeprecate={vi.fn()} />);
+
+		await user.click(screen.getByText('Open'));
+		const checkbox = within(dialog()).getByRole('checkbox', { name: /has not been made public/ });
+		expect(checkbox).not.toBeChecked();
+
+		await user.click(within(dialog()).getByText(/has not been made public/));
+
+		expect(checkbox).toBeChecked();
+		expect(within(dialog()).getByRole('button', { name: 'Delete' })).toBeEnabled();
+	});
+
 	it('Deprecates instead of deleting', async () => {
 		const user = userEvent.setup();
 		const onDelete = vi.fn();
