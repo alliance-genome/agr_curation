@@ -18,7 +18,6 @@ import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.processing.IndexProcessDisplayService;
 import org.alliancegenome.curation_api.util.ProcessDisplayHelper;
-import org.elasticsearch.index.query.Operator;
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.query.sqm.internal.SqmQueryImpl;
 import org.hibernate.query.sqm.tree.domain.SqmPluralValuedSimplePath;
@@ -242,16 +241,16 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 		CriteriaQuery<Long> query = builder.createQuery(Long.class);
 		Root<E> root = query.from(myClass);
 
-		Operator queryOperator = Operator.AND;
+		BooleanOperator queryOperator = BooleanOperator.AND;
 		if (params.containsKey("query_operator")) {
-			queryOperator = params.remove("query_operator").equals("or") ? Operator.OR : Operator.AND;
+			queryOperator = params.remove("query_operator").equals("or") ? BooleanOperator.OR : BooleanOperator.AND;
 		}
 
 		List<Predicate> restrictions = buildRestrictions(root, params, level);
 
 		query.orderBy(builder.asc(root.get("id")));
 
-		if (queryOperator == Operator.AND) {
+		if (queryOperator == BooleanOperator.AND) {
 			query.where(builder.and(restrictions.toArray(new Predicate[0])));
 		} else {
 			query.where(builder.or(restrictions.toArray(new Predicate[0])));
@@ -681,9 +680,9 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 		Root<E> root = query.from(myClass);
 		Root<E> countRoot = countQuery.from(myClass);
 
-		Operator queryOperator = Operator.AND;
+		BooleanOperator queryOperator = BooleanOperator.AND;
 		if (params.containsKey("query_operator")) {
-			queryOperator = params.remove("query_operator").equals("or") ? Operator.OR : Operator.AND;
+			queryOperator = params.remove("query_operator").equals("or") ? BooleanOperator.OR : BooleanOperator.AND;
 		}
 
 		// System.out.println("Root: " + root);
@@ -702,7 +701,7 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 			query.orderBy(builder.asc(root.get(of.getId(of.getIdType().getJavaType()).getName())));
 		}
 
-		if (queryOperator == Operator.AND) {
+		if (queryOperator == BooleanOperator.AND) {
 			query.where(builder.and(restrictions.toArray(new Predicate[0])));
 			countQuery.where(builder.and(countRestrictions.toArray(new Predicate[0])));
 		} else {
