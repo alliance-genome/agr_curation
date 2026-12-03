@@ -61,6 +61,14 @@ public class CurationView {
 	public static class CassetteView extends FieldsOnly {
 	}
 
+	/**
+	 * SCRUM-6759: the cassette table's /search and /find. Everything FieldsAndLists has, plus the cassette's
+	 * component lists, which are no longer in FieldsAndLists: a cassette nested in a construct row (construct
+	 * search, FieldsAndLists) leaves them out, a cassette row keeps them.
+	 */
+	public static class CassetteSearchView extends FieldsAndLists {
+	}
+
 	public static class CassetteDetailView extends CassetteView {
 	}
 

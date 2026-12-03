@@ -54,7 +54,7 @@ public class CassetteTransgenicToolAssociation extends CassetteAssociation {
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@JsonIgnoreProperties({"cassetteTransgenicToolAssociations", "transgenicToolTransgenicToolAssociations"})
 	private TransgenicTool cassetteTransgenicToolAssociationObject;
 
@@ -64,7 +64,7 @@ public class CassetteTransgenicToolAssociation extends CassetteAssociation {
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class , CurationView.CassetteView.class})
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class, CurationView.TransgenicAllelesDocument.class })
 	@JoinTable(
 		name = "cassettetransgenictoolassociation_note",
 		joinColumns = @JoinColumn(name = "cassettetransgenictoolassociation_id"),

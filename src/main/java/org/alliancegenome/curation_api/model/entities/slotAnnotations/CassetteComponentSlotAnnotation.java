@@ -57,7 +57,7 @@ public class CassetteComponentSlotAnnotation extends SlotAnnotation {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "componentSymbol_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@JsonView({CurationView.FieldsOnly.class})
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@EqualsAndHashCode.Include
 	protected String componentSymbol;
 
@@ -69,18 +69,18 @@ public class CassetteComponentSlotAnnotation extends SlotAnnotation {
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class})
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	private VocabularyTerm relation;
 
 	@IndexedEmbedded(includePaths = {"name", "name_keyword", "curie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class})
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@Fetch(FetchMode.JOIN)
 	private NCBITaxonTerm taxon;
 
 	@KeywordField(name = "taxonText_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@JsonView({CurationView.FieldsOnly.class})
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@EqualsAndHashCode.Include
 	protected String taxonText;
 
@@ -90,7 +90,7 @@ public class CassetteComponentSlotAnnotation extends SlotAnnotation {
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({CurationView.FieldsAndLists.class, CurationView.CassetteView.class})
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class, CurationView.TransgenicAllelesDocument.class })
 	@JoinTable(
 			name = "cassettecomponentslotannotation_note",
 			joinColumns = @JoinColumn(name = "slotannotation_id"),

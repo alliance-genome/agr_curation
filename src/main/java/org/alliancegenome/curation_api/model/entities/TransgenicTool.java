@@ -52,7 +52,7 @@ public class TransgenicTool extends Reagent {
 	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleTransgenicTool", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	private TransgenicToolSymbolSlotAnnotation transgenicToolSymbol;
 
 	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
@@ -70,7 +70,7 @@ public class TransgenicTool extends Reagent {
 	@IndexedEmbedded(includePaths = { "uses.curie", "uses.name", "uses.curie_keyword", "uses.name_keyword" })
 	@OneToMany(mappedBy = "singleTransgenicTool", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.TransgenicToolView.class })
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.TransgenicToolView.class, CurationView.TransgenicAllelesDocument.class })
 	private List<TransgenicToolUseSlotAnnotation> transgenicToolUses;
 
 	@IndexedEmbedded(includePaths = {

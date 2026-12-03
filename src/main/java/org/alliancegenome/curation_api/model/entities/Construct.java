@@ -99,7 +99,7 @@ public class Construct extends Reagent {
 		"constructCassetteAssociationObject.cassetteSymbol.formatText_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "constructAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class })
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class, CurationView.TransgenicAllelesDocument.class })
 	private List<ConstructCassetteAssociation> constructCassetteAssociations;
 	
 	@OneToMany(mappedBy = "alleleConstructAssociationObject", cascade = CascadeType.ALL, orphanRemoval = true)
