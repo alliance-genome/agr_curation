@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithClient } from '../../../tools/jest/utils';
 
 // Autosuggests search as they open, and the cross reference columns read descriptors through a search.
@@ -153,6 +153,13 @@ describe('<GeneForm />', () => {
 				'Internal',
 				'Obsolete',
 			]);
+		});
+
+		it('does not submit the form when Enter is pressed in a field', async () => {
+			const { container } = renderWithClient(<GeneCreateFormHarness />);
+
+			await waitFor(() => expect(container.querySelector('form input')).not.toBeNull());
+			expect(fireEvent.keyDown(container.querySelector('form input'), { key: 'Enter' })).toBe(false);
 		});
 	});
 });
