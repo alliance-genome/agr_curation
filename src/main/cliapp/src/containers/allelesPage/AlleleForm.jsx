@@ -129,7 +129,14 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 	};
 
 	return (
-		<form className="mt-8">
+		<form
+			className="mt-8"
+			onKeyDown={(event) => {
+				if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+					event.preventDefault();
+				}
+			}}
+		>
 			<FormSection isVisible={!isCreate && isVisible('Curie')}>
 				<IdentifierDetailPageTemplate identifier={state.allele?.curie} label="Curie" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
