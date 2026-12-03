@@ -64,9 +64,6 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		createObiTerm("HTPSAMPLETEST:Obi0001", "test sample type");
 		createMmoTerm("HTPSAMPLETEST:Mmo0001", "test assay");
 
-		Vocabulary geneticSexVocabulary = createVocabulary(VocabularyConstants.GENETIC_SEX_VOCABULARY, false);
-		createVocabularyTerm(geneticSexVocabulary, "hermaphrodite", false);
-
 		// AnatomicalSite - full field-by-field coverage of every AnatomicalSiteDTO field (structure,
 		// substructure, cellular component, ribbon terms, qualifiers, UBERON terms).
 		createAnatomicalTerm("HTPSAMPLETEST:Anat0001", "test anatomical structure");
@@ -134,7 +131,7 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 			.body("results[0].abundance", is("test abundance"))
 			.body("results[0].genomicInformation.bioSampleAllele.primaryExternalId", is("HTPSAMPLETEST:Allele0001"))
 			.body("results[0].taxon.curie", is("NCBITaxon:7227"))
-			.body("results[0].geneticSex.name", is("hermaphrodite"))
+			.body("results[0].geneticSex.name", is("male"))
 			.body("results[0].sequencingFormat.name", is("single"))
 			.body("results[0].assemblyVersions", hasSize(1))
 			.body("results[0].relatedNotes", hasSize(1))
@@ -182,8 +179,10 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_04_invalid_sample_type.json");
 		// IV_05: the genomic information identifier resolves as neither an Allele nor an AGM.
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_05_invalid_genomic_information_biosample_id.json");
-		// IV_06: "unknown" isn't a seeded genetic_sex term (only "hermaphrodite" is, per
-		// loadRequiredEntities above).
+		// IV_06: "unknown" isn't a genetic_sex term - the vocabulary only has "male"/"female" (seeded
+		// by IT_0104_DiseaseAnnotationBulkUploadITCase, which runs earlier in the suite; genetic_sex is
+		// a single global vocabulary, shared with disease annotations - see IT_0304's own getVocabulary
+		// for the same precedent).
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_06_invalid_genetic_sex.json");
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_07_invalid_taxon.json");
 	}
