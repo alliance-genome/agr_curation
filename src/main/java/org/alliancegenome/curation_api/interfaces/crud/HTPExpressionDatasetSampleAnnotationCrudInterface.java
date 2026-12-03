@@ -5,7 +5,6 @@ import java.util.List;
 import org.alliancegenome.curation_api.interfaces.base.BaseIdCrudInterface;
 import org.alliancegenome.curation_api.model.entities.HTPExpressionDatasetSampleAnnotation;
 import org.alliancegenome.curation_api.model.ingest.dto.HTPExpressionDatasetSampleAnnotationDTO;
-import org.alliancegenome.curation_api.model.ingest.dto.fms.HTPExpressionDatasetSampleAnnotationIngestFmsDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.view.CurationView;
@@ -28,14 +27,8 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 @Consumes(MediaType.APPLICATION_JSON)
 public interface HTPExpressionDatasetSampleAnnotationCrudInterface extends BaseIdCrudInterface<HTPExpressionDatasetSampleAnnotation> {
 
-	@Operation(summary = "Bulk load HTP expression dataset sample annotation data", description = "Bulk load HTP expression dataset sample annotation records from a data provider submission")
-	@POST
-	@Path("/bulk/{dataProvider}/htpexpressiondatasetsampleannotationfile")
-	@JsonView(CurationView.FieldsAndLists.class)
-	APIResponse updateHTPExpressionDatasetSampleAnnotation(@PathParam("dataProvider") String dataProvider, HTPExpressionDatasetSampleAnnotationIngestFmsDTO htpDatasetSampleData);
-
-	// SCRUM-6715: direct LinkML DQM submission, alongside the FMS endpoint above. Mirrors
-	// HTPExpressionDatasetAnnotationCrudInterface's own bulk/{dataProvider}/htpexpressiondatasetannotations endpoint.
+	// SCRUM-6715: direct LinkML DQM submission. Mirrors HTPExpressionDatasetAnnotationCrudInterface's
+	// own bulk/{dataProvider}/htpexpressiondatasetannotations endpoint.
 	@Operation(summary = "Bulk load HTP expression dataset sample annotation data via direct LinkML submission", description = "Bulk load HTP expression dataset sample annotation records submitted directly as LinkML DTOs")
 	@POST
 	@Path("/bulk/{dataProvider}/htpexpressiondatasetsampleannotations")

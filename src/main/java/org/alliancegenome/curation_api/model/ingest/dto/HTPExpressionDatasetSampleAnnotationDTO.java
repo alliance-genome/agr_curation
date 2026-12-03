@@ -15,10 +15,9 @@ import lombok.EqualsAndHashCode;
 
 /**
  * SCRUM-6715: ingest form of HTPExpressionDatasetSampleAnnotation, for direct DQM LinkML
- * submission (high_throughput_expression_dataset_sample_annotation_ingest_set), alongside the
- * existing FMS path (HTPExpressionDatasetSampleAnnotationFmsDTO). Extends AuditedObjectDTO, not
- * SubmittedObjectDTO - the entity has no primaryExternalId/modInternalId, matching the sibling
- * HTPExpressionDatasetAnnotationDTO's own design decision (SCRUM-6714).
+ * submission (high_throughput_expression_dataset_sample_annotation_ingest_set). Extends
+ * AuditedObjectDTO, not SubmittedObjectDTO - the entity has no primaryExternalId/modInternalId,
+ * matching the sibling HTPExpressionDatasetAnnotationDTO's own design decision (SCRUM-6714).
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
