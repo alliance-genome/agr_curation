@@ -1,3 +1,4 @@
+import { Amplify } from 'aws-amplify';
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import { createApiClient } from './ApiClient';
@@ -6,6 +7,14 @@ const TOKEN_STORAGE_KEY = 'cognito-token-storage';
 
 let inflightSessionPromise = null;
 let inflightForceRefreshPromise = null;
+
+function isAmplifyAuthConfigured() {
+	try {
+		return Boolean(Amplify.getConfig()?.Auth?.Cognito);
+	} catch {
+		return false;
+	}
+}
 
 function extractBearerToken(authorizationHeader) {
 	if (typeof authorizationHeader !== 'string') {
@@ -157,6 +166,13 @@ async function resolveFreshAuthHeaders({ forceRefresh = false, failedAccessToken
 	}
 
 	const task = (async () => {
+		if (!isAmplifyAuthConfigured()) {
+			if (forceRefresh) {
+				return { headers: {}, sub: null, accessToken: null, idToken: null };
+			}
+			const fallback = readStoredTokens();
+			return fallback || { headers: {}, sub: null, accessToken: null, idToken: null };
+		}
 		try {
 			const session = await fetchAuthSession(forceRefresh ? { forceRefresh: true } : undefined);
 			const accessToken = session?.tokens?.accessToken;

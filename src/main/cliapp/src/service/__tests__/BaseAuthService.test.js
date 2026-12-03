@@ -2,6 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockFetchAuthSession = vi.fn();
 const mockHubDispatch = vi.fn();
+const mockGetConfig = vi.fn(() => ({ Auth: { Cognito: { userPoolId: 'us-east-1_test' } } }));
+
+vi.mock('aws-amplify', () => ({
+	Amplify: {
+		getConfig: (...args) => mockGetConfig(...args),
+	},
+}));
 
 vi.mock('aws-amplify/auth', () => ({
 	fetchAuthSession: (...args) => mockFetchAuthSession(...args),
@@ -35,6 +42,7 @@ describe('BaseAuthService silent Cognito token refresh', () => {
 		localStorage.clear();
 		mockFetchAuthSession.mockReset();
 		mockHubDispatch.mockReset();
+		mockGetConfig.mockReset().mockReturnValue({ Auth: { Cognito: { userPoolId: 'us-east-1_test' } } });
 		global.fetch = vi.fn();
 	});
 
@@ -220,5 +228,19 @@ describe('BaseAuthService silent Cognito token refresh', () => {
 		expect(localStorage.getItem('cognito-token-storage')).toBeNull();
 		expect(mockHubDispatch).toHaveBeenCalledWith('auth', { event: 'signedOut' });
 		expect(global.fetch.mock.calls[1][1].headers.Authorization).toBeUndefined();
+	});
+
+	it('preserves localStorage and skips Amplify calls when Amplify Auth is not configured', async () => {
+		mockGetConfig.mockReturnValue({});
+		const stored = JSON.stringify({ accessToken: { payload: { 'cognito:groups': ['SGDStaff'] } } });
+		localStorage.setItem('cognito-token-storage', stored);
+		global.fetch.mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+
+		const service = new BaseAuthService();
+		await service.api.get('/gene/3');
+
+		expect(mockFetchAuthSession).not.toHaveBeenCalled();
+		expect(mockHubDispatch).not.toHaveBeenCalled();
+		expect(localStorage.getItem('cognito-token-storage')).toBe(stored);
 	});
 });
