@@ -129,6 +129,7 @@ export const NewAnnotationForm = ({
 	// Changes on Clear, so the fields start again with no typed text left in them
 	const [formKey, setFormKey] = useState(0);
 	const [experimentOptions, setExperimentOptions] = useState([]);
+	const [experimentsLoadFailed, setExperimentsLoadFailed] = useState(false);
 	let newAnnotationOptionalFields = [
 		'Asserted Genes',
 		'Asserted Alleles',
@@ -293,13 +294,17 @@ export const NewAnnotationForm = ({
 		const referenceCurie = newAnnotation.evidenceItem?.curie;
 		experimentsReferenceCurie.current = referenceCurie;
 		setExperimentOptions([]);
+		setExperimentsLoadFailed(false);
 		new ExperimentsSearchService()
 			.findExperiments(Endpoints.Annotation.CONDITION_RELATION, 15, 0, { 'singleReference.curie': referenceCurie })
 			.then((data) => {
 				if (experimentsReferenceCurie.current === referenceCurie) setExperimentOptions(data.results ?? []);
 			})
 			.catch(() => {
-				if (experimentsReferenceCurie.current === referenceCurie) setExperimentOptions([]);
+				if (experimentsReferenceCurie.current === referenceCurie) {
+					setExperimentOptions([]);
+					setExperimentsLoadFailed(true);
+				}
 			});
 	};
 
@@ -602,6 +607,7 @@ export const NewAnnotationForm = ({
 										dataKey="handle"
 										placeholder={newAnnotation.conditionRelations?.[0]?.handle}
 										onShow={loadExperimentOptions}
+										emptyMessage={experimentsLoadFailed ? 'Failed to load experiments' : undefined}
 										disabled={!isExperimentEnabled()}
 										showClear
 									/>
