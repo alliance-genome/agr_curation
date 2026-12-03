@@ -63,7 +63,6 @@ import lombok.EqualsAndHashCode;
 	@Index(name = "DiseaseAnnotation_internal_index", columnList = "internal"),
 	@Index(name = "DiseaseAnnotation_obsolete_index", columnList = "obsolete"),
 	@Index(name = "DiseaseAnnotation_curie_index", columnList = "curie"),
-	@Index(name = "DiseaseAnnotation_primaryExternalId_index", columnList = "primaryExternalId"),
 	@Index(name = "DiseaseAnnotation_modInternalId_index", columnList = "modInternalId"),
 	@Index(name = "DiseaseAnnotation_uniqueId_index", columnList = "uniqueId"),
 	@Index(name = "DiseaseAnnotation_diseaseAnnotationObject_index", columnList = "diseaseAnnotationObject_id"),

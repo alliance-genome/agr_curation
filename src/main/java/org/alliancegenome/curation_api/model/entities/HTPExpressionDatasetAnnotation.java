@@ -52,8 +52,6 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "2.9.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObject.class })
 @Table(indexes = {
 	@Index(name = "htpdatasetannotation_curie_index", columnList = "curie"),
-	@Index(name = "htpdatasetannotation_htpExpressionDataset_index", columnList = "htpExpressionDataset_id"),
-	@Index(name = "htpdatasetannotation_relatednote_index", columnList = "relatednote_id"),
 	@Index(name = "htpdatasetannotation_dataprovider_index", columnList = "dataprovider_id"),
 	@Index(name = "htpdatasetannotation_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
 	@Index(name = "htpdatasetannotation_createdby_index", columnList = "createdby_id"),
