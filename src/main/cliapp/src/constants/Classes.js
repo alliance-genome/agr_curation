@@ -111,7 +111,7 @@ export const CLASSES = Object.freeze({
 		reindexEndpoint: 'experimental-condition',
 	},
 	ConditionRelation: {
-		name: 'Condition Relations',
+		name: 'Experiments',
 		link: '/#/conditionRelations',
 		type: 'entity',
 		hasTable: true,
