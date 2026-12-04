@@ -1,6 +1,6 @@
 -- SCRUM-6981: retire the FMS HTPDATASET/HTPDATASAMPLE loads now that direct LinkML DQM submission
 -- (SCRUM-6714/SCRUM-6715) has replaced them for all providers. Deletes the load, schedule and FMS
--- rows, their file history (39 rows in production) and exception history (1,731 rows in production),
+-- rows, their file history (39 rows in production) and exception history (539 rows in production),
 -- and the groups that held them (captured by id, not name, since they've already been renamed once).
 -- Mirrors v0.54.0.18__retire_resource_descriptor_load.sql's temp-table/FK-order approach, extended one
 -- level deeper: BulkFMSLoad is joined inheritance two deep (bulkload -> bulkscheduledload ->
