@@ -45,7 +45,7 @@ public class GenomeAssembly extends BiologicalEntity {
 	@JsonView({ CurationView.FieldsAndLists.class })
 	private List<CrossReference> crossReferences;
 	
-	@IndexedEmbedded(includePaths = {"name", "name_keyword", "curie", "curie_keyword", "primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword"})
+	@IndexedEmbedded(includePaths = {"name_keyword", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@EqualsAndHashCode.Include

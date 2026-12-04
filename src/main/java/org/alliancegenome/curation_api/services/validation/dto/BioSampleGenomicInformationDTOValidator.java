@@ -18,8 +18,8 @@ import jakarta.inject.Inject;
 /**
  * SCRUM-6715: direct-submission validator for BioSampleGenomicInformation, a cascade-owned
  * sub-object (no independent CRUD) currently only reachable from
- * HTPExpressionDatasetSampleAnnotationDTO. Mirrors the FMS validator's allele-then-AGM fallback
- * order (HTPExpressionDatasetSampleAnnotationFmsDTOValidator.validateGenomicInformation).
+ * HTPExpressionDatasetSampleAnnotationDTO. Resolves the submitted identifier against Allele first,
+ * falling back to AffectedGenomicModel.
  */
 @RequestScoped
 public class BioSampleGenomicInformationDTOValidator extends AuditedObjectDTOValidator<BioSampleGenomicInformation, BioSampleGenomicInformationDTO> {

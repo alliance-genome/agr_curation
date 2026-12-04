@@ -51,11 +51,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @Table(
 	indexes = {
 		@Index(name = "biologicalentity_taxon_index", columnList = "taxon_id"),
-		@Index(name = "biologicalentity_curie_index", columnList = "curie"),
 		@Index(name = "biologicalentity_createdby_index", columnList = "createdBy_id"),
 		@Index(name = "biologicalentity_updatedby_index", columnList = "updatedBy_id"),
-		@Index(name = "biologicalentity_primaryExternalId_index", columnList = "primaryExternalId"),
-		@Index(name = "biologicalentity_modinternalid_index", columnList = "modinternalid"),
 		@Index(name = "biologicalentity_dataprovider_index", columnList = "dataprovider_id"),
 		@Index(name = "biologicalentity_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id")
 	},

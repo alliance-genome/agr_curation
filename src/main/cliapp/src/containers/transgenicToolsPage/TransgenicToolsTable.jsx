@@ -187,7 +187,7 @@ export const TransgenicToolsTable = () => {
 			// width and order settings are stored under.
 			{
 				field: 'transgenicToolFullName',
-				columnKey: 'transgenicToolFullName.displayText',
+				columnKey: 'transgenicToolFullName.formatText',
 				header: 'Full Name',
 				sortable: true,
 				body: (rowData) => (
@@ -212,7 +212,7 @@ export const TransgenicToolsTable = () => {
 			},
 			{
 				field: 'transgenicToolSymbol',
-				columnKey: 'transgenicToolSymbol.displayText',
+				columnKey: 'transgenicToolSymbol.formatText',
 				header: 'Symbol',
 				sortable: true,
 				body: (rowData) => (
@@ -237,7 +237,7 @@ export const TransgenicToolsTable = () => {
 			},
 			{
 				field: 'transgenicToolSynonyms',
-				columnKey: 'transgenicToolSynonyms.displayText',
+				columnKey: 'transgenicToolSynonyms.formatText',
 				header: 'Synonyms',
 				sortable: true,
 				body: (rowData) => (
@@ -293,7 +293,7 @@ export const TransgenicToolsTable = () => {
 				// The row holds the associations as summarised, which their pop-up replaces once it has saved them
 				field: 'associatedTransgenicTools',
 				columnKey:
-					'transgenicToolTransgenicToolAssociations.transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.displayText',
+					'transgenicToolTransgenicToolAssociations.transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.formatText',
 				header: 'Transgenic Tool Associations',
 				sortable: { isInEditMode },
 				body: (rowData) => (

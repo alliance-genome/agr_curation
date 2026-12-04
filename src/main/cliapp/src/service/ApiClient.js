@@ -3,19 +3,23 @@
 // method signatures and response/error shapes that all services expect.
 
 class ApiClient {
-	constructor({ baseURL = '', headers = {} } = {}) {
+	constructor({ baseURL = '', headers = {}, getHeaders = null, onUnauthorized = null } = {}) {
 		this.baseURL = baseURL;
 		this.defaultHeaders = headers;
+		this.getHeaders = getHeaders;
+		this.onUnauthorized = onUnauthorized;
 	}
 
-	async request(url, { method = 'GET', data, headers = {}, responseType } = {}) {
+	async request(url, { method = 'GET', data, headers = {}, responseType, _retried = false } = {}) {
 		const fullURL = this.baseURL + url;
 		const isFormData = data instanceof FormData;
+		const dynamicHeaders = !_retried && this.getHeaders ? await this.getHeaders() : {};
 
 		const config = {
 			method,
 			headers: {
 				...this.defaultHeaders,
+				...dynamicHeaders,
 				// Only set Content-Type for JSON bodies; FormData (for file uploads) sets its own boundary
 				...(!isFormData && data ? { 'Content-Type': 'application/json' } : {}),
 				...headers,
@@ -35,6 +39,20 @@ class ApiClient {
 			const error = new Error(`Network error: ${networkError.message}`);
 			error.response = { status: 0, statusText: 'Network Error', headers: {}, data: {} };
 			throw error;
+		}
+
+		// On 401, attempt one silent token refresh and retry the request once.
+		if (res.status === 401 && !_retried && this.onUnauthorized) {
+			const refreshedHeaders = await this.onUnauthorized({ headers: config.headers });
+			if (refreshedHeaders && Object.keys(refreshedHeaders).length > 0) {
+				return this.request(url, {
+					method,
+					data,
+					headers: { ...headers, ...refreshedHeaders },
+					responseType,
+					_retried: true,
+				});
+			}
 		}
 
 		// Build an axios-compatible response object

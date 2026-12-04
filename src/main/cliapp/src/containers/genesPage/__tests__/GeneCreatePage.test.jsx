@@ -1,5 +1,5 @@
 import React from 'react';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
 import { renderWithClient } from '../../../tools/jest/utils';
@@ -59,17 +59,15 @@ const renderPage = () =>
 
 const heading = (name) => screen.queryByRole('heading', { name });
 
-const typeSymbol = async (user, text) => {
-	const symbolSection = section(/Symbol/);
-	await user.type(within(symbolSection).getAllByRole('textbox')[0], text);
-};
+const typeSymbol = (text) =>
+	fireEvent.change(within(section(/Symbol/)).getAllByRole('textbox')[0], { target: { value: text } });
 
 const addSecondaryId = async (user, secondaryId) => {
 	await user.click(button('Add Secondary ID'));
-	await user.type(within(section('Secondary IDs')).getAllByRole('textbox')[0], secondaryId);
+	fireEvent.change(within(section('Secondary IDs')).getAllByRole('textbox')[0], { target: { value: secondaryId } });
 };
 
-describe('<GeneCreatePage />', { timeout: 60000 }, () => {
+describe('<GeneCreatePage />', () => {
 	beforeEach(() => {
 		window.localStorage.removeItem('GeneCreateFormSettings');
 		[createGene, saveGeneDetail, replaceRows, navigate].forEach((stub) => stub.mockReset());
@@ -94,7 +92,7 @@ describe('<GeneCreatePage />', { timeout: 60000 }, () => {
 		const user = userEvent.setup();
 		renderPage();
 
-		await typeSymbol(user, 'abc');
+		typeSymbol('abc');
 		await user.click(button('Save & Close'));
 
 		await waitFor(() => expect(createGene).toHaveBeenCalledTimes(1));
@@ -115,7 +113,7 @@ describe('<GeneCreatePage />', { timeout: 60000 }, () => {
 		const user = userEvent.setup();
 		renderPage();
 
-		await typeSymbol(user, 'abc');
+		typeSymbol('abc');
 		await user.click(button('Save & Close'));
 
 		await waitFor(() => expect(navigate).toHaveBeenCalledWith(`/gene/${createdGene.curie}`), NAVIGATION_WAIT);
@@ -128,7 +126,7 @@ describe('<GeneCreatePage />', { timeout: 60000 }, () => {
 		const user = userEvent.setup();
 		renderPage();
 
-		await typeSymbol(user, 'abc');
+		typeSymbol('abc');
 		await user.click(button('Save & Close'));
 
 		await waitFor(
@@ -172,7 +170,7 @@ describe('<GeneCreatePage />', { timeout: 60000 }, () => {
 		});
 		renderPage();
 
-		await typeSymbol(user, 'abc');
+		typeSymbol('abc');
 		await user.click(button('Save & Close'));
 
 		expect(await within(section(/Symbol/)).findByText(message)).toBeInTheDocument();
@@ -250,7 +248,7 @@ describe('<GeneCreatePage />', { timeout: 60000 }, () => {
 		const user = userEvent.setup();
 		renderPage();
 
-		await typeSymbol(user, 'abc');
+		typeSymbol('abc');
 		await user.click(button('Save & Add Another'));
 
 		// The taxon was never entered, so it shows only once the form takes on the saved gene.
@@ -299,7 +297,7 @@ describe('<GeneCreatePage />', { timeout: 60000 }, () => {
 		const user = userEvent.setup();
 		renderPage();
 
-		await typeSymbol(user, 'abc');
+		typeSymbol('abc');
 		await addSecondaryId(user, 'FB:FBgn0000001');
 		await user.click(button('Clear'));
 

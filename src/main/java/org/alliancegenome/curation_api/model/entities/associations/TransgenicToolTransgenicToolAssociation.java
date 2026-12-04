@@ -52,8 +52,8 @@ import lombok.ToString;
 public class TransgenicToolTransgenicToolAssociation extends Association {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "transgenicToolSymbol.displayText", "transgenicToolSymbol.formatText", "primaryExternalId", "modInternalId",
-		"curie_keyword", "transgenicToolSymbol.displayText_keyword", "transgenicToolSymbol.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
+		"curie", "transgenicToolSymbol.formatText", "primaryExternalId", "modInternalId",
+		"curie_keyword", "transgenicToolSymbol.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
 	// The tools are in the association view only (/find and /findBy): a tool's own associations
 	// (FieldsAndLists) have neither, so they cannot loop through the tool they point to
 	@ManyToOne
@@ -68,8 +68,8 @@ public class TransgenicToolTransgenicToolAssociation extends Association {
 	private VocabularyTerm relation;
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "transgenicToolSymbol.displayText", "transgenicToolSymbol.formatText", "primaryExternalId", "modInternalId",
-		"curie_keyword", "transgenicToolSymbol.displayText_keyword", "transgenicToolSymbol.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
+		"curie", "transgenicToolSymbol.formatText", "primaryExternalId", "modInternalId",
+		"curie_keyword", "transgenicToolSymbol.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({ CurationView.TransgenicToolTransgenicToolAssociationView.class })

@@ -23,9 +23,9 @@ import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
 
 /**
- * SCRUM-6714: direct LinkML DQM submission for HTPExpressionDatasetAnnotation, alongside the
- * existing FMS path exercised by IT_0610_HTPExpressionDatasetAnnotationFmsITCase. Test files are
- * derived from that FMS suite's scenarios, translated to the new direct-submission DTO shape.
+ * SCRUM-6714: direct LinkML DQM submission for HTPExpressionDatasetAnnotation. Test files were
+ * originally derived from the FMS bulk-upload suite's scenarios (since retired, SCRUM-6981),
+ * translated to the direct-submission DTO shape.
  */
 @QuarkusIntegrationTest
 @QuarkusTestResource(TestContainerResource.Initializer.class)
@@ -113,13 +113,15 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "IV_03_invalid_sub_series.json");
 		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "IV_04_invalid_data_provider.json");
 		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "IV_05_invalid_analysis_type_curie.json");
+		// IV_06: the reference curie doesn't resolve to any Reference, in the DB or the literature service.
+		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "IV_06_invalid_reference_curie.json");
 	}
 
 	@Test
 	@Order(5)
 	public void htpDatasetBulkUploadUpdateNotDuplicateAndMissingNonRequiredFields() throws Exception {
 		// Same htp_expression_dataset_dto.curie as AF_01 - must update that same record (matched
-		// by dataset id, same as the FMS path), not create a second one.
+		// by dataset id), not create a second one.
 		checkSuccessfulBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "UM_01_update_no_non_required_fields.json");
 
 		RestAssured.given().
@@ -181,36 +183,5 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 			body("results", hasSize(1)).
 			body("results[0].categoryTags", hasSize(2)).
 			body("results[0].categoryTags.name", containsInAnyOrder("baseline", "chemical stimulus"));
-	}
-
-	@Test
-	@Order(8)
-	public void htpDatasetBulkUploadCleanup() throws Exception {
-		// IT_0610_HTPExpressionDatasetAnnotationFmsITCase (run later, sharing this same database)
-		// finds its own record via a blanket /find with no filter and asserts exactly one result -
-		// delete this test's leftover row so it doesn't inflate that count.
-		int id = RestAssured.given().
-			when().
-			header("Content-Type", "application/json").
-			body("{}").
-			post(htpDatasetFindEndpoint).
-			then().
-			statusCode(200).
-			extract().path("results[0].id");
-
-		RestAssured.given().
-			when().
-			delete("/api/htpexpressiondatasetannotation/" + id).
-			then().
-			statusCode(200);
-
-		RestAssured.given().
-			when().
-			header("Content-Type", "application/json").
-			body("{}").
-			post(htpDatasetFindEndpoint).
-			then().
-			statusCode(200).
-			body("returnedRecords", is(0));
 	}
 }

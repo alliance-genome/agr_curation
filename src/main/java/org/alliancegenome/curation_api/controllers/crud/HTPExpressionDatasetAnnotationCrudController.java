@@ -8,7 +8,6 @@ import org.alliancegenome.curation_api.interfaces.crud.HTPExpressionDatasetAnnot
 import org.alliancegenome.curation_api.jobs.executors.HTPExpressionDatasetAnnotationExecutor;
 import org.alliancegenome.curation_api.model.entities.HTPExpressionDatasetAnnotation;
 import org.alliancegenome.curation_api.model.ingest.dto.HTPExpressionDatasetAnnotationDTO;
-import org.alliancegenome.curation_api.model.ingest.dto.fms.HTPExpressionDatasetAnnotationIngestFmsDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.HTPExpressionDatasetAnnotationService;
@@ -31,13 +30,8 @@ public class HTPExpressionDatasetAnnotationCrudController extends BaseEntityCrud
 		setService(htpExpressionDatasetAnnotationService);
 	}
 
-	@Override
-	public APIResponse updateHTPExpressionDatasetAnnotation(String dataProvider, HTPExpressionDatasetAnnotationIngestFmsDTO htpDatasetData) {
-		return htpExpressionDatasetAnnotationExecutor.runLoadApi(dataProvider, htpDatasetData.getData());
-	}
-
-	// SCRUM-6714: direct LinkML DQM submission, alongside the FMS endpoint above. Mirrors
-	// ConstructCrudController's own updateConstructs.
+	// SCRUM-6714: direct LinkML DQM submission. Mirrors ConstructCrudController's own
+	// updateConstructs.
 	@Override
 	public APIResponse updateHTPExpressionDatasetAnnotations(String dataProvider, List<HTPExpressionDatasetAnnotationDTO> htpDatasetData) {
 		return htpExpressionDatasetAnnotationExecutor.runLoadApi(htpExpressionDatasetAnnotationService::upsert, dataProvider, htpDatasetData);

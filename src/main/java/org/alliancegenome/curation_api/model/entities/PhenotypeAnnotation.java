@@ -52,7 +52,6 @@ import lombok.EqualsAndHashCode;
 	@Index(name = "PhenotypeAnnotation_internal_index", columnList = "internal"),
 	@Index(name = "PhenotypeAnnotation_obsolete_index", columnList = "obsolete"),
 	@Index(name = "PhenotypeAnnotation_curie_index", columnList = "curie"),
-	@Index(name = "PhenotypeAnnotation_primaryExternalId_index", columnList = "primaryExternalId"),
 	@Index(name = "PhenotypeAnnotation_modInternalId_index", columnList = "modInternalId"),
 	@Index(name = "PhenotypeAnnotation_uniqueId_index", columnList = "uniqueId"),
 	@Index(name = "PhenotypeAnnotation_createdBy_index", columnList = "createdBy_id"),
@@ -71,7 +70,7 @@ public abstract class PhenotypeAnnotation extends Annotation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private String phenotypeAnnotationObject;
 
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name",
+	@IndexedEmbedded(includePaths = {
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
@@ -92,7 +91,7 @@ public abstract class PhenotypeAnnotation extends Annotation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private VocabularyTerm relation;
 	
-	@IndexedEmbedded(includePaths = {"referencedCurie", "displayName", "referencedCurie_keyword", "displayName_keyword"})
+	@IndexedEmbedded(includePaths = {"displayName", "referencedCurie_keyword", "displayName_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })

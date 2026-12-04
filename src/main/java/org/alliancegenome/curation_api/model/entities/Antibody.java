@@ -88,8 +88,8 @@ public class Antibody extends Reagent {
 	@IndexedEmbedded(includePaths = {
 		"curie", "primaryExternalId", "modInternalId",
 		"curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-		"geneSymbol.formatText", "geneSymbol.displayText",
-		"geneSymbol.formatText_keyword", "geneSymbol.displayText_keyword"
+		"geneSymbol.formatText",
+		"geneSymbol.formatText_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
@@ -107,7 +107,7 @@ public class Antibody extends Reagent {
 	})
 	private List<Gene> antibodyTargetGenes;
 
-	@IndexedEmbedded(includePaths = { "primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie",
+	@IndexedEmbedded(includePaths = { "crossReferences.referencedCurie", "curie",
 		"primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword", "curie_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany

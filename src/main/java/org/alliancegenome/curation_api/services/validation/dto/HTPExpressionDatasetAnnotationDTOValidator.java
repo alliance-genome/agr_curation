@@ -36,10 +36,9 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 /**
- * SCRUM-6714: direct-submission validator for HTPExpressionDatasetAnnotation, alongside the
- * existing FMS validator (HTPExpressionDatasetAnnotationFmsDTOValidator). Keeps the same matching
- * key the FMS path already uses - the resolved htp_expression_dataset ExternalDataBaseEntity id -
- * so records loaded from the FMS are updated, not duplicated, and keep their AGRKB curie.
+ * SCRUM-6714: direct-submission validator for HTPExpressionDatasetAnnotation. Matches on the
+ * resolved htp_expression_dataset ExternalDataBaseEntity id, so records loaded via the retired FMS
+ * path keep their row and AGRKB curie.
  */
 @RequestScoped
 public class HTPExpressionDatasetAnnotationDTOValidator extends AuditedObjectDTOValidator<HTPExpressionDatasetAnnotation, HTPExpressionDatasetAnnotationDTO> {
@@ -177,10 +176,10 @@ public class HTPExpressionDatasetAnnotationDTOValidator extends AuditedObjectDTO
 		return response;
 	}
 
-	// Ported from HTPExpressionDatasetAnnotationFmsDTOValidator - DQMs submit either a term's name or
-	// one of its synonyms (e.g. "gene expression - general" is a synonym the curators use
-	// interchangeably with the canonical term name), so this has to match on both, unlike the generic
-	// validateRequiredTermsInVocabulary helper used elsewhere, which only matches by exact name.
+	// DQMs submit either a term's name or one of its synonyms (e.g. "gene expression - general" is a
+	// synonym the curators use interchangeably with the canonical term name), so this has to match on
+	// both, unlike the generic validateRequiredTermsInVocabulary helper used elsewhere, which only
+	// matches by exact name.
 	private List<VocabularyTerm> validateCategoryTagNames(List<String> categoryTagNames) {
 		if (CollectionUtils.isEmpty(categoryTagNames)) {
 			response.addErrorMessage("category_tag_names", ValidationConstants.REQUIRED_MESSAGE);

@@ -45,8 +45,8 @@ import lombok.ToString;
 public class AlleleVariantAssociation extends AlleleGenomicEntityAssociation {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "alleleSymbol.displayText", "alleleSymbol.formatText", "alleleFullName.displayText", "alleleFullName.formatText",
-		"curie_keyword", "alleleSymbol.displayText_keyword", "alleleSymbol.formatText_keyword", "alleleFullName.displayText_keyword",
+		"curie", "alleleSymbol.formatText", "alleleFullName.formatText",
+		"curie_keyword", "alleleSymbol.formatText_keyword",
 		"alleleFullName.formatText_keyword", "primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword" })
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class })
@@ -54,8 +54,8 @@ public class AlleleVariantAssociation extends AlleleGenomicEntityAssociation {
 	@Fetch(FetchMode.JOIN)
 	private Allele alleleAssociationSubject;
 
-	@IndexedEmbedded(includePaths = { "curie", "curie_keyword", "primaryExternalId", "primaryExternalId_keyword",
-		"modInternalId", "modInternalId_keyword" })
+	@IndexedEmbedded(includePaths = { "curie_keyword", "primaryExternalId_keyword",
+		"modInternalId_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleView.class, CurationView.AlleleSummaryDocument.class, CurationView.AlleleDetailView.class })

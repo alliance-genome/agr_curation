@@ -63,7 +63,7 @@ const renderLoaded = async () => {
 const deleteFirstSecondaryId = async (user) =>
 	user.click(secondaryIdRows()[0].querySelector('.pi-trash').closest('button'));
 
-describe('<ConstructDetailPage /> editing', { timeout: 60000 }, () => {
+describe('<ConstructDetailPage /> editing', () => {
 	beforeEach(() => {
 		[getConstruct, saveConstructDetail, getRows, replaceRows].forEach((stub) => stub.mockReset());
 		getConstruct.mockResolvedValue({ data: { entity: storedConstruct } });

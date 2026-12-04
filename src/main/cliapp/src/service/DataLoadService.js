@@ -93,8 +93,6 @@ export class DataLoadService extends BaseAuthService {
 				'GFF_EXON',
 				'GFF_GENE',
 				'GFF_TRANSCRIPT',
-				'HTPDATASET',
-				'HTPDATASAMPLE',
 				'INTERACTION-GEN',
 				'INTERACTION-MOL',
 				'MOLECULE',
