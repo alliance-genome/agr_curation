@@ -114,7 +114,6 @@ public class NucleicAcidLibrary extends SubmittedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "sourceVectorName_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String sourceVectorName;
 
@@ -144,7 +143,6 @@ public class NucleicAcidLibrary extends SubmittedObject {
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String sourceStageFreeText;
 
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String sourceAge;
 

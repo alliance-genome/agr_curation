@@ -45,6 +45,7 @@ import lombok.ToString;
 	@Index(name = "pcrproductprimeruse_createdby_index", columnList = "createdby_id"),
 	@Index(name = "pcrproductprimeruse_updatedby_index", columnList = "updatedby_id")
 })
+@JsonView({ CurationView.FieldsOnly.class })
 public class PCRProductPrimerUse extends AuditedObject {
 
 	@ManyToOne
@@ -55,7 +56,6 @@ public class PCRProductPrimerUse extends AuditedObject {
 	@IndexedEmbedded(includePaths = { "curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonIgnoreProperties({
 		"nucleicAcidReagentSynonyms", "references", "crossReferences", "reagentPrimerPairs", "derivedFromReagents",
 		"nucleicAcidSources", "reagentSequences", "relatedNotes", "secondaryIdentifiers", "oligoModifications"
@@ -64,7 +64,6 @@ public class PCRProductPrimerUse extends AuditedObject {
 
 	/** The recorded sequence for this use, including any cloning tails. */
 	@Column(columnDefinition = "TEXT")
-	@JsonView({ CurationView.FieldsOnly.class })
 	private String primerSequence;
 
 	/** Primer Use CV: product or confirmation. Required by the schema. */
@@ -72,25 +71,17 @@ public class PCRProductPrimerUse extends AuditedObject {
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JoinColumn(nullable = false)
-	@JsonView({ CurationView.FieldsOnly.class })
 	private VocabularyTerm primerUse;
 
 	/** Primer Orientation CV: forward or reverse; null when unresolved. */
 	@IndexedEmbedded(includePaths = { "name", "name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({ CurationView.FieldsOnly.class })
 	private VocabularyTerm primerOrientation;
 
-	@Column(columnDefinition = "TEXT")
-	@JsonView({ CurationView.FieldsOnly.class })
 	private String primerSourceRelation;
 
-	@Column(columnDefinition = "TEXT")
-	@JsonView({ CurationView.FieldsOnly.class })
 	private String primerSourceRelease;
 
-	@Column(columnDefinition = "TEXT")
-	@JsonView({ CurationView.FieldsOnly.class })
 	private String primerSourceDetail;
 }

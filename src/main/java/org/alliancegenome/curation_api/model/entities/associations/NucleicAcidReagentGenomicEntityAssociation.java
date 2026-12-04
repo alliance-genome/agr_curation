@@ -53,8 +53,9 @@ import lombok.ToString;
  *
  * The LinkML subject (nucleic_acid_reagent_association_subject) can be a NucleicAcidReagent, a PrimerPair
  * or a NucleicAcidSequenceRecord. They share no table, so there is one column per subject type and the
- * table's CHECK requires exactly one of them; {@link #getSubject()} returns whichever is set. The LinkML
- * abstract parent NucleicAcidReagentAssociation is folded in here, as it has only this one subclass.
+ * table's CHECK requires exactly one of them; {@link #getSubject()} returns whichever is set. The
+ * service sets a subject and rejects a create or update with none or several before the CHECK does. The
+ * LinkML abstract parent NucleicAcidReagentAssociation is folded in here, as it has only this one subclass.
  *
  * The subjects are loaded by separate SELECTs (FetchMode.SELECT): joined into the association's own SELECT,
  * the three subject hierarchies (each Reagent subclass, a primer pair's two Oligos with theirs) pass
@@ -145,12 +146,10 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 	/** The provider's own association identifier, where supplied; not a minted public ID. */
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "sourceAssociationIdentifier_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String sourceAssociationIdentifier;
 
 	/** The original relationship value; an empty string is kept when that was the original encoding. */
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String reagentAssociationSourceRelation;
 
@@ -161,11 +160,9 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 	@JsonView({ CurationView.FieldsOnly.class })
 	private VocabularyTerm reagentAssociationMethod;
 
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String reagentAssociationMethodVersion;
 
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String reagentAssociationSourceRelease;
 
@@ -219,33 +216,5 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 			return primerPairSubject;
 		}
 		return sequenceRecordSubject;
-	}
-
-	/**
-	 * Sets the subject in the column for its type and clears the other two, so the row always satisfies
-	 * the single-subject CHECK.
-	 *
-	 * @throws IllegalArgumentException for a type the schema does not allow as subject
-	 */
-	@Transient
-	@JsonIgnore
-	public void setSubject(SubmittedObject subject) {
-		nucleicAcidReagentSubject = null;
-		primerPairSubject = null;
-		sequenceRecordSubject = null;
-		if (subject == null) {
-			return;
-		}
-		if (subject instanceof NucleicAcidReagent reagent) {
-			nucleicAcidReagentSubject = reagent;
-		} else if (subject instanceof PrimerPair primerPair) {
-			primerPairSubject = primerPair;
-		} else if (subject instanceof NucleicAcidSequenceRecord sequenceRecord) {
-			sequenceRecordSubject = sequenceRecord;
-		} else {
-			throw new IllegalArgumentException(subject.getClass().getSimpleName()
-				+ " cannot be the subject of a NucleicAcidReagentGenomicEntityAssociation; it must be a"
-				+ " NucleicAcidReagent, PrimerPair or NucleicAcidSequenceRecord");
-		}
 	}
 }
