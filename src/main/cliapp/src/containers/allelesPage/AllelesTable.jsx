@@ -470,7 +470,7 @@ export const AllelesTable = () => {
 			},
 			{
 				field: 'alleleFullName',
-				columnKey: 'alleleFullName.displayText',
+				columnKey: 'alleleFullName.formatText',
 				header: 'Name',
 				body: (rowData) => (
 					<TextDialogTemplate
@@ -495,7 +495,7 @@ export const AllelesTable = () => {
 			},
 			{
 				field: 'alleleSymbol',
-				columnKey: 'alleleSymbol.displayText',
+				columnKey: 'alleleSymbol.formatText',
 				header: 'Symbol',
 				body: (rowData) => (
 					<TextDialogTemplate
@@ -520,7 +520,7 @@ export const AllelesTable = () => {
 			},
 			{
 				field: 'alleleSynonyms',
-				columnKey: 'alleleSynonyms.displayText',
+				columnKey: 'alleleSynonyms.formatText',
 				header: 'Synonyms',
 				body: (rowData) => (
 					<ListDialogTemplate

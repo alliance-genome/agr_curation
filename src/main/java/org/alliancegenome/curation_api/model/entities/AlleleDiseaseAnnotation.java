@@ -45,9 +45,9 @@ public class AlleleDiseaseAnnotation extends DiseaseAnnotation {
 
 	@IndexedEmbedded(includePaths = {
 			"primaryExternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-			"alleleSymbol.formatText_keyword", "alleleSymbol.displayText_keyword",
-			"alleleFullName.formatText_keyword", "alleleFullName.displayText_keyword",
-			"alleleSynonyms.formatText_keyword", "alleleSynonyms.displayText_keyword",
+			"alleleSymbol.formatText_keyword",
+			"alleleFullName.formatText_keyword",
+			"alleleSynonyms.formatText_keyword",
 			"alleleSecondaryIds.secondaryId_keyword", "name", "name_keyword", "symbol", "symbol_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
@@ -59,10 +59,10 @@ public class AlleleDiseaseAnnotation extends DiseaseAnnotation {
 
 	@IndexedEmbedded(includePaths = {
 			"curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-			"geneSymbol.formatText", "geneSymbol.displayText", "geneSymbol.formatText_keyword", "geneSymbol.displayText_keyword",
-			"geneFullName.formatText_keyword", "geneFullName.displayText_keyword",
-			"geneSystematicName.formatText_keyword", "geneSystematicName.displayText_keyword",
-			"geneSynonyms.formatText_keyword", "geneSynonyms.displayText_keyword",
+			"geneSymbol.formatText", "geneSymbol.formatText_keyword",
+			"geneFullName.formatText_keyword",
+			"geneSystematicName.formatText_keyword",
+			"geneSynonyms.formatText_keyword",
 			"geneSecondaryIds.secondaryId_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
@@ -73,10 +73,10 @@ public class AlleleDiseaseAnnotation extends DiseaseAnnotation {
 
 	@IndexedEmbedded(includePaths = {
 			"curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-			"geneSymbol.formatText", "geneSymbol.displayText", "geneSymbol.formatText_keyword", "geneSymbol.displayText_keyword",
-			"geneFullName.formatText_keyword", "geneFullName.displayText_keyword",
-			"geneSystematicName.formatText_keyword", "geneSystematicName.displayText_keyword",
-			"geneSynonyms.formatText_keyword", "geneSynonyms.displayText_keyword",
+			"geneSymbol.formatText", "geneSymbol.formatText_keyword",
+			"geneFullName.formatText_keyword",
+			"geneSystematicName.formatText_keyword",
+			"geneSynonyms.formatText_keyword",
 			"geneSecondaryIds.secondaryId_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

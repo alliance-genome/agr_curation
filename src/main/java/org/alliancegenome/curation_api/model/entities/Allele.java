@@ -144,7 +144,7 @@ public class Allele extends GenomicEntity {
 	private List<AlleleInheritanceModeSlotAnnotation> alleleInheritanceModes;
 
 	@IndexedEmbedded(includePaths = {
-			"displayText", "formatText", "displayText_keyword",
+			"formatText",
 			"formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"
 		}
 	)
@@ -155,7 +155,7 @@ public class Allele extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"displayText", "formatText", "displayText_keyword",
+			"formatText",
 			"formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"
 		}
 	)
@@ -166,7 +166,7 @@ public class Allele extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword",
+			"formatText", "formatText_keyword", "nameType.name_keyword",
 			"synonymScope.name_keyword", "evidence.curie_keyword"
 		}
 	)
@@ -227,16 +227,16 @@ public class Allele extends GenomicEntity {
 	private List<AlleleVariantAssociation> alleleVariantAssociations;
 
 	@IndexedEmbedded(includePaths = {
-		"alleleConstructAssociationObject.curie_keyword", "alleleConstructAssociationObject.constructSymbol.displayText_keyword", "alleleConstructAssociationObject.constructSymbol.formatText_keyword",
-		"alleleConstructAssociationObject.constructFullName.displayText_keyword", "alleleConstructAssociationObject.constructFullName.formatText_keyword", "alleleConstructAssociationObject.primaryExternalId_keyword"
+		"alleleConstructAssociationObject.curie_keyword", "alleleConstructAssociationObject.constructSymbol.formatText_keyword",
+		"alleleConstructAssociationObject.constructFullName.formatText_keyword", "alleleConstructAssociationObject.primaryExternalId_keyword"
 	})
 	@OneToMany(mappedBy = "alleleAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class })
 	private List<AlleleConstructAssociation> alleleConstructAssociations;
 
 	@IndexedEmbedded(includePaths = {
-		"constructAssociationSubject.curie_keyword", "constructAssociationSubject.constructSymbol.displayText_keyword", "constructAssociationSubject.constructSymbol.formatText_keyword",
-		"constructAssociationSubject.constructFullName.displayText_keyword", "constructAssociationSubject.constructFullName.formatText_keyword", "constructAssociationSubject.primaryExternalId_keyword"
+		"constructAssociationSubject.curie_keyword", "constructAssociationSubject.constructSymbol.formatText_keyword",
+		"constructAssociationSubject.constructFullName.formatText_keyword", "constructAssociationSubject.primaryExternalId_keyword"
 	})
 	@OneToMany(mappedBy = "constructGenomicEntityAssociationObject", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class })

@@ -41,9 +41,9 @@ public class BioSampleGenomicInformation extends AuditedObject {
 
 	@IndexedEmbedded(includePaths = {
 		"curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-		"alleleSymbol.formatText_keyword", "alleleSymbol.displayText_keyword",
-		"alleleFullName.formatText_keyword", "alleleFullName.displayText_keyword",
-		"alleleSynonyms.formatText_keyword", "alleleSynonyms.displayText_keyword",
+		"alleleSymbol.formatText_keyword",
+		"alleleFullName.formatText_keyword",
+		"alleleSynonyms.formatText_keyword",
 		"alleleSecondaryIds.secondaryId_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

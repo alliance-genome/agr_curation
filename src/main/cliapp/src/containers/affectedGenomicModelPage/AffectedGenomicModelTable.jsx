@@ -179,7 +179,7 @@ export const AffectedGenomicModelTable = () => {
 			},
 			{
 				field: 'agmFullName',
-				columnKey: 'agmFullName.displayText',
+				columnKey: 'agmFullName.formatText',
 				header: 'Name',
 				sortable: true,
 				filter: true,
@@ -205,7 +205,7 @@ export const AffectedGenomicModelTable = () => {
 			},
 			{
 				field: 'agmSynonyms',
-				columnKey: 'agmSynonyms.displayText',
+				columnKey: 'agmSynonyms.formatText',
 				header: 'Synonyms',
 				sortable: true,
 				body: (rowData) => (

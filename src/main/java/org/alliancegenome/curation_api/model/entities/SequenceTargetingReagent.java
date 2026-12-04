@@ -90,10 +90,10 @@ public class SequenceTargetingReagent extends GenomicEntity {
 	// not reindex every STR that targets it.
 	@IndexedEmbedded(includePaths = {
 		"sequenceTargetingReagentGeneAssociationObject.curie", "sequenceTargetingReagentGeneAssociationObject.primaryExternalId",
-		"sequenceTargetingReagentGeneAssociationObject.modInternalId", "sequenceTargetingReagentGeneAssociationObject.geneSymbol.displayText",
+		"sequenceTargetingReagentGeneAssociationObject.modInternalId",
 		"sequenceTargetingReagentGeneAssociationObject.geneSymbol.formatText", "relation.name",
 		"sequenceTargetingReagentGeneAssociationObject.curie_keyword", "sequenceTargetingReagentGeneAssociationObject.primaryExternalId_keyword",
-		"sequenceTargetingReagentGeneAssociationObject.modInternalId_keyword", "sequenceTargetingReagentGeneAssociationObject.geneSymbol.displayText_keyword",
+		"sequenceTargetingReagentGeneAssociationObject.modInternalId_keyword",
 		"sequenceTargetingReagentGeneAssociationObject.geneSymbol.formatText_keyword", "relation.name_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

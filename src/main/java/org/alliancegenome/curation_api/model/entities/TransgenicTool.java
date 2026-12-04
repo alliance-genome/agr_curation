@@ -49,19 +49,19 @@ import lombok.ToString;
 @CurieSubdomain(MatiSubdomain.TRANSGENIC_TOOL)
 public class TransgenicTool extends Reagent {
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleTransgenicTool", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsOnly.class })
 	private TransgenicToolSymbolSlotAnnotation transgenicToolSymbol;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleTransgenicTool", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsOnly.class })
 	private TransgenicToolFullNameSlotAnnotation transgenicToolFullName;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToMany(mappedBy = "singleTransgenicTool", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.TransgenicToolView.class })
@@ -106,10 +106,10 @@ public class TransgenicTool extends Reagent {
 	 */
 	@IndexedEmbedded(includePaths = {
 		"transgenicToolTransgenicToolAssociationObject.curie", "transgenicToolTransgenicToolAssociationObject.primaryExternalId",
-		"transgenicToolTransgenicToolAssociationObject.modInternalId", "transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.displayText",
+		"transgenicToolTransgenicToolAssociationObject.modInternalId",
 		"transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.formatText", "relation.name",
 		"transgenicToolTransgenicToolAssociationObject.curie_keyword", "transgenicToolTransgenicToolAssociationObject.primaryExternalId_keyword",
-		"transgenicToolTransgenicToolAssociationObject.modInternalId_keyword", "transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.displayText_keyword",
+		"transgenicToolTransgenicToolAssociationObject.modInternalId_keyword",
 		"transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.formatText_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "transgenicToolAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)

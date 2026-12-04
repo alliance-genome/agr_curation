@@ -45,19 +45,19 @@ import lombok.ToString;
 @CurieSubdomain(MatiSubdomain.CONSTRUCT)
 public class Construct extends Reagent {
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleConstruct", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class, CurationView.AlleleSummaryDocument.class, CurationView.ForPublic.class, CurationView.ConstructDetailView.class })
 	private ConstructSymbolSlotAnnotation constructSymbol;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleConstruct", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ConstructDetailView.class })
 	private ConstructFullNameSlotAnnotation constructFullName;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToMany(mappedBy = "singleConstruct", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class })
@@ -95,9 +95,9 @@ public class Construct extends Reagent {
 
 	@IndexedEmbedded(includePaths = {
 		"constructCassetteAssociationObject.primaryExternalId", "constructCassetteAssociationObject.modInternalId",
-		"constructCassetteAssociationObject.cassetteSymbol.displayText", "constructCassetteAssociationObject.cassetteSymbol.formatText", "relation.name",
+		"constructCassetteAssociationObject.cassetteSymbol.formatText", "relation.name",
 		"constructCassetteAssociationObject.curie_keyword", "constructCassetteAssociationObject.primaryExternalId_keyword", "constructCassetteAssociationObject.modInternalId_keyword",
-		"constructCassetteAssociationObject.cassetteSymbol.displayText_keyword", "constructCassetteAssociationObject.cassetteSymbol.formatText_keyword", "relation.name_keyword"
+		"constructCassetteAssociationObject.cassetteSymbol.formatText_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "constructAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class })

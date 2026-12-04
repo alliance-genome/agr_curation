@@ -53,8 +53,8 @@ public class ConstructGenomicEntityAssociation extends EvidenceAssociation {
 
 	@IndexedEmbedded(includePaths = {
 		"modInternalId",
-		"curie_keyword", "constructSymbol.displayText_keyword", "constructSymbol.formatText_keyword",
-		"constructFullName.displayText_keyword", "constructFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
+		"curie_keyword", "constructSymbol.formatText_keyword",
+		"constructFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
 	@ManyToOne
 	@JsonView({CurationView.FieldsOnly.class})
 	@JsonIgnoreProperties("constructGenomicEntityAssociations")

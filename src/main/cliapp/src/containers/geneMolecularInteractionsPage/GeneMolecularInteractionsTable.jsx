@@ -29,12 +29,12 @@ export const GeneMolecularInteractionsTable = () => {
 	const toast_topright = useRef(null);
 
 	const sortMapping = {
-		'geneAssociationSubject.geneSymbol.displayText': [
-			'geneAssociationSubject.geneFullName.displayText',
+		'geneAssociationSubject.geneSymbol.formatText': [
+			'geneAssociationSubject.geneFullName.formatText',
 			'geneAssociationSubject.primaryExternalId',
 		],
-		'geneGeneAssociationObject.geneSymbol.displayText': [
-			'geneGeneAssociationObject.geneFullName.displayText',
+		'geneGeneAssociationObject.geneSymbol.formatText': [
+			'geneGeneAssociationObject.geneFullName.formatText',
 			'geneGeneAssociationObject.primaryExternalId',
 		],
 		'phenotypeAnnotationObject.name': ['phenotypeAnnotationObject.curie', 'phenotypeAnnotationObject.namespace'],
@@ -72,7 +72,7 @@ export const GeneMolecularInteractionsTable = () => {
 				filterConfig: FILTER_CONFIGS.interactionIdFilterConfig,
 			},
 			{
-				field: 'geneAssociationSubject.geneSymbol.displayText',
+				field: 'geneAssociationSubject.geneSymbol.formatText',
 				header: 'Interactor A',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.geneAssociationSubject} />,
 				sortable: true,
@@ -86,7 +86,7 @@ export const GeneMolecularInteractionsTable = () => {
 				filterConfig: FILTER_CONFIGS.gmiRelationFilterConfig,
 			},
 			{
-				field: 'geneGeneAssociationObject.geneSymbol.displayText',
+				field: 'geneGeneAssociationObject.geneSymbol.formatText',
 				header: 'Interactor B',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.geneGeneAssociationObject} />,
 				sortable: true,

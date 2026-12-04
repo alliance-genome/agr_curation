@@ -44,8 +44,8 @@ import lombok.ToString;
 public class AlleleConstructAssociation extends AlleleGenomicEntityAssociation {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "alleleSymbol.displayText", "alleleSymbol.formatText", "alleleFullName.displayText", "alleleFullName.formatText",
-		"curie_keyword", "alleleSymbol.displayText_keyword", "alleleSymbol.formatText_keyword", "alleleFullName.displayText_keyword",
+		"curie", "alleleSymbol.formatText", "alleleFullName.formatText",
+		"curie_keyword", "alleleSymbol.formatText_keyword",
 		"alleleFullName.formatText_keyword", "primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword" })
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class, CurationView.ForPublic.class })
@@ -55,8 +55,8 @@ public class AlleleConstructAssociation extends AlleleGenomicEntityAssociation {
 
 	@IndexedEmbedded(includePaths = {
 			"modInternalId",
-			"curie_keyword", "constructSymbol.displayText_keyword", "constructSymbol.formatText_keyword",
-			"constructFullName.displayText_keyword", "constructFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"
+			"curie_keyword", "constructSymbol.formatText_keyword",
+			"constructFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne(fetch = FetchType.LAZY)

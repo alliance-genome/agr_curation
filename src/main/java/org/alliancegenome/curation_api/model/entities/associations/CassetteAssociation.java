@@ -38,10 +38,10 @@ import lombok.EqualsAndHashCode;
 public class CassetteAssociation extends EvidenceAssociation {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "cassetteSymbol.displayText", "cassetteSymbol.formatText",
-		"cassetteFullName.displayText", "cassetteFullName.formatText", "primaryExternalId", "modInternalId",
-		"curie_keyword", "cassetteSymbol.displayText_keyword", "cassetteSymbol.formatText_keyword",
-		"cassetteFullName.displayText_keyword", "cassetteFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
+		"curie", "cassetteSymbol.formatText",
+		"cassetteFullName.formatText", "primaryExternalId", "modInternalId",
+		"curie_keyword", "cassetteSymbol.formatText_keyword",
+		"cassetteFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonIgnoreProperties({"cassetteGenomicEntityAssociations", "cassetteTransgenicToolAssociations", "cassetteStrAssociations"})

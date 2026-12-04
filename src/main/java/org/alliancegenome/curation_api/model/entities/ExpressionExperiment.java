@@ -52,7 +52,7 @@ public abstract class ExpressionExperiment extends SubmittedObject {
 	@EqualsAndHashCode.Include
 	private String uniqueId;
 
-	@IndexedEmbedded(includePaths = {"geneSymbol.displayText_keyword", "geneSymbol.formatText_keyword", "curie_keyword", "taxon.curie_keyword", "taxon.name_keyword"})
+	@IndexedEmbedded(includePaths = {"geneSymbol.formatText_keyword", "curie_keyword", "taxon.curie_keyword", "taxon.name_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })

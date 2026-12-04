@@ -67,9 +67,9 @@ public class GeneGeneticInteraction extends GeneInteraction {
 
 	@IndexedEmbedded(includePaths = {
 			"curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-			"alleleSymbol.formatText", "alleleSymbol.displayText", "alleleSymbol.formatText_keyword", "alleleSymbol.displayText_keyword",
-			"alleleFullName.displayText", "alleleFullName.formatText_keyword", "alleleFullName.displayText_keyword",
-			"alleleSynonyms.formatText_keyword", "alleleSynonyms.displayText_keyword",
+			"alleleSymbol.formatText", "alleleSymbol.formatText_keyword",
+			"alleleFullName.formatText_keyword",
+			"alleleSynonyms.formatText_keyword",
 			"alleleSecondaryIds.secondaryId_keyword", "name_keyword", "symbol_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
@@ -81,9 +81,9 @@ public class GeneGeneticInteraction extends GeneInteraction {
 	
 	@IndexedEmbedded(includePaths = {
 			"curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-			"alleleSymbol.formatText", "alleleSymbol.displayText", "alleleSymbol.formatText_keyword", "alleleSymbol.displayText_keyword",
-			"alleleFullName.displayText", "alleleFullName.formatText_keyword", "alleleFullName.displayText_keyword",
-			"alleleSynonyms.formatText_keyword", "alleleSynonyms.displayText_keyword",
+			"alleleSymbol.formatText", "alleleSymbol.formatText_keyword",
+			"alleleFullName.formatText_keyword",
+			"alleleSynonyms.formatText_keyword",
 			"alleleSecondaryIds.secondaryId_keyword", "name_keyword", "symbol_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

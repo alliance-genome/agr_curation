@@ -50,8 +50,8 @@ import lombok.ToString;
 
 public class GeneGenomicLocationAssociation extends LocationAssociation {
 
-	@IndexedEmbedded(includePaths = {"curie", "geneSymbol.displayText", "geneSymbol.formatText", "geneFullName.displayText", "geneFullName.formatText",
-			"curie_keyword", "geneSymbol.displayText_keyword", "geneSymbol.formatText_keyword", "geneFullName.displayText_keyword", "geneFullName.formatText_keyword",
+	@IndexedEmbedded(includePaths = {"curie", "geneSymbol.formatText", "geneFullName.formatText",
+			"curie_keyword", "geneSymbol.formatText_keyword", "geneFullName.formatText_keyword",
 			"primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne

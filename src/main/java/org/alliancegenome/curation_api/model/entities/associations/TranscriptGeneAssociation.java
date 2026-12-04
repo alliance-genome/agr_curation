@@ -54,8 +54,8 @@ public class TranscriptGeneAssociation extends EvidenceAssociation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleSummaryDocument.class, CurationView.VariantSummaryDocument.class })
 	private Transcript transcriptAssociationSubject;
 
-	@IndexedEmbedded(includePaths = {"curie", "geneSymbol.displayText", "geneSymbol.formatText", "geneFullName.displayText", "geneFullName.formatText",
-			"curie_keyword", "geneSymbol.displayText_keyword", "geneSymbol.formatText_keyword", "geneFullName.displayText_keyword", "geneFullName.formatText_keyword",
+	@IndexedEmbedded(includePaths = {"curie", "geneSymbol.formatText", "geneFullName.formatText",
+			"curie_keyword", "geneSymbol.formatText_keyword", "geneFullName.formatText_keyword",
 			"primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne

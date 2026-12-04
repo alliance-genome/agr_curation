@@ -29,12 +29,12 @@ export const GeneGeneticInteractionsTable = () => {
 	const toast_topright = useRef(null);
 
 	const sortMapping = {
-		'geneAssociationSubject.geneSymbol.displayText': [
-			'geneAssociationSubject.geneFullName.displayText',
+		'geneAssociationSubject.geneSymbol.formatText': [
+			'geneAssociationSubject.geneFullName.formatText',
 			'geneAssociationSubject.primaryExternalId',
 		],
-		'geneGeneAssociationObject.geneSymbol.displayText': [
-			'geneGeneAssociationObject.geneFullName.displayText',
+		'geneGeneAssociationObject.geneSymbol.formatText': [
+			'geneGeneAssociationObject.geneFullName.formatText',
 			'geneGeneAssociationObject.primaryExternalId',
 		],
 		'phenotypeAnnotationObject.name': ['phenotypeAnnotationObject.curie', 'phenotypeAnnotationObject.namespace'],
@@ -44,12 +44,12 @@ export const GeneGeneticInteractionsTable = () => {
 		'interactorAType.name': ['interactorAType.curie'],
 		'interactorBType.name': ['interactorBType.curie'],
 		'interactionSource.name': ['interactionSource.curie'],
-		'interactorAGeneticPerturbation.alleleSymbolDisplayText': [
-			'interactorAGeneticPerturbation.alleleFullName.displayText',
+		'interactorAGeneticPerturbation.alleleSymbol.formatText': [
+			'interactorAGeneticPerturbation.alleleFullName.formatText',
 			'interactorAGeneticPerturbation.primaryExternalId',
 		],
-		'interactorBGeneticPerturbation.alleleSymbolDisplayText': [
-			'interactorBGeneticPerturbation.alleleFullName.displayText',
+		'interactorBGeneticPerturbation.alleleSymbol.formatText': [
+			'interactorBGeneticPerturbation.alleleFullName.formatText',
 			'interactorBGeneticPerturbation.primaryExternalId',
 		],
 	};
@@ -78,7 +78,7 @@ export const GeneGeneticInteractionsTable = () => {
 				filterConfig: FILTER_CONFIGS.interactionIdFilterConfig,
 			},
 			{
-				field: 'geneAssociationSubject.geneSymbol.displayText',
+				field: 'geneAssociationSubject.geneSymbol.formatText',
 				header: 'Interactor A',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.geneAssociationSubject} />,
 				sortable: true,
@@ -92,7 +92,7 @@ export const GeneGeneticInteractionsTable = () => {
 				filterConfig: FILTER_CONFIGS.gmiRelationFilterConfig,
 			},
 			{
-				field: 'geneGeneAssociationObject.geneSymbol.displayText',
+				field: 'geneGeneAssociationObject.geneSymbol.formatText',
 				header: 'Interactor B',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.geneGeneAssociationObject} />,
 				sortable: true,
@@ -141,14 +141,14 @@ export const GeneGeneticInteractionsTable = () => {
 				filterConfig: FILTER_CONFIGS.interactionSourceFilterConfig,
 			},
 			{
-				field: 'interactorAGeneticPerturbation.alleleSymbol.displayText',
+				field: 'interactorAGeneticPerturbation.alleleSymbol.formatText',
 				header: 'Interactor A Genetic Perturbation',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.interactorAGeneticPerturbation} />,
 				sortable: true,
 				filterConfig: FILTER_CONFIGS.interactorAGeneticPerturbationFilterConfig,
 			},
 			{
-				field: 'interactorBGeneticPerturbation.alleleSymbol.displayText',
+				field: 'interactorBGeneticPerturbation.alleleSymbol.formatText',
 				header: 'Interactor B Genetic Perturbation',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.interactorBGeneticPerturbation} />,
 				sortable: true,

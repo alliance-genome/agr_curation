@@ -138,7 +138,7 @@ export const AntibodiesTable = () => {
 				filterConfig: FILTER_CONFIGS.lightChainIsotypeFilterConfig,
 			},
 			{
-				field: 'antibodyTargetGenes.geneSymbol.displayText',
+				field: 'antibodyTargetGenes.geneSymbol.formatText',
 				header: 'Antibody Target Genes',
 				sortable: false,
 				body: (rowData) => <GenomicEntityListTemplate genomicEntities={rowData.antibodyTargetGenes} />,
