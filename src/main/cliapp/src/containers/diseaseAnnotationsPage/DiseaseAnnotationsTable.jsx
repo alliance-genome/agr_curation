@@ -99,7 +99,7 @@ export const DiseaseAnnotationsTable = () => {
 	const sortMapping = {
 		'diseaseAnnotationObject.name': ['diseaseAnnotationObject.curie', 'diseaseAnnotationObject.namespace'],
 		'diseaseAnnotationSubject.symbol': ['diseaseAnnotationSubject.name', 'diseaseAnnotationSubject.primaryExternalId'],
-		'with.geneSymbol.displayText': ['with.geneFullName.displayText', 'with.primaryExternalId'],
+		'with.geneSymbol.formatText': ['with.geneFullName.formatText', 'with.primaryExternalId'],
 		'sgdStrainBackground.name': ['sgdStrainBackground.primaryExternalId'],
 		'diseaseGeneticModifier.symbol': ['diseaseGeneticModifier.name', 'diseaseGeneticModifier.primaryExternalId'],
 	};
@@ -307,7 +307,7 @@ export const DiseaseAnnotationsTable = () => {
 			},
 			{
 				field: 'with',
-				columnKey: 'with.geneSymbol.displayText',
+				columnKey: 'with.geneSymbol.formatText',
 				header: 'With',
 				body: (rowData) => <GenomicEntityListTemplate genomicEntities={rowData.with} />,
 				sortable: true,
@@ -477,7 +477,7 @@ export const DiseaseAnnotationsTable = () => {
 			},
 			{
 				field: 'diseaseGeneticModifierAlleles',
-				columnKey: 'diseaseGeneticModifierAlleles.alleleSymbol.displayText',
+				columnKey: 'diseaseGeneticModifierAlleles.alleleSymbol.formatText',
 				header: 'Genetic Modifier Alleles',
 				body: (rowData) => <GenomicEntityListTemplate genomicEntities={rowData.diseaseGeneticModifierAlleles} />,
 				sortable: true,
@@ -486,7 +486,7 @@ export const DiseaseAnnotationsTable = () => {
 			},
 			{
 				field: 'diseaseGeneticModifierGenes',
-				columnKey: 'diseaseGeneticModifierGenes.geneSymbol.displayText',
+				columnKey: 'diseaseGeneticModifierGenes.geneSymbol.formatText',
 				header: 'Genetic Modifier Genes',
 				body: (rowData) => <GenomicEntityListTemplate genomicEntities={rowData.diseaseGeneticModifierGenes} />,
 				sortable: true,
@@ -494,7 +494,7 @@ export const DiseaseAnnotationsTable = () => {
 				editor: (editorOptions) => <DiseaseGeneticModifierGenesTableEditor editorOptions={editorOptions} />,
 			},
 			{
-				field: 'inferredGene.geneSymbol.displayText',
+				field: 'inferredGene.geneSymbol.formatText',
 				header: 'Inferred Gene',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.inferredGene} />,
 				sortable: true,
@@ -502,7 +502,7 @@ export const DiseaseAnnotationsTable = () => {
 			},
 			{
 				field: 'assertedGenes',
-				columnKey: 'assertedGenes.geneSymbol.displayText',
+				columnKey: 'assertedGenes.geneSymbol.formatText',
 				header: 'Asserted Genes',
 				body: (rowData) => <GenomicEntityListTemplate genomicEntities={rowData.assertedGenes} />,
 				sortable: true,
@@ -513,7 +513,7 @@ export const DiseaseAnnotationsTable = () => {
 				},
 			},
 			{
-				field: 'inferredAllele.alleleSymbol.displayText',
+				field: 'inferredAllele.alleleSymbol.formatText',
 				header: 'Inferred Allele',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.inferredAllele} />,
 				sortable: true,
@@ -521,7 +521,7 @@ export const DiseaseAnnotationsTable = () => {
 			},
 			{
 				field: 'assertedAlleles',
-				columnKey: 'assertedAlleles.alleleSymbol.displayText',
+				columnKey: 'assertedAlleles.alleleSymbol.formatText',
 				header: 'Asserted Alleles',
 				body: (rowData) => <GenomicEntityListTemplate genomicEntities={rowData.assertedAlleles} />,
 				sortable: true,

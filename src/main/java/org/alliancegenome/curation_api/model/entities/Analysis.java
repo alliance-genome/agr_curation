@@ -46,7 +46,7 @@ import lombok.ToString;
 })
 public class Analysis extends AuditedObject {
 
-	@IndexedEmbedded(includePaths = { "name", "curie", "name_keyword", "curie_keyword" })
+	@IndexedEmbedded(includePaths = { "name_keyword", "curie_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class })

@@ -170,7 +170,7 @@ export const ConstructsTable = () => {
 			},
 			{
 				field: 'constructSymbol',
-				columnKey: 'constructSymbol.displayText',
+				columnKey: 'constructSymbol.formatText',
 				header: 'Symbol',
 				sortable: true,
 				body: (rowData) => (
@@ -196,7 +196,7 @@ export const ConstructsTable = () => {
 			},
 			{
 				field: 'constructFullName',
-				columnKey: 'constructFullName.displayText',
+				columnKey: 'constructFullName.formatText',
 				header: 'Name',
 				sortable: true,
 				filter: true,
@@ -222,7 +222,7 @@ export const ConstructsTable = () => {
 			},
 			{
 				field: 'constructSynonyms',
-				columnKey: 'constructSynonyms.displayText',
+				columnKey: 'constructSynonyms.formatText',
 				header: 'Synonyms',
 				body: (rowData) => (
 					<ListDialogTemplate
@@ -258,7 +258,7 @@ export const ConstructsTable = () => {
 			},
 			{
 				field: 'constructCassetteAssociations',
-				columnKey: 'constructCassetteAssociations.constructCassetteAssociationObject.cassetteSymbol.displayText',
+				columnKey: 'constructCassetteAssociations.constructCassetteAssociationObject.cassetteSymbol.formatText',
 				header: 'Cassettes',
 				body: (rowData) => (
 					<ListDialogTemplate

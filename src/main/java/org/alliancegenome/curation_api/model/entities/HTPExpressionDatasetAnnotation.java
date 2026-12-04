@@ -95,7 +95,7 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@Column(columnDefinition = "TEXT")
 	private String name;
 
-	@IndexedEmbedded(includePaths = {"curie", "primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
+	@IndexedEmbedded(includePaths = {"curie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
 	@OnDelete(action = OnDeleteAction.CASCADE)
@@ -107,7 +107,7 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@JsonView({ CurationView.FieldsAndLists.class })
 	private List<Reference> references;
 
-	@IndexedEmbedded(includePaths = { "freeText", "noteType.name", "references.curie", "references.primaryCrossReferenceCurie", "freeText_keyword", "noteType.name_keyword", "references.curie_keyword", "references.primaryCrossReferenceCurie_keyword" })
+	@IndexedEmbedded(includePaths = { "freeText", "freeText_keyword", "noteType.name_keyword", "references.curie_keyword", "references.primaryCrossReferenceCurie_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsOnly.class })
@@ -142,7 +142,7 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@JsonView({ CurationView.FieldsOnly.class })
 	protected Organization dataProvider;
 
-	@IndexedEmbedded(includePaths = {"displayName", "referencedCurie", "displayName_keyword", "referencedCurie_keyword"})
+	@IndexedEmbedded(includePaths = {"displayName_keyword", "referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(orphanRemoval = true)
 	@Fetch(FetchMode.SELECT)
@@ -155,7 +155,7 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@KeywordField(name = "symbol_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
 	private String symbol;
 
-	@IndexedEmbedded(includePaths = { "analysisType.name", "analysisType.name_keyword", "analysisType.curie", "analysisType.curie_keyword" })
+	@IndexedEmbedded(includePaths = { "analysisType.name_keyword", "analysisType.curie_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsOnly.class })
