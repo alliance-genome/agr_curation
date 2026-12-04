@@ -206,6 +206,59 @@ export const getGenomicEntityName = (genomicEntity) => {
 	return null;
 };
 
+// A formatting tag (no attributes) or a lone angle bracket.
+const FORMATTING_TAG_OR_ANGLE_BRACKET = /<(\/?)(sup|sub|i|b)>|[<>]/gi;
+
+/**
+ * Makes text safe to render as HTML while keeping its formatting tags (`sup`, `sub`, `i`, `b`, without
+ * attributes). Any other `<` or `>` is escaped so it shows as text, closing tags with no matching opening
+ * tag are dropped, and tags left open are closed at the end. Entities such as `&Delta;` are kept.
+ *
+ * @param {string} [html] - the text, possibly containing formatting tags
+ * @returns {string} the sanitized HTML, or an empty string when there is no text
+ */
+export const sanitizeFormattingHtml = (html) => {
+	if (html === null || html === undefined) return '';
+
+	const openTags = [];
+	const closeTags = (tags) =>
+		tags
+			.reverse()
+			.map((tag) => `</${tag}>`)
+			.join('');
+
+	const sanitized = String(html).replace(FORMATTING_TAG_OR_ANGLE_BRACKET, (match, closingSlash, tagName) => {
+		if (!tagName) return match === '<' ? '&lt;' : '&gt;';
+
+		const tag = tagName.toLowerCase();
+		if (!closingSlash) {
+			openTags.push(tag);
+			return `<${tag}>`;
+		}
+
+		const openIndex = openTags.lastIndexOf(tag);
+		if (openIndex === -1) return '';
+		return closeTags(openTags.splice(openIndex));
+	});
+
+	return sanitized + closeTags(openTags);
+};
+
+/**
+ * An entity's label followed by its identifier in parentheses, as sanitized HTML. The label is sanitized on
+ * its own, so a formatting tag it leaves open is closed before the identifier.
+ *
+ * @param {string} [label] - the entity's symbol or name, possibly containing formatting tags
+ * @param {string} [identifier] - the entity's identifier
+ * @returns {string} "label (identifier)", or whichever of the two exists, or an empty string
+ */
+export const labelWithIdentifier = (label, identifier) => {
+	const sanitizedLabel = sanitizeFormattingHtml(label);
+	const sanitizedIdentifier = sanitizeFormattingHtml(identifier);
+	if (sanitizedLabel && sanitizedIdentifier) return `${sanitizedLabel} (${sanitizedIdentifier})`;
+	return sanitizedLabel || sanitizedIdentifier;
+};
+
 export function getRefStrings(referenceItems) {
 	if (!referenceItems) return;
 
