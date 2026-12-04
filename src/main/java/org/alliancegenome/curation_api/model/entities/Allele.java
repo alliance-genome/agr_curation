@@ -76,7 +76,7 @@ public class Allele extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"primaryCrossReferenceCurie", "crossReferences.referencedCurie", "crossReferences.displayName", "curie", "primaryCrossReferenceCurie_keyword",
+			"crossReferences.referencedCurie", "curie", "primaryCrossReferenceCurie_keyword",
 			"crossReferences.referencedCurie_keyword", "crossReferences.displayName_keyword", "curie_keyword"
 		}
 	)
@@ -101,17 +101,14 @@ public class Allele extends GenomicEntity {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleDetailView.class })
 	private Boolean isExtinct;
 
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer", valueBridge = @ValueBridgeRef(type = BooleanAndNullValueBridge.class))
 	@KeywordField(name = "isExtrachromosomal_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, valueBridge = @ValueBridgeRef(type = BooleanAndNullValueBridge.class))
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleDetailView.class })
 	private Boolean isExtrachromosomal;
 
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer", valueBridge = @ValueBridgeRef(type = BooleanAndNullValueBridge.class))
 	@KeywordField(name = "isIntegrated_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, valueBridge = @ValueBridgeRef(type = BooleanAndNullValueBridge.class))
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleDetailView.class })
 	private Boolean isIntegrated;
 
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer", valueBridge = @ValueBridgeRef(type = BooleanAndNullValueBridge.class))
 	@KeywordField(name = "isAberration_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, valueBridge = @ValueBridgeRef(type = BooleanAndNullValueBridge.class))
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleDetailView.class })
 	private Boolean isAberration;
@@ -119,7 +116,6 @@ public class Allele extends GenomicEntity {
 	// LinkML notes that balancers are a subtype of aberration, so this is only meaningful
 	// where isAberration is true. The schema states that in prose without encoding it as a
 	// rule, so it is not enforced here either.
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer", valueBridge = @ValueBridgeRef(type = BooleanAndNullValueBridge.class))
 	@KeywordField(name = "isBalancer_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, valueBridge = @ValueBridgeRef(type = BooleanAndNullValueBridge.class))
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleDetailView.class })
 	private Boolean isBalancer;
@@ -148,7 +144,7 @@ public class Allele extends GenomicEntity {
 	private List<AlleleInheritanceModeSlotAnnotation> alleleInheritanceModes;
 
 	@IndexedEmbedded(includePaths = {
-			"displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword",
+			"displayText", "formatText", "displayText_keyword",
 			"formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"
 		}
 	)
@@ -159,7 +155,7 @@ public class Allele extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword",
+			"displayText", "formatText", "displayText_keyword",
 			"formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"
 		}
 	)
@@ -170,7 +166,7 @@ public class Allele extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword", "formatText_keyword", "nameType.name_keyword",
+			"displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword",
 			"synonymScope.name_keyword", "evidence.curie_keyword"
 		}
 	)
@@ -221,9 +217,9 @@ public class Allele extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"alleleVariantAssociationObject.curie", "alleleGeneAssociationObject.curie_keyword",
-			"alleleVariantAssociationObject.primaryExternalId", "alleleVariantAssociationObject.primaryExternalId_keyword",
-			"alleleVariantAssociationObject.modInternalId", "alleleVariantAssociationObject.modInternalId_keyword"
+			"alleleVariantAssociationObject.curie_keyword",
+			"alleleVariantAssociationObject.primaryExternalId_keyword",
+			"alleleVariantAssociationObject.modInternalId_keyword"
 		}
 	)
 	@OneToMany(mappedBy = "alleleAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -231,8 +227,6 @@ public class Allele extends GenomicEntity {
 	private List<AlleleVariantAssociation> alleleVariantAssociations;
 
 	@IndexedEmbedded(includePaths = {
-		"alleleConstructAssociationObject.curie", "alleleConstructAssociationObject.constructSymbol.displayText", "alleleConstructAssociationObject.constructSymbol.formatText",
-		"alleleConstructAssociationObject.constructFullName.displayText", "alleleConstructAssociationObject.constructFullName.formatText", "alleleConstructAssociationObject.primaryExternalId",
 		"alleleConstructAssociationObject.curie_keyword", "alleleConstructAssociationObject.constructSymbol.displayText_keyword", "alleleConstructAssociationObject.constructSymbol.formatText_keyword",
 		"alleleConstructAssociationObject.constructFullName.displayText_keyword", "alleleConstructAssociationObject.constructFullName.formatText_keyword", "alleleConstructAssociationObject.primaryExternalId_keyword"
 	})
@@ -241,8 +235,6 @@ public class Allele extends GenomicEntity {
 	private List<AlleleConstructAssociation> alleleConstructAssociations;
 
 	@IndexedEmbedded(includePaths = {
-		"constructAssociationSubject.curie", "constructAssociationSubject.constructSymbol.displayText", "constructAssociationSubject.constructSymbol.formatText",
-		"constructAssociationSubject.constructFullName.displayText", "constructAssociationSubject.constructFullName.formatText", "constructAssociationSubject.primaryExternalId",
 		"constructAssociationSubject.curie_keyword", "constructAssociationSubject.constructSymbol.displayText_keyword", "constructAssociationSubject.constructSymbol.formatText_keyword",
 		"constructAssociationSubject.constructFullName.displayText_keyword", "constructAssociationSubject.constructFullName.formatText_keyword", "constructAssociationSubject.primaryExternalId_keyword"
 	})

@@ -84,7 +84,7 @@ public class ConstructCassetteAssociation extends EvidenceAssociation {
 	private VocabularyTerm relation;
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "cassetteSymbol.displayText", "cassetteSymbol.formatText",
+		"cassetteSymbol.displayText", "cassetteSymbol.formatText",
 		"cassetteFullName.displayText", "cassetteFullName.formatText", "primaryExternalId", "modInternalId",
 		"curie_keyword", "cassetteSymbol.displayText_keyword", "cassetteSymbol.formatText_keyword",
 		"cassetteFullName.displayText_keyword", "cassetteFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})

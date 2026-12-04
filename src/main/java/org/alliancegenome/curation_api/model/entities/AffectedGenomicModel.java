@@ -71,8 +71,6 @@ public class AffectedGenomicModel extends GenomicEntity {
 
 
 	@IndexedEmbedded(includePaths = {
-		"constructAssociationSubject.curie", "constructAssociationSubject.constructSymbol.displayText", "constructAssociationSubject.constructSymbol.formatText",
-		"constructAssociationSubject.constructFullName.displayText", "constructAssociationSubject.constructFullName.formatText", "constructAssociationSubject.primaryExternalId",
 		"constructAssociationSubject.curie_keyword", "constructAssociationSubject.constructSymbol.displayText_keyword", "constructAssociationSubject.constructSymbol.formatText_keyword",
 		"constructAssociationSubject.constructFullName.displayText_keyword", "constructAssociationSubject.constructFullName.formatText_keyword", "constructAssociationSubject.primaryExternalId_keyword"
 	})
@@ -80,13 +78,13 @@ public class AffectedGenomicModel extends GenomicEntity {
 	@JsonView({CurationView.FieldsAndLists.class})
 	private List<ConstructGenomicEntityAssociation> constructGenomicEntityAssociations;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleAgm", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AffectedGenomicModelView.class, CurationView.ForPublic.class, CurationView.ModelDocument.class })
 	private AgmFullNameSlotAnnotation agmFullName;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "displayText", "formatText", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToMany(mappedBy = "singleAgm", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.AffectedGenomicModelView.class })
@@ -95,9 +93,7 @@ public class AffectedGenomicModel extends GenomicEntity {
 	@IndexedEmbedded(includePaths = {
 		"agmSequenceTargetingReagentAssociationObject.name",
 		"agmSequenceTargetingReagentAssociationObject.name_keyword",
-		"agmSequenceTargetingReagentAssociationObject.synonyms",
 		"agmSequenceTargetingReagentAssociationObject.synonyms_keyword",
-		"agmSequenceTargetingReagentAssociationObject.secondaryIdentifiers",
 		"agmSequenceTargetingReagentAssociationObject.secondaryIdentifiers_keyword",
 		"agmSequenceTargetingReagentAssociationObject.primaryExternalId",
 		"agmSequenceTargetingReagentAssociationObject.primaryExternalId_keyword"
@@ -111,9 +107,7 @@ public class AffectedGenomicModel extends GenomicEntity {
 	private List<AgmAlleleAssociation> components;
 
 	@IndexedEmbedded(includePaths = {
-		"agmAgmAssociationObject.name",
 		"agmAgmAssociationObject.name_keyword",
-		"agmAgmAssociationObject.synonyms",
 		"agmAgmAssociationObject.synonyms_keyword",
 		"agmAgmAssociationObject.secondaryIdentifiers",
 		"agmAgmAssociationObject.secondaryIdentifiers_keyword"

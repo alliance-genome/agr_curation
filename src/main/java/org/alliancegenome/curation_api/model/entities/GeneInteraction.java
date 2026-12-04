@@ -67,7 +67,7 @@ public abstract class GeneInteraction extends GeneGeneAssociation {
 	)
 	private List<CrossReference> crossReferences;
 	
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name",
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -75,7 +75,7 @@ public abstract class GeneInteraction extends GeneGeneAssociation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private MITerm interactionSource;
 	
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name",
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -83,7 +83,7 @@ public abstract class GeneInteraction extends GeneGeneAssociation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private MITerm interactionType;
 	
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name",
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -91,7 +91,7 @@ public abstract class GeneInteraction extends GeneGeneAssociation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private MITerm interactorARole;
 	
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name",
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -99,7 +99,7 @@ public abstract class GeneInteraction extends GeneGeneAssociation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private MITerm interactorBRole;
 	
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name",
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -107,7 +107,7 @@ public abstract class GeneInteraction extends GeneGeneAssociation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private MITerm interactorAType;
 	
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name",
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne

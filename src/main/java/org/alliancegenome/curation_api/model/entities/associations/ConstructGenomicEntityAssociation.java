@@ -52,8 +52,7 @@ import lombok.ToString;
 public class ConstructGenomicEntityAssociation extends EvidenceAssociation {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "constructSymbol.displayText", "constructSymbol.formatText",
-		"constructFullName.displayText", "constructFullName.formatText", "primaryExternalId", "modInternalId",
+		"modInternalId",
 		"curie_keyword", "constructSymbol.displayText_keyword", "constructSymbol.formatText_keyword",
 		"constructFullName.displayText_keyword", "constructFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
 	@ManyToOne
@@ -62,7 +61,7 @@ public class ConstructGenomicEntityAssociation extends EvidenceAssociation {
 	@Fetch(FetchMode.JOIN)
 	private Construct constructAssociationSubject;
 
-	@IndexedEmbedded(includePaths = {"name", "name_keyword"})
+	@IndexedEmbedded(includePaths = {"name_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})

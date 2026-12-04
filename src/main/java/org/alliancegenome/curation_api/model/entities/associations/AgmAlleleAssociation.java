@@ -49,9 +49,9 @@ public class AgmAlleleAssociation extends Association {
 	@IndexedEmbedded(includePaths = {
 		"curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
 		"alleleSymbol.formatText", "alleleSymbol.displayText", "alleleSymbol.formatText_keyword", "alleleSymbol.displayText_keyword",
-		"alleleFullName.formatText", "alleleFullName.displayText", "alleleFullName.formatText_keyword", "alleleFullName.displayText_keyword",
-		"alleleSynonyms.formatText", "alleleSynonyms.displayText", "alleleSynonyms.formatText_keyword", "alleleSynonyms.displayText_keyword",
-		"alleleSecondaryIds.secondaryId", "alleleSecondaryIds.secondaryId_keyword"
+		"alleleFullName.formatText_keyword", "alleleFullName.displayText_keyword",
+		"alleleSynonyms.formatText_keyword", "alleleSynonyms.displayText_keyword",
+		"alleleSecondaryIds.secondaryId_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -72,7 +72,7 @@ public class AgmAlleleAssociation extends Association {
 	@JsonIgnoreProperties({"components", "constructGenomicEntityAssociations", "agmSequenceTargetingReagentAssociations"})
 	private AffectedGenomicModel agmAssociationSubject;
 
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name",
+	@IndexedEmbedded(includePaths = {"name",
 	"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne

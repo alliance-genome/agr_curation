@@ -62,7 +62,7 @@ public class SequenceTargetingReagent extends GenomicEntity {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private String name;
 
-	@IndexedEmbedded(includePaths = {"curie", "primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
+	@IndexedEmbedded(includePaths = {"curie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
 	@Fetch(FetchMode.JOIN)

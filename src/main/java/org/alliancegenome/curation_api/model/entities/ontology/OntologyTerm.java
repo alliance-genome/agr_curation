@@ -62,7 +62,6 @@ public class OntologyTerm extends CurieObject {
 	@Column(length = 2000)
 	protected String name;
 
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "type_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.EntityDetailView.class })
 	private String type;
@@ -78,7 +77,6 @@ public class OntologyTerm extends CurieObject {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class, CurationView.DiseaseSummaryDocument.class, CurationView.EntityDetailView.class })
 	private String definition;
 
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "definitionUrls_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
 	@ElementCollection
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.DiseaseSummaryDocument.class })

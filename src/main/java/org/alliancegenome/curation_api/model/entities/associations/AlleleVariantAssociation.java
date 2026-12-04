@@ -54,8 +54,8 @@ public class AlleleVariantAssociation extends AlleleGenomicEntityAssociation {
 	@Fetch(FetchMode.JOIN)
 	private Allele alleleAssociationSubject;
 
-	@IndexedEmbedded(includePaths = { "curie", "curie_keyword", "primaryExternalId", "primaryExternalId_keyword",
-		"modInternalId", "modInternalId_keyword" })
+	@IndexedEmbedded(includePaths = { "curie_keyword", "primaryExternalId_keyword",
+		"modInternalId_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleView.class, CurationView.AlleleSummaryDocument.class, CurationView.AlleleDetailView.class })

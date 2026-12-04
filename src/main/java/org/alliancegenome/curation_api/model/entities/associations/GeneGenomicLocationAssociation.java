@@ -65,8 +65,8 @@ public class GeneGenomicLocationAssociation extends LocationAssociation {
 	private Gene geneAssociationSubject;
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "curie_keyword", "primaryExternalId", "primaryExternalId_keyword",
-		"modInternalId", "modInternalId_keyword", "name", "name_keyword"
+		"curie_keyword", "primaryExternalId_keyword",
+		"modInternalId_keyword", "name", "name_keyword"
 	})
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.GeneSummaryDocument.class, CurationView.GeneCacheDocument.class })

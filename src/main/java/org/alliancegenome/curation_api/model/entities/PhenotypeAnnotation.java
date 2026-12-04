@@ -70,7 +70,7 @@ public abstract class PhenotypeAnnotation extends Annotation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private String phenotypeAnnotationObject;
 
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name",
+	@IndexedEmbedded(includePaths = {
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
@@ -91,7 +91,7 @@ public abstract class PhenotypeAnnotation extends Annotation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private VocabularyTerm relation;
 	
-	@IndexedEmbedded(includePaths = {"referencedCurie", "displayName", "referencedCurie_keyword", "displayName_keyword"})
+	@IndexedEmbedded(includePaths = {"displayName", "referencedCurie_keyword", "displayName_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })

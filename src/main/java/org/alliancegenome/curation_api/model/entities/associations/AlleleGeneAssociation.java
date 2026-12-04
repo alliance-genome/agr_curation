@@ -48,7 +48,7 @@ import lombok.ToString;
 public class AlleleGeneAssociation extends AlleleGenomicEntityAssociation {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "alleleSymbol.displayText", "alleleSymbol.formatText", "alleleFullName.displayText", "alleleFullName.formatText",
+		"curie", "alleleSymbol.displayText", "alleleSymbol.formatText",
 		"curie_keyword", "alleleSymbol.displayText_keyword", "alleleSymbol.formatText_keyword", "alleleFullName.displayText_keyword",
 		"alleleFullName.formatText_keyword", "primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword",
 		"taxon.curie", "taxon.name", "taxon.curie_keyword", "taxon.name_keyword",
@@ -60,8 +60,8 @@ public class AlleleGeneAssociation extends AlleleGenomicEntityAssociation {
 	@Fetch(FetchMode.JOIN)
 	private Allele alleleAssociationSubject;
 
-	@IndexedEmbedded(includePaths = { "curie", "geneSymbol.displayText", "geneSymbol.formatText", "geneFullName.displayText",
-		"geneFullName.formatText", "curie_keyword", "geneSymbol.displayText_keyword", "geneSymbol.formatText_keyword",
+	@IndexedEmbedded(includePaths = { "curie", "geneSymbol.displayText", "geneSymbol.formatText",
+		"curie_keyword", "geneSymbol.displayText_keyword", "geneSymbol.formatText_keyword",
 		"geneFullName.displayText_keyword", "geneFullName.formatText_keyword", "primaryExternalId", "primaryExternalId_keyword",
 		"modInternalId", "modInternalId_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
