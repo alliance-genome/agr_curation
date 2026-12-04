@@ -1,7 +1,8 @@
 import { sanitizeFormattingHtml } from '../utils/utils';
 
 /**
- * Renders text as HTML, keeping only its formatting tags (`sup`, `sub`, `i`, `b`); any other markup shows as text.
+ * Renders text as HTML through `sanitizeFormattingHtml`, keeping only its formatting tags and http(s) links; any other
+ * markup shows as text.
  * Props other than `html` and `as`, including `ref`, are passed to the element.
  *
  * @param {Object} props

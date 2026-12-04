@@ -296,6 +296,43 @@ describe('sanitizeFormattingHtml', () => {
 		expect(sanitizeFormattingHtml('<i>w</i><sub>1118</sub><b>x</b>')).toEqual('<i>w</i><sub>1118</sub><b>x</b>');
 	});
 
+	it('Keeps em and small tags', () => {
+		expect(sanitizeFormattingHtml('1-<em>O</em>-acyl-2-β-<small>D</small>-glucosyl')).toEqual(
+			'1-<em>O</em>-acyl-2-β-<small>D</small>-glucosyl'
+		);
+	});
+
+	it('Keeps an http(s) link, with only its href, opening in a new tab', () => {
+		const sanitizedLink =
+			'<a href="https://en.wikipedia.org/wiki/SERCA" target="_blank" rel="noopener noreferrer">SERCA</a>';
+		expect(sanitizeFormattingHtml('<a href="https://en.wikipedia.org/wiki/SERCA" target="_blank">SERCA</a>')).toEqual(
+			sanitizedLink
+		);
+		expect(sanitizeFormattingHtml("<a href='http://zfin.org/a.html'>ear</a>")).toEqual(
+			'<a href="http://zfin.org/a.html" target="_blank" rel="noopener noreferrer">ear</a>'
+		);
+		expect(sanitizeFormattingHtml(sanitizedLink)).toEqual(sanitizedLink);
+	});
+
+	it('Shows a link as text when its href is not http(s) or it has other attributes', () => {
+		expect(sanitizeFormattingHtml('<a href="javascript:alert(1)">x</a>')).toEqual(
+			'&lt;a href="javascript:alert(1)"&gt;x'
+		);
+		expect(sanitizeFormattingHtml('<a href="https://x.org" onclick="alert(1)">x</a>')).toEqual(
+			'&lt;a href="https://x.org" onclick="alert(1)"&gt;x'
+		);
+		expect(sanitizeFormattingHtml('<a href="https://x.org/"onmouseover="alert(1)">x</a>')).toEqual(
+			'&lt;a href="https://x.org/"onmouseover="alert(1)"&gt;x'
+		);
+		expect(sanitizeFormattingHtml('<a href=https://x.org>x</a>')).toEqual('&lt;a href=https://x.org&gt;x');
+	});
+
+	it('Closes a link left open', () => {
+		expect(sanitizeFormattingHtml('<a href="https://x.org">x')).toEqual(
+			'<a href="https://x.org" target="_blank" rel="noopener noreferrer">x</a>'
+		);
+	});
+
 	it('Lower-cases formatting tags', () => {
 		expect(sanitizeFormattingHtml('Pax6<SUP>Sey</SUP>')).toEqual('Pax6<sup>Sey</sup>');
 	});

@@ -206,15 +206,18 @@ export const getGenomicEntityName = (genomicEntity) => {
 	return null;
 };
 
-// A formatting tag (no attributes) or a lone angle bracket.
-const FORMATTING_TAG_OR_ANGLE_BRACKET = /<(\/?)(sup|sub|i|b)>|[<>]/gi;
+// A formatting tag (no attributes), a link opening tag with an http(s) href (optionally followed by the target and
+// rel attributes a sanitized link carries), a link closing tag, or a lone angle bracket.
+const FORMATTING_TAG_LINK_OR_ANGLE_BRACKET =
+	/<(\/?)(sup|sub|i|b|em|small)>|<a\s+href=(["'])(https?:\/\/[^"'<>\s]+)\3(?:\s+target=(["'])_blank\5)?(?:\s+rel=(["'])noopener noreferrer\6)?\s*>|<\/a>|[<>]/gi;
 
 /**
- * Makes text safe to render as HTML while keeping its formatting tags (`sup`, `sub`, `i`, `b`, without
- * attributes). Any other `<` or `>` is escaped so it shows as text, closing tags with no matching opening
- * tag are dropped, and tags left open are closed at the end. Entities such as `&Delta;` are kept.
+ * Makes text safe to render as HTML while keeping its formatting tags (`sup`, `sub`, `i`, `b`, `em`, `small`,
+ * without attributes) and its http(s) links. A link keeps only its href and opens in a new tab. Any other `<` or
+ * `>` is escaped so it shows as text, closing tags with no matching opening tag are dropped, and tags left open
+ * are closed at the end. Entities such as `&Delta;` are kept.
  *
- * @param {string} [html] - the text, possibly containing formatting tags
+ * @param {string} [html] - the text, possibly containing formatting tags and links
  * @returns {string} the sanitized HTML, or an empty string when there is no text
  */
 export const sanitizeFormattingHtml = (html) => {
@@ -226,20 +229,29 @@ export const sanitizeFormattingHtml = (html) => {
 			.reverse()
 			.map((tag) => `</${tag}>`)
 			.join('');
-
-	const sanitized = String(html).replace(FORMATTING_TAG_OR_ANGLE_BRACKET, (match, closingSlash, tagName) => {
-		if (!tagName) return match === '<' ? '&lt;' : '&gt;';
-
-		const tag = tagName.toLowerCase();
-		if (!closingSlash) {
-			openTags.push(tag);
-			return `<${tag}>`;
-		}
-
+	const closeTag = (tag) => {
 		const openIndex = openTags.lastIndexOf(tag);
 		if (openIndex === -1) return '';
 		return closeTags(openTags.splice(openIndex));
-	});
+	};
+
+	const sanitized = String(html).replace(
+		FORMATTING_TAG_LINK_OR_ANGLE_BRACKET,
+		(match, closingSlash, tagName, hrefQuote, href) => {
+			if (tagName) {
+				const tag = tagName.toLowerCase();
+				if (closingSlash) return closeTag(tag);
+				openTags.push(tag);
+				return `<${tag}>`;
+			}
+			if (href) {
+				openTags.push('a');
+				return `<a href="${href}" target="_blank" rel="noopener noreferrer">`;
+			}
+			if (match.toLowerCase() === '</a>') return closeTag('a');
+			return match === '<' ? '&lt;' : '&gt;';
+		}
+	);
 
 	return sanitized + closeTags(openTags);
 };

@@ -32,8 +32,8 @@ const fitHeading = (heading) => {
  * A page heading kept to one line, its font scaled down as needed to fit the width it is given.
  *
  * @param {Object} props
- * @param {string} props.html - the heading's content, as HTML; only formatting tags are rendered, other markup shows
- *   as text
+ * @param {string} props.html - the heading's content, as HTML; only formatting tags and http(s) links are rendered,
+ *   other markup shows as text
  * @param {string} [props.className] - classes added to the heading
  */
 export const FitTextHeading = ({ html, className = '' }) => {
