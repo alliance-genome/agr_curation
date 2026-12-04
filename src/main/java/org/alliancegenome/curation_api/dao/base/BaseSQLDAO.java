@@ -526,7 +526,7 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 										} else {
 											clause.should(p.match().field(field).matching(queryString).boost(boost));
 											if (exactMatchKeyword) {
-												clause.should(p.match().field(field + "_keyword").matching(queryString).boost(boost + 500));
+												clause.should(p.match().field(field + "_keyword").matching(queryString, ValueConvert.NO).boost(boost + 500));
 											}
 										}
 										q.should(clause);
@@ -535,7 +535,7 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 										if (useKeywordFields != null && useKeywordFields) {
 											clause.should(p.simpleQueryString().fields(field + "_keyword").matching(queryString).defaultOperator(booleanOperator).boost(boost + 500));
 										} else if (exactMatchKeyword) {
-											clause.should(p.match().field(field + "_keyword").matching(queryString).boost(boost + 500));
+											clause.should(p.match().field(field + "_keyword").matching(queryString, ValueConvert.NO).boost(boost + 500));
 										}
 										clause.should(p.simpleQueryString().fields(field).matching(queryString).defaultOperator(booleanOperator).boost(boost));
 										q.should(clause);
