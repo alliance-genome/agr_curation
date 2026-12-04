@@ -94,7 +94,8 @@ public class IT_0310_VocabularyTermITCase extends BaseITCase {
 				when().
 				put("/api/vocabularyterm").
 				then().
-				statusCode(200);
+				statusCode(200).
+				body("entity.synonyms[0]", is("VocabularyTerm synonym"));
 		
 		RestAssured.given().
 				when().
