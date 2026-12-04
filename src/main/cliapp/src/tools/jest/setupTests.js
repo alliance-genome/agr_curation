@@ -5,6 +5,15 @@ if (typeof structuredClone === 'undefined') {
 	global.structuredClone = (val) => JSON.parse(JSON.stringify(val));
 }
 
+// jsdom reports every style sheet it cannot parse, with the whole sheet attached, and it cannot parse the `@layer`
+// blocks PrimeReact injects. Those reports are dropped; every other jsdom error is printed as jsdom prints it.
+const { virtualConsole } = globalThis.jsdom;
+const reportJsdomError = virtualConsole.listeners('jsdomError');
+virtualConsole.removeAllListeners('jsdomError');
+virtualConsole.on('jsdomError', (error) => {
+	if (error.type !== 'css parsing') reportJsdomError.forEach((report) => report(error));
+});
+
 const localStorageMock = (function () {
 	let store = {};
 

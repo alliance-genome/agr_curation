@@ -3,6 +3,7 @@ import { signInWithRedirect, getCurrentUser, fetchAuthSession } from 'aws-amplif
 import { Hub } from 'aws-amplify/utils';
 import { useCookies } from 'react-cookie';
 import { Button } from 'primereact/button';
+import { isConfirmedSessionInvalidError } from './service/BaseAuthService';
 
 const CALLBACK_RETRIED_KEY = 'cognito-callback-retried';
 const CALLBACK_TIMEOUT_MS = 4000;
@@ -142,6 +143,13 @@ export const Login = ({ children }) => {
 					setUser(null);
 					localStorage.removeItem('cognito-token-storage');
 					break;
+				case 'tokenRefresh_failure': {
+					if (isConfirmedSessionInvalidError(payload.data?.error)) {
+						setUser(null);
+						localStorage.removeItem('cognito-token-storage');
+					}
+					break;
+				}
 				default:
 					break;
 			}
