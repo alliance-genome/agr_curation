@@ -128,7 +128,7 @@ export const NewRelationForm = ({
 			>
 				<ErrorBoundary>
 					<form>
-						<FormField label="Handle" {...fieldProps('handle')}>
+						<FormField label="Handle" required {...fieldProps('handle')}>
 							{(binding) => <TextInput {...binding} />}
 						</FormField>
 						<FormField label="Reference" required {...fieldProps('singleReference')}>

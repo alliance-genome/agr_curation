@@ -140,6 +140,32 @@ describe('<NewRelationForm />', () => {
 		expect(onCreated).not.toHaveBeenCalled();
 	});
 
+	it('marks Handle and Reference required', async () => {
+		renderForm();
+		await waitForForm();
+
+		expect(screen.getByRole('heading', { name: 'Handle' }).textContent).toMatch(/^\*/);
+		expect(screen.getByRole('heading', { name: 'Reference' }).textContent).toMatch(/^\*/);
+		expect(screen.getByRole('heading', { name: 'Relation' }).textContent).not.toMatch(/^\*/);
+	});
+
+	it('shows a rejected missing handle beside Handle and stays open', async () => {
+		createConditionRelation.mockImplementation(() =>
+			rejectedCreate({ handle: 'Required field is empty' }, 'Could not create ConditionRelation')
+		);
+		const onCreated = vi.fn();
+		renderForm(onCreated);
+		await waitForForm();
+
+		await pickSuggestionInField('Reference', 'Smith', /Smith 2020/);
+		clickSave();
+
+		expect(await within(getField('Handle')).findByText('Required field is empty')).toBeInTheDocument();
+		expect(within(getField('Reference')).queryByText('Required field is empty')).not.toBeInTheDocument();
+		expect(screen.getByText('Could not create ConditionRelation')).toBeInTheDocument();
+		expect(onCreated).not.toHaveBeenCalled();
+	});
+
 	it('closes on Cancel without creating anything', async () => {
 		const onCreated = vi.fn();
 		renderForm(onCreated);
