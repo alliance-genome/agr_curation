@@ -746,6 +746,7 @@ public class IT_0104_DiseaseAnnotationBulkUploadITCase extends BaseITCase {
 		checkSuccessfulBulkLoad(geneDaBulkPostEndpoint, daTestFilePath + "MD_03_no_disease_genetic_modifier_or_relation.json");
 		checkFailedBulkLoad(geneDaBulkPostEndpoint, daTestFilePath + "MD_04_no_condition_relation_reference.json");
 		checkSuccessfulBulkLoad(geneDaBulkPostEndpoint, daTestFilePath + "MD_05_no_condition_relation_handle_or_reference.json");
+		checkFailedBulkLoad(geneDaBulkPostEndpoint, daTestFilePath + "MD_06_no_condition_relation_handle.json");
 	}
 	
 	@Test
@@ -756,6 +757,7 @@ public class IT_0104_DiseaseAnnotationBulkUploadITCase extends BaseITCase {
 		checkSuccessfulBulkLoad(geneDaBulkPostEndpoint, daTestFilePath + "ED_03_empty_disease_genetic_modifier_and_relation.json");
 		checkFailedBulkLoad(geneDaBulkPostEndpoint, daTestFilePath + "ED_04_empty_condition_relation_reference.json");
 		checkSuccessfulBulkLoad(geneDaBulkPostEndpoint, daTestFilePath + "ED_05_empty_condition_relation_handle_and_reference.json");
+		checkFailedBulkLoad(geneDaBulkPostEndpoint, daTestFilePath + "ED_06_empty_condition_relation_handle.json");
 	}
 	
 	@Test
