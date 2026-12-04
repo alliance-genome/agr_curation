@@ -9,7 +9,8 @@ import { EllipsisTableCell } from '../../components/EllipsisTableCell';
 import { StringListTemplate } from '../../components/Templates/StringListTemplate';
 import { Button } from 'primereact/button';
 import { RelatedNotesReadOnlyDialog } from '../../components/RelatedNotesReadOnlyDialog';
-import { getIdentifier, getRefStrings } from '../../utils/utils';
+import { getIdentifier, getRefStrings, labelWithIdentifier } from '../../utils/utils';
+import { FormattingHtml } from '../../components/FormattingHtml';
 import { ObjectListTemplate } from '../../components/Templates/ObjectListTemplate';
 import { ontologyTermLabel } from '../../components/Editors/autocomplete/ontology/utils';
 
@@ -19,10 +20,10 @@ const genomicEntityDisplayValue = (genomicEntity) => {
 		const symbolValue = genomicEntity.geneSymbol
 			? genomicEntity.geneSymbol.displayText
 			: genomicEntity.alleleSymbol.displayText;
-		return symbolValue + ' (' + getIdentifier(genomicEntity) + ')';
+		return labelWithIdentifier(symbolValue, getIdentifier(genomicEntity));
 	}
 	if (genomicEntity.name) {
-		return genomicEntity.name + ' (' + getIdentifier(genomicEntity) + ')';
+		return labelWithIdentifier(genomicEntity.name, getIdentifier(genomicEntity));
 	}
 	return getIdentifier(genomicEntity);
 };
@@ -33,7 +34,7 @@ const genomicEntityDisplayValue = (genomicEntity) => {
  *
  * @param {string} [props.objectField] - the association's component field
  * @param {string} [props.title] - the pop-up's heading
- * @param {Function} [props.getComponentLabel] - the text shown for a component
+ * @param {Function} [props.getComponentLabel] - the label shown for a component, as formatting HTML
  * @param {boolean} [props.showNotesAndEvidence] - whether to show the Related Notes and Evidence columns; a
  *        transgenic tool association has neither (SCRUM-6654)
  * @param {boolean} [props.showComponentTypes] - whether to show the Component Types column, the SO terms of a
@@ -128,12 +129,12 @@ export const GenomicComponentsDialog = ({
 		const componentDisplayValue = getComponentLabel(rowData[objectField] || {});
 		return (
 			<>
-				<div
+				<FormattingHtml
 					className={`overflow-hidden text-overflow-ellipsis component_${rowData.id}`}
-					dangerouslySetInnerHTML={{ __html: componentDisplayValue }}
+					html={componentDisplayValue}
 				/>
 				<Tooltip target={`.component_${rowData.id}`}>
-					<div dangerouslySetInnerHTML={{ __html: componentDisplayValue }} />
+					<FormattingHtml html={componentDisplayValue} />
 				</Tooltip>
 			</>
 		);

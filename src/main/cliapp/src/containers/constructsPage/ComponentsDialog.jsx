@@ -8,6 +8,7 @@ import { Row } from 'primereact/row';
 import { EllipsisTableCell } from '../../components/EllipsisTableCell';
 import { StringListTemplate } from '../../components/Templates/StringListTemplate';
 import { getRefStrings } from '../../utils/utils';
+import { FormattingHtml } from '../../components/FormattingHtml';
 import { Button } from 'primereact/button';
 import { RelatedNotesReadOnlyDialog } from '../../components/RelatedNotesReadOnlyDialog';
 
@@ -90,12 +91,12 @@ export const ComponentsDialog = ({
 	const componentSymbolTemplate = (rowData) => {
 		return (
 			<>
-				<div
+				<FormattingHtml
 					className={`overflow-hidden text-overflow-ellipsis componentSymbol_${rowData.id}`}
-					dangerouslySetInnerHTML={{ __html: rowData.componentSymbol }}
+					html={rowData.componentSymbol}
 				/>
 				<Tooltip target={`.componentSymbol_${rowData.id}`}>
-					<div dangerouslySetInnerHTML={{ __html: rowData.componentSymbol }} />
+					<FormattingHtml html={rowData.componentSymbol} />
 				</Tooltip>
 			</>
 		);
@@ -104,12 +105,12 @@ export const ComponentsDialog = ({
 	const taxonTextTemplate = (rowData) => {
 		return (
 			<>
-				<div
+				<FormattingHtml
 					className={`overflow-hidden text-overflow-ellipsis taxonText_${rowData.id}`}
-					dangerouslySetInnerHTML={{ __html: rowData.taxonText }}
+					html={rowData.taxonText}
 				/>
 				<Tooltip target={`.taxonText_${rowData.id}`}>
-					<div dangerouslySetInnerHTML={{ __html: rowData.taxonText }} />
+					<FormattingHtml html={rowData.taxonText} />
 				</Tooltip>
 			</>
 		);

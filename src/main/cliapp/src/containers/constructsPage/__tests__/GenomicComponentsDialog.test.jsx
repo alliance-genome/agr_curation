@@ -122,4 +122,19 @@ describe('<GenomicComponentsDialog />', () => {
 		await within(dialog).findByText('targets');
 		expect(within(dialog).queryByText('Component Types')).not.toBeInTheDocument();
 	});
+
+	it('shows a "<" in a component symbol that is not part of a formatting tag, and the identifier after it', async () => {
+		const gramd1b = {
+			type: 'Allele',
+			primaryExternalId: 'MGI:7626289',
+			alleleSymbol: { displayText: 'Gramd1b<tm1.1Pton' },
+		};
+		const result = renderDialog([
+			{ id: 3, relation: { name: 'expresses' }, constructGenomicEntityAssociationObject: gramd1b },
+		]);
+
+		const dialog = await result.findByRole('dialog');
+		expect(await within(dialog).findByText('expresses')).toBeInTheDocument();
+		expect(within(dialog).getAllByText('Gramd1b<tm1.1Pton (MGI:7626289)').length).toBeGreaterThan(0);
+	});
 });

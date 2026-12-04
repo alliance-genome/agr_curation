@@ -5,7 +5,8 @@ import { Column } from 'primereact/column';
 import { EllipsisTableCell } from '../../components/EllipsisTableCell';
 import { StringListTemplate } from '../../components/Templates/StringListTemplate';
 import { SearchService } from '../../service/SearchService';
-import { getIdentifier, getRefStrings } from '../../utils/utils';
+import { getIdentifier, getRefStrings, labelWithIdentifier } from '../../utils/utils';
+import { FormattingHtml } from '../../components/FormattingHtml';
 import { targetedGenesFindParams } from './utils';
 
 const ROWS = 10;
@@ -40,9 +41,12 @@ export const TargetedGenesDialog = ({ targetedGenesData, setTargetedGenesData })
 
 	const geneTemplate = (association) => {
 		const gene = association.sequenceTargetingReagentGeneAssociationObject;
-		const symbol = gene?.geneSymbol?.displayText;
-		const text = symbol ? `${symbol} (${getIdentifier(gene)})` : getIdentifier(gene);
-		return <div className="overflow-hidden text-overflow-ellipsis" dangerouslySetInnerHTML={{ __html: text }} />;
+		return (
+			<FormattingHtml
+				className="overflow-hidden text-overflow-ellipsis"
+				html={labelWithIdentifier(gene?.geneSymbol?.displayText, getIdentifier(gene))}
+			/>
+		);
 	};
 
 	const booleanTemplate = (value) => <EllipsisTableCell>{JSON.stringify(value)}</EllipsisTableCell>;
