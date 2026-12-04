@@ -19,33 +19,27 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE)
+@JsonView({ CurationView.FieldsOnly.class })
 public class PCRProductPrimerUseDTO extends BaseDTO {
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("primer_oligo_identifier")
 	private String primerOligoIdentifier;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("primer_sequence")
 	private String primerSequence;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("primer_use_name")
 	private String primerUseName;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("primer_orientation_name")
 	private String primerOrientationName;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("primer_source_relation")
 	private String primerSourceRelation;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("primer_source_release")
 	private String primerSourceRelease;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("primer_source_detail")
 	private String primerSourceDetail;
 }

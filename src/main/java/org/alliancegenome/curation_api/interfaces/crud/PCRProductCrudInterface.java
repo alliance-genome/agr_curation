@@ -3,9 +3,7 @@ package org.alliancegenome.curation_api.interfaces.crud;
 import java.util.HashMap;
 
 import org.alliancegenome.curation_api.interfaces.base.BaseSubmittedObjectCrudInterface;
-import org.alliancegenome.curation_api.interfaces.base.BaseUpsertControllerInterface;
 import org.alliancegenome.curation_api.model.entities.PCRProduct;
-import org.alliancegenome.curation_api.model.ingest.dto.PCRProductDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.view.CurationView;
@@ -24,12 +22,12 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 
-/** SCRUM-6942. */
+/** SCRUM-6942. No /upsert endpoint until the load ticket adds the DTO validator. */
 @Path("/pcr-product")
 @Tag(name = "CRUD - PCR Products")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public interface PCRProductCrudInterface extends BaseSubmittedObjectCrudInterface<PCRProduct>, BaseUpsertControllerInterface<PCRProduct, PCRProductDTO> {
+public interface PCRProductCrudInterface extends BaseSubmittedObjectCrudInterface<PCRProduct> {
 
 	@Override
 	@POST

@@ -76,7 +76,7 @@ CREATE INDEX nucleicacidreagent_derivedfrom_derived_index ON nucleicacidreagent_
 CREATE TABLE dnaclone (
 	id bigint PRIMARY KEY,
 	clonevector_id bigint,
-	clonevectorname text,
+	clonevectorname varchar(255),
 	clonevectortype_id bigint,
 	cloneinsertorigin_id bigint,
 	cloneinsertlength integer,
@@ -204,9 +204,9 @@ CREATE TABLE pcrproductprimeruse (
 	primersequence text,
 	primeruse_id bigint NOT NULL,
 	primerorientation_id bigint,
-	primersourcerelation text,
-	primersourcerelease text,
-	primersourcedetail text,
+	primersourcerelation varchar(255),
+	primersourcerelease varchar(255),
+	primersourcedetail varchar(255),
 	CONSTRAINT pcrproductprimeruse_oligo_or_sequence_check CHECK (primeroligo_id IS NOT NULL OR primersequence IS NOT NULL)
 );
 

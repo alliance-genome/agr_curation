@@ -64,7 +64,6 @@ public class DNAClone extends NucleicAcidReagent {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "cloneVectorName_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String cloneVectorName;
 

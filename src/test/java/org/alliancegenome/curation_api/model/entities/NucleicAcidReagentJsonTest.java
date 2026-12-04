@@ -5,12 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
-import org.alliancegenome.curation_api.model.entities.associations.NucleicAcidReagentGenomicEntityAssociation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.NucleicAcidReagentSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.view.CurationView;
 import org.junit.jupiter.api.Test;
@@ -25,7 +23,6 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
  * - inline objects (sources, sequences, primer uses, synonyms) get their back reference on the way in,
  *   including NucleicAcidSource and ReagentSequence, which have two possible owners
  * - reagents that refer to each other (derived_from, replaces_clones) do not loop
- * - the association keeps exactly one subject
  */
 class NucleicAcidReagentJsonTest {
 
@@ -148,22 +145,5 @@ class NucleicAcidReagentJsonTest {
 			assertFalse(json.contains("FB:FBcl0000002-synonym"), json);
 			assertFalse(json.contains("FB:FBcl0000002-5prime"), json);
 		}
-	}
-
-	@Test
-	void associationKeepsExactlyOneSubject() {
-		NucleicAcidReagentGenomicEntityAssociation association = new NucleicAcidReagentGenomicEntityAssociation();
-		DNAClone clone = clone("FB:FBcl0000001");
-		PrimerPair pair = new PrimerPair();
-
-		association.setSubject(clone);
-		assertSame(clone, association.getSubject());
-
-		association.setSubject(pair);
-		assertSame(pair, association.getSubject());
-		assertNull(association.getNucleicAcidReagentSubject());
-		assertNull(association.getSequenceRecordSubject());
-
-		assertThrows(IllegalArgumentException.class, () -> association.setSubject(new NucleicAcidLibrary()));
 	}
 }

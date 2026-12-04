@@ -82,7 +82,6 @@ public class NucleicAcidSource extends AuditedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "sourceLibraryName_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String sourceLibraryName;
 
@@ -105,7 +104,6 @@ public class NucleicAcidSource extends AuditedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "sourceVectorName_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String sourceVectorName;
 
@@ -135,7 +133,6 @@ public class NucleicAcidSource extends AuditedObject {
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String sourceStageFreeText;
 
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String sourceAge;
 

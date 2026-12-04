@@ -67,7 +67,6 @@ public class ReagentSequence extends AuditedObject {
 	/** Provider-qualified identifier of the source sequence record; not the material's identifier. */
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "reagentSequenceSourceIdentifier_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String reagentSequenceSourceIdentifier;
 
@@ -82,7 +81,7 @@ public class ReagentSequence extends AuditedObject {
 			@Index(name = "reagentsequence_accessions_accession_index", columnList = "reagentsequenceaccessions")
 		}
 	)
-	@Column(name = "reagentsequenceaccessions", columnDefinition = "TEXT")
+	@Column(name = "reagentsequenceaccessions")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	private List<String> reagentSequenceAccessions;
 

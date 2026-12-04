@@ -209,13 +209,13 @@ CREATE TABLE nucleicacidlibrary (
 	taxon_id bigint,
 	sourcelibrarytype_id bigint,
 	sourcevector_id bigint,
-	sourcevectorname text,
+	sourcevectorname varchar(255),
 	sourcevectortype_id bigint,
 	sourcetissue_id bigint,
 	sourcestage_id bigint,
 	sourcetissuefreetext text,
 	sourcestagefreetext text,
-	sourceage text,
+	sourceage varchar(255),
 	sourcegeneticbackground_id bigint
 );
 
@@ -307,17 +307,17 @@ CREATE TABLE nucleicacidsource (
 	nucleicacidreagent_id bigint,
 	nucleicacidsequencerecord_id bigint,
 	sourcelibrary_id bigint,
-	sourcelibraryname text,
+	sourcelibraryname varchar(255),
 	sourcelibrarytype_id bigint,
 	sourcelibrarymembershiprelation_id bigint,
 	sourcevector_id bigint,
-	sourcevectorname text,
+	sourcevectorname varchar(255),
 	sourcevectortype_id bigint,
 	sourcetissue_id bigint,
 	sourcestage_id bigint,
 	sourcetissuefreetext text,
 	sourcestagefreetext text,
-	sourceage text,
+	sourceage varchar(255),
 	sourcegeneticbackground_id bigint,
 	CONSTRAINT nucleicacidsource_one_owner_check CHECK (num_nonnulls(nucleicacidreagent_id, nucleicacidsequencerecord_id) = 1)
 );
@@ -387,7 +387,7 @@ CREATE TABLE reagentsequence (
 	updatedby_id bigint,
 	nucleicacidreagent_id bigint,
 	nucleicacidsequencerecord_id bigint,
-	reagentsequencesourceidentifier text,
+	reagentsequencesourceidentifier varchar(255),
 	reagentsequenceresidues text,
 	reagentsequencerole_id bigint,
 	CONSTRAINT reagentsequence_one_owner_check CHECK (num_nonnulls(nucleicacidreagent_id, nucleicacidsequencerecord_id) = 1)
@@ -424,7 +424,7 @@ CREATE INDEX reagentsequence_reference_references_index ON reagentsequence_refer
 
 CREATE TABLE reagentsequence_accessions (
 	reagentsequence_id bigint NOT NULL,
-	reagentsequenceaccessions text
+	reagentsequenceaccessions varchar(255)
 );
 ALTER TABLE reagentsequence_accessions ADD CONSTRAINT reagentsequence_accessions_sequence_id_fk FOREIGN KEY (reagentsequence_id) REFERENCES reagentsequence (id);
 CREATE INDEX reagentsequence_accessions_sequence_index ON reagentsequence_accessions USING btree (reagentsequence_id);

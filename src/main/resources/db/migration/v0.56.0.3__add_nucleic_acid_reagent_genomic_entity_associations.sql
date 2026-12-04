@@ -27,11 +27,11 @@ CREATE TABLE nucleicacidreagentgenomicentityassociation (
 	sequencerecordsubject_id bigint,
 	nucleicacidreagentgenomicentityassociationobject_id bigint NOT NULL,
 	relation_id bigint,
-	sourceassociationidentifier text,
-	reagentassociationsourcerelation text,
+	sourceassociationidentifier varchar(255),
+	reagentassociationsourcerelation varchar(255),
 	reagentassociationmethod_id bigint,
-	reagentassociationmethodversion text,
-	reagentassociationsourcerelease text,
+	reagentassociationmethodversion varchar(255),
+	reagentassociationsourcerelease varchar(255),
 	CONSTRAINT narge_one_subject_check CHECK (num_nonnulls(nucleicacidreagentsubject_id, primerpairsubject_id, sequencerecordsubject_id) = 1)
 );
 
