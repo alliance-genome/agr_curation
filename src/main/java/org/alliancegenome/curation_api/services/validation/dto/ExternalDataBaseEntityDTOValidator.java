@@ -20,10 +20,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 /**
- * SCRUM-6714: direct-submission validator for ExternalDataBaseEntity. Simpler than the FMS
- * equivalent (ExternalDataBaseEntityFmsDTOValidator) - cross references are revalidated fresh each
- * time via the shared CrossReferenceDTOValidator rather than merged/deduped against FMS's richer id
- * list shape.
+ * SCRUM-6714: direct-submission validator for ExternalDataBaseEntity. Cross references are
+ * revalidated fresh each time via the shared CrossReferenceDTOValidator.
  */
 @RequestScoped
 public class ExternalDataBaseEntityDTOValidator extends AuditedObjectDTOValidator<ExternalDataBaseEntity, ExternalDataBaseEntityDTO> {

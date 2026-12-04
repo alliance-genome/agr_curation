@@ -49,11 +49,10 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 /**
- * SCRUM-6715: direct-submission validator for HTPExpressionDatasetSampleAnnotation, alongside the
- * existing FMS validator (HTPExpressionDatasetSampleAnnotationFmsDTOValidator). Ports that
- * validator's matching key exactly (sample id when present, else data provider + title + the exact
- * set of dataset_ids/anatomical structure curies - see SCRUM-6585) so FMS-loaded and directly
- * submitted records for the same provider are updated, not duplicated.
+ * SCRUM-6715: direct-submission validator for HTPExpressionDatasetSampleAnnotation. Matches on
+ * sample id when present, else data provider + title + the exact set of dataset_ids/anatomical
+ * structure curies (see SCRUM-6585), so records loaded via the retired FMS path keep their row and
+ * AGRKB curie.
  */
 @RequestScoped
 public class HTPExpressionDatasetSampleAnnotationDTOValidator extends AuditedObjectDTOValidator<HTPExpressionDatasetSampleAnnotation, HTPExpressionDatasetSampleAnnotationDTO> {
@@ -100,8 +99,8 @@ public class HTPExpressionDatasetSampleAnnotationDTOValidator extends AuditedObj
 		}
 
 		// AnatomicalSite is @ManyToMany (not owned exclusively by this entity, no orphanRemoval), so
-		// old rows are explicitly deleted after persist below - the same workaround the FMS validator
-		// uses, since the relation can't auto-cascade-delete them.
+		// old rows are explicitly deleted after persist below, since the relation can't
+		// auto-cascade-delete them.
 		List<Long> locationIdsToRemove = new ArrayList<>();
 		if (CollectionUtils.isNotEmpty(htpSampleAnnotation.getHtpExpressionSampleLocations())) {
 			for (AnatomicalSite existingSite : htpSampleAnnotation.getHtpExpressionSampleLocations()) {

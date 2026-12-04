@@ -1,7 +1,5 @@
 package org.alliancegenome.curation_api;
 
-import java.util.List;
-
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -29,8 +27,9 @@ import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
 
 /**
- * SCRUM-6715: direct LinkML DQM submission for HTPExpressionDatasetSampleAnnotation, alongside the
- * existing FMS path exercised by IT_0612_HTPExpressionDatasetSampleAnnotationFmsITCase. Mirrors
+ * SCRUM-6715: direct LinkML DQM submission for HTPExpressionDatasetSampleAnnotation. Test files
+ * were originally derived from the FMS bulk-upload suite's scenarios (since retired, SCRUM-6981),
+ * translated to the direct-submission DTO shape. Mirrors
  * IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase's structure for the sibling entity.
  */
 @QuarkusIntegrationTest
@@ -55,20 +54,18 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 	private final String htpDatasetSampleBulkPostEndpointMgi = "/api/htpexpressiondatasetsampleannotation/bulk/MGI/htpexpressiondatasetsampleannotations";
 	private final String testFilePath = "src/test/resources/bulk/12_htp_dataset_sample/";
 	private final String htpDatasetSampleFindEndpoint = "/api/htpexpressiondatasetsampleannotation/find?limit=100&page=0";
-	private final String htpDatasetFindEndpoint = "/api/htpexpressiondatasetannotation/find?limit=100&page=0";
 
 	private void loadRequiredEntities() throws Exception {
 		// Dependency for dataset_ids - a real HTPExpressionDatasetAnnotation must already exist, per
-		// the stricter validation this direct path adds over the FMS path (see IV_01/IV_02 below).
+		// the stricter validation this direct path adds (see IV_01/IV_02 below).
 		checkSuccessfulBulkLoad(htpDatasetBulkPostEndpoint, testFilePath + "dataset_dependency.json");
 
 		createFbcvTerm("HTPSAMPLETEST:Fbcv0001", "test scRNA-seq analysis type", false);
 		createObiTerm("HTPSAMPLETEST:Obi0001", "test sample type");
 		createMmoTerm("HTPSAMPLETEST:Mmo0001", "test assay");
 
-		// AnatomicalSite - one of every field the FMS fixture's own sampleLocations entry populates
-		// (ANAT:001/002, GOTEST:0012, the UBERON:002-007 qualifiers/slim terms, FBCV:001), so this
-		// direct path's AnatomicalSiteDTOValidator gets the same field-by-field coverage.
+		// AnatomicalSite - full field-by-field coverage of every AnatomicalSiteDTO field (structure,
+		// substructure, cellular component, ribbon terms, qualifiers, UBERON terms).
 		createAnatomicalTerm("HTPSAMPLETEST:Anat0001", "test anatomical structure");
 		createAnatomicalTerm("HTPSAMPLETEST:Anat0002", "test anatomical substructure");
 		createGoTerm("HTPSAMPLETEST:Go0001", "test cellular component", false);
@@ -77,18 +74,17 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		createUberonTerm("HTPSAMPLETEST:Uberon0001", "test anatomical structure uberon term");
 		createUberonTerm("HTPSAMPLETEST:Uberon0002", "test anatomical substructure uberon term");
 
-		// TemporalContext (via BioSampleAge.stage) - developmental_stage_start/stop (StageTerm, like
-		// the FMS fixture's ZFS:001 stageTermId) plus stage_uberon_slim_terms, which - unlike
-		// AnatomicalSite's own UBERON fields - resolves against the "stage_uberon_slim_terms"
-		// VocabularyTerm set, not real ontology terms; UBERON:0000113 is one of its migration-seeded
-		// members (v0.36.0.7__expression_pattern.sql), so it's used as-is rather than creating a term.
+		// TemporalContext (via BioSampleAge.stage) - developmental_stage_start/stop (StageTerm) plus
+		// stage_uberon_slim_terms, which - unlike AnatomicalSite's own UBERON fields - resolves against
+		// the "stage_uberon_slim_terms" VocabularyTerm set, not real ontology terms; UBERON:0000113 is
+		// one of its migration-seeded members (v0.36.0.7__expression_pattern.sql), so it's used as-is
+		// rather than creating a term.
 		createStageTerm("HTPSAMPLETEST:Stage0001", "test developmental stage start");
 		createStageTerm("HTPSAMPLETEST:Stage0002", "test developmental stage stop");
 
-		// BioSampleGenomicInformation - the FMS fixture's AGA:Allele0001/"fish" pair actually resolves
-		// through the AGM fallback (findByIdentifierString fails for Allele, succeeds for AGM), not
-		// the Allele branch its name implies. AF_01 below exercises the Allele branch directly, and
-		// AF_02 exercises this AGM branch - both need their own backing entity.
+		// BioSampleGenomicInformation - AF_01 below exercises the Allele branch directly, and AF_02
+		// exercises the AGM fallback branch (findByIdentifierString fails for Allele, succeeds for
+		// AGM) - both need their own backing entity.
 		createAffectedGenomicModel("HTPSAMPLETEST:Agm0001", "NCBITaxon:7227", "fish", false);
 
 		ResourceDescriptor rd = createResourceDescriptor("HTPSAMPLETEST");
@@ -135,6 +131,7 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 			.body("results[0].abundance", is("test abundance"))
 			.body("results[0].genomicInformation.bioSampleAllele.primaryExternalId", is("HTPSAMPLETEST:Allele0001"))
 			.body("results[0].taxon.curie", is("NCBITaxon:7227"))
+			.body("results[0].geneticSex.name", is("male"))
 			.body("results[0].sequencingFormat.name", is("single"))
 			.body("results[0].assemblyVersions", hasSize(1))
 			.body("results[0].relatedNotes", hasSize(1))
@@ -176,13 +173,18 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		// IV_01: the dataset_ids curie doesn't resolve to any ExternalDataBaseEntity at all.
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_01_unknown_dataset_id.json");
 		// IV_02: the curie resolves to a real ExternalDataBaseEntity (the sample's own id from test 1)
-		// but isn't backed by any HTPExpressionDatasetAnnotation - the new, stricter check this direct
-		// path adds over the FMS path.
+		// but isn't backed by any HTPExpressionDatasetAnnotation.
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_02_dataset_id_without_dataset_annotation.json");
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_03_data_provider_mismatch.json");
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_04_invalid_sample_type.json");
 		// IV_05: the genomic information identifier resolves as neither an Allele nor an AGM.
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_05_invalid_genomic_information_biosample_id.json");
+		// IV_06: "unknown" isn't a genetic_sex term - the vocabulary only has "male"/"female" (seeded
+		// by IT_0104_DiseaseAnnotationBulkUploadITCase, which runs earlier in the suite; genetic_sex is
+		// a single global vocabulary, shared with disease annotations - see IT_0304's own getVocabulary
+		// for the same precedent).
+		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_06_invalid_genetic_sex.json");
+		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_07_invalid_taxon.json");
 	}
 
 	@Test
@@ -194,7 +196,7 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "AF_03_shares_biological_reference.json");
 
 		// Same htp_expression_sample_dto.curie as AF_01 - must update that same record (matched by
-		// sample id, same as the FMS path), not create a second one.
+		// sample id), not create a second one.
 		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "UM_01_update_no_optional_fields.json");
 
 		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
@@ -219,50 +221,70 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 
 	@Test
 	@Order(6)
-	public void htpDatasetSampleBulkUploadMatchBySampleTitle() throws Exception {
-		// SCRUM-6585 (ported from the FMS validator): no sample id submitted - matched instead by
-		// (dataProvider, title, dataset_ids set, anatomical structure set). Submitting the identical
-		// payload twice must update the same row, not create a second one. Also covers the AGM branch
-		// of genomic_information_dto (the FMS fixture's own AGA:Allele0001/"fish" pair actually
-		// resolves through this same AGM fallback, not the Allele branch AF_01 exercises).
-		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointMgi, testFilePath + "AF_02_sample_title_match.json");
+	public void htpDatasetSampleBulkUploadUpdateEmptyOptionalFields() throws Exception {
+		// Re-load AF_01 in full (test 5's UM_01 already cleared most of its optional fields), then
+		// submit the same sample id with optional fields present but empty (not omitted) - these must
+		// clear the same way omitted fields do in test 5.
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "AF_01_all_fields.json");
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "UE_01_update_empty_optional_fields.json");
+
 		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200)
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("symbol")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("abundance")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("taxon")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("geneticSex")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("sequencingFormat")))
+			.body("results.find { it.htpExpressionSample.curie == 'HTPSAMPLETEST:Sample0001' }", not(hasKey("assemblyVersions")));
+	}
+
+	@Test
+	@Order(7)
+	public void htpDatasetSampleBulkUploadMatchBySampleTitle() throws Exception {
+		// SCRUM-6585 (ported from the now-retired FMS validator): no sample id submitted - matched
+		// instead by (dataProvider, title, dataset_ids set, anatomical structure set). Submitting the
+		// identical payload twice must update the same row, not create a second one. Also covers the
+		// AGM branch of genomic_information_dto (the originating FMS fixture's AGA:Allele0001/"fish"
+		// pair actually resolved through this same AGM fallback, not the Allele branch AF_01 exercises).
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointMgi, testFilePath + "AF_02_sample_title_match.json");
+		int af02Id = RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
 			.then().statusCode(200).body("returnedRecords", is(3))
 			.body("results.find { it.htpExpressionSampleTitle == 'TEST TITLE MATCH SAMPLE' }.genomicInformation.bioSampleAgm.primaryExternalId", is("HTPSAMPLETEST:Agm0001"))
-			.body("results.find { it.htpExpressionSampleTitle == 'TEST TITLE MATCH SAMPLE' }.genomicInformation.bioSampleAgmType.name", is("fish"));
+			.body("results.find { it.htpExpressionSampleTitle == 'TEST TITLE MATCH SAMPLE' }.genomicInformation.bioSampleAgmType.name", is("fish"))
+			.extract().jsonPath().getInt("results.find { it.htpExpressionSampleTitle == 'TEST TITLE MATCH SAMPLE' }.id");
 
 		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointMgi, testFilePath + "AF_02_sample_title_match.json");
 		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
 			.then().statusCode(200).body("returnedRecords", is(3));
 
-		// TO_04 (FMS fixture naming) - same title/provider/dataset but a different anatomical
-		// structure is a different identity, so this must create a new row, not match the above.
+		// Same title/provider/dataset but a different anatomical structure is a different identity, so
+		// this must create a new row, not match the above.
 		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointMgi, testFilePath + "AF_02b_sample_title_different_structure.json");
 		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
 			.then().statusCode(200).body("returnedRecords", is(4));
-	}
 
-	@Test
-	@Order(7)
-	public void htpDatasetSampleBulkUploadCleanup() throws Exception {
-		// IT_0610/IT_0612 (run later, sharing this same database) find their own records via a
-		// blanket /find with no filter and assert exact counts - delete this test's leftover rows
-		// (both sample annotations and the dataset dependency) so they don't inflate those counts.
-		// Fetch both ids up front rather than re-querying the search index between deletes - doing so
-		// risks a stale/empty result if the index hasn't caught up with the previous delete yet.
-		List<Integer> ids = RestAssured.given().when().header("Content-Type", "application/json").body("{}")
-			.post(htpDatasetSampleFindEndpoint).then().statusCode(200).body("returnedRecords", is(4))
-			.extract().jsonPath().getList("results.id", Integer.class);
-		for (Integer id : ids) {
-			RestAssured.given().when().delete("/api/htpexpressiondatasetsampleannotation/" + id).then().statusCode(200);
-		}
-		RestAssured.given().when().header("Content-Type", "application/json").body("{}")
-			.post(htpDatasetSampleFindEndpoint).then().statusCode(200).body("returnedRecords", is(0));
+		// Resubmitting the exact match key with a changed abundance and a changed UBERON structure
+		// term must update the AF_02 row in place, not create a new one - proves UBERON terms are
+		// excluded from the structure match key and that non-key fields can actually change (not just
+		// idempotency, which the identical resubmission above already covers).
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointMgi, testFilePath + "AF_02_update_abundance_and_uberon.json");
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(4))
+			.body("results.find { it.id == " + af02Id + " }.abundance", is("updated abundance"))
+			.body("results.find { it.id == " + af02Id + " }.htpExpressionSampleLocations[0].anatomicalStructureUberonTerms[0].curie", is("HTPSAMPLETEST:Uberon0002"));
 
-		int datasetId = RestAssured.given().when().header("Content-Type", "application/json").body("{}")
-			.post(htpDatasetFindEndpoint).then().statusCode(200).extract().path("results[0].id");
-		RestAssured.given().when().delete("/api/htpexpressiondatasetannotation/" + datasetId).then().statusCode(200);
-		RestAssured.given().when().header("Content-Type", "application/json").body("{}")
-			.post(htpDatasetFindEndpoint).then().statusCode(200).body("returnedRecords", is(0));
+		// Same title/structure/provider under a different dataset is a separate record.
+		checkSuccessfulBulkLoad(htpDatasetBulkPostEndpoint, testFilePath + "dataset_dependency_02.json");
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointMgi, testFilePath + "AF_02c_sample_title_other_dataset.json");
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(5));
+
+		// The match is scoped to the data provider: the same title/dataset/structure from another MOD
+		// is a separate record, and the original MGI row is untouched.
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "AF_02d_sample_title_other_data_provider.json");
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(6))
+			.body("results.find { it.id == " + af02Id + " }.dataProvider.abbreviation", is("MGI"))
+			.body("results.find { it.htpExpressionSampleTitle == 'TEST TITLE MATCH SAMPLE' && it.dataProvider.abbreviation == 'FB' }", not(hasKey("genomicInformation")));
 	}
 }

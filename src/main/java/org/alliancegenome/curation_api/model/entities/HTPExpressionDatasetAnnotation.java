@@ -71,7 +71,7 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	// SCRUM-6268: no cascade REMOVE/orphanRemoval - this is a shared lookup row (found/created by curie,
-	// see ExternalDataBaseEntityFmsDTOValidator) that HTPExpressionDatasetSampleAnnotation.datasetIds may
+	// see ExternalDataBaseEntityDTOValidator) that HTPExpressionDatasetSampleAnnotation.datasetIds may
 	// still reference independently, so deleting this annotation must not cascade-delete it.
 	@OneToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
 	@JsonView({ CurationView.FieldsOnly.class })
