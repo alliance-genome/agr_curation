@@ -52,12 +52,8 @@ import lombok.ToString;
 @Table(indexes = {
 	@Index(name = "htpdatasample_curie_index", columnList = "curie"),
 	@Index(name = "htpdatasample_htpExpressionSampleTitle_index", columnList = "htpExpressionSampleTitle"),
-	@Index(name = "htpdatasample_htpExpressionSample_index", columnList = "htpExpressionSample_id"),
 	@Index(name = "htpdatasample_htpExpressionSampleType_index", columnList = "htpExpressionSampleType_id"),
 	@Index(name = "htpdatasample_expressionAssayUsed_index", columnList = "expressionAssayUsed_id"),
-	@Index(name = "htpdatasample_htpExpressionSampleAge_index", columnList = "htpExpressionSampleAge_id"),
-	@Index(name = "htpdatasample_genomicInformation_index", columnList = "genomicInformation_id"),
-	@Index(name = "htpdatasample_microarraySampleDetails_index", columnList = "microarraySampleDetails_id"),
 	@Index(name = "htpdatasample_geneticSex_index", columnList = "geneticSex_id"),
 	@Index(name = "htpdatasample_sequencingFormat_index", columnList = "sequencingFormat_id"),
 	@Index(name = "htpdatasample_taxon_index", columnList = "taxon_id"),
@@ -173,8 +169,7 @@ public class HTPExpressionDatasetSampleAnnotation extends AuditedObject implemen
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.AlleleView.class })
 	@JoinTable(indexes = {
-		@Index(name = "htpdatasample_note_htpdatasample_index", columnList = "htpexpressiondatasetsampleannotation_id"),
-		@Index(name = "htpdatasample_note_relatednotes_index", columnList = "relatednotes_id")})
+		@Index(name = "htpdatasample_note_htpdatasample_index", columnList = "htpexpressiondatasetsampleannotation_id")})
 	private List<Note> relatedNotes;
 
 	@IndexedEmbedded(includePaths = {"name", "curie", "name_keyword", "curie_keyword"})

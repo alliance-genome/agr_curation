@@ -58,7 +58,6 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "1.4.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = {CurieObject.class}, partial = true)
 @Table(
 	indexes = {
-		@Index(name = "reference_curie_index", columnList = "curie"),
 		@Index(name = "reference_createdby_index", columnList = "createdBy_id"),
 		@Index(name = "reference_updatedby_index", columnList = "updatedBy_id")
 	},

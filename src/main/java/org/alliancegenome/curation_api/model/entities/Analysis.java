@@ -71,8 +71,7 @@ public class Analysis extends AuditedObject {
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class })
 	@JoinTable(indexes = {
-		@Index(name = "analysis_note_analysis_index", columnList = "analysis_id"),
-		@Index(name = "analysis_note_relatednotes_index", columnList = "relatednotes_id")
+		@Index(name = "analysis_note_analysis_index", columnList = "analysis_id")
 	})
 	private List<Note> relatedNotes;
 
