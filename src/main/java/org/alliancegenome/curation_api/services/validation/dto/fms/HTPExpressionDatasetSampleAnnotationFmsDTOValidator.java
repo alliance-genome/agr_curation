@@ -301,13 +301,19 @@ public class HTPExpressionDatasetSampleAnnotationFmsDTOValidator {
 			}
 		}
 
+		// SCRUM-7060: relatedNotes has orphanRemoval=true. Replacing the collection reference on a
+		// re-loaded entity makes Hibernate fail the flush, so mutate the managed collection in place.
+		if (htpSampleAnnotation.getRelatedNotes() != null) {
+			htpSampleAnnotation.getRelatedNotes().clear();
+		}
 		if (StringUtils.isNotEmpty(dto.getNotes())) {
-			List<Note> relatedNotes = new ArrayList<>();
 			Note relatedNote = new Note();
 			relatedNote.setFreeText(dto.getNotes());
 			relatedNote.setNoteType(vocabularyTermService.getTermInVocabularyTermSet(VocabularyConstants.HTP_DATASET_SAMPLE_NOTE_TYPE_VOCABULARY_TERM_SET, "htp_expression_dataset_sample_note_type").getEntity());
-			relatedNotes.add(relatedNote);
-			htpSampleAnnotation.setRelatedNotes(relatedNotes);
+			if (htpSampleAnnotation.getRelatedNotes() == null) {
+				htpSampleAnnotation.setRelatedNotes(new ArrayList<>());
+			}
+			htpSampleAnnotation.getRelatedNotes().add(relatedNote);
 		}
 		
 		htpSampleAnnotation.setDataProvider(organizationService.getByAbbr(backendBulkDataProvider.sourceOrganization).getEntity());
