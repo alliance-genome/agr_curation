@@ -81,7 +81,7 @@ public class Construct extends Reagent {
 	@IndexedEmbedded(includePaths = { "relation.name_keyword", "componentSymbol_keyword", "taxon.curie_keyword", "taxonText_keyword"})
 	@OneToMany(mappedBy = "singleConstruct", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class })
 	private List<ConstructComponentSlotAnnotation> constructComponents;
 
 	@IndexedEmbedded(includePaths = {
@@ -90,7 +90,7 @@ public class Construct extends Reagent {
 		"constructGenomicEntityAssociationObject.symbol_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "constructAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class })
 	private List<ConstructGenomicEntityAssociation> constructGenomicEntityAssociations;
 
 	@IndexedEmbedded(includePaths = {

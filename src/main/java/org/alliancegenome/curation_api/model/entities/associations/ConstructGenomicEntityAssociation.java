@@ -64,13 +64,13 @@ public class ConstructGenomicEntityAssociation extends EvidenceAssociation {
 	@IndexedEmbedded(includePaths = {"name_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})
+	@JsonView({CurationView.FieldsOnly.class})
 	private VocabularyTerm relation;
 
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})
+	@JsonView({CurationView.FieldsOnly.class})
 	@JsonIgnoreProperties({
 		"alleleGeneAssociations", "constructGenomicEntityAssociations", "sequenceTargetingReagentGeneAssociations",
 		"transcriptGenomicLocationAssociations", "exonGenomicLocationAssociations", "codingSequenceGenomicLocationAssociations",
