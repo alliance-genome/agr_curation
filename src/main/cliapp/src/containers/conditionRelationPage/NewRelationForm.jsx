@@ -22,6 +22,14 @@ import {
 import ErrorBoundary from '../../components/Error/ErrorBoundary';
 
 /**
+ * Why the handle can't be sent: none given, or only spaces.
+ *
+ * @param {string|null} handle - the Handle field's value
+ * @returns {string|null} the message to show beside Handle, or null when a handle is given
+ */
+const findHandleError = (handle) => (handle?.trim() ? null : 'Handle is required.');
+
+/**
  * Why the reference can't be sent: none given, or text typed without picking a reference from the suggestions, which
  * the server can't read as a reference.
  *
@@ -36,8 +44,8 @@ const findReferenceError = (reference) => {
 
 /**
  * The New Relation dialog on the Condition Relations table: handle, reference, relation type and conditions. Save
- * with no reference, or with reference text that was not picked from the suggestions, says so beside Reference and
- * sends nothing; otherwise it creates the relation, and a rejected save shows each field's error beside it.
+ * with no handle, no reference, or reference text that was not picked from the suggestions says so beside each such
+ * field and sends nothing; otherwise it creates the relation, and a rejected save shows each field's error beside it.
  *
  * @param {object} newRelationState - the form's reducer state: `newRelation`, `errorMessages`, `submitted`,
  *   `newRelationDialog`
@@ -59,8 +67,12 @@ export const NewRelationForm = ({
 	const toast_success = useRef(null);
 	const toast_error = useRef(null);
 	const { newRelation, errorMessages, submitted, newRelationDialog } = newRelationState;
+	const formErrors = {};
+	const handleError = findHandleError(newRelation.handle);
+	if (handleError) formErrors.handle = handleError;
 	const referenceError = findReferenceError(newRelation.singleReference);
-	const errors = submitted && referenceError ? { ...errorMessages, singleReference: referenceError } : errorMessages;
+	if (referenceError) formErrors.singleReference = referenceError;
+	const errors = submitted ? { ...errorMessages, ...formErrors } : errorMessages;
 
 	const hideDialog = () => {
 		newRelationDispatch({ type: 'RESET' });
@@ -78,7 +90,7 @@ export const NewRelationForm = ({
 	const handleSubmit = (event) => {
 		event.preventDefault();
 		newRelationDispatch({ type: 'SUBMIT' });
-		if (referenceError) return;
+		if (Object.keys(formErrors).length > 0) return;
 		mutation.mutate(newRelation, {
 			onSuccess: (data) => {
 				setNewConditionRelation(data.data.entity, queryClient);

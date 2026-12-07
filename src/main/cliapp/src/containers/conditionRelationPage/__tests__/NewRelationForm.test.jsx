@@ -128,6 +128,7 @@ describe('<NewRelationForm />', () => {
 		renderForm(onCreated);
 		await waitForForm();
 
+		typeInField('Handle', 'aspirin_daily');
 		await pickSuggestionInField('Reference', 'Smith', /Smith 2020/);
 		clickSave();
 
@@ -149,21 +150,39 @@ describe('<NewRelationForm />', () => {
 		expect(screen.getByRole('heading', { name: 'Relation' }).textContent).not.toMatch(/^\*/);
 	});
 
-	it('shows a rejected missing handle beside Handle and stays open', async () => {
-		createConditionRelation.mockImplementation(() =>
-			rejectedCreate({ handle: 'Required field is empty' }, 'Could not create ConditionRelation')
-		);
-		const onCreated = vi.fn();
-		renderForm(onCreated);
+	it('says an empty handle and reference are each required, beside them, and sends nothing', async () => {
+		renderForm();
 		await waitForForm();
 
+		clickSave();
+
+		expect(await within(getField('Handle')).findByText('Handle is required.')).toBeInTheDocument();
+		expect(within(getField('Reference')).getByText('Reference is required.')).toBeInTheDocument();
+		expect(createConditionRelation).not.toHaveBeenCalled();
+	});
+
+	it('says a handle of only spaces is required, and sends nothing', async () => {
+		renderForm();
+		await waitForForm();
+
+		typeInField('Handle', '   ');
 		await pickSuggestionInField('Reference', 'Smith', /Smith 2020/);
 		clickSave();
 
-		expect(await within(getField('Handle')).findByText('Required field is empty')).toBeInTheDocument();
-		expect(within(getField('Reference')).queryByText('Required field is empty')).not.toBeInTheDocument();
-		expect(screen.getByText('Could not create ConditionRelation')).toBeInTheDocument();
-		expect(onCreated).not.toHaveBeenCalled();
+		expect(await within(getField('Handle')).findByText('Handle is required.')).toBeInTheDocument();
+		expect(within(getField('Reference')).queryByText('Reference is required.')).not.toBeInTheDocument();
+		expect(createConditionRelation).not.toHaveBeenCalled();
+	});
+
+	it('clears the handle required message once a handle is typed', async () => {
+		renderForm();
+		await waitForForm();
+
+		clickSave();
+		expect(await within(getField('Handle')).findByText('Handle is required.')).toBeInTheDocument();
+		typeInField('Handle', 'aspirin_daily');
+
+		expect(within(getField('Handle')).queryByText('Handle is required.')).not.toBeInTheDocument();
 	});
 
 	it('closes on Cancel without creating anything', async () => {
@@ -199,6 +218,7 @@ describe('<NewRelationForm />', () => {
 		renderForm();
 		await waitForForm();
 
+		typeInField('Handle', 'aspirin_daily');
 		expect(within(getField('Reference')).queryByText('Reference is required.')).not.toBeInTheDocument();
 		clickSave();
 		expect(await within(getField('Reference')).findByText('Reference is required.')).toBeInTheDocument();
@@ -214,6 +234,7 @@ describe('<NewRelationForm />', () => {
 		renderForm();
 		await waitForForm();
 
+		typeInField('Handle', 'aspirin_daily');
 		await pickSuggestionInField('Reference', 'Smith', /Smith 2020/);
 		clickSave();
 
@@ -226,6 +247,7 @@ describe('<NewRelationForm />', () => {
 		renderForm();
 		await waitForForm();
 
+		typeInField('Handle', 'aspirin_daily');
 		typeInField('Reference', 'AGRKB:999');
 		clickSave();
 
@@ -237,6 +259,7 @@ describe('<NewRelationForm />', () => {
 		renderForm();
 		await waitForForm();
 
+		typeInField('Handle', 'aspirin_daily');
 		typeInField('Reference', '   ');
 		clickSave();
 
