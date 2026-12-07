@@ -141,13 +141,11 @@ describe('<NewRelationForm />', () => {
 		expect(onCreated).not.toHaveBeenCalled();
 	});
 
-	it('marks Handle and Reference required', async () => {
+	it.each(['Handle', 'Reference', 'Relation', 'Conditions'])('marks %s required', async (label) => {
 		renderForm();
 		await waitForForm();
 
-		expect(screen.getByRole('heading', { name: 'Handle' }).textContent).toMatch(/^\*/);
-		expect(screen.getByRole('heading', { name: 'Reference' }).textContent).toMatch(/^\*/);
-		expect(screen.getByRole('heading', { name: 'Relation' }).textContent).not.toMatch(/^\*/);
+		expect(screen.getByRole('heading', { name: label }).textContent).toMatch(/^\*/);
 	});
 
 	it('says an empty handle and reference are each required, beside them, and sends nothing', async () => {

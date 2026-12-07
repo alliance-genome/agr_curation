@@ -152,7 +152,7 @@ export const NewRelationForm = ({
 								/>
 							)}
 						</FormField>
-						<FormField label="Relation" {...fieldProps('conditionRelationType')}>
+						<FormField label="Relation" required {...fieldProps('conditionRelationType')}>
 							{(binding) => (
 								<VocabularySelect
 									{...binding}
@@ -162,7 +162,7 @@ export const NewRelationForm = ({
 								/>
 							)}
 						</FormField>
-						<FormField label="Conditions" {...fieldProps('conditions')}>
+						<FormField label="Conditions" required {...fieldProps('conditions')}>
 							{(binding) => (
 								<MultiAutocomplete
 									{...binding}
