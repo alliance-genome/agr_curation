@@ -5,8 +5,7 @@
 --
 -- The LinkML subject (nucleic_acid_reagent_association_subject) ranges over SubmittedObject: a
 -- NucleicAcidReagent, a PrimerPair or a NucleicAcidSequenceRecord. Those three have no common table,
--- so the subject is three nullable FK columns with a CHECK that exactly one is set; the entity exposes
--- whichever one it is through a transient getSubject().
+-- so the subject is three nullable FK columns with a CHECK that exactly one is set.
 --
 -- Collection tables are named explicitly: the Hibernate defaults would start with the 42-character
 -- entity name and run past PostgreSQL's 63-character identifier limit, which PostgreSQL truncates
@@ -83,14 +82,14 @@ ALTER TABLE narge_note ADD CONSTRAINT narge_note_relatednotes_id_uk UNIQUE (rela
 
 CREATE TABLE narge_supportingsequenceidentifiers (
 	association_id bigint NOT NULL,
-	supportingsequenceidentifiers text
+	supportingsequenceidentifiers varchar(255)
 );
 ALTER TABLE narge_supportingsequenceidentifiers ADD CONSTRAINT narge_supportingseqids_association_id_fk FOREIGN KEY (association_id) REFERENCES nucleicacidreagentgenomicentityassociation (id);
 CREATE INDEX narge_supportingseqids_association_index ON narge_supportingsequenceidentifiers USING btree (association_id);
 
 CREATE TABLE narge_supportingtranscriptidentifiers (
 	association_id bigint NOT NULL,
-	supportingtranscriptidentifiers text
+	supportingtranscriptidentifiers varchar(255)
 );
 ALTER TABLE narge_supportingtranscriptidentifiers ADD CONSTRAINT narge_supportingtxids_association_id_fk FOREIGN KEY (association_id) REFERENCES nucleicacidreagentgenomicentityassociation (id);
 CREATE INDEX narge_supportingtxids_association_index ON narge_supportingtranscriptidentifiers USING btree (association_id);

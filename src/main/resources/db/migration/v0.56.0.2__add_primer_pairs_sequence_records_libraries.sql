@@ -55,7 +55,7 @@ ALTER TABLE primerpair ADD CONSTRAINT primerpair_forwardoligo_id_fk FOREIGN KEY 
 ALTER TABLE primerpair ADD CONSTRAINT primerpair_reverseoligo_id_fk FOREIGN KEY (reverseoligo_id) REFERENCES oligo (id);
 
 CREATE INDEX primerpair_curie_index ON primerpair USING btree (curie);
-CREATE INDEX primerpair_primaryexternalid_index ON primerpair USING btree (primaryexternalid);
+ALTER TABLE primerpair ADD CONSTRAINT primerpair_primaryexternalid_uk UNIQUE (primaryexternalid);
 CREATE INDEX primerpair_modinternalid_index ON primerpair USING btree (modinternalid);
 CREATE INDEX primerpair_dataprovider_index ON primerpair USING btree (dataprovider_id);
 CREATE INDEX primerpair_dataprovidercrossreference_index ON primerpair USING btree (dataprovidercrossreference_id);
@@ -147,7 +147,7 @@ ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nasequencerecord_taxon_id_f
 ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nasequencerecord_sequencerecordtype_id_fk FOREIGN KEY (sequencerecordtype_id) REFERENCES vocabularyterm (id);
 
 CREATE INDEX nasequencerecord_curie_index ON nucleicacidsequencerecord USING btree (curie);
-CREATE INDEX nasequencerecord_primaryexternalid_index ON nucleicacidsequencerecord USING btree (primaryexternalid);
+ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nucleicacidsequencerecord_primaryexternalid_uk UNIQUE (primaryexternalid);
 CREATE INDEX nasequencerecord_modinternalid_index ON nucleicacidsequencerecord USING btree (modinternalid);
 CREATE INDEX nasequencerecord_dataprovider_index ON nucleicacidsequencerecord USING btree (dataprovider_id);
 CREATE INDEX nasequencerecord_dataprovidercrossreference_index ON nucleicacidsequencerecord USING btree (dataprovidercrossreference_id);
@@ -239,7 +239,7 @@ ALTER TABLE nucleicacidlibrary ADD CONSTRAINT nucleicacidlibrary_sourcestage_id_
 ALTER TABLE nucleicacidlibrary ADD CONSTRAINT nucleicacidlibrary_sourcegeneticbackground_id_fk FOREIGN KEY (sourcegeneticbackground_id) REFERENCES affectedgenomicmodel (id);
 
 CREATE INDEX nucleicacidlibrary_curie_index ON nucleicacidlibrary USING btree (curie);
-CREATE INDEX nucleicacidlibrary_primaryexternalid_index ON nucleicacidlibrary USING btree (primaryexternalid);
+ALTER TABLE nucleicacidlibrary ADD CONSTRAINT nucleicacidlibrary_primaryexternalid_uk UNIQUE (primaryexternalid);
 CREATE INDEX nucleicacidlibrary_modinternalid_index ON nucleicacidlibrary USING btree (modinternalid);
 CREATE INDEX nucleicacidlibrary_dataprovider_index ON nucleicacidlibrary USING btree (dataprovider_id);
 CREATE INDEX nucleicacidlibrary_dataprovidercrossreference_index ON nucleicacidlibrary USING btree (dataprovidercrossreference_id);
@@ -285,7 +285,7 @@ CREATE INDEX nucleicacidlibrary_crossreference_xref_index ON nucleicacidlibrary_
 
 CREATE TABLE nucleicacidlibrary_sourcecloningsites (
 	nucleicacidlibrary_id bigint NOT NULL,
-	sourcecloningsites text
+	sourcecloningsites varchar(255)
 );
 ALTER TABLE nucleicacidlibrary_sourcecloningsites ADD CONSTRAINT nucleicacidlibrary_sourcecloningsites_library_id_fk FOREIGN KEY (nucleicacidlibrary_id) REFERENCES nucleicacidlibrary (id);
 CREATE INDEX nucleicacidlibrary_sourcecloningsites_library_index ON nucleicacidlibrary_sourcecloningsites USING btree (nucleicacidlibrary_id);
@@ -366,7 +366,7 @@ CREATE INDEX nucleicacidsource_reference_references_index ON nucleicacidsource_r
 
 CREATE TABLE nucleicacidsource_sourcecloningsites (
 	nucleicacidsource_id bigint NOT NULL,
-	sourcecloningsites text
+	sourcecloningsites varchar(255)
 );
 ALTER TABLE nucleicacidsource_sourcecloningsites ADD CONSTRAINT nucleicacidsource_sourcecloningsites_source_id_fk FOREIGN KEY (nucleicacidsource_id) REFERENCES nucleicacidsource (id);
 CREATE INDEX nucleicacidsource_sourcecloningsites_source_index ON nucleicacidsource_sourcecloningsites USING btree (nucleicacidsource_id);

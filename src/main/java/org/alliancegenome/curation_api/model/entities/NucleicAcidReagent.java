@@ -94,14 +94,14 @@ public abstract class NucleicAcidReagent extends Reagent {
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String reagentPreparationProtocol;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToMany(mappedBy = "singleNucleicAcidReagent", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	private List<NucleicAcidReagentSynonymSlotAnnotation> nucleicAcidReagentSynonyms;
 
 	@IndexedEmbedded(includePaths = {
-		"primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie",
+		"crossReferences.referencedCurie", "curie",
 		"primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword", "curie_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

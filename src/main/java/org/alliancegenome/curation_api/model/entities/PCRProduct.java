@@ -107,7 +107,7 @@ public class PCRProduct extends NucleicAcidReagent {
 		joinColumns = @JoinColumn(name = "pcrproduct_id"),
 		indexes = @Index(name = "pcrproduct_templatesourceids_pcrproduct_index", columnList = "pcrproduct_id")
 	)
-	@Column(name = "pcrtemplatesourceidentifiers", columnDefinition = "TEXT")
+	@Column(name = "pcrtemplatesourceidentifiers")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	private List<String> pcrTemplateSourceIdentifiers;
 

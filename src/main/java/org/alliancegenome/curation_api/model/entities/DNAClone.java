@@ -53,8 +53,8 @@ import lombok.ToString;
 public class DNAClone extends NucleicAcidReagent {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "primaryExternalId", "modInternalId", "constructSymbol.displayText",
-		"curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword", "constructSymbol.displayText_keyword"
+		"curie", "primaryExternalId", "modInternalId", "constructSymbol.formatText",
+		"curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword", "constructSymbol.formatText_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -147,7 +147,7 @@ public class DNAClone extends NucleicAcidReagent {
 		joinColumns = @JoinColumn(name = "dnaclone_id"),
 		indexes = @Index(name = "dnaclone_clonecloningsites_dnaclone_index", columnList = "dnaclone_id")
 	)
-	@Column(name = "clonecloningsites", columnDefinition = "TEXT")
+	@Column(name = "clonecloningsites")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	private List<String> cloneCloningSites;
 }

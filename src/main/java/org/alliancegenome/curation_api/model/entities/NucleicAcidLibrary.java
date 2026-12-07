@@ -51,7 +51,6 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { SubmittedObject.class })
 @Table(indexes = {
 	@Index(name = "nucleicacidlibrary_curie_index", columnList = "curie"),
-	@Index(name = "nucleicacidlibrary_primaryexternalid_index", columnList = "primaryexternalid"),
 	@Index(name = "nucleicacidlibrary_modinternalid_index", columnList = "modinternalid"),
 	@Index(name = "nucleicacidlibrary_dataprovider_index", columnList = "dataprovider_id"),
 	@Index(name = "nucleicacidlibrary_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
@@ -90,8 +89,8 @@ public class NucleicAcidLibrary extends SubmittedObject {
 	private VocabularyTerm sourceLibraryType;
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "primaryExternalId", "modInternalId", "constructSymbol.displayText",
-		"curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword", "constructSymbol.displayText_keyword"
+		"curie", "primaryExternalId", "modInternalId", "constructSymbol.formatText",
+		"curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword", "constructSymbol.formatText_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -146,12 +145,12 @@ public class NucleicAcidLibrary extends SubmittedObject {
 		joinColumns = @JoinColumn(name = "nucleicacidlibrary_id"),
 		indexes = @Index(name = "nucleicacidlibrary_sourcecloningsites_library_index", columnList = "nucleicacidlibrary_id")
 	)
-	@Column(name = "sourcecloningsites", columnDefinition = "TEXT")
+	@Column(name = "sourcecloningsites")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	private List<String> sourceCloningSites;
 
 	@IndexedEmbedded(includePaths = {
-		"primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie",
+		"crossReferences.referencedCurie", "curie",
 		"primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword", "curie_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

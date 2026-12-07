@@ -123,7 +123,7 @@ CREATE INDEX dnaclone_cloneknownproblems_dnaclone_index ON dnaclone_cloneknownpr
 
 CREATE TABLE dnaclone_clonecloningsites (
 	dnaclone_id bigint NOT NULL,
-	clonecloningsites text
+	clonecloningsites varchar(255)
 );
 ALTER TABLE dnaclone_clonecloningsites ADD CONSTRAINT dnaclone_clonecloningsites_dnaclone_id_fk FOREIGN KEY (dnaclone_id) REFERENCES dnaclone (id);
 CREATE INDEX dnaclone_clonecloningsites_dnaclone_index ON dnaclone_clonecloningsites USING btree (dnaclone_id);
@@ -181,7 +181,7 @@ CREATE INDEX pcrproduct_pcrassaymethod_index ON pcrproduct USING btree (pcrassay
 
 CREATE TABLE pcrproduct_pcrtemplatesourceidentifiers (
 	pcrproduct_id bigint NOT NULL,
-	pcrtemplatesourceidentifiers text
+	pcrtemplatesourceidentifiers varchar(255)
 );
 ALTER TABLE pcrproduct_pcrtemplatesourceidentifiers ADD CONSTRAINT pcrproduct_templatesourceids_pcrproduct_id_fk FOREIGN KEY (pcrproduct_id) REFERENCES pcrproduct (id);
 CREATE INDEX pcrproduct_templatesourceids_pcrproduct_index ON pcrproduct_pcrtemplatesourceidentifiers USING btree (pcrproduct_id);

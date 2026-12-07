@@ -11,7 +11,6 @@ import org.alliancegenome.curation_api.model.entities.NucleicAcidReagent;
 import org.alliancegenome.curation_api.model.entities.NucleicAcidSequenceRecord;
 import org.alliancegenome.curation_api.model.entities.PrimerPair;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
-import org.alliancegenome.curation_api.model.entities.base.SubmittedObject;
 import org.alliancegenome.curation_api.view.CurationView;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.hibernate.annotations.Fetch;
@@ -26,7 +25,6 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexedEmb
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexingDependency;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.KeywordField;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 
@@ -41,7 +39,6 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -52,9 +49,9 @@ import lombok.ToString;
  *
  * The LinkML subject (nucleic_acid_reagent_association_subject) can be a NucleicAcidReagent, a PrimerPair
  * or a NucleicAcidSequenceRecord. They share no table, so there is one column per subject type and the
- * table's CHECK requires exactly one of them; {@link #getSubject()} returns whichever is set. The
- * service sets a subject and rejects a create or update with none or several before the CHECK does. The
- * LinkML abstract parent NucleicAcidReagentAssociation is folded in here, as it has only this one subclass.
+ * table's CHECK requires exactly one of them. The service rejects a create or update with none or several
+ * before the CHECK does. The LinkML abstract parent NucleicAcidReagentAssociation is folded in here, as it
+ * has only this one subclass.
  *
  * The subjects are loaded by separate SELECTs (FetchMode.SELECT): joined into the association's own SELECT,
  * the three subject hierarchies (each Reagent subclass, a primer pair's two Oligos with theirs) pass
@@ -159,7 +156,7 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 		joinColumns = @JoinColumn(name = "association_id"),
 		indexes = @Index(name = "narge_supportingseqids_association_index", columnList = "association_id")
 	)
-	@Column(name = "supportingsequenceidentifiers", columnDefinition = "TEXT")
+	@Column(name = "supportingsequenceidentifiers")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	private List<String> supportingSequenceIdentifiers;
 
@@ -170,7 +167,7 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 		joinColumns = @JoinColumn(name = "association_id"),
 		indexes = @Index(name = "narge_supportingtxids_association_index", columnList = "association_id")
 	)
-	@Column(name = "supportingtranscriptidentifiers", columnDefinition = "TEXT")
+	@Column(name = "supportingtranscriptidentifiers")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	private List<String> supportingTranscriptIdentifiers;
 
@@ -190,17 +187,4 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 		}
 	)
 	private List<Note> relatedNotes;
-
-	/** The subject, whichever of the three subject types it is; null if none is set yet. */
-	@Transient
-	@JsonIgnore
-	public SubmittedObject getSubject() {
-		if (nucleicAcidReagentSubject != null) {
-			return nucleicAcidReagentSubject;
-		}
-		if (primerPairSubject != null) {
-			return primerPairSubject;
-		}
-		return sequenceRecordSubject;
-	}
 }

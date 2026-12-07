@@ -47,7 +47,6 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { SubmittedObject.class })
 @Table(indexes = {
 	@Index(name = "primerpair_curie_index", columnList = "curie"),
-	@Index(name = "primerpair_primaryexternalid_index", columnList = "primaryexternalid"),
 	@Index(name = "primerpair_modinternalid_index", columnList = "modinternalid"),
 	@Index(name = "primerpair_dataprovider_index", columnList = "dataprovider_id"),
 	@Index(name = "primerpair_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
@@ -108,7 +107,7 @@ public class PrimerPair extends SubmittedObject {
 	private String primerPairTemplateDescription;
 
 	@IndexedEmbedded(includePaths = {
-		"primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie",
+		"crossReferences.referencedCurie", "curie",
 		"primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword", "curie_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

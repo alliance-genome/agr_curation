@@ -49,7 +49,6 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { SubmittedObject.class })
 @Table(indexes = {
 	@Index(name = "nasequencerecord_curie_index", columnList = "curie"),
-	@Index(name = "nasequencerecord_primaryexternalid_index", columnList = "primaryexternalid"),
 	@Index(name = "nasequencerecord_modinternalid_index", columnList = "modinternalid"),
 	@Index(name = "nasequencerecord_dataprovider_index", columnList = "dataprovider_id"),
 	@Index(name = "nasequencerecord_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
@@ -83,7 +82,7 @@ public class NucleicAcidSequenceRecord extends SubmittedObject {
 	private VocabularyTerm sequenceRecordType;
 
 	@IndexedEmbedded(includePaths = {
-		"primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie",
+		"crossReferences.referencedCurie", "curie",
 		"primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword", "curie_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

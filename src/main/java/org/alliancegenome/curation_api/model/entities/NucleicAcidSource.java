@@ -147,7 +147,7 @@ public class NucleicAcidSource extends AuditedObject {
 		joinColumns = @JoinColumn(name = "nucleicacidsource_id"),
 		indexes = @Index(name = "nucleicacidsource_sourcecloningsites_source_index", columnList = "nucleicacidsource_id")
 	)
-	@Column(name = "sourcecloningsites", columnDefinition = "TEXT")
+	@Column(name = "sourcecloningsites")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	private List<String> sourceCloningSites;
 
