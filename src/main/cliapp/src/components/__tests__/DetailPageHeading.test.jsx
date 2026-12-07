@@ -46,6 +46,31 @@ describe('DetailPageHeading', () => {
 		expect(screen.getByRole('heading', { level: 1 }).querySelector('sup')).toHaveTextContent('Sey');
 	});
 
+	it('Shows a "<" that is not part of a formatting tag, and the identifier after it', () => {
+		render(
+			<DetailPageHeading entityType="Allele" entity={{ primaryExternalId: 'MGI:7626289' }} label="Gramd1b<tm1.1Pton" />
+		);
+
+		expect(headingText()).toEqual('Allele: Gramd1b<tm1.1Pton (MGI:7626289)');
+	});
+
+	it('Shows markup in the label other than formatting tags as text', () => {
+		render(<DetailPageHeading entityType="Allele" entity={{ curie: AGRKB_CURIE }} label="Foo<img src=x>" />);
+
+		const heading = screen.getByRole('heading', { level: 1 });
+		expect(heading.querySelector('img')).toBeNull();
+		expect(headingText()).toEqual(`Allele: Foo<img src=x> (${AGRKB_CURIE})`);
+	});
+
+	it('Keeps the identifier out of a formatting tag the label leaves open', () => {
+		render(<DetailPageHeading entityType="Allele" entity={{ curie: AGRKB_CURIE }} label="Pax6<sup>Sey" />);
+
+		const superscript = screen.getByRole('heading', { level: 1 }).querySelector('sup');
+		expect(superscript).toHaveTextContent('Sey');
+		expect(superscript).not.toHaveTextContent(AGRKB_CURIE);
+		expect(headingText()).toEqual(`Allele: Pax6Sey (${AGRKB_CURIE})`);
+	});
+
 	it('Names the page by its entity type while the entity has no identifier', () => {
 		render(<DetailPageHeading entityType="Allele" entity={{}} label="Pax6" />);
 

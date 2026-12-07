@@ -4,8 +4,10 @@ import {
 	errorMessageOf,
 	getDetailIdentifier,
 	getRefString,
+	labelWithIdentifier,
 	removeInvalidFilters,
 	removeInvalidSorts,
+	sanitizeFormattingHtml,
 } from '../utils';
 
 describe('removeInvalidFilters', () => {
@@ -285,5 +287,122 @@ describe('getDetailIdentifier', () => {
 
 	it('Gives null for no entity', () => {
 		expect(getDetailIdentifier(undefined)).toBeNull();
+	});
+});
+
+describe('sanitizeFormattingHtml', () => {
+	it('Keeps formatting tags', () => {
+		expect(sanitizeFormattingHtml('Pax6<sup>Sey</sup>')).toEqual('Pax6<sup>Sey</sup>');
+		expect(sanitizeFormattingHtml('<i>w</i><sub>1118</sub><b>x</b>')).toEqual('<i>w</i><sub>1118</sub><b>x</b>');
+	});
+
+	it('Keeps em and small tags', () => {
+		expect(sanitizeFormattingHtml('1-<em>O</em>-acyl-2-β-<small>D</small>-glucosyl')).toEqual(
+			'1-<em>O</em>-acyl-2-β-<small>D</small>-glucosyl'
+		);
+	});
+
+	it('Keeps an http(s) link, with only its href, opening in a new tab', () => {
+		const sanitizedLink =
+			'<a href="https://en.wikipedia.org/wiki/SERCA" target="_blank" rel="noopener noreferrer">SERCA</a>';
+		expect(sanitizeFormattingHtml('<a href="https://en.wikipedia.org/wiki/SERCA" target="_blank">SERCA</a>')).toEqual(
+			sanitizedLink
+		);
+		expect(sanitizeFormattingHtml("<a href='http://zfin.org/a.html'>ear</a>")).toEqual(
+			'<a href="http://zfin.org/a.html" target="_blank" rel="noopener noreferrer">ear</a>'
+		);
+		expect(sanitizeFormattingHtml(sanitizedLink)).toEqual(sanitizedLink);
+	});
+
+	it('Shows a link as text when its href is not http(s) or it has other attributes', () => {
+		expect(sanitizeFormattingHtml('<a href="javascript:alert(1)">x</a>')).toEqual(
+			'&lt;a href="javascript:alert(1)"&gt;x'
+		);
+		expect(sanitizeFormattingHtml('<a href="https://x.org" onclick="alert(1)">x</a>')).toEqual(
+			'&lt;a href="https://x.org" onclick="alert(1)"&gt;x'
+		);
+		expect(sanitizeFormattingHtml('<a href="https://x.org/"onmouseover="alert(1)">x</a>')).toEqual(
+			'&lt;a href="https://x.org/"onmouseover="alert(1)"&gt;x'
+		);
+		expect(sanitizeFormattingHtml('<a href=https://x.org>x</a>')).toEqual('&lt;a href=https://x.org&gt;x');
+	});
+
+	it('Closes a link left open', () => {
+		expect(sanitizeFormattingHtml('<a href="https://x.org">x')).toEqual(
+			'<a href="https://x.org" target="_blank" rel="noopener noreferrer">x</a>'
+		);
+	});
+
+	it('Lower-cases formatting tags', () => {
+		expect(sanitizeFormattingHtml('Pax6<SUP>Sey</SUP>')).toEqual('Pax6<sup>Sey</sup>');
+	});
+
+	it('Escapes a "<" or ">" that is not part of a formatting tag', () => {
+		expect(sanitizeFormattingHtml('Gramd1b<tm1.1Pton')).toEqual('Gramd1b&lt;tm1.1Pton');
+		expect(sanitizeFormattingHtml('P{Yp1-scs<lacZ}unspecified')).toEqual('P{Yp1-scs&lt;lacZ}unspecified');
+		expect(sanitizeFormattingHtml("beta-D-glucosyl-(1<->1')-ceramide")).toEqual(
+			"beta-D-glucosyl-(1&lt;-&gt;1')-ceramide"
+		);
+	});
+
+	it('Escapes a stray "<" inside a formatting tag', () => {
+		expect(sanitizeFormattingHtml('Gt(ROSA)26Sor<sup>tm1<CAG-EGFP,-Lef1</sup>Baam')).toEqual(
+			'Gt(ROSA)26Sor<sup>tm1&lt;CAG-EGFP,-Lef1</sup>Baam'
+		);
+	});
+
+	it('Shows other tags, and formatting tags with attributes, as text', () => {
+		expect(sanitizeFormattingHtml('<img src=x onerror=alert(1)>')).toEqual('&lt;img src=x onerror=alert(1)&gt;');
+		expect(sanitizeFormattingHtml('<sup onclick=alert(1)>a</sup>')).toEqual('&lt;sup onclick=alert(1)&gt;a');
+		expect(sanitizeFormattingHtml('<script>alert(1)</script>')).toEqual('&lt;script&gt;alert(1)&lt;/script&gt;');
+	});
+
+	it('Keeps entities', () => {
+		expect(sanitizeFormattingHtml('+10&Delta;')).toEqual('+10&Delta;');
+		expect(sanitizeFormattingHtml('2B-&gt;2A')).toEqual('2B-&gt;2A');
+		expect(sanitizeFormattingHtml('Texas A&M')).toEqual('Texas A&M');
+	});
+
+	it('Closes tags left open', () => {
+		expect(sanitizeFormattingHtml('a<sup>b<i>c')).toEqual('a<sup>b<i>c</i></sup>');
+	});
+
+	it('Drops closing tags with no matching opening tag', () => {
+		expect(sanitizeFormattingHtml('a</i>b')).toEqual('ab');
+	});
+
+	it('Closes the tags opened inside a tag when that tag closes', () => {
+		expect(sanitizeFormattingHtml('<sup>a<i>b</sup>c</i>')).toEqual('<sup>a<i>b</i></sup>c');
+	});
+
+	it('Gives the same result when run on its own result', () => {
+		const sanitized = sanitizeFormattingHtml('Gt(ROSA)26Sor<sup>tm1<CAG-EGFP</sup>Baam<sup>x');
+		expect(sanitizeFormattingHtml(sanitized)).toEqual(sanitized);
+	});
+
+	it('Gives an empty string for no text', () => {
+		expect(sanitizeFormattingHtml(undefined)).toEqual('');
+		expect(sanitizeFormattingHtml(null)).toEqual('');
+	});
+});
+
+describe('labelWithIdentifier', () => {
+	it('Puts the identifier in parentheses after the label', () => {
+		expect(labelWithIdentifier('Pax6<sup>Sey</sup>', 'MGI:1')).toEqual('Pax6<sup>Sey</sup> (MGI:1)');
+	});
+
+	it('Sanitizes the label and the identifier', () => {
+		expect(labelWithIdentifier('Gramd1b<tm1.1Pton', 'MGI:7626289')).toEqual('Gramd1b&lt;tm1.1Pton (MGI:7626289)');
+		expect(labelWithIdentifier('Pax6', 'X:<img>')).toEqual('Pax6 (X:&lt;img&gt;)');
+	});
+
+	it('Closes a tag the label leaves open before the identifier', () => {
+		expect(labelWithIdentifier('Pax6<sup>Sey', 'MGI:1')).toEqual('Pax6<sup>Sey</sup> (MGI:1)');
+	});
+
+	it('Gives whichever of the label and identifier exists', () => {
+		expect(labelWithIdentifier('Pax6', '')).toEqual('Pax6');
+		expect(labelWithIdentifier(null, 'MGI:1')).toEqual('MGI:1');
+		expect(labelWithIdentifier(undefined, undefined)).toEqual('');
 	});
 });

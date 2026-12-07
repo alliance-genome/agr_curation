@@ -1,5 +1,5 @@
 import { FitTextHeading } from './FitTextHeading';
-import { getIdentifier } from '../utils/utils';
+import { getIdentifier, labelWithIdentifier, sanitizeFormattingHtml } from '../utils/utils';
 
 /**
  * A detail page's heading: the entity type with the entity's label and identifier, or "<entity type> Detail
@@ -16,12 +16,10 @@ import { getIdentifier } from '../utils/utils';
 export const DetailPageHeading = ({ entityType, entity, label, identifier }) => {
 	const entityIdentifier = identifier ?? getIdentifier(entity);
 
-	let headingHtml = `${entityType} Detail Page`;
-	if (label && entityIdentifier) {
-		headingHtml = `${entityType}: ${label} (${entityIdentifier})`;
-	} else if (entityIdentifier) {
-		headingHtml = `${entityType}: ${entityIdentifier}`;
-	}
+	const safeEntityType = sanitizeFormattingHtml(entityType);
+	const headingHtml = entityIdentifier
+		? `${safeEntityType}: ${labelWithIdentifier(label, entityIdentifier)}`
+		: `${safeEntityType} Detail Page`;
 
 	return <FitTextHeading html={headingHtml} />;
 };

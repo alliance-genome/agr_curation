@@ -1,4 +1,5 @@
 import { Tooltip } from 'primereact/tooltip';
+import { FormattingHtml } from '../FormattingHtml';
 import './styles.scss';
 
 export const StringTemplate = ({ string }) => {
@@ -6,12 +7,9 @@ export const StringTemplate = ({ string }) => {
 	if (!string) return null;
 	return (
 		<>
-			<div
-				className={`overflow-hidden text-overflow-ellipsis ${targetClass}`}
-				dangerouslySetInnerHTML={{ __html: string }}
-			/>
+			<FormattingHtml className={`overflow-hidden text-overflow-ellipsis ${targetClass}`} html={string} />
 			<Tooltip target={`.${targetClass}`} className="tooltip" mouseTrack position="bottom">
-				<div dangerouslySetInnerHTML={{ __html: string }} />
+				<FormattingHtml html={string} />
 			</Tooltip>
 		</>
 	);

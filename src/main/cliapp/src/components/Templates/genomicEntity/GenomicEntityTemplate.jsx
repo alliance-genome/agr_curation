@@ -6,7 +6,9 @@ import {
 	getGenomicEntityName,
 	getGenomicEntityText,
 	getIdentifier,
+	labelWithIdentifier,
 } from '../../../utils/utils';
+import { FormattingHtml } from '../../FormattingHtml';
 
 export const GenomicEntityTemplate = ({ genomicEntity, detailPage }) => {
 	if (!genomicEntity) return null;
@@ -16,7 +18,16 @@ export const GenomicEntityTemplate = ({ genomicEntity, detailPage }) => {
 	const identifier = getIdentifier(genomicEntity);
 	const subjectName = getGenomicEntityName(genomicEntity);
 
-	const tooltipTemplate = `Identifier: ${identifier}${subjectName ? `<br/> Name: ${subjectName}` : ''}`;
+	const tooltipContent = (
+		<>
+			<div>Identifier: {identifier}</div>
+			{subjectName && (
+				<div>
+					Name: <FormattingHtml as="span" html={subjectName} />
+				</div>
+			)}
+		</>
+	);
 
 	const withDetailPageLink = (content) => {
 		const detailIdentifier = getDetailIdentifier(genomicEntity);
@@ -33,11 +44,7 @@ export const GenomicEntityTemplate = ({ genomicEntity, detailPage }) => {
 			<>
 				{withDetailPageLink(<div className="overflow-hidden text-overflow-ellipsis">{identifier}</div>)}
 				<Tooltip target={`.${targetClass}`} mouseTrack position="bottom">
-					<div
-						dangerouslySetInnerHTML={{
-							__html: tooltipTemplate,
-						}}
-					/>
+					{tooltipContent}
 				</Tooltip>
 			</>
 		);
@@ -45,19 +52,13 @@ export const GenomicEntityTemplate = ({ genomicEntity, detailPage }) => {
 	return (
 		<>
 			{withDetailPageLink(
-				<div
+				<FormattingHtml
 					className={`overflow-hidden text-overflow-ellipsis ${targetClass}`}
-					dangerouslySetInnerHTML={{
-						__html: `${subjectText} (${identifier})`,
-					}}
+					html={labelWithIdentifier(subjectText, identifier)}
 				/>
 			)}
 			<Tooltip target={`.${targetClass}`} mouseTrack position="bottom">
-				<div
-					dangerouslySetInnerHTML={{
-						__html: tooltipTemplate,
-					}}
-				/>
+				{tooltipContent}
 			</Tooltip>
 		</>
 	);

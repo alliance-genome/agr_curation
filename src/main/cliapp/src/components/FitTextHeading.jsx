@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { FormattingHtml } from './FormattingHtml';
 
 // The smallest the heading shrinks to, as a share of its styled font size.
 const MINIMUM_SCALE = 0.5;
@@ -31,7 +32,8 @@ const fitHeading = (heading) => {
  * A page heading kept to one line, its font scaled down as needed to fit the width it is given.
  *
  * @param {Object} props
- * @param {string} props.html - the heading's content, as HTML
+ * @param {string} props.html - the heading's content, as HTML; only formatting tags and http(s) links are rendered,
+ *   other markup shows as text
  * @param {string} [props.className] - classes added to the heading
  */
 export const FitTextHeading = ({ html, className = '' }) => {
@@ -68,10 +70,11 @@ export const FitTextHeading = ({ html, className = '' }) => {
 	}, [html]);
 
 	return (
-		<h1
+		<FormattingHtml
+			as="h1"
 			ref={headingRef}
 			className={`flex-1 min-w-0 m-0 align-self-center white-space-nowrap overflow-hidden text-overflow-ellipsis ${className}`.trim()}
-			dangerouslySetInnerHTML={{ __html: html }}
+			html={html}
 		/>
 	);
 };
