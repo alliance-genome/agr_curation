@@ -45,6 +45,8 @@ import org.alliancegenome.curation_api.services.associations.AlleleVariantAssoci
 import org.alliancegenome.curation_api.services.associations.CuratedVariantGenomicLocationAssociationService;
 import org.alliancegenome.curation_api.services.helpers.HgvsIdentifierHelper;
 import org.alliancegenome.curation_api.services.helpers.NoteIdentityHelper;
+import org.alliancegenome.curation_api.services.helpers.VariantSequenceChangeHelper;
+import org.alliancegenome.curation_api.services.helpers.VariantSequenceChangeHelper.SequenceChange;
 import org.alliancegenome.curation_api.services.helpers.VariantUniqueIdHelper;
 import org.alliancegenome.curation_api.services.ontology.NcbiTaxonTermService;
 import org.alliancegenome.curation_api.services.ontology.SoTermService;
@@ -335,6 +337,8 @@ public class VariantFmsDTOValidator {
 			association.setVariantSequence(null);
 		}
 
+		setDerivedLocationFields(association, variant);
+
 		if (variantId == null) {
 			cvglaResponse.addErrorMessage("variant", ValidationConstants.INVALID_MESSAGE);
 		}
@@ -349,6 +353,43 @@ public class VariantFmsDTOValidator {
 			curatedVariantGenomicLocationAssociationService.addAssociationToSubject(association);
 		}
 
+	}
+
+	/**
+	 * SCRUM-5755: the location fields that come from the variant record rather than from a location field of the
+	 * submission. They are all set (or cleared) on every load, so a reload replaces values that no longer apply.
+	 * <ul>
+	 * <li>Strand: always "+", since FMS coordinates and sequences are on the forward strand of the assembly.</li>
+	 * <li>DNA mutation type, consequence and evidence: the variant's type, submitted consequence and references.</li>
+	 * <li>Inserted/deleted sequences and counts: see {@link VariantSequenceChangeHelper}.</li>
+	 * </ul>
+	 * The gene localization type comes from the VEP load, and the curated consequence is left to curators.
+	 */
+	static void setDerivedLocationFields(CuratedVariantGenomicLocationAssociation association, Variant variant) {
+		SOTerm variantType = variant == null ? null : variant.getVariantType();
+
+		association.setVariationStrand("+");
+		association.setDnaMutationType(variantType);
+		association.setConsequence(variant == null ? null : variant.getSourceGeneralConsequence());
+
+		List<Reference> references = variant == null ? null : variant.getReferences();
+		if (CollectionUtils.isEmpty(references)) {
+			association.setEvidence(null);
+		} else {
+			if (association.getEvidence() == null) {
+				association.setEvidence(new ArrayList<>());
+			} else {
+				association.getEvidence().clear();
+			}
+			association.getEvidence().addAll(references);
+		}
+
+		SequenceChange change = VariantSequenceChangeHelper.getSequenceChange(variantType == null ? null : variantType.getCurie(),
+			association.getReferenceSequence(), association.getVariantSequence(), association.getStart(), association.getEnd());
+		association.setInsertedSequence(change.insertedSequence());
+		association.setNumberAdditionalDnaBasePairs(change.numberAdditionalDnaBasePairs());
+		association.setDeletedSequence(change.deletedSequence());
+		association.setNumberRemovedDnaBasePairs(change.numberRemovedDnaBasePairs());
 	}
 
 	@Transactional

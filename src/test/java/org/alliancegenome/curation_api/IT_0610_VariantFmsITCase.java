@@ -107,6 +107,15 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].variantGenomicLocationAssociationObject.name", is("I")).
 			body("entity.curatedVariantGenomicLocations[0].start", is(1)).
 			body("entity.curatedVariantGenomicLocations[0].end", is(1000)).
+			body("entity.curatedVariantGenomicLocations[0].variationStrand", is("+")).
+			body("entity.curatedVariantGenomicLocations[0].dnaMutationType.curie", is("SO:1000002")).
+			body("entity.curatedVariantGenomicLocations[0].consequence.curie", is("SO:0001587")).
+			body("entity.curatedVariantGenomicLocations[0].evidence", hasSize(1)).
+			body("entity.curatedVariantGenomicLocations[0].evidence[0].crossReferences[0].referencedCurie", is(pubmedId)).
+			body("entity.curatedVariantGenomicLocations[0].insertedSequence", is(nullValue())).
+			body("entity.curatedVariantGenomicLocations[0].deletedSequence", is(nullValue())).
+			body("entity.curatedVariantGenomicLocations[0].numberAdditionalDnaBasePairs", is(nullValue())).
+			body("entity.curatedVariantGenomicLocations[0].numberRemovedDnaBasePairs", is(nullValue())).
 			body("entity.alleleVariantAssociations", hasSize(1)).
 			body("entity.alleleVariantAssociations[0].relation.name", is("has_variant")).
 			body("entity.alleleVariantAssociations[0].alleleAssociationSubject.primaryExternalId", is("WB:AlleleWithVar1")).
@@ -150,6 +159,10 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].variantGenomicLocationAssociationObject.name", is("I")).
 			body("entity.curatedVariantGenomicLocations[0].start", is(1)).
 			body("entity.curatedVariantGenomicLocations[0].end", is(1000)).
+			body("entity.curatedVariantGenomicLocations[0].dnaMutationType.curie", is("SO:1000008")).
+			body("entity.curatedVariantGenomicLocations[0].consequence.curie", is("SO:0001578")).
+			body("entity.curatedVariantGenomicLocations[0].evidence", hasSize(1)).
+			body("entity.curatedVariantGenomicLocations[0].evidence[0].crossReferences[0].referencedCurie", is(updatedPubmedId)).
 			body("entity.alleleVariantAssociations", hasSize(2)).
 			body("entity.alleleVariantAssociations[0].relation.name", is("has_variant")).
 			body("entity.alleleVariantAssociations[0].alleleAssociationSubject.primaryExternalId", is(oneOf("WB:AlleleWithVar1", "WB:AlleleWithVar2"))).
@@ -254,6 +267,7 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].variantGenomicLocationAssociationObject.name", is("I")).
 			body("entity.curatedVariantGenomicLocations[0].start", is(1)).
 			body("entity.curatedVariantGenomicLocations[0].end", is(1000)).
+			body("entity.curatedVariantGenomicLocations[0].evidence", is(nullValue())).
 			body("entity.alleleVariantAssociations", hasSize(2)).
 			body("entity.alleleVariantAssociations[0].relation.name", is("has_variant")).
 			body("entity.alleleVariantAssociations[0].alleleAssociationSubject.primaryExternalId", is(oneOf("WB:AlleleWithVar1", "WB:AlleleWithVar2"))).
@@ -307,6 +321,42 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 			body("entity.modInternalId", is(variantId)).
 			body("entity.alleleVariantAssociations", hasSize(2)).
 			body("entity.curatedVariantGenomicLocations", hasSize(1));
+	}
+
+	@Test
+	@Order(9)
+	public void variantFmsBulkUploadInsertionsAndDeletions() throws Exception {
+		HashMap<String, HashMap<String, Integer>> params = new HashMap<>();
+		params.put("Entities", createCountParams(5, 0, 5, 0));
+		params.put("Locations", createCountParams(5, 0, 5, 0));
+		params.put("Associations", createCountParams(5, 0, 5, 0));
+
+		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "AF_02_insertions_and_deletions.json", params);
+
+		// the sequences are used as submitted: the padded base is a separate field, even where it matches their first or last base
+		checkSequenceChange("NC_003279.8:g.2001_2009del", "SO:0000159", null, null, "GCATAGTGA", 9);
+		checkSequenceChange("NC_003279.8:g.3001_3002insCG", "SO:0000667", "CG", 2, null, null);
+		checkSequenceChange("NC_003279.8:g.4001_4002ins", "SO:0000667", null, null, null, null);
+		checkSequenceChange("NC_003279.8:g.5001_5005del", "SO:0000159", null, null, null, 5);
+		checkSequenceChange("NC_003279.8:g.6001_6005delinsAACGTC", "SO:1000032", "AACGTC", 6, "CAGCT", 5);
+	}
+
+	private void checkSequenceChange(String hgvs, String type, String inserted, Integer added, String deleted, Integer removed) {
+		RestAssured.given().
+			when().
+			get(variantGetEndpoint + DigestUtils.md5Hex(hgvs)).
+			then().
+			statusCode(200).
+			body("entity.curatedVariantGenomicLocations", hasSize(1)).
+			body("entity.curatedVariantGenomicLocations[0].hgvs", is(hgvs)).
+			body("entity.curatedVariantGenomicLocations[0].variationStrand", is("+")).
+			body("entity.curatedVariantGenomicLocations[0].dnaMutationType.curie", is(type)).
+			body("entity.curatedVariantGenomicLocations[0].consequence", is(nullValue())).
+			body("entity.curatedVariantGenomicLocations[0].evidence", is(nullValue())).
+			body("entity.curatedVariantGenomicLocations[0].insertedSequence", is(inserted)).
+			body("entity.curatedVariantGenomicLocations[0].numberAdditionalDnaBasePairs", is(added)).
+			body("entity.curatedVariantGenomicLocations[0].deletedSequence", is(deleted)).
+			body("entity.curatedVariantGenomicLocations[0].numberRemovedDnaBasePairs", is(removed));
 	}
 
 }
