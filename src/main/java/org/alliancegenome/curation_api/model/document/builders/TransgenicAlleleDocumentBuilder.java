@@ -52,7 +52,8 @@ public class TransgenicAlleleDocumentBuilder {
 
 	public TransgenicAlleleDocument buildTransgenicAlleleDocument(AlleleConstructAssociation association) {
 		Allele allele = association.getAlleleAssociationSubject();
-		Construct construct = publicCopy((Construct) Hibernate.unproxy(association.getAlleleConstructAssociationObject()));
+		Construct loadedConstruct = (Construct) Hibernate.unproxy(association.getAlleleConstructAssociationObject());
+		Construct construct = publicCopy(loadedConstruct);
 
 		TransgenicAlleleDocument transgenicAlleleDocument = new TransgenicAlleleDocument();
 		transgenicAlleleDocument.setAllele(allele);
@@ -60,8 +61,9 @@ public class TransgenicAlleleDocumentBuilder {
 
 		// need disease and phenotype data only for constructs with genes (genomic entities). Constructs still
 		// carry old-model genomic entity associations (all MODs, still loaded), and about 20k FB constructs have
-		// a gene only there, so both models count until the old one is retired.
-		if (hasCassetteGenomicEntity(construct) || hasPublicOldModelGenomicEntity(construct)) {
+		// a gene only there, so both models count until the old one is retired. The old model is not in the
+		// document (so not in the copy): read it from the loaded construct.
+		if (hasCassetteGenomicEntity(construct) || hasPublicOldModelGenomicEntity(loadedConstruct)) {
 			// AlleleDiseaseAnnotations and AGMDiseaseAnnotations with inferred or asserted alleles. Read only: these
 			// are the allele's managed collections.
 			boolean hasDiseaseAnnotation = anyPublic(allele.getAgmDiseaseAssertedAlleleAnnotations(), allele.getAgmDiseaseInferredAlleleAnnotations(), allele.getAlleleDiseaseAnnotations());

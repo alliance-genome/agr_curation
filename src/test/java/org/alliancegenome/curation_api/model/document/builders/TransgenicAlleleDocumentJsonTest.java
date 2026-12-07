@@ -18,10 +18,12 @@ import org.alliancegenome.curation_api.model.entities.associations.AlleleConstru
 import org.alliancegenome.curation_api.model.entities.associations.CassetteGenomicEntityAssociation;
 import org.alliancegenome.curation_api.model.entities.associations.CassetteTransgenicToolAssociation;
 import org.alliancegenome.curation_api.model.entities.associations.ConstructCassetteAssociation;
+import org.alliancegenome.curation_api.model.entities.associations.ConstructGenomicEntityAssociation;
 import org.alliancegenome.curation_api.model.entities.ontology.FBCVTerm;
 import org.alliancegenome.curation_api.model.entities.ontology.SOTerm;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteComponentSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteSymbolSlotAnnotation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.ConstructComponentSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.GeneSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.TransgenicToolSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.TransgenicToolUseSlotAnnotation;
@@ -110,6 +112,16 @@ class TransgenicAlleleDocumentJsonTest {
 		link.setRelation(term("has_transcriptional_unit"));
 		link.setConstructCassetteAssociationObject(cassette);
 		construct.setConstructCassetteAssociations(List.of(link));
+
+		// old model: still in the construct table, not in the transgenic allele document
+		ConstructGenomicEntityAssociation oldGene = new ConstructGenomicEntityAssociation();
+		oldGene.setRelation(term("expresses"));
+		oldGene.setConstructGenomicEntityAssociationObject(gene);
+		construct.setConstructGenomicEntityAssociations(List.of(oldGene));
+		ConstructComponentSlotAnnotation oldComponent = new ConstructComponentSlotAnnotation();
+		oldComponent.setComponentSymbol("OLD MODEL COMPONENT");
+		oldComponent.setRelation(term("expresses"));
+		construct.setConstructComponents(List.of(oldComponent));
 		return construct;
 	}
 
@@ -154,6 +166,22 @@ class TransgenicAlleleDocumentJsonTest {
 
 		assertFalse(json.contains("GENE RECORD NOTE"), json);
 		assertFalse(json.contains("TOOL RECORD NOTE"), json);
+	}
+
+	@Test
+	void documentLeavesOutTheOldModel() throws Exception {
+		String json = json(document(), CurationView.TransgenicAllelesDocument.class);
+		JsonNode construct = mapper.readTree(json).at("/constructList/0");
+
+		assertTrue(construct.path("constructGenomicEntityAssociations").isMissingNode(), json);
+		assertTrue(construct.path("constructComponents").isMissingNode(), json);
+		assertFalse(json.contains("OLD MODEL COMPONENT"), json);
+
+		for (Class<?> view : List.of(CurationView.FieldsAndLists.class, CurationView.ConstructView.class)) {
+			JsonNode row = mapper.readTree(json(construct(), view));
+			assertEquals("expresses", row.at("/constructGenomicEntityAssociations/0/relation/name").asText(), view.getSimpleName());
+			assertEquals("OLD MODEL COMPONENT", row.at("/constructComponents/0/componentSymbol").asText(), view.getSimpleName());
+		}
 	}
 
 	@Test

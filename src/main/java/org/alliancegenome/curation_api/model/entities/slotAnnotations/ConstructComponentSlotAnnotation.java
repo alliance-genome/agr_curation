@@ -48,20 +48,20 @@ public class ConstructComponentSlotAnnotation extends SlotAnnotation {
 	private Construct singleConstruct;
 
 	@KeywordField(name = "componentSymbol_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})
+	@JsonView({CurationView.FieldsOnly.class})
 	@EqualsAndHashCode.Include
 	protected String componentSymbol;
 
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})
+	@JsonView({CurationView.FieldsOnly.class})
 	private VocabularyTerm relation;
 
 	@IndexedEmbedded(includePaths = {"name", "name_keyword", "curie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})
+	@JsonView({CurationView.FieldsOnly.class})
 	@Fetch(FetchMode.JOIN)
 	private NCBITaxonTerm taxon;
 

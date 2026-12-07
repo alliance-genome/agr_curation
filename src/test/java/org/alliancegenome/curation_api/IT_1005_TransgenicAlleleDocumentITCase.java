@@ -184,6 +184,8 @@ public class IT_1005_TransgenicAlleleDocumentITCase extends BaseITCase {
 			body("results[0].allele.primaryExternalId", is(ALLELE)).
 			body("results[0].constructList", hasSize(1)).
 			body("results[0].constructList[0].primaryExternalId", is(CONSTRUCT)).
+			body("results[0].constructList[0].constructGenomicEntityAssociations", nullValue()).
+			body("results[0].constructList[0].constructComponents", nullValue()).
 			// the internal link is gone, the selectable marker stays
 			body(links + ".relation.name", containsInAnyOrder("has_transcriptional_unit", "has_selectable_marker")).
 			body(links + ".constructCassetteAssociationObject.primaryExternalId", not(hasItem(HIDDEN_CASSETTE))).

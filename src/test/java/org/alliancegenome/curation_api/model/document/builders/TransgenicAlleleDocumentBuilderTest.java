@@ -34,6 +34,7 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteSy
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.ConstructSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.GeneSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.TransgenicToolSymbolSlotAnnotation;
+import org.apache.commons.collections4.CollectionUtils;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -318,7 +319,9 @@ class TransgenicAlleleDocumentBuilderTest {
 		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, construct));
 
 		assertTrue(constructOf(doc).getConstructCassetteAssociations().isEmpty());
-		assertEquals(1, constructOf(doc).getConstructGenomicEntityAssociations().size());
+		// the old model counts for the flags but is not in the document
+		assertTrue(CollectionUtils.isEmpty(constructOf(doc).getConstructGenomicEntityAssociations()));
+		assertEquals(1, construct.getConstructGenomicEntityAssociations().size());
 		assertTrue(doc.getHasDiseaseAnnotations());
 		assertFalse(doc.getHasPhenotypeAnnotations());
 	}
