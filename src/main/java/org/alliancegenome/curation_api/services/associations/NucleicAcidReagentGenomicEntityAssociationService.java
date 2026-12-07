@@ -6,11 +6,7 @@ import java.util.stream.Stream;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.associations.NucleicAcidReagentGenomicEntityAssociationDAO;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
-import org.alliancegenome.curation_api.model.entities.NucleicAcidReagent;
-import org.alliancegenome.curation_api.model.entities.NucleicAcidSequenceRecord;
-import org.alliancegenome.curation_api.model.entities.PrimerPair;
 import org.alliancegenome.curation_api.model.entities.associations.NucleicAcidReagentGenomicEntityAssociation;
-import org.alliancegenome.curation_api.model.entities.base.SubmittedObject;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.base.BaseEntityCrudService;
 
@@ -54,33 +50,6 @@ public class NucleicAcidReagentGenomicEntityAssociationService extends BaseEntit
 	public ObjectResponse<NucleicAcidReagentGenomicEntityAssociation> update(NucleicAcidReagentGenomicEntityAssociation entity) {
 		requireOneSubject(entity, "update");
 		return super.update(entity);
-	}
-
-	/**
-	 * Sets the subject in the column for its type and clears the other two, so the association has exactly
-	 * one subject. For the load ticket's DTO validator, which resolves the subject identifier to an entity of
-	 * any of the three types.
-	 *
-	 * @throws IllegalArgumentException for a type the schema does not allow as subject
-	 */
-	public static void setSubject(NucleicAcidReagentGenomicEntityAssociation association, SubmittedObject subject) {
-		association.setNucleicAcidReagentSubject(null);
-		association.setPrimerPairSubject(null);
-		association.setSequenceRecordSubject(null);
-		if (subject == null) {
-			return;
-		}
-		if (subject instanceof NucleicAcidReagent reagent) {
-			association.setNucleicAcidReagentSubject(reagent);
-		} else if (subject instanceof PrimerPair primerPair) {
-			association.setPrimerPairSubject(primerPair);
-		} else if (subject instanceof NucleicAcidSequenceRecord sequenceRecord) {
-			association.setSequenceRecordSubject(sequenceRecord);
-		} else {
-			throw new IllegalArgumentException(subject.getClass().getSimpleName()
-				+ " cannot be the subject of a NucleicAcidReagentGenomicEntityAssociation; it must be a"
-				+ " NucleicAcidReagent, PrimerPair or NucleicAcidSequenceRecord");
-		}
 	}
 
 	/** @throws ApiErrorException (400) when no subject or more than one is set */

@@ -69,8 +69,8 @@ CREATE TABLE nucleicacidreagentgenomicentityassociation_reference (
 );
 ALTER TABLE nucleicacidreagentgenomicentityassociation_reference ADD CONSTRAINT narge_reference_association_id_fk FOREIGN KEY (association_id) REFERENCES nucleicacidreagentgenomicentityassociation (id);
 ALTER TABLE nucleicacidreagentgenomicentityassociation_reference ADD CONSTRAINT narge_reference_evidence_id_fk FOREIGN KEY (evidence_id) REFERENCES reference (id);
-CREATE INDEX narge_reference_association_index ON nucleicacidreagentgenomicentityassociation_reference USING btree (association_id);
-CREATE INDEX narge_reference_evidence_index ON nucleicacidreagentgenomicentityassociation_reference USING btree (evidence_id);
+CREATE INDEX idxl65soc1kxbc4f6u312fxcdrv8 ON nucleicacidreagentgenomicentityassociation_reference USING btree (association_id);
+CREATE INDEX idxpm1d2d3g5oa5s2maax2gxl30x ON nucleicacidreagentgenomicentityassociation_reference USING btree (evidence_id);
 
 CREATE TABLE narge_note (
 	association_id bigint NOT NULL,
@@ -79,7 +79,7 @@ CREATE TABLE narge_note (
 ALTER TABLE narge_note ADD CONSTRAINT narge_note_association_id_fk FOREIGN KEY (association_id) REFERENCES nucleicacidreagentgenomicentityassociation (id);
 ALTER TABLE narge_note ADD CONSTRAINT narge_note_relatednotes_id_fk FOREIGN KEY (relatednotes_id) REFERENCES note (id);
 CREATE INDEX narge_note_association_index ON narge_note USING btree (association_id);
-CREATE INDEX narge_note_relatednotes_index ON narge_note USING btree (relatednotes_id);
+ALTER TABLE narge_note ADD CONSTRAINT narge_note_relatednotes_id_uk UNIQUE (relatednotes_id);
 
 CREATE TABLE narge_supportingsequenceidentifiers (
 	association_id bigint NOT NULL,

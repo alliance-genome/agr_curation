@@ -1,6 +1,8 @@
 package org.alliancegenome.curation_api;
 
 import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -234,7 +236,7 @@ public class IT_0321_NucleicAcidReagentITCase extends BaseITCase {
 			body("entity.secondaryIdentifiers", is(List.of("IT0321:CloneSecondary"))).
 			body("entity.nucleicAcidReagentSynonyms[0].displayText", is("it0321-clone-synonym")).
 			body("entity.nucleicAcidSources[0].sourceLibraryName", is("DGC1")).
-			body("entity.nucleicAcidSources[0].sourceCloningSites", is(List.of("EcoRI", "XhoI"))).
+			body("entity.nucleicAcidSources[0].sourceCloningSites", containsInAnyOrder("EcoRI", "XhoI")).
 			body("entity.reagentSequences[0].reagentSequenceAccessions", is(List.of("AA123456.1"))).
 			body("entity.reagentSequences[0].reagentSequenceRole.name", is("5-prime EST"));
 	}
@@ -286,7 +288,7 @@ public class IT_0321_NucleicAcidReagentITCase extends BaseITCase {
 			statusCode(200).
 			body("entity.pcrPrimerPair.primaryExternalId", is(PRIMER_PAIR)).
 			body("entity.pcrPrimerUses", hasSize(2)).
-			body("entity.pcrPrimerUses.primerUse.name", is(List.of("product", "confirmation")));
+			body("entity.pcrPrimerUses.primerUse.name", containsInAnyOrder("product", "confirmation"));
 
 		RestAssured.given().
 			when().
@@ -347,8 +349,12 @@ public class IT_0321_NucleicAcidReagentITCase extends BaseITCase {
 		put("dna-clone", clone);
 
 		Map<String, Object> product = get("pcr-product", PCR_PRODUCT);
+		// keep the "product" use: the list has no defined order
 		List<?> uses = (List<?>) product.get("pcrPrimerUses");
-		product.put("pcrPrimerUses", List.of(uses.get(0)));
+		Object productUse = uses.stream()
+			.filter(use -> "product".equals(((Map<?, ?>) ((Map<?, ?>) use).get("primerUse")).get("name")))
+			.findFirst().orElseThrow();
+		product.put("pcrPrimerUses", List.of(productUse));
 		put("pcr-product", product);
 
 		RestAssured.given().
@@ -367,7 +373,7 @@ public class IT_0321_NucleicAcidReagentITCase extends BaseITCase {
 			then().
 			statusCode(200).
 			body("entity.pcrPrimerUses", hasSize(1)).
-			body("entity.pcrPrimerUses[0].primerUse.name", is("product"));
+			body("entity.pcrPrimerUses.primerUse.name", contains("product"));
 	}
 
 	@Test

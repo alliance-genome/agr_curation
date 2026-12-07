@@ -23,7 +23,6 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.KeywordFie
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
 
-import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -69,18 +68,6 @@ import lombok.ToString;
 	@Index(name = "nucleicacidlibrary_sourcestage_index", columnList = "sourcestage_id"),
 	@Index(name = "nucleicacidlibrary_sourcegeneticbackground_index", columnList = "sourcegeneticbackground_id")
 })
-@AssociationOverride(
-	name = "relatedNotes",
-	joinTable = @JoinTable(
-		name = "nucleicacidlibrary_note",
-		joinColumns = @JoinColumn(name = "submittedobject_id"),
-		inverseJoinColumns = @JoinColumn(name = "relatednotes_id"),
-		indexes = {
-			@Index(name = "nucleicacidlibrary_note_submittedobject_index", columnList = "submittedobject_id"),
-			@Index(name = "nucleicacidlibrary_note_relatednotes_index", columnList = "relatednotes_id")
-		}
-	)
-)
 public class NucleicAcidLibrary extends SubmittedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")

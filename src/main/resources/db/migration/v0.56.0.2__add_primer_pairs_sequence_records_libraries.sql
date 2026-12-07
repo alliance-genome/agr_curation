@@ -74,8 +74,8 @@ CREATE TABLE primerpair_note (
 );
 ALTER TABLE primerpair_note ADD CONSTRAINT primerpair_note_submittedobject_id_fk FOREIGN KEY (submittedobject_id) REFERENCES primerpair (id);
 ALTER TABLE primerpair_note ADD CONSTRAINT primerpair_note_relatednotes_id_fk FOREIGN KEY (relatednotes_id) REFERENCES note (id);
-CREATE INDEX primerpair_note_submittedobject_index ON primerpair_note USING btree (submittedobject_id);
-CREATE INDEX primerpair_note_relatednotes_index ON primerpair_note USING btree (relatednotes_id);
+ALTER TABLE primerpair_note ADD CONSTRAINT primerpair_note_relatednotes_id_uk UNIQUE (relatednotes_id);
+CREATE INDEX idxky93y2r33ncw86fqhm4cv4qki ON primerpair_note USING btree (submittedobject_id);
 
 CREATE TABLE primerpair_reference (
 	primerpair_id bigint NOT NULL,
@@ -165,8 +165,8 @@ CREATE TABLE nucleicacidsequencerecord_note (
 );
 ALTER TABLE nucleicacidsequencerecord_note ADD CONSTRAINT nasequencerecord_note_submittedobject_id_fk FOREIGN KEY (submittedobject_id) REFERENCES nucleicacidsequencerecord (id);
 ALTER TABLE nucleicacidsequencerecord_note ADD CONSTRAINT nasequencerecord_note_relatednotes_id_fk FOREIGN KEY (relatednotes_id) REFERENCES note (id);
-CREATE INDEX nasequencerecord_note_submittedobject_index ON nucleicacidsequencerecord_note USING btree (submittedobject_id);
-CREATE INDEX nasequencerecord_note_relatednotes_index ON nucleicacidsequencerecord_note USING btree (relatednotes_id);
+ALTER TABLE nucleicacidsequencerecord_note ADD CONSTRAINT nucleicacidsequencerecord_note_relatednotes_id_uk UNIQUE (relatednotes_id);
+CREATE INDEX idxpx2jif2vf08xxt1flv3cfd9xu ON nucleicacidsequencerecord_note USING btree (submittedobject_id);
 
 CREATE TABLE nucleicacidsequencerecord_reference (
 	nucleicacidsequencerecord_id bigint NOT NULL,
@@ -262,8 +262,8 @@ CREATE TABLE nucleicacidlibrary_note (
 );
 ALTER TABLE nucleicacidlibrary_note ADD CONSTRAINT nucleicacidlibrary_note_submittedobject_id_fk FOREIGN KEY (submittedobject_id) REFERENCES nucleicacidlibrary (id);
 ALTER TABLE nucleicacidlibrary_note ADD CONSTRAINT nucleicacidlibrary_note_relatednotes_id_fk FOREIGN KEY (relatednotes_id) REFERENCES note (id);
-CREATE INDEX nucleicacidlibrary_note_submittedobject_index ON nucleicacidlibrary_note USING btree (submittedobject_id);
-CREATE INDEX nucleicacidlibrary_note_relatednotes_index ON nucleicacidlibrary_note USING btree (relatednotes_id);
+ALTER TABLE nucleicacidlibrary_note ADD CONSTRAINT nucleicacidlibrary_note_relatednotes_id_uk UNIQUE (relatednotes_id);
+CREATE INDEX idx8mnm19f26n8mp6qf7wyfiq4gw ON nucleicacidlibrary_note USING btree (submittedobject_id);
 
 CREATE TABLE nucleicacidlibrary_reference (
 	nucleicacidlibrary_id bigint NOT NULL,

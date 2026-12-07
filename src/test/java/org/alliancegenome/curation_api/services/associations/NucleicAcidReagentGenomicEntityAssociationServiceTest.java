@@ -2,49 +2,35 @@ package org.alliancegenome.curation_api.services.associations;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.model.entities.DNAClone;
-import org.alliancegenome.curation_api.model.entities.NucleicAcidLibrary;
 import org.alliancegenome.curation_api.model.entities.NucleicAcidSequenceRecord;
 import org.alliancegenome.curation_api.model.entities.PrimerPair;
 import org.alliancegenome.curation_api.model.entities.associations.NucleicAcidReagentGenomicEntityAssociation;
-import org.alliancegenome.curation_api.model.entities.base.SubmittedObject;
 import org.junit.jupiter.api.Test;
 
 /**
- * SCRUM-6942: the association has exactly one of its three subject columns set. setSubject keeps it that way,
- * and create/update refuse an association with none or several (a 400 naming the field, before the table's
- * CHECK would fail the insert with a 500).
+ * SCRUM-6942: the association has exactly one of its three subject columns set. create/update refuse an
+ * association with none or several (a 400 naming the field, before the table's CHECK would fail the insert
+ * with a 500).
  */
 class NucleicAcidReagentGenomicEntityAssociationServiceTest {
 
 	@Test
-	void setSubjectKeepsExactlyOneSubject() {
-		NucleicAcidReagentGenomicEntityAssociation association = new NucleicAcidReagentGenomicEntityAssociation();
-		DNAClone clone = new DNAClone();
-		PrimerPair pair = new PrimerPair();
-
-		NucleicAcidReagentGenomicEntityAssociationService.setSubject(association, clone);
-		assertSame(clone, association.getSubject());
-
-		NucleicAcidReagentGenomicEntityAssociationService.setSubject(association, pair);
-		assertSame(pair, association.getSubject());
-		assertNull(association.getNucleicAcidReagentSubject());
-		assertNull(association.getSequenceRecordSubject());
-
-		assertThrows(IllegalArgumentException.class, () -> NucleicAcidReagentGenomicEntityAssociationService.setSubject(association, new NucleicAcidLibrary()));
-	}
-
-	@Test
 	void oneSubjectOfAnyTypeIsAccepted() {
-		for (SubmittedObject subject : new SubmittedObject[] { new DNAClone(), new PrimerPair(), new NucleicAcidSequenceRecord() }) {
-			NucleicAcidReagentGenomicEntityAssociation association = new NucleicAcidReagentGenomicEntityAssociation();
-			NucleicAcidReagentGenomicEntityAssociationService.setSubject(association, subject);
+		NucleicAcidReagentGenomicEntityAssociation reagent = new NucleicAcidReagentGenomicEntityAssociation();
+		reagent.setNucleicAcidReagentSubject(new DNAClone());
+		NucleicAcidReagentGenomicEntityAssociation primerPair = new NucleicAcidReagentGenomicEntityAssociation();
+		primerPair.setPrimerPairSubject(new PrimerPair());
+		NucleicAcidReagentGenomicEntityAssociation sequenceRecord = new NucleicAcidReagentGenomicEntityAssociation();
+		sequenceRecord.setSequenceRecordSubject(new NucleicAcidSequenceRecord());
+
+		for (NucleicAcidReagentGenomicEntityAssociation association : List.of(reagent, primerPair, sequenceRecord)) {
 			assertDoesNotThrow(() -> NucleicAcidReagentGenomicEntityAssociationService.requireOneSubject(association, "create"));
 		}
 	}
