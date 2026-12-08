@@ -2233,4 +2233,29 @@ public class IT_0302_AlleleITCase extends BaseITCase {
 		}
 	}
 
+	@Test
+	@Order(39)
+	public void editAlleleWithBlankTaxonCurie() {
+		for (String blankCurie : List.of("", " ")) {
+			NCBITaxonTerm blankTaxon = new NCBITaxonTerm();
+			blankTaxon.setCurie(blankCurie);
+
+			Allele allele = getAllele(CROSS_REFERENCE_ALLELE);
+			String savedTaxonCurie = allele.getTaxon().getCurie();
+			allele.setTaxon(blankTaxon);
+
+			RestAssured.given().
+				contentType("application/json").
+				body(allele).
+				when().
+				put("/api/allele").
+				then().
+				statusCode(400).
+				body("errorMessages", is(aMapWithSize(1))).
+				body("errorMessages.taxon", is(ValidationConstants.REQUIRED_MESSAGE));
+
+			assertEquals(savedTaxonCurie, getAllele(CROSS_REFERENCE_ALLELE).getTaxon().getCurie());
+		}
+	}
+
 }
