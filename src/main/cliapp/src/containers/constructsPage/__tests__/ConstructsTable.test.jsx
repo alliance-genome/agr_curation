@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
-import { waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
 import { ConstructsTable } from '../ConstructsTable';
 import { setLocalStorage } from '../../../tools/jest/setupTests';
@@ -41,6 +42,22 @@ describe('<ConstructsTable />', () => {
 
 		const tableTitle = await result.findByText(/Constructs Table/i);
 		expect(tableTitle).toBeInTheDocument();
+	});
+
+	it('Opens the create page in a new tab from the New Construct button', async () => {
+		const user = userEvent.setup();
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+
+		await renderWithClient(
+			<BrowserRouter>
+				<ConstructsTable />
+			</BrowserRouter>
+		);
+
+		await user.click(await screen.findByRole('button', { name: /New Construct/i }));
+
+		expect(open).toHaveBeenCalledWith('/construct/create', '_blank');
+		open.mockRestore();
 	});
 
 	it.skip('Contains Correct Table Data', async () => {

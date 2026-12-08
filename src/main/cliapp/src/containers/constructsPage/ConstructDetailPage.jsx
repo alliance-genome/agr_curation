@@ -20,6 +20,7 @@ import { useConstructReducer } from './useConstructReducer';
 import { useConstructSubResources } from './useConstructSubResources';
 import { getPendingConstructFields } from './utils';
 import { ConstructForm } from './ConstructForm';
+import { NewConstructButton } from './NewConstructButton';
 
 export default function ConstructDetailPage() {
 	const identifier = useDetailIdentifier();
@@ -212,6 +213,7 @@ export default function ConstructDetailPage() {
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || saveProgress.isSaving}
 							/>
+							<NewConstructButton className="p-button-text" />
 						</SplitterPanel>
 					</Splitter>
 				</StickyHeader>
