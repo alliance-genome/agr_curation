@@ -51,6 +51,7 @@ import lombok.ToString;
 	@Index(name = "slotannotation_relation_index", columnList = "relation_id"),
 	@Index(name = "slotannotation_nametype_index", columnList = "nameType_id"),
 	@Index(name = "slotannotation_synonymscope_index", columnList = "synonymScope_id"),
+	@Index(name = "slotannotation_singlenucleicacidreagent_index", columnList = "singlenucleicacidreagent_id"),
 	@Index(name = "slotannotation_displaytext_trgm_idx", columnList = "displaytext") // GIN index created via Flyway migration (v0.43.0.5)
 })
 
@@ -72,7 +73,7 @@ public class SlotAnnotation extends AuditedObject {
 		@Index(name = "slotannotation_reference_slotannotation_index", columnList = "slotannotation_id"),
 		@Index(name = "slotannotation_reference_evidence_index", columnList = "evidence_id")
 	})
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.AffectedGenomicModelView.class, CurationView.AlleleView.class, CurationView.EntityDetailView.class, CurationView.GeneView.class, CurationView.ConstructView.class , CurationView.CassetteView.class, CurationView.TransgenicToolView.class})
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.AffectedGenomicModelView.class, CurationView.AlleleView.class, CurationView.EntityDetailView.class, CurationView.GeneView.class, CurationView.ConstructView.class , CurationView.CassetteView.class, CurationView.TransgenicToolView.class, CurationView.NucleicAcidReagentView.class })
 	private List<Reference> evidence;
 
 }
