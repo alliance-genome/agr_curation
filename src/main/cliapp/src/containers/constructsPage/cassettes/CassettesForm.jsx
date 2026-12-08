@@ -18,10 +18,13 @@ const OBJECT_FIELD = 'constructCassetteAssociationObject';
  * The construct detail page's cassettes section: one row per construct cassette association, whose trash icon removes
  * the association and leaves the cassette itself alone. A new row, added below the others so the save reports a
  * duplicate on it rather than on the row already held, picks its relation and a cassette from the autosuggest in the
- * table. Its rows are saved by the page along with the construct, and by this section's own button, which saves them
- * alone.
+ * table. Its rows are saved by the page along with the construct, and on the detail page also by this section's own
+ * button, which saves them alone.
+ *
+ * @param {Object} props
+ * @param {'detail'|'create'} [props.mode]
  */
-export const CassettesForm = () => {
+export const CassettesForm = ({ mode = 'detail' }) => {
 	const subResource = useSubResource(TYPE);
 	const { rows: associations, setRows, errorMessages, isDirty, isLoading, loadError } = subResource;
 	const { addRow, deletionHandler } = useSubResourceRows(subResource);
@@ -36,6 +39,7 @@ export const CassettesForm = () => {
 			),
 	});
 	const relationTerms = useVocabularyTermSetService('construct_cassette_relation');
+	const isDetail = mode === 'detail';
 
 	const createNewRowHandler = (event) => {
 		event.preventDefault();
@@ -64,8 +68,8 @@ export const CassettesForm = () => {
 			}
 			tableName="Cassettes"
 			showTable={associations?.length > 0}
-			isPending={isDirty}
-			titleAction={<SubResourceSaveButton type={TYPE} />}
+			isPending={isDetail && isDirty}
+			titleAction={isDetail && <SubResourceSaveButton type={TYPE} />}
 			button={
 				<>
 					<Button

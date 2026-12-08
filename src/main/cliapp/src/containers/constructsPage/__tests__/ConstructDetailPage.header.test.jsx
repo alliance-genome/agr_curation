@@ -1,6 +1,7 @@
 import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
 
 const { getConstruct } = vi.hoisted(() => ({ getConstruct: vi.fn() }));
@@ -61,5 +62,16 @@ describe('<ConstructDetailPage /> header', () => {
 				),
 			PAGE_LOAD_WAIT
 		);
+	});
+
+	it('Opens the create page in a new tab from the New Construct button', async () => {
+		const user = userEvent.setup();
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+		renderPageFor(construct);
+
+		await user.click(await screen.findByRole('button', { name: 'New Construct' }, PAGE_LOAD_WAIT));
+
+		expect(open).toHaveBeenCalledWith('/construct/create', '_blank');
+		open.mockRestore();
 	});
 });
