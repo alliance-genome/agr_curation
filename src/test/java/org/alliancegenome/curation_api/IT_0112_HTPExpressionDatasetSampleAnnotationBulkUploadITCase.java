@@ -287,4 +287,28 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 			.body("results.find { it.id == " + af02Id + " }.dataProvider.abbreviation", is("MGI"))
 			.body("results.find { it.htpExpressionSampleTitle == 'TEST TITLE MATCH SAMPLE' && it.dataProvider.abbreviation == 'FB' }", not(hasKey("genomicInformation")));
 	}
+
+	@Test
+	@Order(8)
+	public void htpDatasetSampleBulkUploadReloadWithNotes() throws Exception {
+		// SCRUM-7060 (ported from the now-retired FMS IT): re-loading an existing record that has a
+		// note (and a sample location, whose replacement flushes the session) must replace the note
+		// in place, not fail on the orphan-removal relatedNotes collection.
+		String noteRecord = "results.find { it.htpExpressionSampleTitle == 'NOTE RELOAD SAMPLE' }";
+
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "NT_01_notes.json");
+		int id = RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(7))
+			.body(noteRecord + ".relatedNotes", hasSize(1))
+			.body(noteRecord + ".relatedNotes[0].freeText", is("first note"))
+			.extract().jsonPath().getInt(noteRecord + ".id");
+
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "NT_02_notes_update.json");
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(7))
+			.body(noteRecord + ".id", is(id))
+			.body(noteRecord + ".relatedNotes", hasSize(1))
+			.body(noteRecord + ".relatedNotes[0].freeText", is("second note"))
+			.body(noteRecord + ".htpExpressionSampleLocations", hasSize(1));
+	}
 }

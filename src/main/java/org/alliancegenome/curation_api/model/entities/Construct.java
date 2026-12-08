@@ -2,7 +2,6 @@ package org.alliancegenome.curation_api.model.entities;
 
 import java.util.List;
 
-import org.alliancegenome.curation_api.constants.LinkMLSchemaConstants;
 import org.alliancegenome.curation_api.enums.MatiSubdomain;
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
 import org.alliancegenome.curation_api.interfaces.CurieSubdomain;
@@ -40,7 +39,7 @@ import lombok.ToString;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
 @Schema(name = "construct", description = "Construct: a construct")
 @ToString(exclude = {"constructSymbol", "constructFullName", "constructSynonyms", "constructComponents", "constructGenomicEntityAssociations", "constructCassetteAssociations", "alleleConstructAssociations"}, callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { Reagent.class })
+@AGRCurationSchemaVersion(min = "2.19.0", max = "2.19.0", dependencies = { Reagent.class })
 
 @CurieSubdomain(MatiSubdomain.CONSTRUCT)
 public class Construct extends Reagent {
