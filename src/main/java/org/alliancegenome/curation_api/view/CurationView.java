@@ -75,6 +75,10 @@ public class CurationView {
 	public static class TransgenicToolTransgenicToolAssociationView extends FieldsOnly {
 	}
 
+	/** SCRUM-6942: nucleic-acid reagents (DNA clones, PCR products, oligos) and their supporting records. */
+	public static class NucleicAcidReagentView extends FieldsOnly {
+	}
+
 	public static class DiseaseAnnotation extends FieldsOnly {
 	}
 
