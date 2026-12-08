@@ -184,4 +184,26 @@ describe('GenomicEntityTemplate', () => {
 
 		expect(container.querySelector('a')).toBeNull();
 	});
+
+	it('should show a "<" that is not part of a formatting tag, and the identifier after it', () => {
+		const genomicEntity = {
+			alleleSymbol: { displayText: 'Gramd1b<tm1.1Pton' },
+			primaryExternalId: 'MGI:7626289',
+		};
+
+		const result = render(<GenomicEntityTemplate genomicEntity={genomicEntity} />);
+
+		expect(result.getByText('Gramd1b<tm1.1Pton (MGI:7626289)')).toBeInTheDocument();
+	});
+
+	it('should keep the identifier out of a formatting tag the symbol leaves open', () => {
+		const genomicEntity = {
+			alleleSymbol: { displayText: 'Pax6<sup>Sey' },
+			primaryExternalId: 'MGI:1',
+		};
+
+		const { container } = render(<GenomicEntityTemplate genomicEntity={genomicEntity} />);
+
+		expect(container.querySelector('sup')).toHaveTextContent(/^Sey$/);
+	});
 });

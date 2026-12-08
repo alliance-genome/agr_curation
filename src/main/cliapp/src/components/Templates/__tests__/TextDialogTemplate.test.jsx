@@ -99,4 +99,10 @@ describe('TextDialogTemplate', () => {
 		let superScript = container.querySelector('sup');
 		expect(superScript).toBeInTheDocument();
 	});
+
+	it('should show a "<" that is not part of a formatting tag, and the text after it', () => {
+		const result = render(<TextDialogTemplate entity={{}} handleOpen={vi.fn()} text="Gramd1b<tm1.1Pton" />);
+
+		expect(result.getByRole('button')).toHaveTextContent('Gramd1b<tm1.1Pton');
+	});
 });

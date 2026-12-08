@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { AutoComplete } from 'primereact/autocomplete';
 import { EditorTooltip } from './EditorTooltip';
-import { onSelectionOver, getIdentifier } from '../../../utils/utils';
+import { onSelectionOver, getIdentifier, labelWithIdentifier } from '../../../utils/utils';
+import { FormattingHtml } from '../../FormattingHtml';
 import { useSyncedState } from '../../../hooks/useSyncedState';
 
 /**
@@ -51,9 +52,9 @@ export function SingleAutocomplete({
 
 		return (
 			<div>
-				<div
+				<FormattingHtml
 					onMouseOver={(event) => onSelectionOver(event, item, query, tooltip, setHoverItem)}
-					dangerouslySetInnerHTML={{ __html: item.name + ' (' + getIdentifier(item) + ') ' }}
+					html={labelWithIdentifier(item.name, getIdentifier(item))}
 				/>
 			</div>
 		);
