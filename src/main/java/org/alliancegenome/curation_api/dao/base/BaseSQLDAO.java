@@ -351,7 +351,9 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 
 	private void handlePersistenceException(E entity, Exception e) {
 		ObjectResponse<E> response = new ObjectResponse<E>(entity);
-		Throwable rootCause = e.getCause();
+		// SCRUM-7060: start from e itself - Hibernate exceptions such as the orphan-removal
+		// HibernateException have no cause, and e.getCause() would NPE and mask the real error.
+		Throwable rootCause = e;
 		while (rootCause.getCause() != null) {
 			rootCause = rootCause.getCause();
 		}
