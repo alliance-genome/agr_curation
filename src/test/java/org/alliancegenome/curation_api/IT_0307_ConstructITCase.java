@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -337,8 +338,7 @@ public class IT_0307_ConstructITCase extends BaseITCase {
 			post("/api/construct").
 			then().
 			statusCode(400).
-			body("errorMessages", is(aMapWithSize(2))).
-			body("errorMessages.modInternalId", is(ValidationConstants.REQUIRED_UNLESS_OTHER_FIELD_POPULATED_MESSAGE + " primaryExternalId")).
+			body("errorMessages", is(aMapWithSize(1))).
 			body("errorMessages.constructSymbol", is(ValidationConstants.REQUIRED_MESSAGE));
 	}
 	
@@ -357,9 +357,8 @@ public class IT_0307_ConstructITCase extends BaseITCase {
 			put("/api/construct").
 			then().
 			statusCode(400).
-			body("errorMessages", is(aMapWithSize(3))).
+			body("errorMessages", is(aMapWithSize(2))).
 			body("errorMessages.constructSymbol", is(ValidationConstants.REQUIRED_MESSAGE)).
-			body("errorMessages.modInternalId", is(ValidationConstants.REQUIRED_UNLESS_OTHER_FIELD_POPULATED_MESSAGE + " primaryExternalId")).
 			body("errorMessages.dataProvider", is(ValidationConstants.REQUIRED_MESSAGE));
 	}
 	
@@ -472,8 +471,7 @@ public class IT_0307_ConstructITCase extends BaseITCase {
 			post("/api/construct").
 			then().
 			statusCode(400).
-			body("errorMessages", is(aMapWithSize(5))).
-			body("errorMessages.modInternalId", is(ValidationConstants.REQUIRED_UNLESS_OTHER_FIELD_POPULATED_MESSAGE + " primaryExternalId")).
+			body("errorMessages", is(aMapWithSize(4))).
 			body("errorMessages.constructSymbol", is(String.join(" | ", List.of(
 					"displayText - " + ValidationConstants.REQUIRED_MESSAGE,
 					"formatText - " + ValidationConstants.REQUIRED_MESSAGE)))).
@@ -512,8 +510,7 @@ public class IT_0307_ConstructITCase extends BaseITCase {
 			put("/api/construct").
 			then().
 			statusCode(400).
-			body("errorMessages", is(aMapWithSize(5))).
-			body("errorMessages.modInternalId", is(ValidationConstants.REQUIRED_UNLESS_OTHER_FIELD_POPULATED_MESSAGE + " primaryExternalId")).
+			body("errorMessages", is(aMapWithSize(4))).
 			body("errorMessages.constructSymbol", is(String.join(" | ", List.of(
 					"displayText - " + ValidationConstants.REQUIRED_MESSAGE,
 					"formatText - " + ValidationConstants.REQUIRED_MESSAGE)))).
@@ -1110,6 +1107,37 @@ public class IT_0307_ConstructITCase extends BaseITCase {
 			then().
 			statusCode(200).
 			body("entity", not(hasKey("constructCassetteAssociations")));
+	}
+
+	@Test
+	@Order(26)
+	public void createConstructWithoutModIdentifierAndRejectDuplicate() {
+		Construct construct = new Construct();
+		construct.setConstructSymbol(createConstructSymbolSlotAnnotation(null, "NoModIdConstruct", symbolNameType, null, null));
+
+		RestAssured.given().
+			contentType("application/json").
+			body(construct).
+			when().
+			post("/api/construct").
+			then().
+			statusCode(200).
+			body("entity.uniqueId", notNullValue()).
+			body("entity.dataProvider", notNullValue()).
+			body("entity", not(hasKey("modInternalId"))).
+			body("entity", not(hasKey("primaryExternalId")));
+
+		Construct duplicate = new Construct();
+		duplicate.setConstructSymbol(createConstructSymbolSlotAnnotation(null, "NoModIdConstruct", symbolNameType, null, null));
+
+		RestAssured.given().
+			contentType("application/json").
+			body(duplicate).
+			when().
+			post("/api/construct").
+			then().
+			statusCode(400).
+			body("errorMessages.uniqueId", is(ValidationConstants.NON_UNIQUE_MESSAGE));
 	}
 
 	private Cassette createCassette(String primaryExternalId) {
