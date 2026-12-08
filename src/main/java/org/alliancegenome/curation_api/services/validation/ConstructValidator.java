@@ -92,7 +92,7 @@ public class ConstructValidator extends ReagentValidator {
 			validateConstructReferences(uiEntity, dbEntity);
 		}
 
-		dbEntity = (Construct) validateCommonReagentFields(uiEntity, dbEntity, VocabularyConstants.CONSTRUCT_NOTE_TYPES_VOCABULARY_TERM_SET, true, manageSubResourceFields);
+		dbEntity = (Construct) validateCommonReagentFields(uiEntity, dbEntity, VocabularyConstants.CONSTRUCT_NOTE_TYPES_VOCABULARY_TERM_SET, false, manageSubResourceFields);
 
 		ConstructSymbolSlotAnnotation symbol = validateConstructSymbol(uiEntity, dbEntity);
 		ConstructFullNameSlotAnnotation fullName = validateConstructFullName(uiEntity, dbEntity);
