@@ -35,7 +35,8 @@ props:
 | `DialogTriggerButton`                       | nothing itself; opens an edit dialog through `onOpen` |
 
 `SingleAutocomplete` reports typed text that was not picked from the suggestions as `{ [subField]: text }`
-(`subField` defaults to `curie`), so a form can tell a picked entity from typed text.
+(`subField` defaults to `curie`), so a form can tell a picked entity from typed text. Whitespace-only text is
+reported as `null`, the same as an emptied field.
 
 ## Fields (`fields/`)
 

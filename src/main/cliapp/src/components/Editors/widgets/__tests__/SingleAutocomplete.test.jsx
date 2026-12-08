@@ -61,6 +61,17 @@ describe('<SingleAutocomplete />', () => {
 		expect(onChange).toHaveBeenCalledWith(null);
 	});
 
+	it('emits null when the input holds only whitespace', () => {
+		const onChange = vi.fn();
+		const { container } = render(
+			<SingleAutocomplete value={{ curie: 'NCBITaxon:10090' }} onChange={onChange} search={noSearch} />
+		);
+
+		typeInto(container, ' ');
+
+		expect(onChange).toHaveBeenCalledWith(null);
+	});
+
 	// PrimeReact debounces completeMethod by 300ms, so typing does not produce the
 	// suggestion panel synchronously.
 	it('emits the whole entity object when a suggestion is selected', async () => {
