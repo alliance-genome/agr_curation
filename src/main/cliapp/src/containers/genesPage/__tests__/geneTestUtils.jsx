@@ -29,10 +29,11 @@ export const geneRejection = {
  * Renders the detail page at a gene's route, so it reads the identifier from the path.
  *
  * @param {React.ReactElement} page
+ * @param {string} [entry] the URL to open, by default the stored gene's detail route
  */
-export const renderAtGeneRoute = (page) =>
+export const renderAtGeneRoute = (page, entry = `/gene/${storedGene.primaryExternalId}`) =>
 	renderWithClient(
-		<MemoryRouter initialEntries={[`/gene/${storedGene.primaryExternalId}`]}>
+		<MemoryRouter initialEntries={[entry]}>
 			<Routes>
 				<Route path="/gene/:identifier" element={page} />
 			</Routes>

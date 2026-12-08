@@ -152,6 +152,26 @@ export const errorMessageOf = (error) =>
  */
 export const capitalize = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
+/**
+ * Percent-encodes an identifier for use as one URL path segment. Characters such as #, ? and /
+ * that would otherwise end or split the segment are encoded, as is every other reserved
+ * character; colons are left as-is, since they are legal in a path segment and appear in every
+ * curie.
+ *
+ * @param {string} identifier a curie, primary external id or MOD internal id
+ * @returns {string} the identifier, safe to place between two slashes of a path
+ */
+export const encodeIdentifier = (identifier) => encodeURIComponent(identifier).replace(/%3A/g, ':');
+
+/**
+ * The identifier a detail-page link or request uses for an entity: its AGRKB curie, which names
+ * exactly one entity, or getIdentifier's choice when it has none.
+ *
+ * @param {Object} entity
+ * @returns {string|null}
+ */
+export const getDetailIdentifier = (entity) => entity?.curie || getIdentifier(entity);
+
 export function getIdentifier(data) {
 	if (!data) {
 		return null;
@@ -184,6 +204,71 @@ export const getGenomicEntityName = (genomicEntity) => {
 	if (genomicEntity.agmFullName) return genomicEntity.agmFullName.displayText;
 	if (genomicEntity.name) return genomicEntity.name;
 	return null;
+};
+
+// A formatting tag (no attributes), a link opening tag with an http(s) href (optionally followed by the target and
+// rel attributes a sanitized link carries), a link closing tag, or a lone angle bracket.
+const FORMATTING_TAG_LINK_OR_ANGLE_BRACKET =
+	/<(\/?)(sup|sub|i|b|em|small)>|<a\s+href=(["'])(https?:\/\/[^"'<>\s]+)\3(?:\s+target=(["'])_blank\5)?(?:\s+rel=(["'])noopener noreferrer\6)?\s*>|<\/a>|[<>]/gi;
+
+/**
+ * Makes text safe to render as HTML while keeping its formatting tags (`sup`, `sub`, `i`, `b`, `em`, `small`,
+ * without attributes) and its http(s) links. A link keeps only its href and opens in a new tab. Any other `<` or
+ * `>` is escaped so it shows as text, closing tags with no matching opening tag are dropped, and tags left open
+ * are closed at the end. Entities such as `&Delta;` are kept.
+ *
+ * @param {string} [html] - the text, possibly containing formatting tags and links
+ * @returns {string} the sanitized HTML, or an empty string when there is no text
+ */
+export const sanitizeFormattingHtml = (html) => {
+	if (html === null || html === undefined) return '';
+
+	const openTags = [];
+	const closeTags = (tags) =>
+		tags
+			.reverse()
+			.map((tag) => `</${tag}>`)
+			.join('');
+	const closeTag = (tag) => {
+		const openIndex = openTags.lastIndexOf(tag);
+		if (openIndex === -1) return '';
+		return closeTags(openTags.splice(openIndex));
+	};
+
+	const sanitized = String(html).replace(
+		FORMATTING_TAG_LINK_OR_ANGLE_BRACKET,
+		(match, closingSlash, tagName, hrefQuote, href) => {
+			if (tagName) {
+				const tag = tagName.toLowerCase();
+				if (closingSlash) return closeTag(tag);
+				openTags.push(tag);
+				return `<${tag}>`;
+			}
+			if (href) {
+				openTags.push('a');
+				return `<a href="${href}" target="_blank" rel="noopener noreferrer">`;
+			}
+			if (match.toLowerCase() === '</a>') return closeTag('a');
+			return match === '<' ? '&lt;' : '&gt;';
+		}
+	);
+
+	return sanitized + closeTags(openTags);
+};
+
+/**
+ * An entity's label followed by its identifier in parentheses, as sanitized HTML. The label is sanitized on
+ * its own, so a formatting tag it leaves open is closed before the identifier.
+ *
+ * @param {string} [label] - the entity's symbol or name, possibly containing formatting tags
+ * @param {string} [identifier] - the entity's identifier
+ * @returns {string} "label (identifier)", or whichever of the two exists, or an empty string
+ */
+export const labelWithIdentifier = (label, identifier) => {
+	const sanitizedLabel = sanitizeFormattingHtml(label);
+	const sanitizedIdentifier = sanitizeFormattingHtml(identifier);
+	if (sanitizedLabel && sanitizedIdentifier) return `${sanitizedLabel} (${sanitizedIdentifier})`;
+	return sanitizedLabel || sanitizedIdentifier;
 };
 
 export function getRefStrings(referenceItems) {
@@ -398,38 +483,6 @@ export function buildCuratorSpeciesFilter() {
 	};
 }
 
-export function defaultAutocompleteOnChange(rowProps, event, fieldName, setFieldValue, subField = 'curie') {
-	if (!event.target.value) {
-		rowProps.editorCallback(null);
-		setFieldValue('');
-		return;
-	}
-
-	if (typeof event.target.value === 'object') {
-		rowProps.editorCallback(event.target.value);
-		setFieldValue(event.target.value?.[subField]);
-	} else {
-		const value = {};
-		value[subField] = event.target.value;
-		rowProps.editorCallback(value);
-		setFieldValue(event.target.value);
-	}
-}
-
-export function multipleAutocompleteOnChange(rowProps, event, fieldName, setFieldValue) {
-	if (!event.target.value) {
-		rowProps.editorCallback([]);
-		setFieldValue([]);
-		return;
-	}
-	let nonDuplicateRows = [];
-	if (event.target.value.length > 0) {
-		nonDuplicateRows = getUniqueItemsByProperty(event.target.value, 'id');
-	}
-	rowProps.editorCallback(nonDuplicateRows);
-	setFieldValue(nonDuplicateRows);
-}
-
 const isPropValuesEqual = (subject, target, propName) => {
 	return subject[propName] === target[propName];
 };
@@ -472,56 +525,6 @@ export function validateBioEntityFields(
 				if (_uiErrorMessages[event.index]) _uiErrorMessages[event.index][field] = null;
 				return _uiErrorMessages;
 			});
-		}
-	});
-}
-
-export function validateRequiredFields(newAnnotationForm, uiErrorMessages, setUiErrorMessages, areUiErrors, mod) {
-	const fields = ['relation', 'diseaseAnnotationObject', 'evidenceItem', 'evidenceCodes'];
-
-	const isEmptyObject = (field) => {
-		if (Object.keys(newAnnotationForm[field]).length !== 0) {
-			for (let key in newAnnotationForm[field]) {
-				if (newAnnotationForm[field][key] === '') {
-					return true;
-				} else {
-					return false;
-				}
-			}
-		}
-	};
-
-	let _uiErrorMessages = {};
-	fields.forEach((field) => {
-		if (newAnnotationForm[field] === null || newAnnotationForm[field].length === 0 || isEmptyObject(field)) {
-			_uiErrorMessages[field] = 'This is a required field';
-			setUiErrorMessages({ ..._uiErrorMessages });
-			areUiErrors.current = true;
-		}
-	});
-	if (mod.includes('ZFINStaff')) {
-		if (newAnnotationForm.conditionRelations.length === 0 || !newAnnotationForm.conditionRelations[0]['handle']) {
-			_uiErrorMessages['conditionRelations'] = 'This is a required field';
-			setUiErrorMessages({ ..._uiErrorMessages });
-			areUiErrors.current = true;
-		}
-	}
-}
-
-export function validateFormBioEntityFields(newAnnotationForm, uiErrorMessages, setUiErrorMessages, areUiErrors) {
-	const bioEntityFieldNames = ['diseaseAnnotationSubject', 'sgdStrainBackground'];
-
-	bioEntityFieldNames.forEach((field) => {
-		if (
-			newAnnotationForm[field] &&
-			!Object.keys(newAnnotationForm['diseaseAnnotationSubject']).includes('curie') &&
-			!Object.keys(newAnnotationForm['diseaseAnnotationSubject']).includes('primaryExternalId') &&
-			!Object.keys(newAnnotationForm['diseaseAnnotationSubject']).includes('modInternalId')
-		) {
-			const _uiErrorMessages = {};
-			_uiErrorMessages[field] = 'Must select from autosuggest';
-			setUiErrorMessages({ ..._uiErrorMessages });
-			areUiErrors.current = true;
 		}
 	});
 }

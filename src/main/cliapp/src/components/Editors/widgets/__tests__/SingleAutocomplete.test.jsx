@@ -76,6 +76,17 @@ describe('<SingleAutocomplete />', () => {
 		expect(onChange).toHaveBeenLastCalledWith(suggestion);
 	});
 
+	it('shows a "<" in a suggestion that is not part of a formatting tag, and the identifier after it', async () => {
+		const suggestion = { id: 7, curie: 'MGI:7626289', name: 'Gramd1b<tm1.1Pton' };
+		const { container } = render(
+			<SingleAutocomplete value={null} onChange={vi.fn()} search={searchReturning(suggestion)} />
+		);
+
+		typeInto(container, 'Gramd1b');
+
+		expect(await screen.findByText('Gramd1b<tm1.1Pton (MGI:7626289)', {}, { timeout: 3000 })).toBeInTheDocument();
+	});
+
 	it('renders suggestions through valueDisplay, passing the typed query', async () => {
 		const suggestion = { id: 7, curie: 'DOID:14330', name: 'Parkinson' };
 		const valueDisplay = vi.fn(() => <span>custom suggestion</span>);

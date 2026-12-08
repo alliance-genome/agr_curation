@@ -171,4 +171,12 @@ describe('GenomicEntityListTemplate', () => {
 		expect(genomicEntity2).toBeInTheDocument();
 		expect(genomicEntity3).toBeInTheDocument();
 	});
+
+	it('should show a "<" that is not part of a formatting tag, and the identifier after it', () => {
+		const genomicEntities = [{ alleleSymbol: { displayText: 'Gramd1b<tm1.1Pton' }, primaryExternalId: 'MGI:7626289' }];
+
+		const result = render(<GenomicEntityListTemplate genomicEntities={genomicEntities} />);
+
+		expect(result.getAllByText('Gramd1b<tm1.1Pton (MGI:7626289)').length).toBeGreaterThan(0);
+	});
 });

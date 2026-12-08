@@ -39,7 +39,6 @@ import lombok.EqualsAndHashCode;
 	@Index(name = "GeneExpressionAnnotation_internal_index", columnList = "internal"),
 	@Index(name = "GeneExpressionAnnotation_obsolete_index", columnList = "obsolete"),
 	@Index(name = "GeneExpressionAnnotation_curie_index", columnList = "curie"),
-	@Index(name = "GeneExpressionAnnotation_primaryExternalId_index", columnList = "primaryExternalId"),
 	@Index(name = "GeneExpressionAnnotation_modInternalId_index", columnList = "modInternalId"),
 	@Index(name = "GeneExpressionAnnotation_uniqueId_index", columnList = "uniqueId"),
 	@Index(name = "GeneExpressionAnnotation_createdBy_index", columnList = "createdBy_id"),
@@ -55,7 +54,7 @@ import lombok.EqualsAndHashCode;
 
 public class GeneExpressionAnnotation extends ExpressionAnnotation {
 
-	@IndexedEmbedded(includePaths = {"geneSymbol.displayText", "geneSymbol.formatText", "geneSymbol.displayText_keyword", "geneSymbol.formatText_keyword", "curie", "curie_keyword", "primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword", "taxon.curie", "taxon.name", "taxon.curie_keyword", "taxon.name_keyword"})
+	@IndexedEmbedded(includePaths = {"geneSymbol.formatText", "geneSymbol.formatText_keyword", "curie", "curie_keyword", "primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword", "taxon.curie_keyword", "taxon.name_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({CurationView.FieldsOnly.class, CurationView.ForPublic.class, CurationView.GeneExpressionDocument.class})
@@ -80,14 +79,14 @@ public class GeneExpressionAnnotation extends ExpressionAnnotation {
 	@IndexedEmbedded(includePaths = {
 		"uniqueId", "uniqueId_keyword",
 		"primaryExternalId", "primaryExternalId_keyword",
-		"modInternalId", "modInternalId_keyword",
+		"modInternalId_keyword",
 		"internal", "internal_keyword",
 		"obsolete", "obsolete_keyword",
 		"singleReference.curie", "singleReference.primaryCrossReferenceCurie",
 		"singleReference.crossReferences.referencedCurie",
 		"singleReference.curie_keyword", "singleReference.primaryCrossReferenceCurie_keyword",
 		"singleReference.crossReferences.referencedCurie_keyword",
-		"crossReferences.referencedCurie", "crossReferences.displayName", "crossReferences.resourceDescriptorPage.name",
+		"crossReferences.referencedCurie", "crossReferences.displayName",
 		"crossReferences.referencedCurie_keyword", "crossReferences.displayName_keyword", "crossReferences.resourceDescriptorPage.name_keyword",
 		"internal", "internal_keyword",
 		"obsolete", "obsolete_keyword",

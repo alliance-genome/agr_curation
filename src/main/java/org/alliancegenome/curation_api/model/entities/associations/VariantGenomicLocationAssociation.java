@@ -36,8 +36,8 @@ import lombok.ToString;
 public abstract class VariantGenomicLocationAssociation extends VariantLocationAssociation {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "curie_keyword", "primaryExternalId", "primaryExternalId_keyword",
-		"modInternalId", "modInternalId_keyword", "name", "name_keyword"
+		"curie_keyword", "primaryExternalId_keyword",
+		"modInternalId_keyword", "name", "name_keyword"
 	})
 	@ManyToOne
 	@JsonView({CurationView.FieldsOnly.class, CurationView.AlleleSummaryDocument.class, CurationView.VariantSummaryDocument.class, CurationView.SequenceSummaryDocument.class})
@@ -61,7 +61,7 @@ public abstract class VariantGenomicLocationAssociation extends VariantLocationA
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "paddedBase_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@JsonView({CurationView.FieldsOnly.class, CurationView.AlleleSummaryDocument.class, CurationView.VariantSummaryDocument.class, CurationView.SequenceSummaryDocument.class})
+	@JsonView({CurationView.FieldsOnly.class, CurationView.AlleleSummaryDocument.class, CurationView.VariantSummaryDocument.class})
 	@Column(length = 1)
 	private String paddedBase;
 

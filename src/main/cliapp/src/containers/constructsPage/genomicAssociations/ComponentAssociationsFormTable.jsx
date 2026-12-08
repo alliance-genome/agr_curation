@@ -1,8 +1,9 @@
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Tooltip } from 'primereact/tooltip';
-import { getIdentifier } from '../../../utils/utils';
-import { evidenceTemplate } from '../../../components/EvidenceComponent';
+import { getIdentifier, getRefStrings, labelWithIdentifier } from '../../../utils/utils';
+import { FormattingHtml } from '../../../components/FormattingHtml';
+import { StringListTemplate } from '../../../components/Templates/StringListTemplate';
 
 export const ComponentAssociationsFormTable = ({ associations, tableRef }) => {
 	const relationTemplate = (rowData) => {
@@ -23,21 +24,21 @@ export const ComponentAssociationsFormTable = ({ associations, tableRef }) => {
 
 		if (obj.geneSymbol || obj.alleleSymbol) {
 			let symbolValue = obj.geneSymbol ? obj.geneSymbol.displayText : obj.alleleSymbol.displayText;
-			componentDisplayValue = symbolValue + ' (' + getIdentifier(obj) + ')';
+			componentDisplayValue = labelWithIdentifier(symbolValue, getIdentifier(obj));
 		} else if (obj.name) {
-			componentDisplayValue = obj.name + ' (' + getIdentifier(obj) + ')';
+			componentDisplayValue = labelWithIdentifier(obj.name, getIdentifier(obj));
 		} else {
 			componentDisplayValue = getIdentifier(obj);
 		}
 
 		return (
 			<>
-				<div
+				<FormattingHtml
 					className={`overflow-hidden text-overflow-ellipsis component_${rowData.id}`}
-					dangerouslySetInnerHTML={{ __html: componentDisplayValue }}
+					html={componentDisplayValue}
 				/>
 				<Tooltip target={`.component_${rowData.id}`}>
-					<div dangerouslySetInnerHTML={{ __html: componentDisplayValue }} />
+					<FormattingHtml html={componentDisplayValue} />
 				</Tooltip>
 			</>
 		);
@@ -93,7 +94,7 @@ export const ComponentAssociationsFormTable = ({ associations, tableRef }) => {
 				body={componentTemplate}
 			/>
 			<Column header="Related Notes" body={relatedNotesTemplate} />
-			<Column header="Evidence" body={evidenceTemplate} />
+			<Column header="Evidence" body={(rowData) => <StringListTemplate list={getRefStrings(rowData.evidence)} />} />
 			<Column
 				field="updatedBy.uniqueId"
 				header="Updated By"

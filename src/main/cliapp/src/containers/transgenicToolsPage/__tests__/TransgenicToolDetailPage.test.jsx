@@ -1,6 +1,6 @@
 import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
 import { fieldRow } from '../../../tools/jest/detailFieldTestUtils';
@@ -93,7 +93,8 @@ const waitForAssociationsToLoad = async () => {
 	});
 };
 
-// Sets a yes/no field from its dropdown, as a curator would.
+// Sets a yes/no field from its dropdown, as a curator would, and waits for the dropdown to close so the next
+// choice opens a panel of its own.
 const chooseBoolean = async (user, fieldName, value) => {
 	const row = screen.getByRole('heading', { name: fieldName }).closest('.grid');
 	await user.click(row.querySelector('.p-dropdown'));
@@ -103,6 +104,7 @@ const chooseBoolean = async (user, fieldName, value) => {
 		return openPanel;
 	});
 	await user.click(within(panel).getByText(value));
+	await waitFor(() => expect(document.querySelector('.p-dropdown-panel')).toBeNull());
 };
 
 describe('<TransgenicToolDetailPage />', { timeout: 30000 }, () => {
@@ -117,7 +119,7 @@ describe('<TransgenicToolDetailPage />', { timeout: 30000 }, () => {
 		replaceTransgenicToolAssociations.mockResolvedValue({ data: { entities: [] } });
 	});
 
-	it('loads the tool by the identifier in the URL and shows its fields for editing', async () => {
+	it('loads the tool by the identifier in the URL and shows its fields and associations for editing', async () => {
 		renderPage();
 
 		expect(await screen.findByDisplayValue('GAL4 transcription factor', {}, PAGE_LOAD_WAIT)).toBeInTheDocument();
@@ -127,36 +129,28 @@ describe('<TransgenicToolDetailPage />', { timeout: 30000 }, () => {
 		expect(screen.getByText('driver (FBcv:0005012)')).toBeInTheDocument();
 		expect(screen.getByText('AGRKB:101000000001')).toBeInTheDocument();
 		expect(screen.getByText('AGRKB:122000000000393')).toBeInTheDocument();
-	});
+		expect(screen.getByRole('button', { name: 'Show all fields' })).toBeInTheDocument();
 
-	it("reads the tool's associations through their own endpoint", async () => {
-		renderPage();
 		await waitForAssociationsToLoad();
-
 		expect(await screen.findByDisplayValue('UAS (FB:FBto0000135)', {}, PAGE_LOAD_WAIT)).toBeInTheDocument();
 	});
 
-	it('offers the field menu and Show all fields', async () => {
-		renderPage();
-
-		await waitFor(
-			() => expect(screen.getByRole('button', { name: 'Show all fields' })).toBeInTheDocument(),
-			PAGE_LOAD_WAIT
-		);
-	});
-
-	it('saves an edited field with the tool, leaving the associations alone', async () => {
+	it('saves edited yes/no fields as booleans with the tool, leaving the associations alone', async () => {
 		const user = userEvent.setup();
 		renderPage();
 		await waitForAssociationsToLoad();
 
 		await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled());
 		await chooseBoolean(user, 'Placeholder', 'true');
+		await chooseBoolean(user, 'Internal', 'true');
+		await chooseBoolean(user, 'Obsolete', 'true');
 		await user.click(screen.getByRole('button', { name: 'Save' }));
 
 		expect(await screen.findByText('Transgenic Tool Saved')).toBeInTheDocument();
 		const payload = saveTransgenicTool.mock.calls[0][0];
 		expect(payload.placeholder).toBe(true);
+		expect(payload.internal).toBe(true);
+		expect(payload.obsolete).toBe(true);
 		expect(payload.references).toEqual([{ type: 'Reference', curie: 'AGRKB:101000000001' }]);
 		expect(payload.transgenicToolSynonyms[0]).not.toHaveProperty('dataKey');
 		expect(payload.transgenicToolSymbol).not.toHaveProperty('dataKey');
@@ -193,7 +187,7 @@ describe('<TransgenicToolDetailPage />', { timeout: 30000 }, () => {
 			return openPanel;
 		});
 		await user.click(within(panel).getByText('transgenic_tool_note_type_beta'));
-		await user.type(newRow.querySelector('textarea'), 'A new note');
+		fireEvent.change(newRow.querySelector('textarea'), { target: { value: 'A new note' } });
 		await user.click(screen.getByRole('button', { name: 'Save' }));
 
 		expect(await screen.findByText('Transgenic Tool Saved')).toBeInTheDocument();
@@ -225,22 +219,7 @@ describe('<TransgenicToolDetailPage />', { timeout: 30000 }, () => {
 		expect(payload.transgenicToolFullName.nameType).toMatchObject({ name: 'full_name_type_alpha' });
 	});
 
-	it.each([
-		['Internal', 'internal'],
-		['Obsolete', 'obsolete'],
-	])('saves %s as a boolean with the tool', async (label, field) => {
-		const user = userEvent.setup();
-		renderPage();
-		await waitForAssociationsToLoad();
-
-		await chooseBoolean(user, label, 'true');
-		await user.click(screen.getByRole('button', { name: 'Save' }));
-
-		expect(await screen.findByText('Transgenic Tool Saved')).toBeInTheDocument();
-		expect(saveTransgenicTool.mock.calls[0][0][field]).toBe(true);
-	});
-
-	it('shows an error the API reports for a boolean field beside it', async () => {
+	it('reports a rejected tool, with an error the API reports for a field beside it', async () => {
 		const user = userEvent.setup();
 		saveTransgenicTool.mockRejectedValue({
 			response: {
@@ -257,23 +236,17 @@ describe('<TransgenicToolDetailPage />', { timeout: 30000 }, () => {
 
 		expect(await within(fieldRow('Obsolete')).findByText('is bad')).toBeInTheDocument();
 		expect(screen.getAllByText('is bad')).toHaveLength(1);
+		expect(screen.getByText('Could not update TransgenicTool: [11]')).toBeInTheDocument();
 	});
 
-	it('reports a rejected tool', async () => {
+	it('opens the create page in a new tab from New Transgenic Tool', async () => {
 		const user = userEvent.setup();
-		saveTransgenicTool.mockRejectedValue({
-			response: {
-				status: 400,
-				statusText: 'Bad Request',
-				data: { errorMessage: 'Could not update TransgenicTool: [11]', errorMessages: {} },
-			},
-		});
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
 		renderPage();
-		await waitForAssociationsToLoad();
 
-		await chooseBoolean(user, 'Internal', 'true');
-		await user.click(screen.getByRole('button', { name: 'Save' }));
+		await user.click(await screen.findByRole('button', { name: 'New Transgenic Tool' }, PAGE_LOAD_WAIT));
 
-		expect(await screen.findByText('Could not update TransgenicTool: [11]')).toBeInTheDocument();
+		expect(open).toHaveBeenCalledWith('/transgenic-tool/create', '_blank');
+		open.mockRestore();
 	});
 });

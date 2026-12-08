@@ -62,7 +62,7 @@ public class SequenceTargetingReagent extends GenomicEntity {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private String name;
 
-	@IndexedEmbedded(includePaths = {"curie", "primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
+	@IndexedEmbedded(includePaths = {"curie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
 	@Fetch(FetchMode.JOIN)
@@ -90,10 +90,10 @@ public class SequenceTargetingReagent extends GenomicEntity {
 	// not reindex every STR that targets it.
 	@IndexedEmbedded(includePaths = {
 		"sequenceTargetingReagentGeneAssociationObject.curie", "sequenceTargetingReagentGeneAssociationObject.primaryExternalId",
-		"sequenceTargetingReagentGeneAssociationObject.modInternalId", "sequenceTargetingReagentGeneAssociationObject.geneSymbol.displayText",
+		"sequenceTargetingReagentGeneAssociationObject.modInternalId",
 		"sequenceTargetingReagentGeneAssociationObject.geneSymbol.formatText", "relation.name",
 		"sequenceTargetingReagentGeneAssociationObject.curie_keyword", "sequenceTargetingReagentGeneAssociationObject.primaryExternalId_keyword",
-		"sequenceTargetingReagentGeneAssociationObject.modInternalId_keyword", "sequenceTargetingReagentGeneAssociationObject.geneSymbol.displayText_keyword",
+		"sequenceTargetingReagentGeneAssociationObject.modInternalId_keyword",
 		"sequenceTargetingReagentGeneAssociationObject.geneSymbol.formatText_keyword", "relation.name_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

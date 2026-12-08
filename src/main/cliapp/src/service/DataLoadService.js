@@ -93,8 +93,6 @@ export class DataLoadService extends BaseAuthService {
 				'GFF_EXON',
 				'GFF_GENE',
 				'GFF_TRANSCRIPT',
-				'HTPDATASET',
-				'HTPDATASAMPLE',
 				'INTERACTION-GEN',
 				'INTERACTION-MOL',
 				'MOLECULE',
@@ -122,6 +120,8 @@ export class DataLoadService extends BaseAuthService {
 				'ALLELE_ASSOCIATION',
 				'CONSTRUCT_ASSOCIATION',
 				'AGM_ASSOCIATION',
+				'HTP_EXPRESSION_DATASET_ANNOTATION',
+				'HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION',
 			],
 			BulkGoogleAnalyticsLoad: ['GOOGLE_ANALYTICS'],
 		};

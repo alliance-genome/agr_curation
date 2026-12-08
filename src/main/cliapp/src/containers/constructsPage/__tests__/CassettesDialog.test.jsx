@@ -1,54 +1,50 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
+import { screen } from '@testing-library/react';
 import { renderWithClient } from '../../../tools/jest/utils';
-import {
-	setupSettingsHandler,
-	setupFindHandler,
-	setupSearchHandler,
-	setupSaveSettingsHandler,
-} from '../../../tools/jest/commonMswhandlers';
-import { CassettesDialog } from '../CassettesDialog';
-import { data } from '../../cassettesPage/mockData/mockData.js';
+
+vi.mock('../../../service/SearchService', () => ({
+	SearchService: class {
+		search = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
+	},
+}));
+
+const { CassettesDialog } = await import('../CassettesDialog');
+
+const renderDialog = () =>
+	renderWithClient(
+		<BrowserRouter>
+			<CassettesDialog
+				originalCassettesData={{
+					dialog: true,
+					originalCassettes: [
+						{
+							id: 1,
+							relation: { name: 'has_component' },
+							constructCassetteAssociationObject: { id: 200096001, cassetteSymbol: { displayText: 'cas1' } },
+						},
+					],
+				}}
+				setOriginalCassettesData={() => {}}
+			/>
+		</BrowserRouter>
+	);
 
 describe('<CassettesDialog />', () => {
-	beforeEach(() => {
-		setupFindHandler();
-		setupSettingsHandler();
-		setupSaveSettingsHandler();
-		setupSearchHandler(data);
+	it('shows the construct cassette associations', async () => {
+		renderDialog();
+
+		expect(await screen.findByText('has_component')).toBeInTheDocument();
+		expect(screen.getByText('cas1')).toBeInTheDocument();
+		expect(screen.getByText('Association Relation')).toBeInTheDocument();
 	});
 
-	it('shows the Cassettes table', async () => {
-		const result = await renderWithClient(
-			<BrowserRouter>
-				<CassettesDialog
-					originalCassettesData={{
-						dialog: true,
-						originalCassettes: [{ id: 1, constructCassetteAssociationObject: { id: 200096001 } }],
-					}}
-					setOriginalCassettesData={() => {}}
-				/>
-			</BrowserRouter>
-		);
+	it('does not offer editing or removing cassettes', async () => {
+		renderDialog();
 
-		expect(await result.findByText(/Construct Cassettes Table/i)).toBeInTheDocument();
-	});
-
-	it('does not offer editing or creating cassettes', async () => {
-		const result = await renderWithClient(
-			<BrowserRouter>
-				<CassettesDialog
-					originalCassettesData={{
-						dialog: true,
-						originalCassettes: [{ id: 1, constructCassetteAssociationObject: { id: 200096001 } }],
-					}}
-					setOriginalCassettesData={() => {}}
-				/>
-			</BrowserRouter>
-		);
-
-		await result.findByText(/Construct Cassettes Table/i);
-		expect(result.queryByText(/New Cassette/i)).not.toBeInTheDocument();
-		expect(document.querySelector('.action-column.visible')).toBeNull();
+		await screen.findByText('has_component');
+		expect(screen.queryByText(/New Cassette/i)).not.toBeInTheDocument();
+		expect(screen.queryByText('Actions')).not.toBeInTheDocument();
+		expect(document.querySelector('.pi-trash')).toBeNull();
 	});
 });

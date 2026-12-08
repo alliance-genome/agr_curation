@@ -4,6 +4,7 @@ import { GenericDataTable } from '../../components/GenericDataTable/GenericDataT
 import { CassettesDialog } from './CassettesDialog';
 import { CassettesEditDialog } from './CassettesEditDialog';
 import { cassetteLabel } from './utils';
+import { getDetailIdentifier } from '../../utils/utils';
 import { SymbolReadOnlyDialog } from '../nameSlotAnnotations/dialogs/SymbolReadOnlyDialog';
 import { FullNameReadOnlyDialog } from '../nameSlotAnnotations/dialogs/FullNameReadOnlyDialog';
 import { SynonymsReadOnlyDialog } from '../nameSlotAnnotations/dialogs/SynonymsReadOnlyDialog';
@@ -169,7 +170,7 @@ export const ConstructsTable = () => {
 			},
 			{
 				field: 'constructSymbol',
-				columnKey: 'constructSymbol.displayText',
+				columnKey: 'constructSymbol.formatText',
 				header: 'Symbol',
 				sortable: true,
 				body: (rowData) => (
@@ -195,7 +196,7 @@ export const ConstructsTable = () => {
 			},
 			{
 				field: 'constructFullName',
-				columnKey: 'constructFullName.displayText',
+				columnKey: 'constructFullName.formatText',
 				header: 'Name',
 				sortable: true,
 				filter: true,
@@ -221,7 +222,7 @@ export const ConstructsTable = () => {
 			},
 			{
 				field: 'constructSynonyms',
-				columnKey: 'constructSynonyms.displayText',
+				columnKey: 'constructSynonyms.formatText',
 				header: 'Synonyms',
 				body: (rowData) => (
 					<ListDialogTemplate
@@ -257,7 +258,7 @@ export const ConstructsTable = () => {
 			},
 			{
 				field: 'constructCassetteAssociations',
-				columnKey: 'constructCassetteAssociations.constructCassetteAssociationObject.cassetteSymbol.displayText',
+				columnKey: 'constructCassetteAssociations.constructCassetteAssociationObject.cassetteSymbol.formatText',
 				header: 'Cassettes',
 				body: (rowData) => (
 					<ListDialogTemplate
@@ -313,7 +314,7 @@ export const ConstructsTable = () => {
 				body: (rowData) => (
 					<TruncatedReferencesTemplate
 						references={rowData.references}
-						identifier={rowData.primaryExternalId}
+						identifier={getDetailIdentifier(rowData)}
 						detailPage="Construct"
 					/>
 				),

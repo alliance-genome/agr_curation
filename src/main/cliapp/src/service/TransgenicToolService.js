@@ -1,8 +1,13 @@
 import { BaseAuthService } from './BaseAuthService';
+import { encodeIdentifier } from '../utils/utils';
 
 export class TransgenicToolService extends BaseAuthService {
 	async getTransgenicTool(identifier) {
-		return this.api.get(`/transgenic-tool/${identifier}`);
+		return this.api.get(`/transgenic-tool/${encodeIdentifier(identifier)}`);
+	}
+
+	async createTransgenicTool(transgenicTool) {
+		return this.api.post(`/transgenic-tool`, transgenicTool);
 	}
 
 	async saveTransgenicTool(transgenicTool) {

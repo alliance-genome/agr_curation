@@ -52,12 +52,11 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "2.9.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObject.class })
 @Table(indexes = {
 	@Index(name = "htpdatasetannotation_curie_index", columnList = "curie"),
-	@Index(name = "htpdatasetannotation_htpExpressionDataset_index", columnList = "htpExpressionDataset_id"),
-	@Index(name = "htpdatasetannotation_relatednote_index", columnList = "relatednote_id"),
 	@Index(name = "htpdatasetannotation_dataprovider_index", columnList = "dataprovider_id"),
 	@Index(name = "htpdatasetannotation_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
 	@Index(name = "htpdatasetannotation_createdby_index", columnList = "createdby_id"),
-	@Index(name = "htpdatasetannotation_updatedby_index", columnList = "updatedby_id")
+	@Index(name = "htpdatasetannotation_updatedby_index", columnList = "updatedby_id"),
+	@Index(name = "htpdatasetannotation_analysis_index", columnList = "analysis_id")
 })
 @CurieSubdomain(MatiSubdomain.HTP_EXPRESSION_DATASET)
 public class HTPExpressionDatasetAnnotation extends AuditedObject implements CurieInterface {
@@ -72,7 +71,7 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	// SCRUM-6268: no cascade REMOVE/orphanRemoval - this is a shared lookup row (found/created by curie,
-	// see ExternalDataBaseEntityFmsDTOValidator) that HTPExpressionDatasetSampleAnnotation.datasetIds may
+	// see ExternalDataBaseEntityDTOValidator) that HTPExpressionDatasetSampleAnnotation.datasetIds may
 	// still reference independently, so deleting this annotation must not cascade-delete it.
 	@OneToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
 	@JsonView({ CurationView.FieldsOnly.class })
@@ -96,7 +95,7 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@Column(columnDefinition = "TEXT")
 	private String name;
 
-	@IndexedEmbedded(includePaths = {"curie", "primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
+	@IndexedEmbedded(includePaths = {"curie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
 	@OnDelete(action = OnDeleteAction.CASCADE)
@@ -108,7 +107,7 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@JsonView({ CurationView.FieldsAndLists.class })
 	private List<Reference> references;
 
-	@IndexedEmbedded(includePaths = { "freeText", "noteType.name", "references.curie", "references.primaryCrossReferenceCurie", "freeText_keyword", "noteType.name_keyword", "references.curie_keyword", "references.primaryCrossReferenceCurie_keyword" })
+	@IndexedEmbedded(includePaths = { "freeText", "freeText_keyword", "noteType.name_keyword", "references.curie_keyword", "references.primaryCrossReferenceCurie_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsOnly.class })
@@ -143,11 +142,23 @@ public class HTPExpressionDatasetAnnotation extends AuditedObject implements Cur
 	@JsonView({ CurationView.FieldsOnly.class })
 	protected Organization dataProvider;
 
-	@IndexedEmbedded(includePaths = {"displayName", "referencedCurie", "displayName_keyword", "referencedCurie_keyword"})
+	@IndexedEmbedded(includePaths = {"displayName_keyword", "referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(orphanRemoval = true)
 	@Fetch(FetchMode.SELECT)
 	@JsonView({ CurationView.FieldsOnly.class })
 	private CrossReference dataProviderCrossReference;
+
+	// SCRUM-6714: FB scRNA-seq additions.
+	@JsonView({ CurationView.FieldsOnly.class })
+	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
+	@KeywordField(name = "symbol_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
+	private String symbol;
+
+	@IndexedEmbedded(includePaths = { "analysisType.name_keyword", "analysisType.curie_keyword" })
+	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
+	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+	@JsonView({ CurationView.FieldsOnly.class })
+	private Analysis analysis;
 
 }

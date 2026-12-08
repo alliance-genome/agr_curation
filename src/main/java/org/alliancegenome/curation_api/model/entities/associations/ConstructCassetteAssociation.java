@@ -62,10 +62,10 @@ import lombok.ToString;
 public class ConstructCassetteAssociation extends EvidenceAssociation {
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "constructSymbol.displayText", "constructSymbol.formatText",
-		"constructFullName.displayText", "constructFullName.formatText", "primaryExternalId", "modInternalId",
-		"curie_keyword", "constructSymbol.displayText_keyword", "constructSymbol.formatText_keyword",
-		"constructFullName.displayText_keyword", "constructFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
+		"curie", "constructSymbol.formatText",
+		"constructFullName.formatText", "primaryExternalId", "modInternalId",
+		"curie_keyword", "constructSymbol.formatText_keyword",
+		"constructFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
 	@ManyToOne
 	@JsonView({CurationView.FieldsOnly.class})
 	@JsonIgnoreProperties({"constructGenomicEntityAssociations", "constructCassetteAssociations", "alleleConstructAssociations"})
@@ -84,10 +84,10 @@ public class ConstructCassetteAssociation extends EvidenceAssociation {
 	private VocabularyTerm relation;
 
 	@IndexedEmbedded(includePaths = {
-		"curie", "cassetteSymbol.displayText", "cassetteSymbol.formatText",
-		"cassetteFullName.displayText", "cassetteFullName.formatText", "primaryExternalId", "modInternalId",
-		"curie_keyword", "cassetteSymbol.displayText_keyword", "cassetteSymbol.formatText_keyword",
-		"cassetteFullName.displayText_keyword", "cassetteFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
+		"cassetteSymbol.formatText",
+		"cassetteFullName.formatText", "primaryExternalId", "modInternalId",
+		"curie_keyword", "cassetteSymbol.formatText_keyword",
+		"cassetteFullName.formatText_keyword", "primaryExternalId_keyword", "modInternalId_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({CurationView.FieldsOnly.class})

@@ -1,7 +1,7 @@
 import { BaseAuthService } from './BaseAuthService';
 import { DeletionService } from './DeletionService';
 import { Endpoints } from '../constants/Endpoints';
-import { getIdentifier } from '../utils/utils';
+import { encodeIdentifier, getIdentifier } from '../utils/utils';
 
 export class GeneService extends BaseAuthService {
 	saveGene(updatedGene) {
@@ -23,6 +23,6 @@ export class GeneService extends BaseAuthService {
 	}
 
 	async getGene(identifier) {
-		return this.api.get(`/gene/${identifier}`);
+		return this.api.get(`/gene/${encodeIdentifier(identifier)}`);
 	}
 }

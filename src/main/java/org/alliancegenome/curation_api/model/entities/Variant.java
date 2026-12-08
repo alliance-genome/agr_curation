@@ -84,9 +84,9 @@ public class Variant extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"variantGenomicLocationAssociationObject.curie", "variantGenomicLocationAssociationObject.curie_keyword",
-			"variantGenomicLocationAssociationObject.primaryExternalId", "variantGenomicLocationAssociationObject.primaryExternalId_keyword",
-			"variantGenomicLocationAssociationObject.modInternalId", "variantGenomicLocationAssociationObject.modInternalId_keyword",
+			"variantGenomicLocationAssociationObject.curie_keyword",
+			"variantGenomicLocationAssociationObject.primaryExternalId_keyword",
+			"variantGenomicLocationAssociationObject.modInternalId_keyword",
 			"start", "end", "hgvs", "hgvs_keyword"
 		}
 	)
@@ -107,7 +107,7 @@ public class Variant extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"primaryCrossReferenceCurie", "crossReferences.referencedCurie", "crossReferences.displayName", "curie", "primaryCrossReferenceCurie_keyword",
+			"crossReferences.referencedCurie", "curie", "primaryCrossReferenceCurie_keyword",
 			"crossReferences.referencedCurie_keyword", "crossReferences.displayName_keyword", "curie_keyword"
 		}
 	)
@@ -118,12 +118,12 @@ public class Variant extends GenomicEntity {
 		@Index(name = "variant_reference_variant_index", columnList = "variant_id"),
 		@Index(name = "variant_reference_references_index", columnList = "references_id")
 	})
-	@JsonView({CurationView.FieldsAndLists.class, CurationView.VariantView.class, CurationView.AlleleSummaryDocument.class, CurationView.VariantSummaryDocument.class, CurationView.SequenceSummaryDocument.class})
+	@JsonView({CurationView.FieldsAndLists.class, CurationView.VariantView.class, CurationView.AlleleSummaryDocument.class, CurationView.VariantSummaryDocument.class})
 	private List<Reference> references;
 
 	@Transient
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
-	@JsonView({CurationView.VariantSummaryDocument.class, CurationView.SequenceSummaryDocument.class})
+	@JsonView({CurationView.VariantSummaryDocument.class})
 	public String getNucleotideChange() {
 		if (getVariantType() == null) {
 			return null;

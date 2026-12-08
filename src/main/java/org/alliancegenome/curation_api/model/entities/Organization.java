@@ -42,8 +42,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 })
 @AGRCurationSchemaVersion(min = "1.4.1", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = {Agent.class})
 @Table(indexes = {
-	@Index(name = "organization_homepageresourcedescriptorpage_id_index", columnList = "homepageresourcedescriptorpage_id"),
-	@Index(name = "organization_abbreviation_index", columnList = "abbreviation"),
+	@Index(name = "organization_homepageresourcedescriptorpage_index", columnList = "homepageresourcedescriptorpage_id"),
 	@Index(name = "organization_createdby_index", columnList = "createdBy_id"),
 	@Index(name = "organization_updatedby_index", columnList = "updatedBy_id")
 })

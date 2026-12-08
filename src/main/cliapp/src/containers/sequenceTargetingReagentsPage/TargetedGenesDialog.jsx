@@ -3,9 +3,10 @@ import { Dialog } from 'primereact/dialog';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { EllipsisTableCell } from '../../components/EllipsisTableCell';
-import { evidenceTemplate } from '../../components/EvidenceComponent';
+import { StringListTemplate } from '../../components/Templates/StringListTemplate';
 import { SearchService } from '../../service/SearchService';
-import { getIdentifier } from '../../utils/utils';
+import { getIdentifier, getRefStrings, labelWithIdentifier } from '../../utils/utils';
+import { FormattingHtml } from '../../components/FormattingHtml';
 import { targetedGenesFindParams } from './utils';
 
 const ROWS = 10;
@@ -40,9 +41,12 @@ export const TargetedGenesDialog = ({ targetedGenesData, setTargetedGenesData })
 
 	const geneTemplate = (association) => {
 		const gene = association.sequenceTargetingReagentGeneAssociationObject;
-		const symbol = gene?.geneSymbol?.displayText;
-		const text = symbol ? `${symbol} (${getIdentifier(gene)})` : getIdentifier(gene);
-		return <div className="overflow-hidden text-overflow-ellipsis" dangerouslySetInnerHTML={{ __html: text }} />;
+		return (
+			<FormattingHtml
+				className="overflow-hidden text-overflow-ellipsis"
+				html={labelWithIdentifier(gene?.geneSymbol?.displayText, getIdentifier(gene))}
+			/>
+		);
 	};
 
 	const booleanTemplate = (value) => <EllipsisTableCell>{JSON.stringify(value)}</EllipsisTableCell>;
@@ -73,7 +77,7 @@ export const TargetedGenesDialog = ({ targetedGenesData, setTargetedGenesData })
 					field="evidence.curie"
 					header="Evidence"
 					headerClassName="surface-0"
-					body={(rowData) => evidenceTemplate(rowData)}
+					body={(rowData) => <StringListTemplate list={getRefStrings(rowData.evidence)} />}
 				/>
 				<Column field="updatedBy.uniqueId" header="Updated By" headerClassName="surface-0" />
 				<Column field="dateUpdated" header="Date Updated" headerClassName="surface-0" />

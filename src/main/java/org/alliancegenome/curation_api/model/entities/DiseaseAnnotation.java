@@ -63,7 +63,6 @@ import lombok.EqualsAndHashCode;
 	@Index(name = "DiseaseAnnotation_internal_index", columnList = "internal"),
 	@Index(name = "DiseaseAnnotation_obsolete_index", columnList = "obsolete"),
 	@Index(name = "DiseaseAnnotation_curie_index", columnList = "curie"),
-	@Index(name = "DiseaseAnnotation_primaryExternalId_index", columnList = "primaryExternalId"),
 	@Index(name = "DiseaseAnnotation_modInternalId_index", columnList = "modInternalId"),
 	@Index(name = "DiseaseAnnotation_uniqueId_index", columnList = "uniqueId"),
 	@Index(name = "DiseaseAnnotation_diseaseAnnotationObject_index", columnList = "diseaseAnnotationObject_id"),
@@ -83,7 +82,7 @@ import lombok.EqualsAndHashCode;
 @CurieSubdomain(MatiSubdomain.DISEASE_ANNOTATION)
 public abstract class DiseaseAnnotation extends Annotation {
 
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name", "namespace",
 		"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -102,7 +101,7 @@ public abstract class DiseaseAnnotation extends Annotation {
 	@JsonView({CurationView.FieldsOnly.class, CurationView.ForPublic.class})
 	private VocabularyTerm relation;
 
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "abbreviation",
+	@IndexedEmbedded(includePaths = {"curie", "name", "abbreviation",
 		"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "abbreviation_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
@@ -119,11 +118,11 @@ public abstract class DiseaseAnnotation extends Annotation {
 
 	@IndexedEmbedded(includePaths = {
 		"curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-		"geneSymbol.formatText", "geneSymbol.displayText", "geneSymbol.formatText_keyword", "geneSymbol.displayText_keyword",
-		"geneFullName.formatText", "geneFullName.displayText", "geneFullName.formatText_keyword", "geneFullName.displayText_keyword",
-		"geneSystematicName.formatText", "geneSystematicName.displayText", "geneSystematicName.formatText_keyword", "geneSystematicName.displayText_keyword",
-		"geneSynonyms.formatText", "geneSynonyms.displayText", "geneSynonyms.formatText_keyword", "geneSynonyms.displayText_keyword",
-		"geneSecondaryIds.secondaryId", "geneSecondaryIds.secondaryId_keyword", "name", "name_keyword", "symbol", "symbol_keyword"
+		"geneSymbol.formatText", "geneSymbol.formatText_keyword",
+		"geneFullName.formatText_keyword",
+		"geneSystematicName.formatText_keyword",
+		"geneSynonyms.formatText_keyword",
+		"geneSecondaryIds.secondaryId_keyword", "name_keyword", "symbol_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
@@ -174,7 +173,7 @@ public abstract class DiseaseAnnotation extends Annotation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private Organization secondaryDataProvider;
 
-	@IndexedEmbedded(includePaths = {"displayName", "referencedCurie", "displayName_keyword", "referencedCurie_keyword"})
+	@IndexedEmbedded(includePaths = {"displayName_keyword", "referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(orphanRemoval = true)
 	@Fetch(FetchMode.SELECT)
@@ -183,11 +182,11 @@ public abstract class DiseaseAnnotation extends Annotation {
 
 	@IndexedEmbedded(includePaths = {
 		"curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-		"geneSymbol.formatText", "geneSymbol.displayText", "geneSymbol.formatText_keyword", "geneSymbol.displayText_keyword",
-		"geneFullName.formatText", "geneFullName.displayText", "geneFullName.formatText_keyword", "geneFullName.displayText_keyword",
-		"geneSystematicName.formatText", "geneSystematicName.displayText", "geneSystematicName.formatText_keyword", "geneSystematicName.displayText_keyword",
-		"geneSynonyms.formatText", "geneSynonyms.displayText", "geneSynonyms.formatText_keyword", "geneSynonyms.displayText_keyword",
-		"geneSecondaryIds.secondaryId", "geneSecondaryIds.secondaryId_keyword", "name", "name_keyword", "symbol", "symbol_keyword"
+		"geneSymbol.formatText", "geneSymbol.formatText_keyword",
+		"geneFullName.formatText_keyword",
+		"geneSystematicName.formatText_keyword",
+		"geneSynonyms.formatText_keyword",
+		"geneSecondaryIds.secondaryId_keyword", "name_keyword", "symbol_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
@@ -205,10 +204,10 @@ public abstract class DiseaseAnnotation extends Annotation {
 
 	@IndexedEmbedded(includePaths = {
 		"curie", "primaryExternalId", "modInternalId", "curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-		"alleleSymbol.formatText", "alleleSymbol.displayText", "alleleSymbol.formatText_keyword", "alleleSymbol.displayText_keyword",
-		"alleleFullName.formatText", "alleleFullName.displayText", "alleleFullName.formatText_keyword", "alleleFullName.displayText_keyword",
-		"alleleSynonyms.formatText", "alleleSynonyms.displayText", "alleleSynonyms.formatText_keyword", "alleleSynonyms.displayText_keyword",
-		"alleleSecondaryIds.secondaryId", "alleleSecondaryIds.secondaryId_keyword"
+		"alleleSymbol.formatText", "alleleSymbol.formatText_keyword",
+		"alleleFullName.formatText_keyword",
+		"alleleSynonyms.formatText_keyword",
+		"alleleSecondaryIds.secondaryId_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany

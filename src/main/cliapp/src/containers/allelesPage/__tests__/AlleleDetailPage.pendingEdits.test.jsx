@@ -1,5 +1,5 @@
 import React from 'react';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { alleleDetailData } from '../mockData/mockData.js';
 import { FORM_LOAD_WAIT, renderAtAlleleRoute } from './alleleTestUtils';
@@ -43,10 +43,7 @@ const symbolDisplayTextInput = () =>
 
 const taxonInput = (container) => container.querySelector('input[aria-label="taxon"]');
 
-const changeTaxon = async (user, container, curie) => {
-	await user.clear(taxonInput(container));
-	await user.type(taxonInput(container), curie);
-};
+const changeTaxon = (container, curie) => fireEvent.change(taxonInput(container), { target: { value: curie } });
 
 // every test here loads and renders the whole detail form before acting on it
 describe('<AlleleDetailPage /> single-value pending edits', { timeout: 30000 }, () => {
@@ -58,96 +55,64 @@ describe('<AlleleDetailPage /> single-value pending edits', { timeout: 30000 }, 
 		window.localStorage.removeItem('AlleleDetailFormSettings');
 	});
 
-	it('Shows no pending edits on the allele as loaded', async () => {
+	it('Shows no pending edits and keeps Save inactive on the allele as loaded', async () => {
 		await renderLoadedPage();
 
 		expect(screen.queryByText('Pending Edits!')).not.toBeInTheDocument();
-	});
-
-	it('Marks a changed field as having pending edits', async () => {
-		const user = userEvent.setup();
-		const { container } = await renderLoadedPage();
-
-		await changeTaxon(user, container, 'NCBITaxon:6239');
-
-		expect(within(fieldRow('Taxon')).getByText('Pending Edits!')).toBeInTheDocument();
-		expect(screen.getAllByText('Pending Edits!')).toHaveLength(1);
-	});
-
-	it('Clears the mark when the field is changed back to its saved value', async () => {
-		const user = userEvent.setup();
-		const { container } = await renderLoadedPage();
-
-		await changeTaxon(user, container, 'NCBITaxon:6239');
-		await changeTaxon(user, container, SAVED_TAXON);
-
-		expect(screen.queryByText('Pending Edits!')).not.toBeInTheDocument();
-	});
-
-	it('Clears the mark once the allele is saved', async () => {
-		const user = userEvent.setup();
-		const { container } = await renderLoadedPage();
-
-		await changeTaxon(user, container, 'NCBITaxon:6239');
-		await user.click(screen.getByRole('button', { name: 'Save' }));
-
-		await waitFor(() => expect(screen.getByText('Allele Saved')).toBeInTheDocument(), FORM_LOAD_WAIT);
-		expect(screen.queryByText('Pending Edits!')).not.toBeInTheDocument();
-	});
-
-	it('Keeps the mark when the allele is not saved', async () => {
-		const user = userEvent.setup();
-		saveAlleleDetail.mockRejectedValueOnce({ response: { data: { errorMessage: 'Allele could not be saved' } } });
-		const { container } = await renderLoadedPage();
-
-		await changeTaxon(user, container, 'NCBITaxon:6239');
-		await user.click(screen.getByRole('button', { name: 'Save' }));
-
-		await waitFor(() => expect(screen.getByText('Allele could not be saved')).toBeInTheDocument(), FORM_LOAD_WAIT);
-		expect(within(fieldRow('Taxon')).getByText('Pending Edits!')).toBeInTheDocument();
-	});
-
-	it('Keeps Save inactive until something is edited', async () => {
-		await renderLoadedPage();
-
 		expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 	});
 
-	it('Activates Save for a changed single-value field and deactivates it once saved', async () => {
+	it('Marks a changed field and activates Save, clearing both once the allele is saved', async () => {
 		const user = userEvent.setup();
 		const { container } = await renderLoadedPage();
 
-		await changeTaxon(user, container, 'NCBITaxon:6239');
+		changeTaxon(container, 'NCBITaxon:6239');
+
+		expect(within(fieldRow('Taxon')).getByText('Pending Edits!')).toBeInTheDocument();
+		expect(screen.getAllByText('Pending Edits!')).toHaveLength(1);
 		expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 
 		await user.click(screen.getByRole('button', { name: 'Save' }));
 
 		await waitFor(() => expect(screen.getByText('Allele Saved')).toBeInTheDocument(), FORM_LOAD_WAIT);
+		expect(screen.queryByText('Pending Edits!')).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 	});
 
-	it('Deactivates Save when a changed field is changed back', async () => {
-		const user = userEvent.setup();
+	it('Clears the mark and deactivates Save when the field is changed back to its saved value', async () => {
 		const { container } = await renderLoadedPage();
 
-		await changeTaxon(user, container, 'NCBITaxon:6239');
-		await changeTaxon(user, container, SAVED_TAXON);
+		changeTaxon(container, 'NCBITaxon:6239');
+		changeTaxon(container, SAVED_TAXON);
 
+		expect(screen.queryByText('Pending Edits!')).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+	});
+
+	it('Keeps the mark and Save active when the allele is not saved', async () => {
+		const user = userEvent.setup();
+		saveAlleleDetail.mockRejectedValueOnce({ response: { data: { errorMessage: 'Allele could not be saved' } } });
+		const { container } = await renderLoadedPage();
+
+		changeTaxon(container, 'NCBITaxon:6239');
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+
+		await waitFor(() => expect(screen.getByText('Allele could not be saved')).toBeInTheDocument(), FORM_LOAD_WAIT);
+		expect(within(fieldRow('Taxon')).getByText('Pending Edits!')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 	});
 
 	it('Marks an edited single-object section and activates Save, clearing both when changed back', async () => {
-		const user = userEvent.setup();
 		await renderLoadedPage();
 
 		const displayTextInput = symbolDisplayTextInput();
-		await user.type(displayTextInput, '-edited');
+		fireEvent.change(displayTextInput, { target: { value: `${loadedAllele.alleleSymbol.displayText}-edited` } });
 
 		expect(within(sectionOf('Symbol')).getByText('Pending Edits!')).toBeInTheDocument();
 		expect(screen.getAllByText('Pending Edits!')).toHaveLength(1);
 		expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 
-		await user.type(displayTextInput, '{Backspace>7/}');
+		fireEvent.change(displayTextInput, { target: { value: loadedAllele.alleleSymbol.displayText } });
 
 		expect(screen.queryByText('Pending Edits!')).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
@@ -157,7 +122,9 @@ describe('<AlleleDetailPage /> single-value pending edits', { timeout: 30000 }, 
 		const user = userEvent.setup();
 		await renderLoadedPage();
 
-		await user.type(symbolDisplayTextInput(), '-edited');
+		fireEvent.change(symbolDisplayTextInput(), {
+			target: { value: `${loadedAllele.alleleSymbol.displayText}-edited` },
+		});
 		await user.click(screen.getByRole('button', { name: 'Save' }));
 
 		await waitFor(() => expect(screen.getByText('Allele Saved')).toBeInTheDocument(), FORM_LOAD_WAIT);
@@ -175,23 +142,11 @@ describe('<AlleleDetailPage /> single-value pending edits', { timeout: 30000 }, 
 		expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 	});
 
-	it('Keeps Save active when the allele is not saved', async () => {
-		const user = userEvent.setup();
-		saveAlleleDetail.mockRejectedValueOnce({ response: { data: { errorMessage: 'Allele could not be saved' } } });
-		await renderLoadedPage();
-
-		await user.type(symbolDisplayTextInput(), '-edited');
-		await user.click(screen.getByRole('button', { name: 'Save' }));
-
-		await waitFor(() => expect(screen.getByText('Allele could not be saved')).toBeInTheDocument(), FORM_LOAD_WAIT);
-		expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
-	});
-
 	it('Leaves a deprecated allele obsolete without marking it, keeping other pending edits', async () => {
 		const user = userEvent.setup();
 		const { container } = await renderLoadedPage();
 
-		await changeTaxon(user, container, 'NCBITaxon:6239');
+		changeTaxon(container, 'NCBITaxon:6239');
 		await user.click(screen.getByRole('button', { name: 'Delete' }));
 		await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Deprecate' }));
 

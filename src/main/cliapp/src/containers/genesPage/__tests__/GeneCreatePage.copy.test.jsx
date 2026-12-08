@@ -1,10 +1,11 @@
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
 import { setLocalStorage } from '../../../tools/jest/setupTests';
 import { button, FORM_LOAD_WAIT, section, storedGene } from './geneTestUtils';
+import { getCellByHeader } from '../../allelesPage/__tests__/alleleFormTestUtils';
 
 const { getGene, createGene, getRows, replaceRows, navigate } = vi.hoisted(() => ({
 	getGene: vi.fn(),
@@ -55,8 +56,7 @@ const renderPage = () =>
 
 const bodyRows = (name) => within(section(name)).queryAllByRole('row').slice(1);
 
-// The copy fills the full name too, whose row comes first and shares the symbol's input ids.
-const symbolInput = () => section(/Symbol/).querySelector('#displayText');
+const symbolInput = () => getCellByHeader(section(/Symbol/), 'Display Text').querySelector('input');
 
 const waitForCopy = () => waitFor(() => expect(symbolInput()).toHaveValue('SamDC'), FORM_LOAD_WAIT);
 
@@ -70,7 +70,7 @@ describe('<GeneCreatePage /> copying a gene', { timeout: 30000 }, () => {
 		createGene.mockResolvedValue({ data: { entity: { ...storedGene, id: 4242, curie: 'AGRKB:105000000000042' } } });
 	});
 
-	it('fills the form from the gene named in the URL', async () => {
+	it("fills the form from the gene named in the URL, with the gene's synonyms, secondary IDs and cross references", async () => {
 		const { container } = renderPage();
 
 		await waitForCopy();
@@ -90,12 +90,6 @@ describe('<GeneCreatePage /> copying a gene', { timeout: 30000 }, () => {
 				storedGene.gcrpCrossReference.referencedCurie
 			)
 		);
-	});
-
-	it("copies the gene's synonyms, secondary IDs and cross references, keeping their values", async () => {
-		renderPage();
-
-		await waitForCopy();
 		await waitFor(() => expect(bodyRows('Synonyms')).toHaveLength(1), FORM_LOAD_WAIT);
 		await waitFor(() => expect(bodyRows('Secondary IDs')).toHaveLength(1), FORM_LOAD_WAIT);
 		await waitFor(() => expect(bodyRows('Cross References')).toHaveLength(1), FORM_LOAD_WAIT);
@@ -112,8 +106,7 @@ describe('<GeneCreatePage /> copying a gene', { timeout: 30000 }, () => {
 		await waitFor(() => expect(bodyRows('Synonyms')).toHaveLength(1), FORM_LOAD_WAIT);
 		await waitFor(() => expect(bodyRows('Cross References')).toHaveLength(1), FORM_LOAD_WAIT);
 		await waitFor(() => expect(bodyRows('Secondary IDs')).toHaveLength(1), FORM_LOAD_WAIT);
-		await user.clear(symbolInput());
-		await user.type(symbolInput(), 'SamDC-copy');
+		fireEvent.change(symbolInput(), { target: { value: 'SamDC-copy' } });
 		await user.click(button('Save & Close'));
 
 		await waitFor(() => expect(createGene).toHaveBeenCalledTimes(1), FORM_LOAD_WAIT);
