@@ -1,7 +1,8 @@
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Tooltip } from 'primereact/tooltip';
-import { getIdentifier, getRefStrings } from '../../../utils/utils';
+import { getIdentifier, getRefStrings, labelWithIdentifier } from '../../../utils/utils';
+import { FormattingHtml } from '../../../components/FormattingHtml';
 import { StringListTemplate } from '../../../components/Templates/StringListTemplate';
 
 export const ComponentAssociationsFormTable = ({ associations, tableRef }) => {
@@ -23,21 +24,21 @@ export const ComponentAssociationsFormTable = ({ associations, tableRef }) => {
 
 		if (obj.geneSymbol || obj.alleleSymbol) {
 			let symbolValue = obj.geneSymbol ? obj.geneSymbol.displayText : obj.alleleSymbol.displayText;
-			componentDisplayValue = symbolValue + ' (' + getIdentifier(obj) + ')';
+			componentDisplayValue = labelWithIdentifier(symbolValue, getIdentifier(obj));
 		} else if (obj.name) {
-			componentDisplayValue = obj.name + ' (' + getIdentifier(obj) + ')';
+			componentDisplayValue = labelWithIdentifier(obj.name, getIdentifier(obj));
 		} else {
 			componentDisplayValue = getIdentifier(obj);
 		}
 
 		return (
 			<>
-				<div
+				<FormattingHtml
 					className={`overflow-hidden text-overflow-ellipsis component_${rowData.id}`}
-					dangerouslySetInnerHTML={{ __html: componentDisplayValue }}
+					html={componentDisplayValue}
 				/>
 				<Tooltip target={`.component_${rowData.id}`}>
-					<div dangerouslySetInnerHTML={{ __html: componentDisplayValue }} />
+					<FormattingHtml html={componentDisplayValue} />
 				</Tooltip>
 			</>
 		);

@@ -1,4 +1,13 @@
-import { asTypedCassette, cassetteDisplayValue, cassetteLabel, constructCassettesFilter } from '../utils';
+import {
+	asTypedCassette,
+	buildConstructCopy,
+	buildConstructCreatePayload,
+	buildNewConstruct,
+	cassetteDisplayValue,
+	cassetteLabel,
+	constructCassettesFilter,
+} from '../utils';
+import { buildCassetteAssociationCopies, CONSTRUCT_SUB_RESOURCES } from '../constants';
 
 describe('cassetteLabel', () => {
 	it('uses the symbol, and the identifier when there is none', () => {
@@ -54,5 +63,90 @@ describe('asTypedCassette', () => {
 		const picked = { id: 200097097, type: 'Cassette', primaryExternalId: 'ZFIN:ZDB-TGCONSTRCT-230517-1_cas' };
 		expect(asTypedCassette(picked)).toBe(picked);
 		expect(asTypedCassette(null)).toBeNull();
+	});
+});
+
+describe('buildNewConstruct', () => {
+	it('starts with an empty symbol and the flags unset', () => {
+		expect(buildNewConstruct()).toEqual({
+			type: 'Construct',
+			constructSymbol: expect.objectContaining({ displayText: '', formatText: '' }),
+			placeholder: false,
+			internal: false,
+			obsolete: false,
+		});
+	});
+});
+
+describe('buildConstructCreatePayload', () => {
+	it('carries the type the API reads to build a construct', () => {
+		expect(buildConstructCreatePayload({ internal: true })).toEqual({ internal: true, type: 'Construct' });
+	});
+});
+
+const STORED_CONSTRUCT = {
+	id: 7,
+	curie: 'AGRKB:102000000000007',
+	primaryExternalId: 'ZFIN:ZDB-TGCONSTRCT-070117-175',
+	uniqueId: 'Tg(abc)',
+	dataProvider: { abbreviation: 'ZFIN' },
+	placeholder: true,
+	internal: true,
+	obsolete: true,
+	constructSymbol: { id: 51, displayText: 'Tg(abc)', formatText: 'Tg(abc)', createdBy: { id: 1 } },
+	constructFullName: { id: 52, displayText: 'abc', formatText: 'abc' },
+};
+
+describe('buildConstructCopy', () => {
+	it('leaves behind the values of hidden fields', () => {
+		const copy = buildConstructCopy(STORED_CONSTRUCT, (field) => !['Name', 'Internal', 'Placeholder'].includes(field));
+
+		expect(copy.constructFullName).toBeNull();
+		expect(copy.internal).toBe(false);
+		expect(copy.placeholder).toBe(false);
+		expect(copy.constructSymbol).toEqual({ displayText: 'Tg(abc)', formatText: 'Tg(abc)' });
+	});
+
+	it("keeps the fields the create form edits, without the stored construct's ids", () => {
+		const copy = buildConstructCopy(STORED_CONSTRUCT, () => true);
+		expect(copy).toEqual({
+			type: 'Construct',
+			placeholder: true,
+			internal: true,
+			obsolete: false,
+			constructSymbol: { displayText: 'Tg(abc)', formatText: 'Tg(abc)' },
+			constructFullName: { displayText: 'abc', formatText: 'abc' },
+		});
+	});
+});
+
+describe('buildCassetteAssociationCopies', () => {
+	it('keeps the cassette and relation, and drops the ids and the construct', () => {
+		const [copy] = buildCassetteAssociationCopies([
+			{
+				id: 3,
+				dataKey: 'old',
+				constructAssociationSubject: { id: 7 },
+				constructCassetteAssociationObject: { id: 200 },
+				relation: { name: 'is_regulated_by' },
+				relatedNotes: [{ id: 9, freeText: 'note' }],
+			},
+		]);
+
+		expect(copy.id).toBeUndefined();
+		expect(copy.constructAssociationSubject).toBeUndefined();
+		expect(copy.dataKey).toBeDefined();
+		expect(copy.dataKey).not.toEqual('old');
+		expect(copy.constructCassetteAssociationObject).toEqual({ id: 200 });
+		expect(copy.relation).toEqual({ name: 'is_regulated_by' });
+		expect(copy.relatedNotes).toEqual([{ freeText: 'note' }]);
+	});
+});
+
+describe('secondary ID copies', () => {
+	it('reads the IDs as the API returns them and as the table holds them', () => {
+		const { buildCopies } = CONSTRUCT_SUB_RESOURCES.secondaryIdentifiers;
+
+		expect(buildCopies(['A', { secondaryId: 'B', dataKey: 'x' }]).map((row) => row.secondaryId)).toEqual(['A', 'B']);
 	});
 });

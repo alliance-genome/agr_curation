@@ -1,6 +1,12 @@
 import { slotAnnotationList, synonymFields } from '../../utils/slotAnnotations';
 import { addDataKey, sameRowsBy } from '../../utils/rows';
-import { haveSameRelatedNotes, prepareRelatedNotes, stripRelatedNote } from '../../components/relatedNotes/utils';
+import { copyRow } from '../../utils/copyRows';
+import {
+	buildRelatedNoteCopies,
+	haveSameRelatedNotes,
+	prepareRelatedNotes,
+	stripRelatedNote,
+} from '../../components/relatedNotes/utils';
 import { haveSameReferences, prepareReferences, stripReference } from '../allelesPage/referencesTable/utils';
 
 /**
@@ -43,6 +49,24 @@ export const stripCassetteAssociation = (association) => {
 };
 
 /**
+ * Copies of a construct's cassette associations for a new construct: each without its id, audit fields and
+ * construct, its related notes copied the same way, so each is created afresh. The cassette, relation and evidence
+ * each points to are kept.
+ *
+ * @param {Object[]} [associations] cassette associations as the API returns them or as the table holds them
+ * @returns {Object[]} rows ready for the table
+ */
+export const buildCassetteAssociationCopies = (associations) =>
+	prepareCassetteAssociations(
+		(associations ?? []).map((association) => {
+			/* eslint-disable-next-line no-unused-vars */
+			const { dataKey, constructAssociationSubject, ...copy } = copyRow(association);
+			copy.relatedNotes = (copy.relatedNotes ?? []).map(copyRow);
+			return copy;
+		})
+	);
+
+/**
  * Whether two lists hold the same cassette associations, by id, cassette and relation, and in any order.
  *
  * @param {Object[]} associations
@@ -64,45 +88,59 @@ export const haveSameCassetteAssociations = (associations, otherAssociations) =>
 
 /**
  * The lists a construct holds through sub-resources of its own rather than in its payload, keyed by the name the
- * detail page provides each under, in the order the page saves them. Each entry configures `useEntitySubResource`.
+ * detail page provides each under, in the order the page saves them. Each entry configures `useEntitySubResource`,
+ * and carries `buildCopies`, which turns the rows a construct holds, as the API returns them or as the table holds
+ * them, into rows for a new construct, and `section`, the form field whose section shows the list.
  */
 export const CONSTRUCT_SUB_RESOURCES = {
-	constructSynonyms: slotAnnotationList({
-		path: 'synonyms',
-		label: 'synonyms',
-		errorField: 'constructSynonyms',
-		fieldsOf: synonymFields,
-	}),
+	constructSynonyms: {
+		...slotAnnotationList({
+			path: 'synonyms',
+			label: 'synonyms',
+			errorField: 'constructSynonyms',
+			fieldsOf: synonymFields,
+		}),
+		section: 'Synonyms',
+	},
 	secondaryIdentifiers: {
 		path: 'secondaryids',
 		label: 'secondary IDs',
 		errorField: 'secondaryIdentifiers',
+		section: 'Secondary IDs',
 		prepare: prepareSecondaryIdentifiers,
 		strip: (row) => row.secondaryId,
 		isSame: sameRowsBy((row) => row.secondaryId || ''),
+		buildCopies: (rows) =>
+			prepareSecondaryIdentifiers((rows ?? []).map((row) => (typeof row === 'string' ? row : row.secondaryId))),
 	},
 	constructCassetteAssociations: {
 		path: 'cassetteassociations',
 		label: 'cassettes',
 		errorField: 'constructCassetteAssociations',
+		section: 'Cassettes',
 		prepare: prepareCassetteAssociations,
 		strip: stripCassetteAssociation,
 		isSame: haveSameCassetteAssociations,
+		buildCopies: buildCassetteAssociationCopies,
 	},
 	relatedNotes: {
 		path: 'relatednotes',
 		label: 'related notes',
 		errorField: 'relatedNotes',
+		section: 'Related Notes',
 		prepare: prepareRelatedNotes,
 		strip: stripRelatedNote,
 		isSame: haveSameRelatedNotes,
+		buildCopies: buildRelatedNoteCopies,
 	},
 	references: {
 		path: 'references',
 		label: 'references',
 		errorField: 'references',
+		section: 'References',
 		prepare: prepareReferences,
 		strip: stripReference,
 		isSame: haveSameReferences,
+		buildCopies: prepareReferences,
 	},
 };

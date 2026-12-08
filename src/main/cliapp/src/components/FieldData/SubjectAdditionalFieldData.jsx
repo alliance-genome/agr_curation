@@ -1,25 +1,26 @@
 import React from 'react';
-import { getIdentifier } from '../../utils/utils';
+import { getIdentifier, sanitizeFormattingHtml } from '../../utils/utils';
+import { FormattingHtml } from '../FormattingHtml';
 
 export function SubjectAdditionalFieldData({ fieldData }) {
 	if (fieldData && getIdentifier(fieldData) !== '') {
 		if (fieldData['type'] === 'Gene')
 			return (
-				<div
+				<FormattingHtml
 					className="p-info"
-					dangerouslySetInnerHTML={{ __html: fieldData['geneSymbol']['displayText'] + '(Gene)' }}
-				></div>
+					html={`${sanitizeFormattingHtml(fieldData['geneSymbol']['displayText'])}(Gene)`}
+				/>
 			);
 		else if (fieldData['type'] === 'Allele')
 			return (
-				<div
+				<FormattingHtml
 					className="p-info"
-					dangerouslySetInnerHTML={{ __html: fieldData['alleleSymbol']['displayText'] + '(Allele)' }}
-				></div>
+					html={`${sanitizeFormattingHtml(fieldData['alleleSymbol']['displayText'])}(Allele)`}
+				/>
 			);
 		else if (fieldData['type'] === 'AffectedGenomicModel') {
 			let name = fieldData.agmFullName ? fieldData.agmFullName.displayText : getIdentifier(fieldData);
-			return <div className="p-info" dangerouslySetInnerHTML={{ __html: name + '(AGM)' }}></div>;
+			return <FormattingHtml className="p-info" html={`${sanitizeFormattingHtml(name)}(AGM)`} />;
 		}
 	}
 	return null;

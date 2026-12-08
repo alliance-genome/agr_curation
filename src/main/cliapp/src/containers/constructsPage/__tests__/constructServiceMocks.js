@@ -18,11 +18,13 @@ const emptyListResponse = () => Promise.resolve({ data: { entities: [] } });
  * @param {Object} [functions]
  * @param {Function} [functions.getConstruct]
  * @param {Function} [functions.saveConstructDetail]
+ * @param {Function} [functions.createConstruct]
  */
-export const mockConstructService = ({ getConstruct, saveConstructDetail } = {}) => ({
+export const mockConstructService = ({ getConstruct, saveConstructDetail, createConstruct } = {}) => ({
 	ConstructService: class {
 		getConstruct = getConstruct ?? vi.fn();
 		saveConstructDetail = saveConstructDetail ?? vi.fn();
+		createConstruct = createConstruct ?? vi.fn();
 	},
 });
 

@@ -42,4 +42,33 @@ describe('<TargetedGenesDialog />', () => {
 		);
 		expect(await within(dialog).findByText('dre-mir-430a-1 (ZFIN:ZDB-MIRNAG-081210-1)')).toBeInTheDocument();
 	});
+
+	it('keeps the identifier out of a formatting tag the gene symbol leaves open', async () => {
+		find.mockResolvedValue({
+			results: [
+				{
+					id: 1,
+					relation: { name: 'targets' },
+					sequenceTargetingReagentGeneAssociationObject: {
+						primaryExternalId: 'MGI:1',
+						geneSymbol: { displayText: 'Pax6<sup>Sey' },
+					},
+				},
+			],
+		});
+		const result = render(
+			<TargetedGenesDialog
+				targetedGenesData={{ dialog: true, sequenceTargetingReagent: { id: 2001, targetedGeneCount: 1 } }}
+				setTargetedGenesData={() => {}}
+			/>
+		);
+		const dialog = await result.findByRole('dialog');
+		const superscript = await waitFor(() => {
+			const element = dialog.querySelector('sup');
+			expect(element).not.toBeNull();
+			return element;
+		});
+		expect(superscript).toHaveTextContent(/^Sey$/);
+		expect(superscript.parentElement).toHaveTextContent('Pax6Sey (MGI:1)');
+	});
 });
