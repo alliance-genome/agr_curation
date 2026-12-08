@@ -24,7 +24,7 @@ import {
 import { AllelesPage, AlleleDetailPage, AlleleCreatePage } from './containers/allelesPage';
 import { GenesPage, GeneDetailPage, GeneCreatePage } from './containers/genesPage';
 import { VariantsPage, VariantDetailPage, VariantCreatePage } from './containers/variantsPage';
-import { ConstructsPage, ConstructDetailPage } from './containers/constructsPage';
+import { ConstructsPage, ConstructDetailPage, ConstructCreatePage } from './containers/constructsPage';
 import { CassettesPage, CassetteDetailPage, CassetteCreatePage } from './containers/cassettesPage';
 import {
 	TransgenicToolsPage,
@@ -331,6 +331,14 @@ export default function AppRoutes() {
 						element={
 							<ErrorBoundary>
 								<TransgenicToolDetailPage />
+							</ErrorBoundary>
+						}
+					/>
+					<Route
+						path="/construct/create"
+						element={
+							<ErrorBoundary>
+								<ConstructCreatePage />
 							</ErrorBoundary>
 						}
 					/>

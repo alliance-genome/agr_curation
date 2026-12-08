@@ -33,6 +33,7 @@ import { StringTemplate } from '../../components/Templates/StringTemplate';
 
 import { SearchService } from '../../service/SearchService';
 import { ConstructService } from '../../service/ConstructService';
+import { NewConstructButton } from './NewConstructButton';
 import { Endpoints } from '../../constants/Endpoints';
 
 export const ConstructsTable = () => {
@@ -411,6 +412,13 @@ export const ConstructsTable = () => {
 		searchService,
 	});
 
+	const headerButtons = (disabled = false) => (
+		<>
+			<NewConstructButton disabled={disabled} />
+			&nbsp;&nbsp;
+		</>
+	);
+
 	return (
 		<>
 			<div className="card">
@@ -420,6 +428,7 @@ export const ConstructsTable = () => {
 					dataKey="id"
 					endpoint={SEARCH_ENDPOINT}
 					tableName="Constructs"
+					headerButtons={headerButtons}
 					entities={constructs}
 					setEntities={setConstructs}
 					totalRecords={totalRecords}
