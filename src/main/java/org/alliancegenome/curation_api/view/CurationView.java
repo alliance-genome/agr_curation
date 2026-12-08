@@ -199,6 +199,9 @@ public class CurationView {
 	public static class BulkLoadFileHistoryView extends FieldsOnly {
 	}
 
+	// Document views (public site). Every document view's name must end in "Document", and no other view's may:
+	// FilterPrivateData filters out non-public items only under views named that way.
+
 	// Views for search results
 	public static class DiseaseSearchResultDocument { }
 	public static class GeneSearchResultDocument { }

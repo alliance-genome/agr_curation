@@ -13,6 +13,7 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.ConstructF
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.ConstructSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.ConstructSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.view.CurationView;
+import org.alliancegenome.curation_api.view.FilterPrivateData;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.Indexed;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexedEmbedded;
@@ -21,6 +22,7 @@ import org.hibernate.search.mapper.pojo.automaticindexing.ReindexOnUpdate;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -100,6 +102,7 @@ public class Construct extends Reagent {
 	})
 	@OneToMany(mappedBy = "constructAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	private List<ConstructCassetteAssociation> constructCassetteAssociations;
 	
 	@OneToMany(mappedBy = "alleleConstructAssociationObject", cascade = CascadeType.ALL, orphanRemoval = true)
