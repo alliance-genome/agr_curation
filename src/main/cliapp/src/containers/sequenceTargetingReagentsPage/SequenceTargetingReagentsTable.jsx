@@ -101,7 +101,7 @@ export const SequenceTargetingReagentsTable = () => {
 			},
 			{
 				field:
-					'sequenceTargetingReagentGeneAssociations.sequenceTargetingReagentGeneAssociationObject.geneSymbol.displayText',
+					'sequenceTargetingReagentGeneAssociations.sequenceTargetingReagentGeneAssociationObject.geneSymbol.formatText',
 				header: 'Targeted Genes',
 				sortable: { isInEditMode },
 				body: cells.targetedGenes,

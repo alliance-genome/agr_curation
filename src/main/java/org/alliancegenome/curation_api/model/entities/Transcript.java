@@ -97,9 +97,9 @@ public class Transcript extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"transcriptGeneAssociationObject.curie", "transcriptGeneAssociationObject.geneSymbol.displayText", "transcriptGeneAssociationObject.geneSymbol.formatText", "transcriptGeneAssociationObject.geneFullName.displayText",
-			"transcriptGeneAssociationObject.geneFullName.formatText", "transcriptGeneAssociationObject.curie_keyword", "transcriptGeneAssociationObject.geneSymbol.displayText_keyword",
-			"transcriptGeneAssociationObject.geneSymbol.formatText_keyword", "transcriptGeneAssociationObject.geneFullName.displayText_keyword", "transcriptGeneAssociationObject.geneFullName.formatText_keyword",
+			"transcriptGeneAssociationObject.curie", "transcriptGeneAssociationObject.geneSymbol.formatText",
+			"transcriptGeneAssociationObject.geneFullName.formatText", "transcriptGeneAssociationObject.curie_keyword",
+			"transcriptGeneAssociationObject.geneSymbol.formatText_keyword", "transcriptGeneAssociationObject.geneFullName.formatText_keyword",
 			"transcriptGeneAssociationObject.primaryExternalId", "transcriptGeneAssociationObject.modInternalId", "transcriptGeneAssociationObject.primaryExternalId_keyword", "transcriptGeneAssociationObject.modInternalId_keyword"
 		}
 	)

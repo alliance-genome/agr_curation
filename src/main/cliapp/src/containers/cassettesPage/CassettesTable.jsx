@@ -234,7 +234,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 			},
 			{
 				field: 'cassetteSymbol',
-				columnKey: 'cassetteSymbol.displayText',
+				columnKey: 'cassetteSymbol.formatText',
 				header: 'Symbol',
 				sortable: true,
 				body: (rowData) => (
@@ -260,7 +260,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 			},
 			{
 				field: 'cassetteFullName',
-				columnKey: 'cassetteFullName.displayText',
+				columnKey: 'cassetteFullName.formatText',
 				header: 'Name',
 				sortable: true,
 				filter: true,
@@ -286,7 +286,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 			},
 			{
 				field: 'cassetteSynonyms',
-				columnKey: 'cassetteSynonyms.displayText',
+				columnKey: 'cassetteSynonyms.formatText',
 				header: 'Synonyms',
 				body: (rowData) => (
 					<ListDialogTemplate

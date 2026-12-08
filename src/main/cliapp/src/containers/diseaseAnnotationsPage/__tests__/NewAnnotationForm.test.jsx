@@ -168,6 +168,21 @@ const fillRequiredFields = async (relationName) => {
 	await pick('Evidence Code', 'TAS', /TAS - author statement/);
 };
 
+/**
+ * Sets the required fields after the subject in the form's reducer, for a test that checks something else: picking
+ * each from its suggestions is checked by "sends the disease, reference and evidence code picked from their
+ * suggestions".
+ *
+ * @param {Function} dispatch - the form's dispatch, as `renderForm` returns it
+ * @param {string} relationName - the disease relation to choose
+ */
+const setRequiredFields = (dispatch, relationName) => {
+	selectInField('Disease Relation', relationName);
+	dispatch({ type: 'EDIT', field: 'diseaseAnnotationObject', value: DISEASE });
+	dispatch({ type: 'EDIT', field: 'evidenceItem', value: REFERENCE });
+	dispatch({ type: 'EDIT', field: 'evidenceCodes', value: [EVIDENCE_CODE] });
+};
+
 describe('<NewAnnotationForm />', () => {
 	beforeEach(() => {
 		localStorage.clear();
@@ -188,11 +203,11 @@ describe('<NewAnnotationForm />', () => {
 			const created = { id: 99 };
 			createDiseaseAnnotation.mockImplementation(() => resolvedCreate(created));
 			const onCreated = vi.fn();
-			renderForm(onCreated);
+			const { dispatch } = renderForm(onCreated);
 			await waitForForm();
 
 			await pickSubject(subjectText);
-			await fillRequiredFields(relationName);
+			setRequiredFields(dispatch, relationName);
 			saveAndClose();
 
 			await waitFor(() => expect(onCreated).toHaveBeenCalledWith(created, expect.anything()));
@@ -211,14 +226,33 @@ describe('<NewAnnotationForm />', () => {
 			await waitFor(() => expect(screen.queryByText('Add Disease Annotation')).not.toBeInTheDocument());
 		});
 
-		it('keeps the form open and filled on Save & Add Another', async () => {
+		it('sends the disease, reference and evidence code picked from their suggestions', async () => {
 			createDiseaseAnnotation.mockImplementation(() => resolvedCreate({ id: 99 }));
-			const onCreated = vi.fn();
-			renderForm(onCreated);
+			renderForm();
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
 			await fillRequiredFields('gene_disease_relation_alpha');
+			saveAndClose();
+
+			await waitFor(() => expect(createDiseaseAnnotation).toHaveBeenCalled());
+			expect(createDiseaseAnnotation.mock.calls[0][0]).toEqual(
+				expect.objectContaining({
+					diseaseAnnotationObject: expect.objectContaining({ curie: DISEASE.curie }),
+					evidenceItem: expect.objectContaining({ curie: REFERENCE.curie }),
+					evidenceCodes: [expect.objectContaining({ curie: EVIDENCE_CODE.curie })],
+				})
+			);
+		});
+
+		it('keeps the form open and filled on Save & Add Another', async () => {
+			createDiseaseAnnotation.mockImplementation(() => resolvedCreate({ id: 99 }));
+			const onCreated = vi.fn();
+			const { dispatch } = renderForm(onCreated);
+			await waitForForm();
+
+			await pickSubject(/Pax6/);
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			fireEvent.click(screen.getByRole('button', { name: 'Save & Add Another' }));
 
 			await waitFor(() => expect(onCreated).toHaveBeenCalled());
@@ -228,11 +262,11 @@ describe('<NewAnnotationForm />', () => {
 
 		it('sends NOT and Internal as chosen, and NOT as false once cleared', async () => {
 			createDiseaseAnnotation.mockImplementation(() => resolvedCreate({ id: 99 }));
-			renderForm();
+			const { dispatch } = renderForm();
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
-			await fillRequiredFields('gene_disease_relation_alpha');
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			selectInField('NOT', 'NOT');
 			selectInField('Internal', 'true');
 			fireEvent.click(screen.getByRole('button', { name: 'Save & Add Another' }));
@@ -326,11 +360,11 @@ describe('<NewAnnotationForm />', () => {
 		it("requires Experiments for ZFIN curators, even when the field isn't selected", async () => {
 			signInAs('ZFINStaff');
 			showOnlyFields([]);
-			renderForm();
+			const { dispatch } = renderForm();
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
-			await fillRequiredFields('gene_disease_relation_alpha');
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			saveAndClose();
 
 			expect(await within(getField('Experiments')).findByText('This is a required field')).toBeInTheDocument();
@@ -342,11 +376,11 @@ describe('<NewAnnotationForm />', () => {
 				rejectedCreate({ diseaseAnnotationObject: 'Not a valid entry' }, 'Could not create annotation')
 			);
 			const onCreated = vi.fn();
-			renderForm(onCreated);
+			const { dispatch } = renderForm(onCreated);
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
-			await fillRequiredFields('gene_disease_relation_alpha');
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			saveAndClose();
 
 			expect(await within(getField('Disease')).findByText('Not a valid entry')).toBeInTheDocument();
@@ -357,11 +391,11 @@ describe('<NewAnnotationForm />', () => {
 
 		it('says an annotation duplicating an existing Unique ID is a duplicate', async () => {
 			createDiseaseAnnotation.mockImplementation(() => rejectedCreate({ uniqueId: 'Non-unique value' }));
-			renderForm();
+			const { dispatch } = renderForm();
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
-			await fillRequiredFields('gene_disease_relation_alpha');
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			saveAndClose();
 
 			expect(
@@ -371,11 +405,11 @@ describe('<NewAnnotationForm />', () => {
 
 		it('refuses a typed subject that was never picked', async () => {
 			search.mockImplementationOnce(() => Promise.resolve({ results: [], totalResults: 0 }));
-			renderForm();
+			const { dispatch } = renderForm();
 			await waitForForm();
 
 			typeInField('Subject', 'MGI:999');
-			await fillRequiredFields('disease_relation_alpha');
+			setRequiredFields(dispatch, 'disease_relation_alpha');
 			saveAndClose();
 
 			expect(await within(getField('Subject')).findByText('Must select from autosuggest')).toBeInTheDocument();
@@ -405,11 +439,11 @@ describe('<NewAnnotationForm />', () => {
 
 		it('refuses a typed SGD Strain Background that was never picked', async () => {
 			createDiseaseAnnotation.mockImplementation(() => resolvedCreate({ id: 99 }));
-			renderForm();
+			const { dispatch } = renderForm();
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
-			await fillRequiredFields('gene_disease_relation_alpha');
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			typeInField('SGD Strain Background', 'S288');
 			saveAndClose();
 
@@ -448,13 +482,13 @@ describe('<NewAnnotationForm />', () => {
 	});
 
 	describe('experiments', () => {
-		it("offers the picked reference's experiments and sends the chosen one", async () => {
+		it("offers the reference's experiments and sends the chosen one", async () => {
 			createDiseaseAnnotation.mockImplementation(() => resolvedCreate({ id: 99 }));
-			renderForm();
+			const { dispatch } = renderForm();
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
-			await fillRequiredFields('gene_disease_relation_alpha');
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			fireEvent.click(getField('Experiments').querySelector('.p-dropdown'));
 			fireEvent.click(await screen.findByText('heat_shock', { selector: '.p-dropdown-item, .p-dropdown-item *' }));
 			saveAndClose();
@@ -492,6 +526,19 @@ describe('<NewAnnotationForm />', () => {
 			).not.toBeInTheDocument();
 		});
 
+		it('says so in the panel when the experiments fail to load', async () => {
+			findExperiments.mockRejectedValue(new Error('network'));
+			renderForm();
+			await waitForForm();
+
+			await pick('Reference', 'Smith', /Smith 2020/);
+			fireEvent.click(getField('Experiments').querySelector('.p-dropdown'));
+
+			await waitFor(() =>
+				expect(document.querySelector('.p-dropdown-empty-message')).toHaveTextContent('Failed to load experiments')
+			);
+		});
+
 		it('keeps Experiments off until a reference is picked', async () => {
 			renderForm();
 			await waitForForm();
@@ -503,11 +550,11 @@ describe('<NewAnnotationForm />', () => {
 
 		it('sends no condition relation once the chosen experiment is cleared', async () => {
 			createDiseaseAnnotation.mockImplementation(() => resolvedCreate({ id: 99 }));
-			renderForm();
+			const { dispatch } = renderForm();
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
-			await fillRequiredFields('gene_disease_relation_alpha');
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			fireEvent.click(getField('Experiments').querySelector('.p-dropdown'));
 			fireEvent.click(await screen.findByText('heat_shock', { selector: '.p-dropdown-item, .p-dropdown-item *' }));
 			fireEvent.pointerUp(getField('Experiments').querySelector('.p-dropdown-clear-icon'));
@@ -705,7 +752,7 @@ describe('<NewAnnotationForm />', () => {
 			await waitForForm();
 
 			await pickSubject(/Pax6/);
-			await fillRequiredFields('gene_disease_relation_alpha');
+			setRequiredFields(dispatch, 'gene_disease_relation_alpha');
 			saveAndClose();
 			await waitFor(() => expect(screen.queryByText('Add Disease Annotation')).not.toBeInTheDocument());
 			dispatch({ type: 'OPEN_DIALOG' });

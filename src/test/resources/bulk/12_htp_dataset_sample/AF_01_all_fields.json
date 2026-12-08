@@ -67,6 +67,7 @@
       "biosample_allele_curie": "HTPSAMPLETEST:Allele0001"
     },
     "taxon_curie": "NCBITaxon:7227",
+    "genetic_sex_name": "male",
     "sequencing_format": "single",
     "assembly_versions": [
       "Zv9"

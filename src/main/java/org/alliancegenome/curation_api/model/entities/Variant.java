@@ -84,9 +84,9 @@ public class Variant extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"variantGenomicLocationAssociationObject.curie", "variantGenomicLocationAssociationObject.curie_keyword",
-			"variantGenomicLocationAssociationObject.primaryExternalId", "variantGenomicLocationAssociationObject.primaryExternalId_keyword",
-			"variantGenomicLocationAssociationObject.modInternalId", "variantGenomicLocationAssociationObject.modInternalId_keyword",
+			"variantGenomicLocationAssociationObject.curie_keyword",
+			"variantGenomicLocationAssociationObject.primaryExternalId_keyword",
+			"variantGenomicLocationAssociationObject.modInternalId_keyword",
 			"start", "end", "hgvs", "hgvs_keyword"
 		}
 	)
@@ -107,7 +107,7 @@ public class Variant extends GenomicEntity {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"primaryCrossReferenceCurie", "crossReferences.referencedCurie", "crossReferences.displayName", "curie", "primaryCrossReferenceCurie_keyword",
+			"crossReferences.referencedCurie", "curie", "primaryCrossReferenceCurie_keyword",
 			"crossReferences.referencedCurie_keyword", "crossReferences.displayName_keyword", "curie_keyword"
 		}
 	)

@@ -206,6 +206,71 @@ export const getGenomicEntityName = (genomicEntity) => {
 	return null;
 };
 
+// A formatting tag (no attributes), a link opening tag with an http(s) href (optionally followed by the target and
+// rel attributes a sanitized link carries), a link closing tag, or a lone angle bracket.
+const FORMATTING_TAG_LINK_OR_ANGLE_BRACKET =
+	/<(\/?)(sup|sub|i|b|em|small)>|<a\s+href=(["'])(https?:\/\/[^"'<>\s]+)\3(?:\s+target=(["'])_blank\5)?(?:\s+rel=(["'])noopener noreferrer\6)?\s*>|<\/a>|[<>]/gi;
+
+/**
+ * Makes text safe to render as HTML while keeping its formatting tags (`sup`, `sub`, `i`, `b`, `em`, `small`,
+ * without attributes) and its http(s) links. A link keeps only its href and opens in a new tab. Any other `<` or
+ * `>` is escaped so it shows as text, closing tags with no matching opening tag are dropped, and tags left open
+ * are closed at the end. Entities such as `&Delta;` are kept.
+ *
+ * @param {string} [html] - the text, possibly containing formatting tags and links
+ * @returns {string} the sanitized HTML, or an empty string when there is no text
+ */
+export const sanitizeFormattingHtml = (html) => {
+	if (html === null || html === undefined) return '';
+
+	const openTags = [];
+	const closeTags = (tags) =>
+		tags
+			.reverse()
+			.map((tag) => `</${tag}>`)
+			.join('');
+	const closeTag = (tag) => {
+		const openIndex = openTags.lastIndexOf(tag);
+		if (openIndex === -1) return '';
+		return closeTags(openTags.splice(openIndex));
+	};
+
+	const sanitized = String(html).replace(
+		FORMATTING_TAG_LINK_OR_ANGLE_BRACKET,
+		(match, closingSlash, tagName, hrefQuote, href) => {
+			if (tagName) {
+				const tag = tagName.toLowerCase();
+				if (closingSlash) return closeTag(tag);
+				openTags.push(tag);
+				return `<${tag}>`;
+			}
+			if (href) {
+				openTags.push('a');
+				return `<a href="${href}" target="_blank" rel="noopener noreferrer">`;
+			}
+			if (match.toLowerCase() === '</a>') return closeTag('a');
+			return match === '<' ? '&lt;' : '&gt;';
+		}
+	);
+
+	return sanitized + closeTags(openTags);
+};
+
+/**
+ * An entity's label followed by its identifier in parentheses, as sanitized HTML. The label is sanitized on
+ * its own, so a formatting tag it leaves open is closed before the identifier.
+ *
+ * @param {string} [label] - the entity's symbol or name, possibly containing formatting tags
+ * @param {string} [identifier] - the entity's identifier
+ * @returns {string} "label (identifier)", or whichever of the two exists, or an empty string
+ */
+export const labelWithIdentifier = (label, identifier) => {
+	const sanitizedLabel = sanitizeFormattingHtml(label);
+	const sanitizedIdentifier = sanitizeFormattingHtml(identifier);
+	if (sanitizedLabel && sanitizedIdentifier) return `${sanitizedLabel} (${sanitizedIdentifier})`;
+	return sanitizedLabel || sanitizedIdentifier;
+};
+
 export function getRefStrings(referenceItems) {
 	if (!referenceItems) return;
 

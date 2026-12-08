@@ -1,6 +1,7 @@
 import React from 'react';
 import { Tooltip } from 'primereact/tooltip';
-import { getIdentifier } from '../../../utils/utils';
+import { getIdentifier, labelWithIdentifier } from '../../../utils/utils';
+import { FormattingHtml } from '../../FormattingHtml';
 
 export const EditorTooltip = ({ op, autocompleteHoverItem }) => {
 	const identifier = getIdentifier(autocompleteHoverItem);
@@ -16,59 +17,54 @@ export const EditorTooltip = ({ op, autocompleteHoverItem }) => {
 					</div>
 				)}
 				{autocompleteHoverItem.name && (
-					<div
-						key={`name${autocompleteHoverItem.name.replace(/[^a-z0-9]/gi, '')}`}
-						dangerouslySetInnerHTML={{ __html: 'Name: ' + autocompleteHoverItem.name }}
-					/>
+					<div key={`name${autocompleteHoverItem.name.replace(/[^a-z0-9]/gi, '')}`}>
+						Name: <FormattingHtml as="span" html={autocompleteHoverItem.name} />
+					</div>
 				)}
 				{autocompleteHoverItem.agmFullName?.displayText && (
-					<div
-						key={`agmfullname${autocompleteHoverItem.agmFullName.displayText.replace(/[^a-z0-9]/gi, '')}`}
-						dangerouslySetInnerHTML={{ __html: 'Name: ' + autocompleteHoverItem.agmFullName.displayText }}
-					/>
+					<div key={`agmfullname${autocompleteHoverItem.agmFullName.displayText.replace(/[^a-z0-9]/gi, '')}`}>
+						Name: <FormattingHtml as="span" html={autocompleteHoverItem.agmFullName.displayText} />
+					</div>
 				)}
 				{autocompleteHoverItem.geneFullName?.displayText && (
-					<div
-						key={`genefullname${autocompleteHoverItem.geneFullName.displayText.replace(/[^a-z0-9]/gi, '')}`}
-						dangerouslySetInnerHTML={{ __html: 'Name: ' + autocompleteHoverItem.geneFullName.displayText }}
-					/>
+					<div key={`genefullname${autocompleteHoverItem.geneFullName.displayText.replace(/[^a-z0-9]/gi, '')}`}>
+						Name: <FormattingHtml as="span" html={autocompleteHoverItem.geneFullName.displayText} />
+					</div>
 				)}
 				{autocompleteHoverItem.geneSystematicName?.displayText && (
 					<div
 						key={`genesystematicname${autocompleteHoverItem.geneSystematicName.displayText.replace(/[^a-z0-9]/gi, '')}`}
-						dangerouslySetInnerHTML={{
-							__html: 'Systematic name: ' + autocompleteHoverItem.geneSystematicName.displayText,
-						}}
-					/>
+					>
+						Systematic name: <FormattingHtml as="span" html={autocompleteHoverItem.geneSystematicName.displayText} />
+					</div>
 				)}
 				{autocompleteHoverItem.alleleFullName?.displayText && (
-					<div
-						key={`allelefullname${autocompleteHoverItem.alleleFullName.displayText.replace(/[^a-z0-9]/gi, '')}`}
-						dangerouslySetInnerHTML={{ __html: 'Name: ' + autocompleteHoverItem.alleleFullName.displayText }}
-					/>
+					<div key={`allelefullname${autocompleteHoverItem.alleleFullName.displayText.replace(/[^a-z0-9]/gi, '')}`}>
+						Name: <FormattingHtml as="span" html={autocompleteHoverItem.alleleFullName.displayText} />
+					</div>
 				)}
 				{autocompleteHoverItem.handle && (
-					<div
-						key={`reference${autocompleteHoverItem.handle.replace(/[^a-z0-9]/gi, '')}`}
-						dangerouslySetInnerHTML={{
-							__html: 'Handle: ' + autocompleteHoverItem.handle + ' (' + autocompleteHoverItem.singleReference + ')',
-						}}
-					/>
+					<div key={`reference${autocompleteHoverItem.handle.replace(/[^a-z0-9]/gi, '')}`}>
+						Handle:{' '}
+						<FormattingHtml
+							as="span"
+							html={labelWithIdentifier(autocompleteHoverItem.handle, autocompleteHoverItem.singleReference)}
+						/>
+					</div>
 				)}
 				{autocompleteHoverItem.conditionSummary && (
-					<div
-						key={`condition${autocompleteHoverItem.conditionSummary.replace(/[^a-z0-9]/gi, '')}`}
-						dangerouslySetInnerHTML={{
-							__html:
-								'Condition: ' + autocompleteHoverItem.conditionSummary + ' (' + autocompleteHoverItem.uniqueId + ')',
-						}}
-					/>
+					<div key={`condition${autocompleteHoverItem.conditionSummary.replace(/[^a-z0-9]/gi, '')}`}>
+						Condition:{' '}
+						<FormattingHtml
+							as="span"
+							html={labelWithIdentifier(autocompleteHoverItem.conditionSummary, autocompleteHoverItem.uniqueId)}
+						/>
+					</div>
 				)}
 				{autocompleteHoverItem.symbol && (
-					<div
-						key={`symbol${autocompleteHoverItem.symbol.replace(/[^a-z0-9]/gi, '')}`}
-						dangerouslySetInnerHTML={{ __html: 'Symbol: ' + autocompleteHoverItem.symbol }}
-					/>
+					<div key={`symbol${autocompleteHoverItem.symbol.replace(/[^a-z0-9]/gi, '')}`}>
+						Symbol: <FormattingHtml as="span" html={autocompleteHoverItem.symbol} />
+					</div>
 				)}
 				{autocompleteHoverItem.synonyms &&
 					autocompleteHoverItem.synonyms.map((syn) => (
@@ -78,45 +74,39 @@ export const EditorTooltip = ({ op, autocompleteHoverItem }) => {
 					))}
 				{autocompleteHoverItem.agmSynonyms &&
 					autocompleteHoverItem.agmSynonyms.map((syn) => (
-						<div
-							key={`agmsynonyms${syn.displayText.replace(/[^a-z0-9]/gi, '')}`}
-							dangerouslySetInnerHTML={{ __html: 'Synonym: ' + syn.displayText }}
-						/>
+						<div key={`agmsynonyms${syn.displayText.replace(/[^a-z0-9]/gi, '')}`}>
+							Synonym: <FormattingHtml as="span" html={syn.displayText} />
+						</div>
 					))}
 				{autocompleteHoverItem.geneSynonyms &&
 					autocompleteHoverItem.geneSynonyms.map((syn) => (
-						<div
-							key={`genesynonyms${syn.displayText.replace(/[^a-z0-9]/gi, '')}`}
-							dangerouslySetInnerHTML={{ __html: 'Synonym: ' + syn.displayText }}
-						/>
+						<div key={`genesynonyms${syn.displayText.replace(/[^a-z0-9]/gi, '')}`}>
+							Synonym: <FormattingHtml as="span" html={syn.displayText} />
+						</div>
 					))}
 				{autocompleteHoverItem.alleleSynonyms &&
 					autocompleteHoverItem.alleleSynonyms.map((syn) => (
-						<div
-							key={`allelesynonyms${syn.displayText.replace(/[^a-z0-9]/gi, '')}`}
-							dangerouslySetInnerHTML={{ __html: 'Synonym: ' + syn.displayText }}
-						/>
+						<div key={`allelesynonyms${syn.displayText.replace(/[^a-z0-9]/gi, '')}`}>
+							Synonym: <FormattingHtml as="span" html={syn.displayText} />
+						</div>
 					))}
 				{autocompleteHoverItem.agmSecondaryIds &&
 					autocompleteHoverItem.agmSecondaryIds.map((sid) => (
-						<div
-							key={`agmsecondaryIds${sid.secondaryId.replace(/[^a-z0-9]/gi, '')}`}
-							dangerouslySetInnerHTML={{ __html: 'Secondary ID: ' + sid.secondaryId }}
-						/>
+						<div key={`agmsecondaryIds${sid.secondaryId.replace(/[^a-z0-9]/gi, '')}`}>
+							Secondary ID: <FormattingHtml as="span" html={sid.secondaryId} />
+						</div>
 					))}
 				{autocompleteHoverItem.alleleSecondaryIds &&
 					autocompleteHoverItem.alleleSecondaryIds.map((sid) => (
-						<div
-							key={`genesecondaryIds${sid.secondaryId.replace(/[^a-z0-9]/gi, '')}`}
-							dangerouslySetInnerHTML={{ __html: 'Secondary ID: ' + sid.secondaryId }}
-						/>
+						<div key={`genesecondaryIds${sid.secondaryId.replace(/[^a-z0-9]/gi, '')}`}>
+							Secondary ID: <FormattingHtml as="span" html={sid.secondaryId} />
+						</div>
 					))}
 				{autocompleteHoverItem.geneSecondaryIds &&
 					autocompleteHoverItem.geneSecondaryIds.map((sid) => (
-						<div
-							key={`allelesecondaryIds${sid.secondaryId.replace(/[^a-z0-9]/gi, '')}`}
-							dangerouslySetInnerHTML={{ __html: 'Secondary ID: ' + sid.secondaryId }}
-						/>
+						<div key={`allelesecondaryIds${sid.secondaryId.replace(/[^a-z0-9]/gi, '')}`}>
+							Secondary ID: <FormattingHtml as="span" html={sid.secondaryId} />
+						</div>
 					))}
 				{autocompleteHoverItem.crossReferences &&
 					autocompleteHoverItem.crossReferences.map((crossReference) => (
