@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
+import org.alliancegenome.curation_api.config.RestDefaultObjectMapper;
 import org.alliancegenome.curation_api.model.document.es.TransgenicAlleleDocument;
 import org.alliancegenome.curation_api.model.entities.Allele;
 import org.alliancegenome.curation_api.model.entities.Cassette;
@@ -30,23 +31,22 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.Transgenic
 import org.alliancegenome.curation_api.view.CurationView;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 
 /**
  * SCRUM-6759: the construct - cassette model in JSON.
  * - the transgenic allele document (/api/allele/document/transgenic): the cassettes with their components under
- *   the construct, no notes of the genes or tools themselves, and readable back (agr_java_software)
+ *   the construct, no notes of the genes or tools themselves, no internal or obsolete items, and readable back
+ *   (agr_java_software)
  * - curation views: a construct row (FieldsAndLists, construct search) has its cassettes without their component
- *   lists; a cassette row (CassetteSearchView, cassette search) and the cassette views keep them
+ *   lists; a cassette row (CassetteSearchView, cassette search) and the cassette views keep them, internal and
+ *   obsolete items included
+ * All JSON goes through the system mapper (RestDefaultObjectMapper), as in the application.
  */
 class TransgenicAlleleDocumentJsonTest {
 
-	// as the application maps JSON: properties without a view are not in any view
-	private final ObjectMapper mapper = JsonMapper.builder().disable(MapperFeature.DEFAULT_VIEW_INCLUSION).build();
+	private final ObjectMapper mapper = new RestDefaultObjectMapper().getMapper();
 
 	private static VocabularyTerm term(String name) {
 		VocabularyTerm term = new VocabularyTerm();
@@ -75,7 +75,13 @@ class TransgenicAlleleDocumentJsonTest {
 		geneAssociation.setRelation(term("expresses"));
 		geneAssociation.setCassetteGenomicEntityAssociationObject(gene);
 		geneAssociation.setComponentTypes(List.of(codingRegion));
-		geneAssociation.setRelatedNotes(List.of(note("comment", "gene component note")));
+		Note internalNote = note("comment", "INTERNAL NOTE");
+		internalNote.setInternal(true);
+		geneAssociation.setRelatedNotes(List.of(note("comment", "gene component note"), internalNote, note("internal_note", "INTERNAL TYPE NOTE")));
+		CassetteGenomicEntityAssociation internalGeneAssociation = new CassetteGenomicEntityAssociation();
+		internalGeneAssociation.setRelation(term("is_regulated_by"));
+		internalGeneAssociation.setCassetteGenomicEntityAssociationObject(gene);
+		internalGeneAssociation.setInternal(true);
 
 		FBCVTerm epitopeTag = new FBCVTerm();
 		epitopeTag.setName("epitope tag");
@@ -95,6 +101,10 @@ class TransgenicAlleleDocumentJsonTest {
 		CassetteComponentSlotAnnotation freeText = new CassetteComponentSlotAnnotation();
 		freeText.setComponentSymbol("SV40 polyA");
 		freeText.setRelation(term("contains"));
+		CassetteComponentSlotAnnotation obsoleteFreeText = new CassetteComponentSlotAnnotation();
+		obsoleteFreeText.setComponentSymbol("OBSOLETE COMPONENT");
+		obsoleteFreeText.setRelation(term("contains"));
+		obsoleteFreeText.setObsolete(true);
 
 		CassetteSymbolSlotAnnotation cassetteSymbol = new CassetteSymbolSlotAnnotation();
 		cassetteSymbol.setDisplayText("UAS-p53");
@@ -102,9 +112,9 @@ class TransgenicAlleleDocumentJsonTest {
 		cassette.setPrimaryExternalId("FB:FBca0000001");
 		cassette.setCassetteSymbol(cassetteSymbol);
 		cassette.setRelatedNotes(List.of(note("summary", "cassette summary")));
-		cassette.setCassetteGenomicEntityAssociations(List.of(geneAssociation));
+		cassette.setCassetteGenomicEntityAssociations(List.of(geneAssociation, internalGeneAssociation));
 		cassette.setCassetteTransgenicToolAssociations(List.of(toolAssociation));
-		cassette.setCassetteComponents(List.of(freeText));
+		cassette.setCassetteComponents(List.of(freeText, obsoleteFreeText));
 
 		Construct construct = new Construct();
 		construct.setPrimaryExternalId("FB:FBtp0000001");
@@ -164,6 +174,13 @@ class TransgenicAlleleDocumentJsonTest {
 
 		assertEquals("SV40 polyA", cassette.at("/cassetteComponents/0/componentSymbol").asText(), json);
 
+		// internal and obsolete items are left out (FilterPrivateData)
+		assertEquals(1, cassette.path("cassetteGenomicEntityAssociations").size(), json);
+		assertEquals(1, gene.path("relatedNotes").size(), json);
+		assertEquals(1, cassette.path("cassetteComponents").size(), json);
+		assertFalse(json.contains("INTERNAL"), json);
+		assertFalse(json.contains("OBSOLETE"), json);
+
 		assertFalse(json.contains("GENE RECORD NOTE"), json);
 		assertFalse(json.contains("TOOL RECORD NOTE"), json);
 	}
@@ -188,8 +205,7 @@ class TransgenicAlleleDocumentJsonTest {
 	void documentReadsBack() throws Exception {
 		String json = json(document(), CurationView.TransgenicAllelesDocument.class);
 
-		ObjectMapper reader = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
-		TransgenicAlleleDocument doc = reader.readValue(json, TransgenicAlleleDocument.class);
+		TransgenicAlleleDocument doc = mapper.readValue(json, TransgenicAlleleDocument.class);
 
 		Cassette cassette = doc.getConstructList().getFirst().getConstructCassetteAssociations().getFirst().getConstructCassetteAssociationObject();
 		assertEquals("UAS-p53", cassette.getCassetteSymbol().getDisplayText());
@@ -221,6 +237,10 @@ class TransgenicAlleleDocumentJsonTest {
 			assertEquals("Tag:PM(hLYN)", node.at("/cassetteTransgenicToolAssociations/0/cassetteTransgenicToolAssociationObject/transgenicToolSymbol/displayText").asText(), view.getSimpleName());
 			assertEquals("SV40 polyA", node.at("/cassetteComponents/0/componentSymbol").asText(), view.getSimpleName());
 			assertEquals("cassette summary", node.at("/relatedNotes/0/freeText").asText(), view.getSimpleName());
+			// curators see internal and obsolete items
+			assertEquals(2, node.path("cassetteGenomicEntityAssociations").size(), view.getSimpleName());
+			assertEquals(3, node.at("/cassetteGenomicEntityAssociations/0/relatedNotes").size(), view.getSimpleName());
+			assertEquals(2, node.path("cassetteComponents").size(), view.getSimpleName());
 		}
 	}
 

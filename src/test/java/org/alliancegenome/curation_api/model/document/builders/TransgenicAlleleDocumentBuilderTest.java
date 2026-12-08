@@ -2,7 +2,6 @@ package org.alliancegenome.curation_api.model.document.builders;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.alliancegenome.curation_api.config.RestDefaultObjectMapper;
 import org.alliancegenome.curation_api.model.document.es.TransgenicAlleleDocument;
 import org.alliancegenome.curation_api.model.entities.AGMDiseaseAnnotation;
 import org.alliancegenome.curation_api.model.entities.Allele;
@@ -34,14 +34,15 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteSy
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.ConstructSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.GeneSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.TransgenicToolSymbolSlotAnnotation;
+import org.alliancegenome.curation_api.view.CurationView;
 import org.apache.commons.collections4.CollectionUtils;
 import org.junit.jupiter.api.Test;
 
 /**
  * SCRUM-6759: the construct on the transgenic allele document, in the construct model itself. Plain objects, no
- * database: checks what is copied, what is filtered out (internal / obsolete associations, components and notes,
- * internal_note notes), that the loaded entities are never modified, and how the disease / phenotype flags are
- * computed.
+ * database: checks that the document holds the loaded construct and never modifies it, and how the disease / phenotype
+ * flags are computed (only genes the document shows count). What the document leaves out is filtered during
+ * serialization: see FilterPrivateDataTest and TransgenicAlleleDocumentJsonTest.
  */
 class TransgenicAlleleDocumentBuilderTest {
 
@@ -208,10 +209,6 @@ class TransgenicAlleleDocumentBuilderTest {
 		return construct;
 	}
 
-	private static List<String> texts(List<Note> notes) {
-		return notes.stream().map(Note::getFreeText).toList();
-	}
-
 	private static Construct constructOf(TransgenicAlleleDocument doc) {
 		return doc.getConstructList().getFirst();
 	}
@@ -219,61 +216,14 @@ class TransgenicAlleleDocumentBuilderTest {
 	// --- tests ---
 
 	@Test
-	void constructIsACopyWithItsDocumentFields() {
-		Construct original = fullConstruct();
-
-		Construct construct = constructOf(builder.buildTransgenicAlleleDocument(alleleConstruct(allele(), original)));
-
-		assertNotSame(original, construct);
-		assertEquals("FB:FBtp0000001", construct.getPrimaryExternalId());
-		assertSame(original.getConstructSymbol(), construct.getConstructSymbol());
-		assertEquals(Boolean.FALSE, construct.getPlaceholder());
-	}
-
-	@Test
-	void cassettesKeepSelectableMarkersAndDropNonPublicLinksAndObsoleteCassettes() {
-		Construct construct = constructOf(builder.buildTransgenicAlleleDocument(alleleConstruct(allele(), fullConstruct())));
-
-		List<ConstructCassetteAssociation> links = construct.getConstructCassetteAssociations();
-		assertEquals(List.of("has_transcriptional_unit", "has_selectable_marker"), links.stream().map(l -> l.getRelation().getName()).toList());
-
-		Cassette unit = links.getFirst().getConstructCassetteAssociationObject();
-		assertEquals("FB:FBca0000001", unit.getPrimaryExternalId());
-		assertEquals("UAS-p53", unit.getCassetteSymbol().getDisplayText());
-		assertEquals(List.of("cassette summary"), texts(unit.getRelatedNotes()));
-	}
-
-	@Test
-	void componentsOfEveryKindAreFiltered() {
-		Cassette unit = constructOf(builder.buildTransgenicAlleleDocument(alleleConstruct(allele(), fullConstruct())))
-			.getConstructCassetteAssociations().getFirst().getConstructCassetteAssociationObject();
-
-		CassetteGenomicEntityAssociation gene = unit.getCassetteGenomicEntityAssociations().getFirst();
-		assertEquals(1, unit.getCassetteGenomicEntityAssociations().size());
-		assertEquals("expresses", gene.getRelation().getName());
-		assertEquals("p53", ((Gene) gene.getCassetteGenomicEntityAssociationObject()).getGeneSymbol().getDisplayText());
-		assertEquals(List.of("gene component note"), texts(gene.getRelatedNotes()));
-
-		assertEquals(1, unit.getCassetteTransgenicToolAssociations().size());
-		CassetteTransgenicToolAssociation tool = unit.getCassetteTransgenicToolAssociations().getFirst();
-		assertEquals("Tag:PM(hLYN)", tool.getCassetteTransgenicToolAssociationObject().getTransgenicToolSymbol().getDisplayText());
-		assertEquals(List.of("tool component note"), texts(tool.getRelatedNotes()));
-
-		assertEquals("HMS00001", unit.getCassetteStrAssociations().getFirst().getCassetteStrAssociationObject().getName());
-
-		assertEquals(1, unit.getCassetteComponents().size());
-		CassetteComponentSlotAnnotation freeText = unit.getCassetteComponents().getFirst();
-		assertEquals("SV40 polyA", freeText.getComponentSymbol());
-		assertEquals("Simian virus 40", freeText.getTaxonText());
-		assertEquals(List.of("free text note"), texts(freeText.getRelatedNotes()));
-	}
-
-	@Test
-	void loadedEntitiesAreNotModified() {
+	void documentHoldsTheLoadedConstructAndNeverModifiesIt() throws Exception {
 		Construct original = fullConstruct();
 		Cassette unit = original.getConstructCassetteAssociations().getFirst().getConstructCassetteAssociationObject();
 
-		builder.buildTransgenicAlleleDocument(alleleConstruct(allele(), original));
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele(), original));
+		new RestDefaultObjectMapper().getMapper().writerWithView(CurationView.TransgenicAllelesDocument.class).writeValueAsString(doc);
+
+		assertSame(original, constructOf(doc));
 
 		assertEquals(4, original.getConstructCassetteAssociations().size());
 		assertEquals(2, unit.getCassetteGenomicEntityAssociations().size());
@@ -318,12 +268,44 @@ class TransgenicAlleleDocumentBuilderTest {
 
 		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, construct));
 
-		assertTrue(constructOf(doc).getConstructCassetteAssociations().isEmpty());
-		// the old model counts for the flags but is not in the document
-		assertTrue(CollectionUtils.isEmpty(constructOf(doc).getConstructGenomicEntityAssociations()));
+		assertTrue(CollectionUtils.isEmpty(constructOf(doc).getConstructCassetteAssociations()));
+		// the old model counts for the flags; that it is not in the document's JSON is checked in
+		// TransgenicAlleleDocumentJsonTest.documentLeavesOutTheOldModel
 		assertEquals(1, construct.getConstructGenomicEntityAssociations().size());
 		assertTrue(doc.getHasDiseaseAnnotations());
 		assertFalse(doc.getHasPhenotypeAnnotations());
+	}
+
+	@Test
+	void nonPublicCassetteGenesDoNotTriggerTheFlags() {
+		Gene p53 = gene("FB:FBgn0039044", "p53");
+		Gene internalGene = gene("FB:FBgn0000002", "internalGene");
+		internalGene.setInternal(true);
+		Allele allele = allele();
+		allele.setAlleleDiseaseAnnotations(List.of(new AlleleDiseaseAnnotation()));
+
+		// an internal association, an association to an internal gene, a public gene on an internal link and on an
+		// obsolete cassette: the document shows none of them
+		Construct construct = construct();
+		Cassette internalAssociation = cassette("FB:FBca0000011", "internalAssociation");
+		internalAssociation.setCassetteGenomicEntityAssociations(List.of(geneComponent(p53, "expresses", true)));
+		Cassette internalTarget = cassette("FB:FBca0000012", "internalTarget");
+		internalTarget.setCassetteGenomicEntityAssociations(List.of(geneComponent(internalGene, "expresses", false)));
+		Cassette onInternalLink = cassette("FB:FBca0000013", "onInternalLink");
+		onInternalLink.setCassetteGenomicEntityAssociations(List.of(geneComponent(p53, "expresses", false)));
+		Cassette obsoleteCassette = cassette("FB:FBca0000014", "obsoleteCassette");
+		obsoleteCassette.setObsolete(true);
+		obsoleteCassette.setCassetteGenomicEntityAssociations(List.of(geneComponent(p53, "expresses", false)));
+		construct.setConstructCassetteAssociations(List.of(
+			link(construct, internalAssociation, "has_transcriptional_unit", false),
+			link(construct, internalTarget, "has_transcriptional_unit", false),
+			link(construct, onInternalLink, "has_transcriptional_unit", true),
+			link(construct, obsoleteCassette, "has_transcriptional_unit", false)));
+
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, construct));
+
+		assertNull(doc.getHasDiseaseAnnotations());
+		assertNull(doc.getHasPhenotypeAnnotations());
 	}
 
 	@Test
