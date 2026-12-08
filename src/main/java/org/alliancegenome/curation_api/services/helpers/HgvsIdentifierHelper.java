@@ -1,5 +1,12 @@
 package org.alliancegenome.curation_api.services.helpers;
 
+import static org.alliancegenome.curation_api.constants.VariantConstants.DELETION;
+import static org.alliancegenome.curation_api.constants.VariantConstants.DELINS;
+import static org.alliancegenome.curation_api.constants.VariantConstants.INSERTION;
+import static org.alliancegenome.curation_api.constants.VariantConstants.MNV;
+import static org.alliancegenome.curation_api.constants.VariantConstants.POINT_MUTATION;
+import static org.alliancegenome.curation_api.constants.VariantConstants.SUBSTITUTION;
+
 import java.util.Objects;
 
 import org.alliancegenome.curation_api.model.ingest.dto.fms.VariantFmsDTO;
@@ -41,22 +48,22 @@ public abstract class HgvsIdentifierHelper {
 		String hgvs = chrAccession + ":g." + start;
 		if (StringUtils.isNotBlank(dto.getType())) {
 			switch (dto.getType()) {
-				case "SO:1000002": // point mutation
+				case SUBSTITUTION:
 					hgvs = hgvs + refSeq + ">" + varSeq;
 					break;
-				case "SO:1000008": // substitution
+				case POINT_MUTATION:
 					hgvs = hgvs + refSeq + ">" + varSeq;
 					break;
-				case "SO:0000667": // insertion
+				case INSERTION:
 					hgvs = hgvs + "_" + end + "ins" + varSeq;
 					break;
-				case "SO:0000159": // deletion
+				case DELETION:
 					hgvs = hgvs + "_" + end + "del";
 					break;
-				case "SO:0002007": // MNV
+				case MNV:
 					hgvs = hgvs + "_" + end + "delins" + varSeq;
 					break;
-				case "SO:1000032": // delin
+				case DELINS:
 					hgvs = hgvs + "_" + end + "delins" + varSeq;
 					break;
 				default:

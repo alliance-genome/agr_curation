@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.alliancegenome.curation_api.constants.VariantConstants;
 import org.alliancegenome.curation_api.model.entities.Reference;
 import org.alliancegenome.curation_api.model.entities.Variant;
 import org.alliancegenome.curation_api.model.entities.associations.CuratedVariantGenomicLocationAssociation;
 import org.alliancegenome.curation_api.model.entities.ontology.SOTerm;
-import org.alliancegenome.curation_api.services.helpers.VariantSequenceChangeHelper;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -21,7 +21,7 @@ class VariantFmsDTOValidatorLocationFieldsTest {
 
 	@Test
 	void deletionGetsStrandTypeConsequenceEvidenceAndDeletedSequence() {
-		SOTerm deletion = soTerm(VariantSequenceChangeHelper.DELETION);
+		SOTerm deletion = soTerm(VariantConstants.DELETION);
 		SOTerm consequence = soTerm("SO:0001822");
 		Reference reference = new Reference();
 		Variant variant = variant(deletion, consequence, List.of(reference));
@@ -53,7 +53,7 @@ class VariantFmsDTOValidatorLocationFieldsTest {
 		location.setConsequence(soTerm("SO:0001587"));
 		location.setEvidence(new ArrayList<>(List.of(oldReference)));
 
-		VariantFmsDTOValidator.setDerivedLocationFields(location, variant(soTerm(VariantSequenceChangeHelper.SUBSTITUTION), null, null));
+		VariantFmsDTOValidator.setDerivedLocationFields(location, variant(soTerm(VariantConstants.SUBSTITUTION), null, null));
 
 		assertNull(location.getInsertedSequence());
 		assertNull(location.getNumberAdditionalDnaBasePairs());
@@ -70,7 +70,7 @@ class VariantFmsDTOValidatorLocationFieldsTest {
 		CuratedVariantGenomicLocationAssociation location = location(null, "CG", 78252271, 78252272);
 		location.setEvidence(new ArrayList<>(List.of(oldReference)));
 
-		VariantFmsDTOValidator.setDerivedLocationFields(location, variant(soTerm(VariantSequenceChangeHelper.INSERTION), null, List.of(newReference)));
+		VariantFmsDTOValidator.setDerivedLocationFields(location, variant(soTerm(VariantConstants.INSERTION), null, List.of(newReference)));
 
 		assertEquals(1, location.getEvidence().size());
 		assertSame(newReference, location.getEvidence().get(0));

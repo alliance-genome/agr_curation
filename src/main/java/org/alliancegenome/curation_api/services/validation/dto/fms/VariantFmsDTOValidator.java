@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
+import org.alliancegenome.curation_api.constants.VariantConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.AssemblyComponentDAO;
 import org.alliancegenome.curation_api.dao.NoteDAO;
@@ -103,19 +104,19 @@ public class VariantFmsDTOValidator {
 		SOTerm variantType = null;
 		if (StringUtils.isBlank(dto.getType())) {
 			variantResponse.addErrorMessage("type", ValidationConstants.REQUIRED_MESSAGE);
-		} else if (Objects.equals(dto.getType(), "SO:1000002") || Objects.equals(dto.getType(), "SO:1000008")
-				|| Objects.equals(dto.getType(), "SO:0000667") || Objects.equals(dto.getType(), "SO:0000159")
-				|| Objects.equals(dto.getType(), "SO:0002007") || Objects.equals(dto.getType(), "SO:1000032")) {
+		} else if (Objects.equals(dto.getType(), VariantConstants.SUBSTITUTION) || Objects.equals(dto.getType(), VariantConstants.POINT_MUTATION)
+				|| Objects.equals(dto.getType(), VariantConstants.INSERTION) || Objects.equals(dto.getType(), VariantConstants.DELETION)
+				|| Objects.equals(dto.getType(), VariantConstants.MNV) || Objects.equals(dto.getType(), VariantConstants.DELINS)) {
 			variantType = soTermService.findByCurieOrSecondaryId(dto.getType());
 			if (variantType == null) {
 				variantResponse.addErrorMessage("type", ValidationConstants.INVALID_MESSAGE + " (" + dto.getType() + ")");
 			} else {
-				if (StringUtils.isBlank(dto.getGenomicReferenceSequence()) && !Objects.equals(dto.getType(), "SO:0000159")
-						&& !Objects.equals(dto.getType(), "SO:1000032")) {
+				if (StringUtils.isBlank(dto.getGenomicReferenceSequence()) && !Objects.equals(dto.getType(), VariantConstants.DELETION)
+						&& !Objects.equals(dto.getType(), VariantConstants.DELINS)) {
 					variantResponse.addErrorMessage("genomicReferenceSequence", ValidationConstants.REQUIRED_MESSAGE + " for variant type " + dto.getType());
 				}
-				if (StringUtils.isBlank(dto.getGenomicVariantSequence()) && !Objects.equals(dto.getType(), "SO:0000667")
-						&& !Objects.equals(dto.getType(), "SO:1000032")) {
+				if (StringUtils.isBlank(dto.getGenomicVariantSequence()) && !Objects.equals(dto.getType(), VariantConstants.INSERTION)
+						&& !Objects.equals(dto.getType(), VariantConstants.DELINS)) {
 					variantResponse.addErrorMessage("genomicVariantSequence", ValidationConstants.REQUIRED_MESSAGE + " for variant type " + dto.getType());
 				}
 			}

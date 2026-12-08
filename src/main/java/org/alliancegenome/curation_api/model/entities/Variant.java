@@ -3,6 +3,7 @@ package org.alliancegenome.curation_api.model.entities;
 import java.util.List;
 
 import org.alliancegenome.curation_api.constants.LinkMLSchemaConstants;
+import org.alliancegenome.curation_api.constants.VariantConstants;
 import org.alliancegenome.curation_api.enums.MatiSubdomain;
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
 import org.alliancegenome.curation_api.interfaces.CurieSubdomain;
@@ -142,12 +143,12 @@ public class Variant extends GenomicEntity {
 			if (referenceSequence == null && variantSequence == null) {
 				return null;
 			}
-			if ("SO:0000667".equals(variantTypeCurie)) {
+			if (VariantConstants.INSERTION.equals(variantTypeCurie)) {
 				return paddedBase + ">" + paddedBase + variantSequence;
-			} else if ("SO:0000159".equals(variantTypeCurie)) {
+			} else if (VariantConstants.DELETION.equals(variantTypeCurie)) {
 				// Deletion
 				return paddedBase + referenceSequence + ">" + paddedBase;
-			} else if ("SO:1000032".equals(variantTypeCurie)) {
+			} else if (VariantConstants.DELINS.equals(variantTypeCurie)) {
 				// Delins (deletion + insertion)
 				String left = paddedBase + (referenceSequence != null ? referenceSequence : "");
 				String right = paddedBase + (variantSequence != null ? variantSequence : " Insertion sequence not available");

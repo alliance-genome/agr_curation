@@ -1,5 +1,10 @@
 package org.alliancegenome.curation_api.services.helpers;
 
+import static org.alliancegenome.curation_api.constants.VariantConstants.DELETION;
+import static org.alliancegenome.curation_api.constants.VariantConstants.DELINS;
+import static org.alliancegenome.curation_api.constants.VariantConstants.INSERTION;
+import static org.alliancegenome.curation_api.constants.VariantConstants.MNV;
+
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -12,13 +17,6 @@ import org.apache.commons.lang3.StringUtils;
  */
 public final class VariantSequenceChangeHelper {
 
-	public static final String SUBSTITUTION = "SO:1000002";
-	public static final String POINT_MUTATION = "SO:1000008";
-	public static final String INSERTION = "SO:0000667";
-	public static final String DELETION = "SO:0000159";
-	public static final String MNV = "SO:0002007";
-	public static final String DELINS = "SO:1000032";
-
 	public record SequenceChange(String insertedSequence, Integer numberAdditionalDnaBasePairs, String deletedSequence, Integer numberRemovedDnaBasePairs) {
 	}
 
@@ -29,10 +27,11 @@ public final class VariantSequenceChangeHelper {
 	 * <ul>
 	 * <li>Insertion: the variant sequence is inserted. An insertion with no variant sequence (e.g. of a transposon)
 	 * leaves both inserted fields empty.</li>
-	 * <li>Deletion: the reference sequence is deleted. With no reference sequence, the removed count comes from the
-	 * coordinates (end - start + 1), as in the HGVS name.</li>
+	 * <li>Deletion: the reference sequence is deleted.</li>
 	 * <li>Delins and MNV: the reference sequence is deleted and the variant sequence inserted; a missing side stays
 	 * empty.</li>
+	 * <li>Deletion and delins with no reference sequence: the removed count comes from the coordinates
+	 * (end - start + 1), as in the HGVS name.</li>
 	 * <li>Substitution, point mutation and any other type: nothing is inserted or deleted.</li>
 	 * </ul>
 	 */
@@ -46,12 +45,7 @@ public final class VariantSequenceChangeHelper {
 		}
 		switch (variantTypeCurie) {
 			case INSERTION -> inserted = variantSequence;
-			case DELETION -> {
-				deleted = referenceSequence;
-				if (StringUtils.isEmpty(deleted) && start != null && end != null && end >= start) {
-					removedCount = end - start + 1;
-				}
-			}
+			case DELETION -> deleted = referenceSequence;
 			case DELINS, MNV -> {
 				inserted = variantSequence;
 				deleted = referenceSequence;
@@ -65,6 +59,8 @@ public final class VariantSequenceChangeHelper {
 		deleted = StringUtils.trimToNull(deleted);
 		if (deleted != null) {
 			removedCount = deleted.length();
+		} else if ((DELETION.equals(variantTypeCurie) || DELINS.equals(variantTypeCurie)) && start != null && end != null && end >= start) {
+			removedCount = end - start + 1;
 		}
 		return new SequenceChange(inserted, inserted == null ? null : inserted.length(), deleted, removedCount);
 	}
