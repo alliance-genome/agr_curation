@@ -48,8 +48,8 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObject.class })
 @Table(indexes = {
 	@Index(name = "reagentsequence_nucleicacidreagent_index", columnList = "nucleicacidreagent_id"),
-	@Index(name = "reagentsequence_sequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
-	@Index(name = "reagentsequence_sourceidentifier_index", columnList = "reagentsequencesourceidentifier"),
+	@Index(name = "reagentsequence_nucleicacidsequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
+	@Index(name = "reagentsequence_reagentsequencesourceidentifier_index", columnList = "reagentsequencesourceidentifier"),
 	@Index(name = "reagentsequence_reagentsequencerole_index", columnList = "reagentsequencerole_id"),
 	@Index(name = "reagentsequence_createdby_index", columnList = "createdby_id"),
 	@Index(name = "reagentsequence_updatedby_index", columnList = "updatedby_id")
@@ -77,8 +77,8 @@ public class ReagentSequence extends AuditedObject {
 		name = "reagentsequence_accessions",
 		joinColumns = @JoinColumn(name = "reagentsequence_id"),
 		indexes = {
-			@Index(name = "reagentsequence_accessions_sequence_index", columnList = "reagentsequence_id"),
-			@Index(name = "reagentsequence_accessions_accession_index", columnList = "reagentsequenceaccessions")
+			@Index(name = "reagentsequence_accessions_reagentsequence_index", columnList = "reagentsequence_id"),
+			@Index(name = "reagentsequence_accessions_reagentsequenceaccessions_index", columnList = "reagentsequenceaccessions")
 		}
 	)
 	@Column(name = "reagentsequenceaccessions")
@@ -102,7 +102,7 @@ public class ReagentSequence extends AuditedObject {
 		joinColumns = @JoinColumn(name = "reagentsequence_id"),
 		inverseJoinColumns = @JoinColumn(name = "references_id"),
 		indexes = {
-			@Index(name = "reagentsequence_reference_sequence_index", columnList = "reagentsequence_id"),
+			@Index(name = "reagentsequence_reference_reagentsequence_index", columnList = "reagentsequence_id"),
 			@Index(name = "reagentsequence_reference_references_index", columnList = "references_id")
 		}
 	)

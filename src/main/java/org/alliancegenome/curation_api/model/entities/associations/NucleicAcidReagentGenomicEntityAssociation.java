@@ -66,12 +66,12 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { EvidenceAssociation.class })
 @Schema(name = "NucleicAcidReagentGenomicEntityAssociation", description = "NucleicAcidReagentGenomicEntityAssociation: a nucleic-acid record to genomic entity association")
 @Table(indexes = {
-	@Index(name = "narge_narsubject_index", columnList = "nucleicacidreagentsubject_id"),
+	@Index(name = "narge_nucleicacidreagentsubject_index", columnList = "nucleicacidreagentsubject_id"),
 	@Index(name = "narge_primerpairsubject_index", columnList = "primerpairsubject_id"),
 	@Index(name = "narge_sequencerecordsubject_index", columnList = "sequencerecordsubject_id"),
-	@Index(name = "narge_object_index", columnList = "nucleicacidreagentgenomicentityassociationobject_id"),
+	@Index(name = "narge_nucleicacidreagentgenomicentityassociationobject_index", columnList = "nucleicacidreagentgenomicentityassociationobject_id"),
 	@Index(name = "narge_relation_index", columnList = "relation_id"),
-	@Index(name = "narge_method_index", columnList = "reagentassociationmethod_id"),
+	@Index(name = "narge_reagentassociationmethod_index", columnList = "reagentassociationmethod_id"),
 	@Index(name = "narge_createdby_index", columnList = "createdBy_id"),
 	@Index(name = "narge_updatedby_index", columnList = "updatedBy_id"),
 	@Index(name = "narge_internal_index", columnList = "internal"),
@@ -154,7 +154,7 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 	@CollectionTable(
 		name = "narge_supportingsequenceidentifiers",
 		joinColumns = @JoinColumn(name = "association_id"),
-		indexes = @Index(name = "narge_supportingseqids_association_index", columnList = "association_id")
+		indexes = @Index(name = "narge_supportingsequenceidentifiers_association_index", columnList = "association_id")
 	)
 	@Column(name = "supportingsequenceidentifiers")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
@@ -165,7 +165,7 @@ public class NucleicAcidReagentGenomicEntityAssociation extends EvidenceAssociat
 	@CollectionTable(
 		name = "narge_supportingtranscriptidentifiers",
 		joinColumns = @JoinColumn(name = "association_id"),
-		indexes = @Index(name = "narge_supportingtxids_association_index", columnList = "association_id")
+		indexes = @Index(name = "narge_supportingtranscriptidentifiers_association_index", columnList = "association_id")
 	)
 	@Column(name = "supportingtranscriptidentifiers")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })

@@ -112,7 +112,7 @@ public abstract class NucleicAcidReagent extends Reagent {
 		joinColumns = @JoinColumn(name = "nucleicacidreagent_id"),
 		inverseJoinColumns = @JoinColumn(name = "references_id"),
 		indexes = {
-			@Index(name = "nucleicacidreagent_reference_nar_index", columnList = "nucleicacidreagent_id"),
+			@Index(name = "nucleicacidreagent_reference_nucleicacidreagent_index", columnList = "nucleicacidreagent_id"),
 			@Index(name = "nucleicacidreagent_reference_references_index", columnList = "references_id")
 		}
 	)
@@ -128,8 +128,8 @@ public abstract class NucleicAcidReagent extends Reagent {
 		joinColumns = @JoinColumn(name = "nucleicacidreagent_id"),
 		inverseJoinColumns = @JoinColumn(name = "crossreferences_id"),
 		indexes = {
-			@Index(name = "nucleicacidreagent_crossreference_nar_index", columnList = "nucleicacidreagent_id"),
-			@Index(name = "nucleicacidreagent_crossreference_xref_index", columnList = "crossreferences_id")
+			@Index(name = "nucleicacidreagent_crossreference_nucleicacidreagent_index", columnList = "nucleicacidreagent_id"),
+			@Index(name = "nucleicacidreagent_crossreference_crossreferences_index", columnList = "crossreferences_id")
 		}
 	)
 	private List<CrossReference> crossReferences;
@@ -145,8 +145,8 @@ public abstract class NucleicAcidReagent extends Reagent {
 		joinColumns = @JoinColumn(name = "nucleicacidreagent_id"),
 		inverseJoinColumns = @JoinColumn(name = "reagentprimerpairs_id"),
 		indexes = {
-			@Index(name = "nucleicacidreagent_primerpair_nar_index", columnList = "nucleicacidreagent_id"),
-			@Index(name = "nucleicacidreagent_primerpair_primerpair_index", columnList = "reagentprimerpairs_id")
+			@Index(name = "nucleicacidreagent_primerpair_nucleicacidreagent_index", columnList = "nucleicacidreagent_id"),
+			@Index(name = "nucleicacidreagent_primerpair_reagentprimerpairs_index", columnList = "reagentprimerpairs_id")
 		}
 	)
 	private List<PrimerPair> reagentPrimerPairs;
@@ -168,8 +168,8 @@ public abstract class NucleicAcidReagent extends Reagent {
 		joinColumns = @JoinColumn(name = "nucleicacidreagent_id"),
 		inverseJoinColumns = @JoinColumn(name = "derivedfromreagents_id"),
 		indexes = {
-			@Index(name = "nucleicacidreagent_derivedfrom_nar_index", columnList = "nucleicacidreagent_id"),
-			@Index(name = "nucleicacidreagent_derivedfrom_derived_index", columnList = "derivedfromreagents_id")
+			@Index(name = "nucleicacidreagent_derivedfrom_nucleicacidreagent_index", columnList = "nucleicacidreagent_id"),
+			@Index(name = "nucleicacidreagent_derivedfrom_derivedfromreagents_index", columnList = "derivedfromreagents_id")
 		}
 	)
 	private List<NucleicAcidReagent> derivedFromReagents;

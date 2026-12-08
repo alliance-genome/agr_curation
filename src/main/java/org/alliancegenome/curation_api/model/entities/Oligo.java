@@ -69,7 +69,7 @@ public class Oligo extends NucleicAcidReagent {
 		inverseJoinColumns = @JoinColumn(name = "oligomodifications_id"),
 		indexes = {
 			@Index(name = "oligo_oligomodifications_oligo_index", columnList = "oligo_id"),
-			@Index(name = "oligo_oligomodifications_modification_index", columnList = "oligomodifications_id")
+			@Index(name = "oligo_oligomodifications_oligomodifications_index", columnList = "oligomodifications_id")
 		}
 	)
 	private List<VocabularyTerm> oligoModifications;

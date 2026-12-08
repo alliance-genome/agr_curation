@@ -31,6 +31,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -47,19 +48,24 @@ import lombok.ToString;
 @ToString(exclude = {"references", "crossReferences", "nucleicAcidSources", "reagentSequences"}, callSuper = true)
 @Schema(name = "NucleicAcidSequenceRecord", description = "NucleicAcidSequenceRecord: a sequence or read-anchoring record")
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { SubmittedObject.class })
-@Table(indexes = {
-	@Index(name = "nasequencerecord_curie_index", columnList = "curie"),
-	@Index(name = "nasequencerecord_modinternalid_index", columnList = "modinternalid"),
-	@Index(name = "nasequencerecord_dataprovider_index", columnList = "dataprovider_id"),
-	@Index(name = "nasequencerecord_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
-	@Index(name = "nasequencerecord_createdby_index", columnList = "createdby_id"),
-	@Index(name = "nasequencerecord_updatedby_index", columnList = "updatedby_id"),
-	@Index(name = "nasequencerecord_internal_index", columnList = "internal"),
-	@Index(name = "nasequencerecord_obsolete_index", columnList = "obsolete"),
-	@Index(name = "nasequencerecord_name_index", columnList = "name"),
-	@Index(name = "nasequencerecord_taxon_index", columnList = "taxon_id"),
-	@Index(name = "nasequencerecord_sequencerecordtype_index", columnList = "sequencerecordtype_id")
-})
+@Table(
+	indexes = {
+		@Index(name = "nucleicacidsequencerecord_curie_index", columnList = "curie"),
+		@Index(name = "nucleicacidsequencerecord_modinternalid_index", columnList = "modinternalid"),
+		@Index(name = "nucleicacidsequencerecord_dataprovider_index", columnList = "dataprovider_id"),
+		@Index(name = "nucleicacidsequencerecord_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
+		@Index(name = "nucleicacidsequencerecord_createdby_index", columnList = "createdby_id"),
+		@Index(name = "nucleicacidsequencerecord_updatedby_index", columnList = "updatedby_id"),
+		@Index(name = "nucleicacidsequencerecord_internal_index", columnList = "internal"),
+		@Index(name = "nucleicacidsequencerecord_obsolete_index", columnList = "obsolete"),
+		@Index(name = "nucleicacidsequencerecord_name_index", columnList = "name"),
+		@Index(name = "nucleicacidsequencerecord_taxon_index", columnList = "taxon_id"),
+		@Index(name = "nucleicacidsequencerecord_sequencerecordtype_index", columnList = "sequencerecordtype_id")
+	},
+	uniqueConstraints = {
+		@UniqueConstraint(name = "nucleicacidsequencerecord_primaryexternalid_uk", columnNames = "primaryexternalid")
+	}
+)
 public class NucleicAcidSequenceRecord extends SubmittedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
@@ -93,7 +99,7 @@ public class NucleicAcidSequenceRecord extends SubmittedObject {
 		joinColumns = @JoinColumn(name = "nucleicacidsequencerecord_id"),
 		inverseJoinColumns = @JoinColumn(name = "references_id"),
 		indexes = {
-			@Index(name = "nasequencerecord_reference_record_index", columnList = "nucleicacidsequencerecord_id"),
+			@Index(name = "nasequencerecord_reference_nucleicacidsequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
 			@Index(name = "nasequencerecord_reference_references_index", columnList = "references_id")
 		}
 	)
@@ -108,8 +114,8 @@ public class NucleicAcidSequenceRecord extends SubmittedObject {
 		joinColumns = @JoinColumn(name = "nucleicacidsequencerecord_id"),
 		inverseJoinColumns = @JoinColumn(name = "crossreferences_id"),
 		indexes = {
-			@Index(name = "nasequencerecord_crossreference_record_index", columnList = "nucleicacidsequencerecord_id"),
-			@Index(name = "nasequencerecord_crossreference_xref_index", columnList = "crossreferences_id")
+			@Index(name = "nasequencerecord_crossreference_nucleicacidsequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
+			@Index(name = "nasequencerecord_crossreference_crossreferences_index", columnList = "crossreferences_id")
 		}
 	)
 	private List<CrossReference> crossReferences;

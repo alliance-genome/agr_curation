@@ -103,7 +103,7 @@ public class DNAClone extends NucleicAcidReagent {
 		inverseJoinColumns = @JoinColumn(name = "clonecollectionstatuses_id"),
 		indexes = {
 			@Index(name = "dnaclone_clonecollectionstatuses_dnaclone_index", columnList = "dnaclone_id"),
-			@Index(name = "dnaclone_clonecollectionstatuses_status_index", columnList = "clonecollectionstatuses_id")
+			@Index(name = "dnaclone_clonecollectionstatuses_clonecollectionstatuses_index", columnList = "clonecollectionstatuses_id")
 		}
 	)
 	private List<VocabularyTerm> cloneCollectionStatuses;
@@ -135,7 +135,7 @@ public class DNAClone extends NucleicAcidReagent {
 		inverseJoinColumns = @JoinColumn(name = "replacesclones_id"),
 		indexes = {
 			@Index(name = "dnaclone_replacesclones_dnaclone_index", columnList = "dnaclone_id"),
-			@Index(name = "dnaclone_replacesclones_replaced_index", columnList = "replacesclones_id")
+			@Index(name = "dnaclone_replacesclones_replacesclones_index", columnList = "replacesclones_id")
 		}
 	)
 	private List<DNAClone> replacesClones;

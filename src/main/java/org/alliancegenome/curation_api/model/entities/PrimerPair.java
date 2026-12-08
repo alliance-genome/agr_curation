@@ -29,6 +29,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -45,20 +46,25 @@ import lombok.ToString;
 @ToString(exclude = {"references", "crossReferences"}, callSuper = true)
 @Schema(name = "PrimerPair", description = "PrimerPair: a definition of two primers used together")
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { SubmittedObject.class })
-@Table(indexes = {
-	@Index(name = "primerpair_curie_index", columnList = "curie"),
-	@Index(name = "primerpair_modinternalid_index", columnList = "modinternalid"),
-	@Index(name = "primerpair_dataprovider_index", columnList = "dataprovider_id"),
-	@Index(name = "primerpair_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
-	@Index(name = "primerpair_createdby_index", columnList = "createdby_id"),
-	@Index(name = "primerpair_updatedby_index", columnList = "updatedby_id"),
-	@Index(name = "primerpair_internal_index", columnList = "internal"),
-	@Index(name = "primerpair_obsolete_index", columnList = "obsolete"),
-	@Index(name = "primerpair_name_index", columnList = "name"),
-	@Index(name = "primerpair_taxon_index", columnList = "taxon_id"),
-	@Index(name = "primerpair_forwardoligo_index", columnList = "forwardoligo_id"),
-	@Index(name = "primerpair_reverseoligo_index", columnList = "reverseoligo_id")
-})
+@Table(
+	indexes = {
+		@Index(name = "primerpair_curie_index", columnList = "curie"),
+		@Index(name = "primerpair_modinternalid_index", columnList = "modinternalid"),
+		@Index(name = "primerpair_dataprovider_index", columnList = "dataprovider_id"),
+		@Index(name = "primerpair_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
+		@Index(name = "primerpair_createdby_index", columnList = "createdby_id"),
+		@Index(name = "primerpair_updatedby_index", columnList = "updatedby_id"),
+		@Index(name = "primerpair_internal_index", columnList = "internal"),
+		@Index(name = "primerpair_obsolete_index", columnList = "obsolete"),
+		@Index(name = "primerpair_name_index", columnList = "name"),
+		@Index(name = "primerpair_taxon_index", columnList = "taxon_id"),
+		@Index(name = "primerpair_forwardoligo_index", columnList = "forwardoligo_id"),
+		@Index(name = "primerpair_reverseoligo_index", columnList = "reverseoligo_id")
+	},
+	uniqueConstraints = {
+		@UniqueConstraint(name = "primerpair_primaryexternalid_uk", columnNames = "primaryexternalid")
+	}
+)
 public class PrimerPair extends SubmittedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
@@ -134,7 +140,7 @@ public class PrimerPair extends SubmittedObject {
 		inverseJoinColumns = @JoinColumn(name = "crossreferences_id"),
 		indexes = {
 			@Index(name = "primerpair_crossreference_primerpair_index", columnList = "primerpair_id"),
-			@Index(name = "primerpair_crossreference_xref_index", columnList = "crossreferences_id")
+			@Index(name = "primerpair_crossreference_crossreferences_index", columnList = "crossreferences_id")
 		}
 	)
 	private List<CrossReference> crossReferences;

@@ -51,12 +51,12 @@ import lombok.ToString;
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObject.class })
 @Table(indexes = {
 	@Index(name = "nucleicacidsource_nucleicacidreagent_index", columnList = "nucleicacidreagent_id"),
-	@Index(name = "nucleicacidsource_sequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
+	@Index(name = "nucleicacidsource_nucleicacidsequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
 	@Index(name = "nucleicacidsource_sourcelibrary_index", columnList = "sourcelibrary_id"),
 	@Index(name = "nucleicacidsource_createdby_index", columnList = "createdby_id"),
 	@Index(name = "nucleicacidsource_updatedby_index", columnList = "updatedby_id"),
 	@Index(name = "nucleicacidsource_sourcelibrarytype_index", columnList = "sourcelibrarytype_id"),
-	@Index(name = "nucleicacidsource_membershiprelation_index", columnList = "sourcelibrarymembershiprelation_id"),
+	@Index(name = "nucleicacidsource_sourcelibrarymembershiprelation_index", columnList = "sourcelibrarymembershiprelation_id"),
 	@Index(name = "nucleicacidsource_sourcevector_index", columnList = "sourcevector_id"),
 	@Index(name = "nucleicacidsource_sourcevectortype_index", columnList = "sourcevectortype_id"),
 	@Index(name = "nucleicacidsource_sourcetissue_index", columnList = "sourcetissue_id"),
@@ -145,7 +145,7 @@ public class NucleicAcidSource extends AuditedObject {
 	@CollectionTable(
 		name = "nucleicacidsource_sourcecloningsites",
 		joinColumns = @JoinColumn(name = "nucleicacidsource_id"),
-		indexes = @Index(name = "nucleicacidsource_sourcecloningsites_source_index", columnList = "nucleicacidsource_id")
+		indexes = @Index(name = "nucleicacidsource_sourcecloningsites_nucleicacidsource_index", columnList = "nucleicacidsource_id")
 	)
 	@Column(name = "sourcecloningsites")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
@@ -158,7 +158,7 @@ public class NucleicAcidSource extends AuditedObject {
 		joinColumns = @JoinColumn(name = "nucleicacidsource_id"),
 		inverseJoinColumns = @JoinColumn(name = "references_id"),
 		indexes = {
-			@Index(name = "nucleicacidsource_reference_source_index", columnList = "nucleicacidsource_id"),
+			@Index(name = "nucleicacidsource_reference_nucleicacidsource_index", columnList = "nucleicacidsource_id"),
 			@Index(name = "nucleicacidsource_reference_references_index", columnList = "references_id")
 		}
 	)

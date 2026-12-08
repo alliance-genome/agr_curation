@@ -45,29 +45,29 @@ CREATE TABLE nucleicacidreagent_reference (
 	nucleicacidreagent_id bigint NOT NULL,
 	references_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidreagent_reference ADD CONSTRAINT nucleicacidreagent_reference_nar_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
+ALTER TABLE nucleicacidreagent_reference ADD CONSTRAINT nucleicacidreagent_reference_nucleicacidreagent_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
 ALTER TABLE nucleicacidreagent_reference ADD CONSTRAINT nucleicacidreagent_reference_references_id_fk FOREIGN KEY (references_id) REFERENCES reference (id);
-CREATE INDEX nucleicacidreagent_reference_nar_index ON nucleicacidreagent_reference USING btree (nucleicacidreagent_id);
+CREATE INDEX nucleicacidreagent_reference_nucleicacidreagent_index ON nucleicacidreagent_reference USING btree (nucleicacidreagent_id);
 CREATE INDEX nucleicacidreagent_reference_references_index ON nucleicacidreagent_reference USING btree (references_id);
 
 CREATE TABLE nucleicacidreagent_crossreference (
 	nucleicacidreagent_id bigint NOT NULL,
 	crossreferences_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidreagent_crossreference ADD CONSTRAINT nucleicacidreagent_crossreference_nar_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
-ALTER TABLE nucleicacidreagent_crossreference ADD CONSTRAINT nucleicacidreagent_crossreference_xref_id_fk FOREIGN KEY (crossreferences_id) REFERENCES crossreference (id);
-CREATE INDEX nucleicacidreagent_crossreference_nar_index ON nucleicacidreagent_crossreference USING btree (nucleicacidreagent_id);
-CREATE INDEX nucleicacidreagent_crossreference_xref_index ON nucleicacidreagent_crossreference USING btree (crossreferences_id);
+ALTER TABLE nucleicacidreagent_crossreference ADD CONSTRAINT nucleicacidreagent_crossreference_nucleicacidreagent_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
+ALTER TABLE nucleicacidreagent_crossreference ADD CONSTRAINT nucleicacidreagent_crossreference_crossreferences_id_fk FOREIGN KEY (crossreferences_id) REFERENCES crossreference (id);
+CREATE INDEX nucleicacidreagent_crossreference_nucleicacidreagent_index ON nucleicacidreagent_crossreference USING btree (nucleicacidreagent_id);
+CREATE INDEX nucleicacidreagent_crossreference_crossreferences_index ON nucleicacidreagent_crossreference USING btree (crossreferences_id);
 
 -- derived_from_reagents: other nucleic-acid reagents used as templates or starting materials.
 CREATE TABLE nucleicacidreagent_derivedfrom (
 	nucleicacidreagent_id bigint NOT NULL,
 	derivedfromreagents_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidreagent_derivedfrom ADD CONSTRAINT nucleicacidreagent_derivedfrom_nar_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
-ALTER TABLE nucleicacidreagent_derivedfrom ADD CONSTRAINT nucleicacidreagent_derivedfrom_derived_id_fk FOREIGN KEY (derivedfromreagents_id) REFERENCES nucleicacidreagent (id);
-CREATE INDEX nucleicacidreagent_derivedfrom_nar_index ON nucleicacidreagent_derivedfrom USING btree (nucleicacidreagent_id);
-CREATE INDEX nucleicacidreagent_derivedfrom_derived_index ON nucleicacidreagent_derivedfrom USING btree (derivedfromreagents_id);
+ALTER TABLE nucleicacidreagent_derivedfrom ADD CONSTRAINT nucleicacidreagent_derivedfrom_nucleicacidreagent_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
+ALTER TABLE nucleicacidreagent_derivedfrom ADD CONSTRAINT nucleicacidreagent_derivedfrom_derivedfromreagents_id_fk FOREIGN KEY (derivedfromreagents_id) REFERENCES nucleicacidreagent (id);
+CREATE INDEX nucleicacidreagent_derivedfrom_nucleicacidreagent_index ON nucleicacidreagent_derivedfrom USING btree (nucleicacidreagent_id);
+CREATE INDEX nucleicacidreagent_derivedfrom_derivedfromreagents_index ON nucleicacidreagent_derivedfrom USING btree (derivedfromreagents_id);
 
 -- ---------------------------------------------------------------------------------------------
 -- DNAClone
@@ -100,9 +100,9 @@ CREATE TABLE dnaclone_clonecollectionstatuses (
 	clonecollectionstatuses_id bigint NOT NULL
 );
 ALTER TABLE dnaclone_clonecollectionstatuses ADD CONSTRAINT dnaclone_clonecollectionstatuses_dnaclone_id_fk FOREIGN KEY (dnaclone_id) REFERENCES dnaclone (id);
-ALTER TABLE dnaclone_clonecollectionstatuses ADD CONSTRAINT dnaclone_clonecollectionstatuses_status_id_fk FOREIGN KEY (clonecollectionstatuses_id) REFERENCES vocabularyterm (id);
+ALTER TABLE dnaclone_clonecollectionstatuses ADD CONSTRAINT dnaclone_clonecollectionstatuses_clonecollectionstatuses_id_fk FOREIGN KEY (clonecollectionstatuses_id) REFERENCES vocabularyterm (id);
 CREATE INDEX dnaclone_clonecollectionstatuses_dnaclone_index ON dnaclone_clonecollectionstatuses USING btree (dnaclone_id);
-CREATE INDEX dnaclone_clonecollectionstatuses_status_index ON dnaclone_clonecollectionstatuses USING btree (clonecollectionstatuses_id);
+CREATE INDEX dnaclone_clonecollectionstatuses_clonecollectionstatuses_index ON dnaclone_clonecollectionstatuses USING btree (clonecollectionstatuses_id);
 
 -- replaces_clones: earlier clones superseded by this one (replacement, not derivation).
 CREATE TABLE dnaclone_replacesclones (
@@ -110,9 +110,9 @@ CREATE TABLE dnaclone_replacesclones (
 	replacesclones_id bigint NOT NULL
 );
 ALTER TABLE dnaclone_replacesclones ADD CONSTRAINT dnaclone_replacesclones_dnaclone_id_fk FOREIGN KEY (dnaclone_id) REFERENCES dnaclone (id);
-ALTER TABLE dnaclone_replacesclones ADD CONSTRAINT dnaclone_replacesclones_replaced_id_fk FOREIGN KEY (replacesclones_id) REFERENCES dnaclone (id);
+ALTER TABLE dnaclone_replacesclones ADD CONSTRAINT dnaclone_replacesclones_replacesclones_id_fk FOREIGN KEY (replacesclones_id) REFERENCES dnaclone (id);
 CREATE INDEX dnaclone_replacesclones_dnaclone_index ON dnaclone_replacesclones USING btree (dnaclone_id);
-CREATE INDEX dnaclone_replacesclones_replaced_index ON dnaclone_replacesclones USING btree (replacesclones_id);
+CREATE INDEX dnaclone_replacesclones_replacesclones_index ON dnaclone_replacesclones USING btree (replacesclones_id);
 
 CREATE TABLE dnaclone_cloneknownproblems (
 	dnaclone_id bigint NOT NULL,
@@ -151,9 +151,9 @@ CREATE TABLE oligo_oligomodifications (
 	oligomodifications_id bigint NOT NULL
 );
 ALTER TABLE oligo_oligomodifications ADD CONSTRAINT oligo_oligomodifications_oligo_id_fk FOREIGN KEY (oligo_id) REFERENCES oligo (id);
-ALTER TABLE oligo_oligomodifications ADD CONSTRAINT oligo_oligomodifications_modification_id_fk FOREIGN KEY (oligomodifications_id) REFERENCES vocabularyterm (id);
+ALTER TABLE oligo_oligomodifications ADD CONSTRAINT oligo_oligomodifications_oligomodifications_id_fk FOREIGN KEY (oligomodifications_id) REFERENCES vocabularyterm (id);
 CREATE INDEX oligo_oligomodifications_oligo_index ON oligo_oligomodifications USING btree (oligo_id);
-CREATE INDEX oligo_oligomodifications_modification_index ON oligo_oligomodifications USING btree (oligomodifications_id);
+CREATE INDEX oligo_oligomodifications_oligomodifications_index ON oligo_oligomodifications USING btree (oligomodifications_id);
 
 -- ---------------------------------------------------------------------------------------------
 -- PCRProduct
@@ -183,8 +183,8 @@ CREATE TABLE pcrproduct_pcrtemplatesourceidentifiers (
 	pcrproduct_id bigint NOT NULL,
 	pcrtemplatesourceidentifiers varchar(255)
 );
-ALTER TABLE pcrproduct_pcrtemplatesourceidentifiers ADD CONSTRAINT pcrproduct_templatesourceids_pcrproduct_id_fk FOREIGN KEY (pcrproduct_id) REFERENCES pcrproduct (id);
-CREATE INDEX pcrproduct_templatesourceids_pcrproduct_index ON pcrproduct_pcrtemplatesourceidentifiers USING btree (pcrproduct_id);
+ALTER TABLE pcrproduct_pcrtemplatesourceidentifiers ADD CONSTRAINT pcrproduct_pcrtemplatesourceidentifiers_pcrproduct_id_fk FOREIGN KEY (pcrproduct_id) REFERENCES pcrproduct (id);
+CREATE INDEX pcrproduct_pcrtemplatesourceidentifiers_pcrproduct_index ON pcrproduct_pcrtemplatesourceidentifiers USING btree (pcrproduct_id);
 
 -- PCRProductPrimerUse: an inline value object owned by one PCR product, with its own audit columns
 -- and sequence. The schema's any_of (an oligo, a sequence, or both) is enforced here as well as in

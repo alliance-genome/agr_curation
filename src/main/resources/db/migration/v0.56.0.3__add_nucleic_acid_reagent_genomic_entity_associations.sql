@@ -10,6 +10,8 @@
 -- Collection tables are named explicitly: the Hibernate defaults would start with the 42-character
 -- entity name and run past PostgreSQL's 63-character identifier limit, which PostgreSQL truncates
 -- silently and Hibernate's schema validation would then not find.
+-- For the same reason, index and constraint names on the association and its reference table use
+-- the prefix narge_ in place of the table name; the column part is kept in full.
 
 CREATE TABLE nucleicacidreagentgenomicentityassociation (
 	id bigint PRIMARY KEY,
@@ -41,21 +43,21 @@ CREATE SEQUENCE nucleicacidreagentgenomicentityassociation_seq
 	NO MAXVALUE
 	CACHE 1;
 
-ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_narsubject_id_fk FOREIGN KEY (nucleicacidreagentsubject_id) REFERENCES nucleicacidreagent (id);
+ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_nucleicacidreagentsubject_id_fk FOREIGN KEY (nucleicacidreagentsubject_id) REFERENCES nucleicacidreagent (id);
 ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_primerpairsubject_id_fk FOREIGN KEY (primerpairsubject_id) REFERENCES primerpair (id);
 ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_sequencerecordsubject_id_fk FOREIGN KEY (sequencerecordsubject_id) REFERENCES nucleicacidsequencerecord (id);
-ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_object_id_fk FOREIGN KEY (nucleicacidreagentgenomicentityassociationobject_id) REFERENCES genomicentity (id);
+ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_nucleicacidreagentgenomicentityassociationobject_id_fk FOREIGN KEY (nucleicacidreagentgenomicentityassociationobject_id) REFERENCES genomicentity (id);
 ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_relation_id_fk FOREIGN KEY (relation_id) REFERENCES vocabularyterm (id);
-ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_method_id_fk FOREIGN KEY (reagentassociationmethod_id) REFERENCES vocabularyterm (id);
+ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_reagentassociationmethod_id_fk FOREIGN KEY (reagentassociationmethod_id) REFERENCES vocabularyterm (id);
 ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_createdby_id_fk FOREIGN KEY (createdby_id) REFERENCES person (id);
 ALTER TABLE nucleicacidreagentgenomicentityassociation ADD CONSTRAINT narge_updatedby_id_fk FOREIGN KEY (updatedby_id) REFERENCES person (id);
 
-CREATE INDEX narge_narsubject_index ON nucleicacidreagentgenomicentityassociation USING btree (nucleicacidreagentsubject_id);
+CREATE INDEX narge_nucleicacidreagentsubject_index ON nucleicacidreagentgenomicentityassociation USING btree (nucleicacidreagentsubject_id);
 CREATE INDEX narge_primerpairsubject_index ON nucleicacidreagentgenomicentityassociation USING btree (primerpairsubject_id);
 CREATE INDEX narge_sequencerecordsubject_index ON nucleicacidreagentgenomicentityassociation USING btree (sequencerecordsubject_id);
-CREATE INDEX narge_object_index ON nucleicacidreagentgenomicentityassociation USING btree (nucleicacidreagentgenomicentityassociationobject_id);
+CREATE INDEX narge_nucleicacidreagentgenomicentityassociationobject_index ON nucleicacidreagentgenomicentityassociation USING btree (nucleicacidreagentgenomicentityassociationobject_id);
 CREATE INDEX narge_relation_index ON nucleicacidreagentgenomicentityassociation USING btree (relation_id);
-CREATE INDEX narge_method_index ON nucleicacidreagentgenomicentityassociation USING btree (reagentassociationmethod_id);
+CREATE INDEX narge_reagentassociationmethod_index ON nucleicacidreagentgenomicentityassociation USING btree (reagentassociationmethod_id);
 CREATE INDEX narge_createdby_index ON nucleicacidreagentgenomicentityassociation USING btree (createdby_id);
 CREATE INDEX narge_updatedby_index ON nucleicacidreagentgenomicentityassociation USING btree (updatedby_id);
 CREATE INDEX narge_internal_index ON nucleicacidreagentgenomicentityassociation USING btree (internal);
@@ -84,12 +86,12 @@ CREATE TABLE narge_supportingsequenceidentifiers (
 	association_id bigint NOT NULL,
 	supportingsequenceidentifiers varchar(255)
 );
-ALTER TABLE narge_supportingsequenceidentifiers ADD CONSTRAINT narge_supportingseqids_association_id_fk FOREIGN KEY (association_id) REFERENCES nucleicacidreagentgenomicentityassociation (id);
-CREATE INDEX narge_supportingseqids_association_index ON narge_supportingsequenceidentifiers USING btree (association_id);
+ALTER TABLE narge_supportingsequenceidentifiers ADD CONSTRAINT narge_supportingsequenceidentifiers_association_id_fk FOREIGN KEY (association_id) REFERENCES nucleicacidreagentgenomicentityassociation (id);
+CREATE INDEX narge_supportingsequenceidentifiers_association_index ON narge_supportingsequenceidentifiers USING btree (association_id);
 
 CREATE TABLE narge_supportingtranscriptidentifiers (
 	association_id bigint NOT NULL,
 	supportingtranscriptidentifiers varchar(255)
 );
-ALTER TABLE narge_supportingtranscriptidentifiers ADD CONSTRAINT narge_supportingtxids_association_id_fk FOREIGN KEY (association_id) REFERENCES nucleicacidreagentgenomicentityassociation (id);
-CREATE INDEX narge_supportingtxids_association_index ON narge_supportingtranscriptidentifiers USING btree (association_id);
+ALTER TABLE narge_supportingtranscriptidentifiers ADD CONSTRAINT narge_supportingtranscriptidentifiers_association_id_fk FOREIGN KEY (association_id) REFERENCES nucleicacidreagentgenomicentityassociation (id);
+CREATE INDEX narge_supportingtranscriptidentifiers_association_index ON narge_supportingtranscriptidentifiers USING btree (association_id);

@@ -33,6 +33,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -49,24 +50,29 @@ import lombok.ToString;
 @ToString(exclude = {"references", "crossReferences", "sourceCloningSites"}, callSuper = true)
 @Schema(name = "NucleicAcidLibrary", description = "NucleicAcidLibrary: a nucleic-acid library or collection")
 @AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { SubmittedObject.class })
-@Table(indexes = {
-	@Index(name = "nucleicacidlibrary_curie_index", columnList = "curie"),
-	@Index(name = "nucleicacidlibrary_modinternalid_index", columnList = "modinternalid"),
-	@Index(name = "nucleicacidlibrary_dataprovider_index", columnList = "dataprovider_id"),
-	@Index(name = "nucleicacidlibrary_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
-	@Index(name = "nucleicacidlibrary_createdby_index", columnList = "createdby_id"),
-	@Index(name = "nucleicacidlibrary_updatedby_index", columnList = "updatedby_id"),
-	@Index(name = "nucleicacidlibrary_internal_index", columnList = "internal"),
-	@Index(name = "nucleicacidlibrary_obsolete_index", columnList = "obsolete"),
-	@Index(name = "nucleicacidlibrary_name_index", columnList = "name"),
-	@Index(name = "nucleicacidlibrary_taxon_index", columnList = "taxon_id"),
-	@Index(name = "nucleicacidlibrary_sourcelibrarytype_index", columnList = "sourcelibrarytype_id"),
-	@Index(name = "nucleicacidlibrary_sourcevector_index", columnList = "sourcevector_id"),
-	@Index(name = "nucleicacidlibrary_sourcevectortype_index", columnList = "sourcevectortype_id"),
-	@Index(name = "nucleicacidlibrary_sourcetissue_index", columnList = "sourcetissue_id"),
-	@Index(name = "nucleicacidlibrary_sourcestage_index", columnList = "sourcestage_id"),
-	@Index(name = "nucleicacidlibrary_sourcegeneticbackground_index", columnList = "sourcegeneticbackground_id")
-})
+@Table(
+	indexes = {
+		@Index(name = "nucleicacidlibrary_curie_index", columnList = "curie"),
+		@Index(name = "nucleicacidlibrary_modinternalid_index", columnList = "modinternalid"),
+		@Index(name = "nucleicacidlibrary_dataprovider_index", columnList = "dataprovider_id"),
+		@Index(name = "nucleicacidlibrary_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
+		@Index(name = "nucleicacidlibrary_createdby_index", columnList = "createdby_id"),
+		@Index(name = "nucleicacidlibrary_updatedby_index", columnList = "updatedby_id"),
+		@Index(name = "nucleicacidlibrary_internal_index", columnList = "internal"),
+		@Index(name = "nucleicacidlibrary_obsolete_index", columnList = "obsolete"),
+		@Index(name = "nucleicacidlibrary_name_index", columnList = "name"),
+		@Index(name = "nucleicacidlibrary_taxon_index", columnList = "taxon_id"),
+		@Index(name = "nucleicacidlibrary_sourcelibrarytype_index", columnList = "sourcelibrarytype_id"),
+		@Index(name = "nucleicacidlibrary_sourcevector_index", columnList = "sourcevector_id"),
+		@Index(name = "nucleicacidlibrary_sourcevectortype_index", columnList = "sourcevectortype_id"),
+		@Index(name = "nucleicacidlibrary_sourcetissue_index", columnList = "sourcetissue_id"),
+		@Index(name = "nucleicacidlibrary_sourcestage_index", columnList = "sourcestage_id"),
+		@Index(name = "nucleicacidlibrary_sourcegeneticbackground_index", columnList = "sourcegeneticbackground_id")
+	},
+	uniqueConstraints = {
+		@UniqueConstraint(name = "nucleicacidlibrary_primaryexternalid_uk", columnNames = "primaryexternalid")
+	}
+)
 public class NucleicAcidLibrary extends SubmittedObject {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
@@ -143,7 +149,7 @@ public class NucleicAcidLibrary extends SubmittedObject {
 	@CollectionTable(
 		name = "nucleicacidlibrary_sourcecloningsites",
 		joinColumns = @JoinColumn(name = "nucleicacidlibrary_id"),
-		indexes = @Index(name = "nucleicacidlibrary_sourcecloningsites_library_index", columnList = "nucleicacidlibrary_id")
+		indexes = @Index(name = "nucleicacidlibrary_sourcecloningsites_nucleicacidlibrary_index", columnList = "nucleicacidlibrary_id")
 	)
 	@Column(name = "sourcecloningsites")
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
@@ -161,7 +167,7 @@ public class NucleicAcidLibrary extends SubmittedObject {
 		joinColumns = @JoinColumn(name = "nucleicacidlibrary_id"),
 		inverseJoinColumns = @JoinColumn(name = "references_id"),
 		indexes = {
-			@Index(name = "nucleicacidlibrary_reference_library_index", columnList = "nucleicacidlibrary_id"),
+			@Index(name = "nucleicacidlibrary_reference_nucleicacidlibrary_index", columnList = "nucleicacidlibrary_id"),
 			@Index(name = "nucleicacidlibrary_reference_references_index", columnList = "references_id")
 		}
 	)
@@ -176,8 +182,8 @@ public class NucleicAcidLibrary extends SubmittedObject {
 		joinColumns = @JoinColumn(name = "nucleicacidlibrary_id"),
 		inverseJoinColumns = @JoinColumn(name = "crossreferences_id"),
 		indexes = {
-			@Index(name = "nucleicacidlibrary_crossreference_library_index", columnList = "nucleicacidlibrary_id"),
-			@Index(name = "nucleicacidlibrary_crossreference_xref_index", columnList = "crossreferences_id")
+			@Index(name = "nucleicacidlibrary_crossreference_nucleicacidlibrary_index", columnList = "nucleicacidlibrary_id"),
+			@Index(name = "nucleicacidlibrary_crossreference_crossreferences_index", columnList = "crossreferences_id")
 		}
 	)
 	private List<CrossReference> crossReferences;

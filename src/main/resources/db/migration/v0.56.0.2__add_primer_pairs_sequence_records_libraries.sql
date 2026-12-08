@@ -91,9 +91,9 @@ CREATE TABLE primerpair_crossreference (
 	crossreferences_id bigint NOT NULL
 );
 ALTER TABLE primerpair_crossreference ADD CONSTRAINT primerpair_crossreference_primerpair_id_fk FOREIGN KEY (primerpair_id) REFERENCES primerpair (id);
-ALTER TABLE primerpair_crossreference ADD CONSTRAINT primerpair_crossreference_xref_id_fk FOREIGN KEY (crossreferences_id) REFERENCES crossreference (id);
+ALTER TABLE primerpair_crossreference ADD CONSTRAINT primerpair_crossreference_crossreferences_id_fk FOREIGN KEY (crossreferences_id) REFERENCES crossreference (id);
 CREATE INDEX primerpair_crossreference_primerpair_index ON primerpair_crossreference USING btree (primerpair_id);
-CREATE INDEX primerpair_crossreference_xref_index ON primerpair_crossreference USING btree (crossreferences_id);
+CREATE INDEX primerpair_crossreference_crossreferences_index ON primerpair_crossreference USING btree (crossreferences_id);
 
 -- The PCR product's primer pair, deferred from v0.56.0.1 until primerpair existed.
 ALTER TABLE pcrproduct ADD CONSTRAINT pcrproduct_pcrprimerpair_id_fk FOREIGN KEY (pcrprimerpair_id) REFERENCES primerpair (id);
@@ -103,10 +103,10 @@ CREATE TABLE nucleicacidreagent_primerpair (
 	nucleicacidreagent_id bigint NOT NULL,
 	reagentprimerpairs_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidreagent_primerpair ADD CONSTRAINT nucleicacidreagent_primerpair_nar_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
-ALTER TABLE nucleicacidreagent_primerpair ADD CONSTRAINT nucleicacidreagent_primerpair_primerpair_id_fk FOREIGN KEY (reagentprimerpairs_id) REFERENCES primerpair (id);
-CREATE INDEX nucleicacidreagent_primerpair_nar_index ON nucleicacidreagent_primerpair USING btree (nucleicacidreagent_id);
-CREATE INDEX nucleicacidreagent_primerpair_primerpair_index ON nucleicacidreagent_primerpair USING btree (reagentprimerpairs_id);
+ALTER TABLE nucleicacidreagent_primerpair ADD CONSTRAINT nucleicacidreagent_primerpair_nucleicacidreagent_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
+ALTER TABLE nucleicacidreagent_primerpair ADD CONSTRAINT nucleicacidreagent_primerpair_reagentprimerpairs_id_fk FOREIGN KEY (reagentprimerpairs_id) REFERENCES primerpair (id);
+CREATE INDEX nucleicacidreagent_primerpair_nucleicacidreagent_index ON nucleicacidreagent_primerpair USING btree (nucleicacidreagent_id);
+CREATE INDEX nucleicacidreagent_primerpair_reagentprimerpairs_index ON nucleicacidreagent_primerpair USING btree (reagentprimerpairs_id);
 
 -- ---------------------------------------------------------------------------------------------
 -- NucleicAcidSequenceRecord
@@ -139,52 +139,54 @@ CREATE SEQUENCE nucleicacidsequencerecord_seq
 	NO MAXVALUE
 	CACHE 1;
 
-ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nasequencerecord_createdby_id_fk FOREIGN KEY (createdby_id) REFERENCES person (id);
-ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nasequencerecord_updatedby_id_fk FOREIGN KEY (updatedby_id) REFERENCES person (id);
-ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nasequencerecord_dataprovider_id_fk FOREIGN KEY (dataprovider_id) REFERENCES organization (id);
-ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nasequencerecord_dataprovidercrossreference_id_fk FOREIGN KEY (dataprovidercrossreference_id) REFERENCES crossreference (id);
-ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nasequencerecord_taxon_id_fk FOREIGN KEY (taxon_id) REFERENCES ontologyterm (id);
-ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nasequencerecord_sequencerecordtype_id_fk FOREIGN KEY (sequencerecordtype_id) REFERENCES vocabularyterm (id);
+ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nucleicacidsequencerecord_createdby_id_fk FOREIGN KEY (createdby_id) REFERENCES person (id);
+ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nucleicacidsequencerecord_updatedby_id_fk FOREIGN KEY (updatedby_id) REFERENCES person (id);
+ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nucleicacidsequencerecord_dataprovider_id_fk FOREIGN KEY (dataprovider_id) REFERENCES organization (id);
+ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nucleicacidsequencerecord_dataprovidercrossreference_id_fk FOREIGN KEY (dataprovidercrossreference_id) REFERENCES crossreference (id);
+ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nucleicacidsequencerecord_taxon_id_fk FOREIGN KEY (taxon_id) REFERENCES ontologyterm (id);
+ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nucleicacidsequencerecord_sequencerecordtype_id_fk FOREIGN KEY (sequencerecordtype_id) REFERENCES vocabularyterm (id);
 
-CREATE INDEX nasequencerecord_curie_index ON nucleicacidsequencerecord USING btree (curie);
+CREATE INDEX nucleicacidsequencerecord_curie_index ON nucleicacidsequencerecord USING btree (curie);
 ALTER TABLE nucleicacidsequencerecord ADD CONSTRAINT nucleicacidsequencerecord_primaryexternalid_uk UNIQUE (primaryexternalid);
-CREATE INDEX nasequencerecord_modinternalid_index ON nucleicacidsequencerecord USING btree (modinternalid);
-CREATE INDEX nasequencerecord_dataprovider_index ON nucleicacidsequencerecord USING btree (dataprovider_id);
-CREATE INDEX nasequencerecord_dataprovidercrossreference_index ON nucleicacidsequencerecord USING btree (dataprovidercrossreference_id);
-CREATE INDEX nasequencerecord_createdby_index ON nucleicacidsequencerecord USING btree (createdby_id);
-CREATE INDEX nasequencerecord_updatedby_index ON nucleicacidsequencerecord USING btree (updatedby_id);
-CREATE INDEX nasequencerecord_internal_index ON nucleicacidsequencerecord USING btree (internal);
-CREATE INDEX nasequencerecord_obsolete_index ON nucleicacidsequencerecord USING btree (obsolete);
-CREATE INDEX nasequencerecord_name_index ON nucleicacidsequencerecord USING btree (name);
-CREATE INDEX nasequencerecord_taxon_index ON nucleicacidsequencerecord USING btree (taxon_id);
-CREATE INDEX nasequencerecord_sequencerecordtype_index ON nucleicacidsequencerecord USING btree (sequencerecordtype_id);
+CREATE INDEX nucleicacidsequencerecord_modinternalid_index ON nucleicacidsequencerecord USING btree (modinternalid);
+CREATE INDEX nucleicacidsequencerecord_dataprovider_index ON nucleicacidsequencerecord USING btree (dataprovider_id);
+CREATE INDEX nucleicacidsequencerecord_dataprovidercrossreference_index ON nucleicacidsequencerecord USING btree (dataprovidercrossreference_id);
+CREATE INDEX nucleicacidsequencerecord_createdby_index ON nucleicacidsequencerecord USING btree (createdby_id);
+CREATE INDEX nucleicacidsequencerecord_updatedby_index ON nucleicacidsequencerecord USING btree (updatedby_id);
+CREATE INDEX nucleicacidsequencerecord_internal_index ON nucleicacidsequencerecord USING btree (internal);
+CREATE INDEX nucleicacidsequencerecord_obsolete_index ON nucleicacidsequencerecord USING btree (obsolete);
+CREATE INDEX nucleicacidsequencerecord_name_index ON nucleicacidsequencerecord USING btree (name);
+CREATE INDEX nucleicacidsequencerecord_taxon_index ON nucleicacidsequencerecord USING btree (taxon_id);
+CREATE INDEX nucleicacidsequencerecord_sequencerecordtype_index ON nucleicacidsequencerecord USING btree (sequencerecordtype_id);
 
 CREATE TABLE nucleicacidsequencerecord_note (
 	submittedobject_id bigint NOT NULL,
 	relatednotes_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidsequencerecord_note ADD CONSTRAINT nasequencerecord_note_submittedobject_id_fk FOREIGN KEY (submittedobject_id) REFERENCES nucleicacidsequencerecord (id);
-ALTER TABLE nucleicacidsequencerecord_note ADD CONSTRAINT nasequencerecord_note_relatednotes_id_fk FOREIGN KEY (relatednotes_id) REFERENCES note (id);
+ALTER TABLE nucleicacidsequencerecord_note ADD CONSTRAINT nucleicacidsequencerecord_note_submittedobject_id_fk FOREIGN KEY (submittedobject_id) REFERENCES nucleicacidsequencerecord (id);
+ALTER TABLE nucleicacidsequencerecord_note ADD CONSTRAINT nucleicacidsequencerecord_note_relatednotes_id_fk FOREIGN KEY (relatednotes_id) REFERENCES note (id);
 ALTER TABLE nucleicacidsequencerecord_note ADD CONSTRAINT nucleicacidsequencerecord_note_relatednotes_id_uk UNIQUE (relatednotes_id);
 CREATE INDEX idxpx2jif2vf08xxt1flv3cfd9xu ON nucleicacidsequencerecord_note USING btree (submittedobject_id);
 
+-- Index and constraint names on nucleicacidsequencerecord_reference and _crossreference use the prefix
+-- nasequencerecord_ in place of the table name, as the full names pass PostgreSQL's 63-character limit.
 CREATE TABLE nucleicacidsequencerecord_reference (
 	nucleicacidsequencerecord_id bigint NOT NULL,
 	references_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidsequencerecord_reference ADD CONSTRAINT nasequencerecord_reference_record_id_fk FOREIGN KEY (nucleicacidsequencerecord_id) REFERENCES nucleicacidsequencerecord (id);
+ALTER TABLE nucleicacidsequencerecord_reference ADD CONSTRAINT nasequencerecord_reference_nucleicacidsequencerecord_id_fk FOREIGN KEY (nucleicacidsequencerecord_id) REFERENCES nucleicacidsequencerecord (id);
 ALTER TABLE nucleicacidsequencerecord_reference ADD CONSTRAINT nasequencerecord_reference_references_id_fk FOREIGN KEY (references_id) REFERENCES reference (id);
-CREATE INDEX nasequencerecord_reference_record_index ON nucleicacidsequencerecord_reference USING btree (nucleicacidsequencerecord_id);
+CREATE INDEX nasequencerecord_reference_nucleicacidsequencerecord_index ON nucleicacidsequencerecord_reference USING btree (nucleicacidsequencerecord_id);
 CREATE INDEX nasequencerecord_reference_references_index ON nucleicacidsequencerecord_reference USING btree (references_id);
 
 CREATE TABLE nucleicacidsequencerecord_crossreference (
 	nucleicacidsequencerecord_id bigint NOT NULL,
 	crossreferences_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidsequencerecord_crossreference ADD CONSTRAINT nasequencerecord_crossreference_record_id_fk FOREIGN KEY (nucleicacidsequencerecord_id) REFERENCES nucleicacidsequencerecord (id);
-ALTER TABLE nucleicacidsequencerecord_crossreference ADD CONSTRAINT nasequencerecord_crossreference_xref_id_fk FOREIGN KEY (crossreferences_id) REFERENCES crossreference (id);
-CREATE INDEX nasequencerecord_crossreference_record_index ON nucleicacidsequencerecord_crossreference USING btree (nucleicacidsequencerecord_id);
-CREATE INDEX nasequencerecord_crossreference_xref_index ON nucleicacidsequencerecord_crossreference USING btree (crossreferences_id);
+ALTER TABLE nucleicacidsequencerecord_crossreference ADD CONSTRAINT nasequencerecord_crossreference_nucleicacidsequencerecord_id_fk FOREIGN KEY (nucleicacidsequencerecord_id) REFERENCES nucleicacidsequencerecord (id);
+ALTER TABLE nucleicacidsequencerecord_crossreference ADD CONSTRAINT nasequencerecord_crossreference_crossreferences_id_fk FOREIGN KEY (crossreferences_id) REFERENCES crossreference (id);
+CREATE INDEX nasequencerecord_crossreference_nucleicacidsequencerecord_index ON nucleicacidsequencerecord_crossreference USING btree (nucleicacidsequencerecord_id);
+CREATE INDEX nasequencerecord_crossreference_crossreferences_index ON nucleicacidsequencerecord_crossreference USING btree (crossreferences_id);
 
 -- ---------------------------------------------------------------------------------------------
 -- NucleicAcidLibrary
@@ -269,26 +271,26 @@ CREATE TABLE nucleicacidlibrary_reference (
 	nucleicacidlibrary_id bigint NOT NULL,
 	references_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidlibrary_reference ADD CONSTRAINT nucleicacidlibrary_reference_library_id_fk FOREIGN KEY (nucleicacidlibrary_id) REFERENCES nucleicacidlibrary (id);
+ALTER TABLE nucleicacidlibrary_reference ADD CONSTRAINT nucleicacidlibrary_reference_nucleicacidlibrary_id_fk FOREIGN KEY (nucleicacidlibrary_id) REFERENCES nucleicacidlibrary (id);
 ALTER TABLE nucleicacidlibrary_reference ADD CONSTRAINT nucleicacidlibrary_reference_references_id_fk FOREIGN KEY (references_id) REFERENCES reference (id);
-CREATE INDEX nucleicacidlibrary_reference_library_index ON nucleicacidlibrary_reference USING btree (nucleicacidlibrary_id);
+CREATE INDEX nucleicacidlibrary_reference_nucleicacidlibrary_index ON nucleicacidlibrary_reference USING btree (nucleicacidlibrary_id);
 CREATE INDEX nucleicacidlibrary_reference_references_index ON nucleicacidlibrary_reference USING btree (references_id);
 
 CREATE TABLE nucleicacidlibrary_crossreference (
 	nucleicacidlibrary_id bigint NOT NULL,
 	crossreferences_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidlibrary_crossreference ADD CONSTRAINT nucleicacidlibrary_crossreference_library_id_fk FOREIGN KEY (nucleicacidlibrary_id) REFERENCES nucleicacidlibrary (id);
-ALTER TABLE nucleicacidlibrary_crossreference ADD CONSTRAINT nucleicacidlibrary_crossreference_xref_id_fk FOREIGN KEY (crossreferences_id) REFERENCES crossreference (id);
-CREATE INDEX nucleicacidlibrary_crossreference_library_index ON nucleicacidlibrary_crossreference USING btree (nucleicacidlibrary_id);
-CREATE INDEX nucleicacidlibrary_crossreference_xref_index ON nucleicacidlibrary_crossreference USING btree (crossreferences_id);
+ALTER TABLE nucleicacidlibrary_crossreference ADD CONSTRAINT nucleicacidlibrary_crossreference_nucleicacidlibrary_id_fk FOREIGN KEY (nucleicacidlibrary_id) REFERENCES nucleicacidlibrary (id);
+ALTER TABLE nucleicacidlibrary_crossreference ADD CONSTRAINT nucleicacidlibrary_crossreference_crossreferences_id_fk FOREIGN KEY (crossreferences_id) REFERENCES crossreference (id);
+CREATE INDEX nucleicacidlibrary_crossreference_nucleicacidlibrary_index ON nucleicacidlibrary_crossreference USING btree (nucleicacidlibrary_id);
+CREATE INDEX nucleicacidlibrary_crossreference_crossreferences_index ON nucleicacidlibrary_crossreference USING btree (crossreferences_id);
 
 CREATE TABLE nucleicacidlibrary_sourcecloningsites (
 	nucleicacidlibrary_id bigint NOT NULL,
 	sourcecloningsites varchar(255)
 );
-ALTER TABLE nucleicacidlibrary_sourcecloningsites ADD CONSTRAINT nucleicacidlibrary_sourcecloningsites_library_id_fk FOREIGN KEY (nucleicacidlibrary_id) REFERENCES nucleicacidlibrary (id);
-CREATE INDEX nucleicacidlibrary_sourcecloningsites_library_index ON nucleicacidlibrary_sourcecloningsites USING btree (nucleicacidlibrary_id);
+ALTER TABLE nucleicacidlibrary_sourcecloningsites ADD CONSTRAINT nucleicacidlibrary_sourcecloningsites_nucleicacidlibrary_id_fk FOREIGN KEY (nucleicacidlibrary_id) REFERENCES nucleicacidlibrary (id);
+CREATE INDEX nucleicacidlibrary_sourcecloningsites_nucleicacidlibrary_index ON nucleicacidlibrary_sourcecloningsites USING btree (nucleicacidlibrary_id);
 
 -- ---------------------------------------------------------------------------------------------
 -- NucleicAcidSource (inline; owned by a NucleicAcidReagent or a NucleicAcidSequenceRecord)
@@ -332,10 +334,10 @@ CREATE SEQUENCE nucleicacidsource_seq
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_createdby_id_fk FOREIGN KEY (createdby_id) REFERENCES person (id);
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_updatedby_id_fk FOREIGN KEY (updatedby_id) REFERENCES person (id);
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_nucleicacidreagent_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
-ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sequencerecord_id_fk FOREIGN KEY (nucleicacidsequencerecord_id) REFERENCES nucleicacidsequencerecord (id);
+ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_nucleicacidsequencerecord_id_fk FOREIGN KEY (nucleicacidsequencerecord_id) REFERENCES nucleicacidsequencerecord (id);
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sourcelibrary_id_fk FOREIGN KEY (sourcelibrary_id) REFERENCES nucleicacidlibrary (id);
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sourcelibrarytype_id_fk FOREIGN KEY (sourcelibrarytype_id) REFERENCES vocabularyterm (id);
-ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_membershiprelation_id_fk FOREIGN KEY (sourcelibrarymembershiprelation_id) REFERENCES vocabularyterm (id);
+ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sourcelibrarymembershiprelation_id_fk FOREIGN KEY (sourcelibrarymembershiprelation_id) REFERENCES vocabularyterm (id);
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sourcevector_id_fk FOREIGN KEY (sourcevector_id) REFERENCES construct (id);
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sourcevectortype_id_fk FOREIGN KEY (sourcevectortype_id) REFERENCES vocabularyterm (id);
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sourcetissue_id_fk FOREIGN KEY (sourcetissue_id) REFERENCES ontologyterm (id);
@@ -343,10 +345,10 @@ ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sourcestage_id_fk
 ALTER TABLE nucleicacidsource ADD CONSTRAINT nucleicacidsource_sourcegeneticbackground_id_fk FOREIGN KEY (sourcegeneticbackground_id) REFERENCES affectedgenomicmodel (id);
 
 CREATE INDEX nucleicacidsource_nucleicacidreagent_index ON nucleicacidsource USING btree (nucleicacidreagent_id);
-CREATE INDEX nucleicacidsource_sequencerecord_index ON nucleicacidsource USING btree (nucleicacidsequencerecord_id);
+CREATE INDEX nucleicacidsource_nucleicacidsequencerecord_index ON nucleicacidsource USING btree (nucleicacidsequencerecord_id);
 CREATE INDEX nucleicacidsource_sourcelibrary_index ON nucleicacidsource USING btree (sourcelibrary_id);
 CREATE INDEX nucleicacidsource_sourcelibrarytype_index ON nucleicacidsource USING btree (sourcelibrarytype_id);
-CREATE INDEX nucleicacidsource_membershiprelation_index ON nucleicacidsource USING btree (sourcelibrarymembershiprelation_id);
+CREATE INDEX nucleicacidsource_sourcelibrarymembershiprelation_index ON nucleicacidsource USING btree (sourcelibrarymembershiprelation_id);
 CREATE INDEX nucleicacidsource_sourcevector_index ON nucleicacidsource USING btree (sourcevector_id);
 CREATE INDEX nucleicacidsource_sourcevectortype_index ON nucleicacidsource USING btree (sourcevectortype_id);
 CREATE INDEX nucleicacidsource_sourcetissue_index ON nucleicacidsource USING btree (sourcetissue_id);
@@ -359,17 +361,17 @@ CREATE TABLE nucleicacidsource_reference (
 	nucleicacidsource_id bigint NOT NULL,
 	references_id bigint NOT NULL
 );
-ALTER TABLE nucleicacidsource_reference ADD CONSTRAINT nucleicacidsource_reference_source_id_fk FOREIGN KEY (nucleicacidsource_id) REFERENCES nucleicacidsource (id);
+ALTER TABLE nucleicacidsource_reference ADD CONSTRAINT nucleicacidsource_reference_nucleicacidsource_id_fk FOREIGN KEY (nucleicacidsource_id) REFERENCES nucleicacidsource (id);
 ALTER TABLE nucleicacidsource_reference ADD CONSTRAINT nucleicacidsource_reference_references_id_fk FOREIGN KEY (references_id) REFERENCES reference (id);
-CREATE INDEX nucleicacidsource_reference_source_index ON nucleicacidsource_reference USING btree (nucleicacidsource_id);
+CREATE INDEX nucleicacidsource_reference_nucleicacidsource_index ON nucleicacidsource_reference USING btree (nucleicacidsource_id);
 CREATE INDEX nucleicacidsource_reference_references_index ON nucleicacidsource_reference USING btree (references_id);
 
 CREATE TABLE nucleicacidsource_sourcecloningsites (
 	nucleicacidsource_id bigint NOT NULL,
 	sourcecloningsites varchar(255)
 );
-ALTER TABLE nucleicacidsource_sourcecloningsites ADD CONSTRAINT nucleicacidsource_sourcecloningsites_source_id_fk FOREIGN KEY (nucleicacidsource_id) REFERENCES nucleicacidsource (id);
-CREATE INDEX nucleicacidsource_sourcecloningsites_source_index ON nucleicacidsource_sourcecloningsites USING btree (nucleicacidsource_id);
+ALTER TABLE nucleicacidsource_sourcecloningsites ADD CONSTRAINT nucleicacidsource_sourcecloningsites_nucleicacidsource_id_fk FOREIGN KEY (nucleicacidsource_id) REFERENCES nucleicacidsource (id);
+CREATE INDEX nucleicacidsource_sourcecloningsites_nucleicacidsource_index ON nucleicacidsource_sourcecloningsites USING btree (nucleicacidsource_id);
 
 -- ---------------------------------------------------------------------------------------------
 -- ReagentSequence (inline; owned by a NucleicAcidReagent or a NucleicAcidSequenceRecord)
@@ -403,12 +405,12 @@ CREATE SEQUENCE reagentsequence_seq
 ALTER TABLE reagentsequence ADD CONSTRAINT reagentsequence_createdby_id_fk FOREIGN KEY (createdby_id) REFERENCES person (id);
 ALTER TABLE reagentsequence ADD CONSTRAINT reagentsequence_updatedby_id_fk FOREIGN KEY (updatedby_id) REFERENCES person (id);
 ALTER TABLE reagentsequence ADD CONSTRAINT reagentsequence_nucleicacidreagent_id_fk FOREIGN KEY (nucleicacidreagent_id) REFERENCES nucleicacidreagent (id);
-ALTER TABLE reagentsequence ADD CONSTRAINT reagentsequence_sequencerecord_id_fk FOREIGN KEY (nucleicacidsequencerecord_id) REFERENCES nucleicacidsequencerecord (id);
+ALTER TABLE reagentsequence ADD CONSTRAINT reagentsequence_nucleicacidsequencerecord_id_fk FOREIGN KEY (nucleicacidsequencerecord_id) REFERENCES nucleicacidsequencerecord (id);
 ALTER TABLE reagentsequence ADD CONSTRAINT reagentsequence_reagentsequencerole_id_fk FOREIGN KEY (reagentsequencerole_id) REFERENCES vocabularyterm (id);
 
 CREATE INDEX reagentsequence_nucleicacidreagent_index ON reagentsequence USING btree (nucleicacidreagent_id);
-CREATE INDEX reagentsequence_sequencerecord_index ON reagentsequence USING btree (nucleicacidsequencerecord_id);
-CREATE INDEX reagentsequence_sourceidentifier_index ON reagentsequence USING btree (reagentsequencesourceidentifier);
+CREATE INDEX reagentsequence_nucleicacidsequencerecord_index ON reagentsequence USING btree (nucleicacidsequencerecord_id);
+CREATE INDEX reagentsequence_reagentsequencesourceidentifier_index ON reagentsequence USING btree (reagentsequencesourceidentifier);
 CREATE INDEX reagentsequence_reagentsequencerole_index ON reagentsequence USING btree (reagentsequencerole_id);
 CREATE INDEX reagentsequence_createdby_index ON reagentsequence USING btree (createdby_id);
 CREATE INDEX reagentsequence_updatedby_index ON reagentsequence USING btree (updatedby_id);
@@ -417,15 +419,15 @@ CREATE TABLE reagentsequence_reference (
 	reagentsequence_id bigint NOT NULL,
 	references_id bigint NOT NULL
 );
-ALTER TABLE reagentsequence_reference ADD CONSTRAINT reagentsequence_reference_sequence_id_fk FOREIGN KEY (reagentsequence_id) REFERENCES reagentsequence (id);
+ALTER TABLE reagentsequence_reference ADD CONSTRAINT reagentsequence_reference_reagentsequence_id_fk FOREIGN KEY (reagentsequence_id) REFERENCES reagentsequence (id);
 ALTER TABLE reagentsequence_reference ADD CONSTRAINT reagentsequence_reference_references_id_fk FOREIGN KEY (references_id) REFERENCES reference (id);
-CREATE INDEX reagentsequence_reference_sequence_index ON reagentsequence_reference USING btree (reagentsequence_id);
+CREATE INDEX reagentsequence_reference_reagentsequence_index ON reagentsequence_reference USING btree (reagentsequence_id);
 CREATE INDEX reagentsequence_reference_references_index ON reagentsequence_reference USING btree (references_id);
 
 CREATE TABLE reagentsequence_accessions (
 	reagentsequence_id bigint NOT NULL,
 	reagentsequenceaccessions varchar(255)
 );
-ALTER TABLE reagentsequence_accessions ADD CONSTRAINT reagentsequence_accessions_sequence_id_fk FOREIGN KEY (reagentsequence_id) REFERENCES reagentsequence (id);
-CREATE INDEX reagentsequence_accessions_sequence_index ON reagentsequence_accessions USING btree (reagentsequence_id);
-CREATE INDEX reagentsequence_accessions_accession_index ON reagentsequence_accessions USING btree (reagentsequenceaccessions);
+ALTER TABLE reagentsequence_accessions ADD CONSTRAINT reagentsequence_accessions_reagentsequence_id_fk FOREIGN KEY (reagentsequence_id) REFERENCES reagentsequence (id);
+CREATE INDEX reagentsequence_accessions_reagentsequence_index ON reagentsequence_accessions USING btree (reagentsequence_id);
+CREATE INDEX reagentsequence_accessions_reagentsequenceaccessions_index ON reagentsequence_accessions USING btree (reagentsequenceaccessions);
