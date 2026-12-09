@@ -38,6 +38,12 @@ public interface AffectedGenomicModelCrudInterface extends BaseSubmittedObjectCr
 	BaseReadIdentifierControllerInterface<AffectedGenomicModel>,
 	BaseUpsertControllerInterface<AffectedGenomicModel, AffectedGenomicModelDTO> {
 
+	@Operation(summary = "Update AGM from its detail page", description = "Update an AGM, leaving its STR associations as they are stored")
+	@PUT
+	@Path("/updateDetail")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectResponse<AffectedGenomicModel> updateDetail(AffectedGenomicModel entity);
+
 	@Operation(summary = "Get STR associations for AGM", description = "The AGM's sequence targeting reagent associations")
 	@GET
 	@Path("/{id}/strassociations")

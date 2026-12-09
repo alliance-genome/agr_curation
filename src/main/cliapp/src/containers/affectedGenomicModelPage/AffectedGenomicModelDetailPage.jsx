@@ -47,7 +47,7 @@ export default function AffectedGenomicModelDetailPage() {
 
 	const { isPending: agmPutRequestIsLoading, mutate: agmMutate } = useMutation({
 		mutationFn: (agm) => {
-			return agmService.saveAGM(agm);
+			return agmService.saveAGMDetail(agm);
 		},
 	});
 
@@ -87,7 +87,7 @@ export default function AffectedGenomicModelDetailPage() {
 
 	const deprecateAgm = async () => {
 		try {
-			const result = await agmService.saveAGM({ ...agmState.agm, obsolete: true });
+			const result = await agmService.saveAGMDetail({ ...agmState.agm, obsolete: true });
 			agmDispatch({ type: 'SET', value: result?.data?.entity });
 		} catch (error) {
 			const data = error?.response?.data;

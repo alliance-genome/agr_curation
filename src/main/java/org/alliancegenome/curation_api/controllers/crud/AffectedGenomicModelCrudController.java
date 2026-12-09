@@ -48,6 +48,12 @@ public class AffectedGenomicModelCrudController extends SubmittedObjectCrudContr
 	}
 
 	@Override
+	public ObjectResponse<AffectedGenomicModel> updateDetail(AffectedGenomicModel entity) {
+		ObjectResponse<AffectedGenomicModel> response = affectedGenomicModelService.updateDetail(entity);
+		return affectedGenomicModelService.getById(response.getEntity().getId());
+	}
+
+	@Override
 	public ObjectListResponse<AgmSequenceTargetingReagentAssociation> getStrAssociations(Long id) {
 		return affectedGenomicModelService.getStrAssociations(id);
 	}

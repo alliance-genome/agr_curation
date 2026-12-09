@@ -16,6 +16,7 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSeconda
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.CurieMintService;
+import org.alliancegenome.curation_api.services.helpers.AgmStrAssociationListHelper;
 import org.alliancegenome.curation_api.services.validation.associations.AgmStrAssociationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.AgmFullNameSlotAnnotationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.AgmSecondaryIdSlotAnnotationValidator;
@@ -42,7 +43,15 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 	private String errorMessage;
 
-	public AffectedGenomicModel validateAffectedGenomicModelUpdate(AffectedGenomicModel uiEntity) {
+	/**
+	 * Validates an update of an AGM.
+	 *
+	 * @param uiEntity the submitted AGM
+	 * @param manageStrAssociations whether the AGM's STR associations are replaced by the submitted ones. A submitted
+	 *   AGM with no list keeps the stored associations; an empty list removes them.
+	 * @return the updated AGM
+	 */
+	public AffectedGenomicModel validateAffectedGenomicModelUpdate(AffectedGenomicModel uiEntity, Boolean manageStrAssociations) {
 		response = new ObjectResponse<>(uiEntity);
 		errorMessage = "Could not update AGM: [" + uiEntity.getIdentifier() + "]";
 
@@ -60,7 +69,7 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		dbEntity = (AffectedGenomicModel) validateAuditedObjectFields(uiEntity, dbEntity, false);
 
-		return validateAffectedGenomicModel(uiEntity, dbEntity);
+		return validateAffectedGenomicModel(uiEntity, dbEntity, manageStrAssociations);
 	}
 
 	public AffectedGenomicModel validateAffectedGenomicModelCreate(AffectedGenomicModel uiEntity) {
@@ -71,10 +80,10 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		dbEntity = (AffectedGenomicModel) validateAuditedObjectFields(uiEntity, dbEntity, true);
 
-		return validateAffectedGenomicModel(uiEntity, dbEntity);
+		return validateAffectedGenomicModel(uiEntity, dbEntity, false);
 	}
 
-	private AffectedGenomicModel validateAffectedGenomicModel(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity) {
+	private AffectedGenomicModel validateAffectedGenomicModel(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity, Boolean manageStrAssociations) {
 
 		// A curator-created AGM has no MOD of record to supply a primaryExternalId/modInternalId - the
 		// AGRKB curie minted below is its identifier. Same opt-out Allele uses, and for the same reason.
@@ -86,6 +95,16 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		VocabularyTerm subtype = validateRequiredTermInVocabulary("subtype", VocabularyConstants.AGM_SUBTYPE_VOCABULARY, uiEntity.getSubtype(), dbEntity.getSubtype());
 		dbEntity.setSubtype(subtype);
+
+		boolean replaceStrAssociations = manageStrAssociations && uiEntity.getAgmSequenceTargetingReagentAssociations() != null;
+		List<AgmSequenceTargetingReagentAssociation> strAssociations = null;
+		if (replaceStrAssociations) {
+			AffectedGenomicModel agm = dbEntity;
+			strAssociations = validateListRows(dbEntity.getAgmSequenceTargetingReagentAssociations(), uiEntity.getAgmSequenceTargetingReagentAssociations(), STR_ASSOCIATIONS_FIELD,
+				association -> agmStrAssociationValidator.validateAgmStrAssociation(association),
+				association -> association.setAgmAssociationSubject(agm),
+				STR_ASSOCIATION_IDENTITY, STR_ASSOCIATION_IDENTITY_FIELD);
+		}
 
 		if (response.hasErrors()) {
 			response.setErrorMessage(errorMessage);
@@ -130,6 +149,10 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 				dbEntity.setAgmSecondaryIds(new ArrayList<>());
 			}
 			dbEntity.getAgmSecondaryIds().addAll(secondaryIds);
+		}
+
+		if (replaceStrAssociations) {
+			AgmStrAssociationListHelper.replace(dbEntity, strAssociations);
 		}
 		
 		return dbEntity;

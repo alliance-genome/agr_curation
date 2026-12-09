@@ -55,7 +55,19 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 	@Override
 	@Transactional
 	public ObjectResponse<AffectedGenomicModel> update(AffectedGenomicModel uiEntity) {
-		AffectedGenomicModel dbEntity = agmValidator.validateAffectedGenomicModelUpdate(uiEntity);
+		AffectedGenomicModel dbEntity = agmValidator.validateAffectedGenomicModelUpdate(uiEntity, true);
+		return new ObjectResponse<>(dbEntity);
+	}
+
+	/**
+	 * Updates an AGM from its detail page, leaving its STR associations as they are stored.
+	 *
+	 * @param uiEntity the submitted AGM
+	 * @return the updated AGM
+	 */
+	@Transactional
+	public ObjectResponse<AffectedGenomicModel> updateDetail(AffectedGenomicModel uiEntity) {
+		AffectedGenomicModel dbEntity = agmValidator.validateAffectedGenomicModelUpdate(uiEntity, false);
 		return new ObjectResponse<>(dbEntity);
 	}
 
