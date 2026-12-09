@@ -179,8 +179,8 @@ class TransgenicAlleleDocumentJsonTest {
 
 		assertEquals("SV40 polyA", cassette.at("/cassetteComponents/0/componentSymbol").asText(), json);
 
-		// only the cassette carries its internal flag (the site hides an internal cassette's symbol)
-		assertFalse(cassette.path("internal").asBoolean(true), json);
+		// no internal flags: what is internal is left out instead
+		assertTrue(cassette.path("internal").isMissingNode(), json);
 		assertTrue(gene.path("internal").isMissingNode(), json);
 		assertTrue(gene.at("/cassetteGenomicEntityAssociationObject/internal").isMissingNode(), json);
 		assertTrue(link.path("internal").isMissingNode(), json);
