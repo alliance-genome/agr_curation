@@ -1223,6 +1223,7 @@ public class IT_0304_DiseaseAnnotationITCase extends BaseITCase {
 		diseaseAnnotation.setDiseaseGeneticModifierRelation(agmRelation);
 		
 		ConditionRelation newRelation = new ConditionRelation();
+		newRelation.setHandle("invalid_reference");
 		newRelation.setConditionRelationType(geneticSex);
 		newRelation.setSingleReference(nonPersistedReference);
 		newRelation.setConditions(List.of(nonPersistedCondition));
@@ -1290,6 +1291,7 @@ public class IT_0304_DiseaseAnnotationITCase extends BaseITCase {
 		diseaseAnnotation.setAssertedGenes(List.of(nonPersistedGene));
 		
 		ConditionRelation newRelation = new ConditionRelation();
+		newRelation.setHandle("invalid_reference");
 		newRelation.setConditionRelationType(geneticSex);
 		newRelation.setSingleReference(nonPersistedReference);
 		newRelation.setConditions(List.of(nonPersistedCondition));
@@ -1360,6 +1362,7 @@ public class IT_0304_DiseaseAnnotationITCase extends BaseITCase {
 		diseaseAnnotation.setAssertedAlleles(List.of(nonPersistedAllele));
 		
 		ConditionRelation newRelation = new ConditionRelation();
+		newRelation.setHandle("invalid_reference");
 		newRelation.setConditionRelationType(geneticSex);
 		newRelation.setSingleReference(nonPersistedReference);
 		newRelation.setConditions(List.of(nonPersistedCondition));
@@ -1633,6 +1636,7 @@ public class IT_0304_DiseaseAnnotationITCase extends BaseITCase {
 		diseaseAnnotation.setDiseaseGeneticModifierRelation(obsoleteDiseaseGeneticModifierRelation);
 		
 		ConditionRelation newRelation = new ConditionRelation();
+		newRelation.setHandle("obsolete_reference");
 		newRelation.setConditionRelationType(obsoleteConditionRelationType);
 		newRelation.setSingleReference(obsoleteReference);
 		newRelation.setConditions(List.of(experimentalCondition));
@@ -1699,6 +1703,7 @@ public class IT_0304_DiseaseAnnotationITCase extends BaseITCase {
 		diseaseAnnotation.setAssertedGenes(List.of(obsoleteGene));
 		
 		ConditionRelation newRelation = new ConditionRelation();
+		newRelation.setHandle("obsolete_reference");
 		newRelation.setConditionRelationType(obsoleteConditionRelationType);
 		newRelation.setSingleReference(obsoleteReference);
 		newRelation.setConditions(List.of(experimentalCondition));
@@ -1768,6 +1773,7 @@ public class IT_0304_DiseaseAnnotationITCase extends BaseITCase {
 		diseaseAnnotation.setAssertedAlleles(List.of(obsoleteAllele));
 		
 		ConditionRelation newRelation = new ConditionRelation();
+		newRelation.setHandle("obsolete_reference");
 		newRelation.setConditionRelationType(obsoleteConditionRelationType);
 		newRelation.setSingleReference(obsoleteReference);
 		newRelation.setConditions(List.of(experimentalCondition));
@@ -2194,6 +2200,7 @@ public class IT_0304_DiseaseAnnotationITCase extends BaseITCase {
 		diseaseAnnotation.setDataProvider(dataProvider);
 		
 		ConditionRelation newRelation = new ConditionRelation();
+		newRelation.setHandle("reference_mismatch");
 		newRelation.setSingleReference(reference2);
 		newRelation.setConditionRelationType(conditionRelationType);
 		newRelation.setConditions(List.of(experimentalCondition));

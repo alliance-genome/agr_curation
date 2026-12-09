@@ -427,4 +427,46 @@ public class IT_0306_ConditionRelationITCase extends BaseITCase {
 		assertEquals(response.getErrorMessage(), "Could not create ConditionRelation");
 		assertEquals(response.getErrorMessages().get("uniqueId"), ValidationConstants.NON_UNIQUE_MESSAGE);
 	}
+
+	@Test
+	@Order(16)
+	public void createConditionRelationWithReferenceWithoutHandle() {
+		ConditionRelation conditionRelation = new ConditionRelation();
+		conditionRelation.setSingleReference(testReference);
+		conditionRelation.setConditionRelationType(conditionRelationType);
+		conditionRelation.setConditions(List.of(experimentalCondition));
+
+		ObjectResponse<ConditionRelation> response = RestAssured.given().
+			contentType("application/json").
+			body(conditionRelation).
+			when().
+			post("/api/condition-relation").
+			then().
+				statusCode(400).
+				extract().body().as(getObjectResponseTypeRefConditionRelation());
+
+		assertNotNull(response);
+		assertTrue(response.getErrorMessage().startsWith("Could not create ConditionRelation"));
+		assertEquals(response.getErrorMessages().get("handle"), ValidationConstants.REQUIRED_MESSAGE);
+	}
+
+	@Test
+	@Order(17)
+	public void updateConditionRelationWithReferenceWithoutHandle() {
+		ConditionRelation conditionRelation = getConditionRelation(conditionRelationNoHandle.getId());
+
+		conditionRelation.setSingleReference(testReference);
+		ObjectResponse<ConditionRelation> response = RestAssured.given().
+			contentType("application/json").
+			body(conditionRelation).
+			when().
+			put("/api/condition-relation").
+			then().
+				statusCode(400).
+				extract().body().as(getObjectResponseTypeRefConditionRelation());
+
+		assertNotNull(response);
+		assertTrue(response.getErrorMessage().startsWith("Could not update ConditionRelation"));
+		assertEquals(response.getErrorMessages().get("handle"), ValidationConstants.REQUIRED_MESSAGE);
+	}
 }

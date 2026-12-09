@@ -4,6 +4,9 @@ on:
     types: [closed]
     branches:
       - alpha
+concurrency:
+  group: ${{ (github.event.pull_request.merged == true && !contains(github.event.pull_request.labels.*.name, 'no-deploy')) && 'alpha-deploy' || github.run_id }}
+  cancel-in-progress: false
 jobs:
   build-and-push-docker-image:
     if: github.event.pull_request.merged == true && !contains(github.event.pull_request.labels.*.name, 'no-deploy')

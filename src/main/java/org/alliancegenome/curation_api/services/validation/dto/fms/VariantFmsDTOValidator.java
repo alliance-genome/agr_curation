@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
+import org.alliancegenome.curation_api.constants.VariantConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.AssemblyComponentDAO;
 import org.alliancegenome.curation_api.dao.NoteDAO;
@@ -45,6 +46,8 @@ import org.alliancegenome.curation_api.services.associations.AlleleVariantAssoci
 import org.alliancegenome.curation_api.services.associations.CuratedVariantGenomicLocationAssociationService;
 import org.alliancegenome.curation_api.services.helpers.HgvsIdentifierHelper;
 import org.alliancegenome.curation_api.services.helpers.NoteIdentityHelper;
+import org.alliancegenome.curation_api.services.helpers.VariantSequenceChangeHelper;
+import org.alliancegenome.curation_api.services.helpers.VariantSequenceChangeHelper.SequenceChange;
 import org.alliancegenome.curation_api.services.helpers.VariantUniqueIdHelper;
 import org.alliancegenome.curation_api.services.ontology.NcbiTaxonTermService;
 import org.alliancegenome.curation_api.services.ontology.SoTermService;
@@ -101,19 +104,19 @@ public class VariantFmsDTOValidator {
 		SOTerm variantType = null;
 		if (StringUtils.isBlank(dto.getType())) {
 			variantResponse.addErrorMessage("type", ValidationConstants.REQUIRED_MESSAGE);
-		} else if (Objects.equals(dto.getType(), "SO:1000002") || Objects.equals(dto.getType(), "SO:1000008")
-				|| Objects.equals(dto.getType(), "SO:0000667") || Objects.equals(dto.getType(), "SO:0000159")
-				|| Objects.equals(dto.getType(), "SO:0002007") || Objects.equals(dto.getType(), "SO:1000032")) {
+		} else if (Objects.equals(dto.getType(), VariantConstants.SUBSTITUTION) || Objects.equals(dto.getType(), VariantConstants.POINT_MUTATION)
+				|| Objects.equals(dto.getType(), VariantConstants.INSERTION) || Objects.equals(dto.getType(), VariantConstants.DELETION)
+				|| Objects.equals(dto.getType(), VariantConstants.MNV) || Objects.equals(dto.getType(), VariantConstants.DELINS)) {
 			variantType = soTermService.findByCurieOrSecondaryId(dto.getType());
 			if (variantType == null) {
 				variantResponse.addErrorMessage("type", ValidationConstants.INVALID_MESSAGE + " (" + dto.getType() + ")");
 			} else {
-				if (StringUtils.isBlank(dto.getGenomicReferenceSequence()) && !Objects.equals(dto.getType(), "SO:0000159")
-						&& !Objects.equals(dto.getType(), "SO:1000032")) {
+				if (StringUtils.isBlank(dto.getGenomicReferenceSequence()) && !Objects.equals(dto.getType(), VariantConstants.DELETION)
+						&& !Objects.equals(dto.getType(), VariantConstants.DELINS)) {
 					variantResponse.addErrorMessage("genomicReferenceSequence", ValidationConstants.REQUIRED_MESSAGE + " for variant type " + dto.getType());
 				}
-				if (StringUtils.isBlank(dto.getGenomicVariantSequence()) && !Objects.equals(dto.getType(), "SO:0000667")
-						&& !Objects.equals(dto.getType(), "SO:1000032")) {
+				if (StringUtils.isBlank(dto.getGenomicVariantSequence()) && !Objects.equals(dto.getType(), VariantConstants.INSERTION)
+						&& !Objects.equals(dto.getType(), VariantConstants.DELINS)) {
 					variantResponse.addErrorMessage("genomicVariantSequence", ValidationConstants.REQUIRED_MESSAGE + " for variant type " + dto.getType());
 				}
 			}
@@ -335,6 +338,8 @@ public class VariantFmsDTOValidator {
 			association.setVariantSequence(null);
 		}
 
+		setDerivedLocationFields(association, variant);
+
 		if (variantId == null) {
 			cvglaResponse.addErrorMessage("variant", ValidationConstants.INVALID_MESSAGE);
 		}
@@ -349,6 +354,43 @@ public class VariantFmsDTOValidator {
 			curatedVariantGenomicLocationAssociationService.addAssociationToSubject(association);
 		}
 
+	}
+
+	/**
+	 * SCRUM-5755: the location fields that come from the variant record rather than from a location field of the
+	 * submission. They are all set (or cleared) on every load, so a reload replaces values that no longer apply.
+	 * <ul>
+	 * <li>Strand: always "+", since FMS coordinates and sequences are on the forward strand of the assembly.</li>
+	 * <li>DNA mutation type, consequence and evidence: the variant's type, submitted consequence and references.</li>
+	 * <li>Inserted/deleted sequences and counts: see {@link VariantSequenceChangeHelper}.</li>
+	 * </ul>
+	 * The gene localization type comes from the VEP load, and the curated consequence is left to curators.
+	 */
+	static void setDerivedLocationFields(CuratedVariantGenomicLocationAssociation association, Variant variant) {
+		SOTerm variantType = variant == null ? null : variant.getVariantType();
+
+		association.setVariationStrand("+");
+		association.setDnaMutationType(variantType);
+		association.setConsequence(variant == null ? null : variant.getSourceGeneralConsequence());
+
+		List<Reference> references = variant == null ? null : variant.getReferences();
+		if (CollectionUtils.isEmpty(references)) {
+			association.setEvidence(null);
+		} else {
+			if (association.getEvidence() == null) {
+				association.setEvidence(new ArrayList<>());
+			} else {
+				association.getEvidence().clear();
+			}
+			association.getEvidence().addAll(references);
+		}
+
+		SequenceChange change = VariantSequenceChangeHelper.getSequenceChange(variantType == null ? null : variantType.getCurie(),
+			association.getReferenceSequence(), association.getVariantSequence(), association.getStart(), association.getEnd());
+		association.setInsertedSequence(change.insertedSequence());
+		association.setNumberAdditionalDnaBasePairs(change.numberAdditionalDnaBasePairs());
+		association.setDeletedSequence(change.deletedSequence());
+		association.setNumberRemovedDnaBasePairs(change.numberRemovedDnaBasePairs());
 	}
 
 	@Transactional

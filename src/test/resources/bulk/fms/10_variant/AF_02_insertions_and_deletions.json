@@ -1,0 +1,49 @@
+[
+	{
+		"alleleId": "WB:AlleleWithVar1",
+		"sequenceOfReferenceAccessionNumber": "RefSeq:NC_003279.8",
+		"start": 2001,
+		"end": 2009,
+		"genomicReferenceSequence": "GCATAGTGA",
+		"genomicVariantSequence": "N/A",
+		"paddedBase": "G",
+		"type": "SO:0000159"
+	},
+	{
+		"alleleId": "WB:AlleleWithVar1",
+		"sequenceOfReferenceAccessionNumber": "RefSeq:NC_003279.8",
+		"start": 3001,
+		"end": 3002,
+		"genomicReferenceSequence": "N/A",
+		"genomicVariantSequence": "CG",
+		"paddedBase": "G",
+		"type": "SO:0000667"
+	},
+	{
+		"alleleId": "WB:AlleleWithVar1",
+		"sequenceOfReferenceAccessionNumber": "RefSeq:NC_003279.8",
+		"start": 4001,
+		"end": 4002,
+		"genomicReferenceSequence": "N/A",
+		"paddedBase": "T",
+		"type": "SO:0000667"
+	},
+	{
+		"alleleId": "WB:AlleleWithVar1",
+		"sequenceOfReferenceAccessionNumber": "RefSeq:NC_003279.8",
+		"start": 5001,
+		"end": 5005,
+		"genomicVariantSequence": "N/A",
+		"paddedBase": "A",
+		"type": "SO:0000159"
+	},
+	{
+		"alleleId": "WB:AlleleWithVar1",
+		"sequenceOfReferenceAccessionNumber": "RefSeq:NC_003279.8",
+		"start": 6001,
+		"end": 6005,
+		"genomicReferenceSequence": "CAGCT",
+		"genomicVariantSequence": "AACGTC",
+		"type": "SO:1000032"
+	}
+]
