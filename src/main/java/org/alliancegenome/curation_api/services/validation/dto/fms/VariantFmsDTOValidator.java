@@ -361,17 +361,20 @@ public class VariantFmsDTOValidator {
 	 * submission. They are all set (or cleared) on every load, so a reload replaces values that no longer apply.
 	 * <ul>
 	 * <li>Strand: always "+", since FMS coordinates and sequences are on the forward strand of the assembly.</li>
-	 * <li>DNA mutation type, consequence and evidence: the variant's type, submitted consequence and references.</li>
+	 * <li>DNA mutation type and evidence: the variant's type and references.</li>
+	 * <li>Curated consequence: the variant's submitted consequence, which the MOD's curators assigned (agreed with the
+	 * Variants curators).</li>
 	 * <li>Inserted/deleted sequences and counts: see {@link VariantSequenceChangeHelper}.</li>
 	 * </ul>
-	 * The gene localization type comes from the VEP load, and the curated consequence is left to curators.
+	 * The consequence field is not set here: it is kept for a consequence derived from VEP. The gene localization type
+	 * also comes from the VEP load.
 	 */
 	static void setDerivedLocationFields(CuratedVariantGenomicLocationAssociation association, Variant variant) {
 		SOTerm variantType = variant == null ? null : variant.getVariantType();
 
 		association.setVariationStrand("+");
 		association.setDnaMutationType(variantType);
-		association.setConsequence(variant == null ? null : variant.getSourceGeneralConsequence());
+		association.setCuratedConsequence(variant == null ? null : variant.getSourceGeneralConsequence());
 
 		List<Reference> references = variant == null ? null : variant.getReferences();
 		if (CollectionUtils.isEmpty(references)) {
