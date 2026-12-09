@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Objects;
 
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
-import org.alliancegenome.curation_api.model.entities.Cassette;
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.associations.CassetteGenomicEntityAssociation;
 import org.alliancegenome.curation_api.model.entities.associations.CassetteStrAssociation;
@@ -32,10 +31,9 @@ import com.fasterxml.jackson.databind.ser.std.StdSerializer;
  * An item is public when it is neither internal nor obsolete, and:
  * <ul>
  * <li>a note is not of type {@code internal_note} (some of those are not flagged internal);</li>
- * <li>a cassette association's gene / allele, transgenic tool or STR, or an (old model) construct genomic entity
- * association's genomic entity, is itself public;</li>
- * <li>a construct - cassette association's cassette is not obsolete (an internal cassette is kept: its internal flag
- * is in the document and the public site hides its symbol).</li>
+ * <li>an association's target is itself public: a construct - cassette association's cassette, a cassette
+ * association's gene / allele, transgenic tool or STR, or an (old model) construct genomic entity association's
+ * genomic entity.</li>
  * </ul>
  *
  * The list itself is never modified: the filtered items are written from a new list.
@@ -84,8 +82,7 @@ public class FilterPrivateData extends StdSerializer<List<? extends AuditedObjec
 			return note.getNoteType() == null || !VocabularyConstants.INTERNAL_NOTE_TYPE.equals(note.getNoteType().getName());
 		}
 		if (item instanceof ConstructCassetteAssociation association) {
-			Cassette cassette = (Cassette) Hibernate.unproxy(association.getConstructCassetteAssociationObject());
-			return cassette != null && !Boolean.TRUE.equals(cassette.getObsolete());
+			return isPublicTarget(association.getConstructCassetteAssociationObject());
 		}
 		if (item instanceof CassetteGenomicEntityAssociation association) {
 			return isPublicTarget(association.getCassetteGenomicEntityAssociationObject());

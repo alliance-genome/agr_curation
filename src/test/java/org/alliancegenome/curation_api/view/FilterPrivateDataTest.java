@@ -203,9 +203,9 @@ class FilterPrivateDataTest {
 	}
 
 	@Test
-	void documentViewKeepsInternalCassettesAndDropsNonPublicLinksAndObsoleteCassettes() throws Exception {
+	void documentViewDropsNonPublicLinksAndInternalAndObsoleteCassettes() throws Exception {
 		Construct construct = new Construct();
-		Cassette internalCassette = cassette("internal cassette");
+		Cassette internalCassette = cassette("INTERNAL CASSETTE");
 		internalCassette.setInternal(true);
 		Cassette obsoleteCassette = cassette("OBSOLETE CASSETTE");
 		obsoleteCassette.setObsolete(true);
@@ -218,9 +218,10 @@ class FilterPrivateDataTest {
 
 		JsonNode links = json(construct, CurationView.TransgenicAllelesDocument.class).path("constructCassetteAssociations");
 
-		assertEquals(List.of("UAS-p53", "w[+mC]", "internal cassette"), texts(links, "/constructCassetteAssociationObject/cassetteSymbol/displayText"));
-		assertEquals(List.of("has_transcriptional_unit", "has_selectable_marker", "has_component"), texts(links, "/relation/name"));
-		assertTrue(links.get(2).at("/constructCassetteAssociationObject/internal").asBoolean(), links.toString());
+		assertEquals(List.of("UAS-p53", "w[+mC]"), texts(links, "/constructCassetteAssociationObject/cassetteSymbol/displayText"));
+		assertEquals(List.of("has_transcriptional_unit", "has_selectable_marker"), texts(links, "/relation/name"));
+		// nothing in the document carries an internal flag: what is internal is left out
+		assertTrue(links.get(0).at("/constructCassetteAssociationObject/internal").isMissingNode(), links.toString());
 	}
 
 	@Test

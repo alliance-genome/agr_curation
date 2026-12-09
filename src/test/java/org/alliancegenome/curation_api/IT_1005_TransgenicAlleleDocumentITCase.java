@@ -193,7 +193,7 @@ public class IT_1005_TransgenicAlleleDocumentITCase extends BaseITCase {
 			// the cassette: symbol and its public, non internal_note notes
 			body(unit + ".primaryExternalId", is(UNIT_CASSETTE)).
 			body(unit + ".cassetteSymbol.displayText", is("TAD unit")).
-			body(unit + ".internal", is(false)).
+			body(unit + ".internal", nullValue()).
 			body(unit + ".relatedNotes.freeText", contains("TAD cassette summary")).
 			body(unit + ".relatedNotes[0].noteType.name", is("summary")).
 			// genomic entity: the internal association is gone; the gene, its component types and the association's public notes

@@ -145,18 +145,11 @@ public class Cassette extends Reagent {
 	// The views a cassette is serialized under (cassette and construct rows, the cassette views) plus the transgenic
 	// allele document (SCRUM-6759: the cassette's description). Declared here, not on SubmittedObject, so the genes,
 	// tools and STRs in that document leave their own notes out. Same pattern as
-	// SequenceTargetingReagent.getCrossReferences(). SubmittedObject.relatedNotes' FilterPrivateData still applies.
+	// SequenceTargetingReagent.getCrossReferences(). FilterPrivateData leaves the private notes out of the document.
 	@Override
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class, CurationView.CassetteView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	public List<Note> getRelatedNotes() {
 		return super.getRelatedNotes();
-	}
-
-	// AuditedObject.internal's views plus the transgenic allele document (SCRUM-6759): the public site hides an
-	// internal cassette's symbol. Only the cassette's flag is in that document.
-	@Override
-	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class, CurationView.GeneSummaryDocument.class, CurationView.EntityDetailView.class, CurationView.TransgenicAllelesDocument.class })
-	public Boolean getInternal() {
-		return super.getInternal();
 	}
 }
