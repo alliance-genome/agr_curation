@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class VariantFmsDTOValidatorLocationFieldsTest {
 
 	@Test
-	void deletionGetsStrandTypeConsequenceEvidenceAndDeletedSequence() {
+	void deletionGetsStrandTypeCuratedConsequenceEvidenceAndDeletedSequence() {
 		SOTerm deletion = soTerm(VariantConstants.DELETION);
 		SOTerm consequence = soTerm("SO:0001822");
 		Reference reference = new Reference();
@@ -31,14 +31,14 @@ class VariantFmsDTOValidatorLocationFieldsTest {
 
 		assertEquals("+", location.getVariationStrand());
 		assertSame(deletion, location.getDnaMutationType());
-		assertSame(consequence, location.getConsequence());
+		assertSame(consequence, location.getCuratedConsequence());
 		assertEquals(1, location.getEvidence().size());
 		assertSame(reference, location.getEvidence().get(0));
 		assertEquals("GCATAGTGA", location.getDeletedSequence());
 		assertEquals(9, location.getNumberRemovedDnaBasePairs());
 		assertNull(location.getInsertedSequence());
 		assertNull(location.getNumberAdditionalDnaBasePairs());
-		assertNull(location.getCuratedConsequence());
+		assertNull(location.getConsequence());
 		assertNull(location.getGeneLocalizationType());
 	}
 
@@ -50,7 +50,7 @@ class VariantFmsDTOValidatorLocationFieldsTest {
 		location.setNumberAdditionalDnaBasePairs(3);
 		location.setDeletedSequence("C");
 		location.setNumberRemovedDnaBasePairs(1);
-		location.setConsequence(soTerm("SO:0001587"));
+		location.setCuratedConsequence(soTerm("SO:0001587"));
 		location.setEvidence(new ArrayList<>(List.of(oldReference)));
 
 		VariantFmsDTOValidator.setDerivedLocationFields(location, variant(soTerm(VariantConstants.SUBSTITUTION), null, null));
@@ -59,8 +59,20 @@ class VariantFmsDTOValidatorLocationFieldsTest {
 		assertNull(location.getNumberAdditionalDnaBasePairs());
 		assertNull(location.getDeletedSequence());
 		assertNull(location.getNumberRemovedDnaBasePairs());
-		assertNull(location.getConsequence());
+		assertNull(location.getCuratedConsequence());
 		assertNull(location.getEvidence());
+	}
+
+	@Test
+	void consequenceIsLeftForVep() {
+		SOTerm vepConsequence = soTerm("SO:0001583");
+		CuratedVariantGenomicLocationAssociation location = location("A", "T", 1, 1);
+		location.setConsequence(vepConsequence);
+
+		VariantFmsDTOValidator.setDerivedLocationFields(location, variant(soTerm(VariantConstants.SUBSTITUTION), soTerm("SO:0001587"), null));
+
+		assertSame(vepConsequence, location.getConsequence());
+		assertEquals("SO:0001587", location.getCuratedConsequence().getCurie());
 	}
 
 	@Test

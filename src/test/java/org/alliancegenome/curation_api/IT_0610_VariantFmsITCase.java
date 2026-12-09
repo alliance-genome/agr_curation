@@ -109,7 +109,7 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].end", is(1000)).
 			body("entity.curatedVariantGenomicLocations[0].variationStrand", is("+")).
 			body("entity.curatedVariantGenomicLocations[0].dnaMutationType.curie", is("SO:1000002")).
-			body("entity.curatedVariantGenomicLocations[0].consequence.curie", is("SO:0001587")).
+			body("entity.curatedVariantGenomicLocations[0].curatedConsequence.curie", is("SO:0001587")).
 			body("entity.curatedVariantGenomicLocations[0].evidence", hasSize(1)).
 			body("entity.curatedVariantGenomicLocations[0].evidence[0].crossReferences[0].referencedCurie", is(pubmedId)).
 			body("entity.curatedVariantGenomicLocations[0].insertedSequence", is(nullValue())).
@@ -160,7 +160,7 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].start", is(1)).
 			body("entity.curatedVariantGenomicLocations[0].end", is(1000)).
 			body("entity.curatedVariantGenomicLocations[0].dnaMutationType.curie", is("SO:1000008")).
-			body("entity.curatedVariantGenomicLocations[0].consequence.curie", is("SO:0001578")).
+			body("entity.curatedVariantGenomicLocations[0].curatedConsequence.curie", is("SO:0001578")).
 			body("entity.curatedVariantGenomicLocations[0].evidence", hasSize(1)).
 			body("entity.curatedVariantGenomicLocations[0].evidence[0].crossReferences[0].referencedCurie", is(updatedPubmedId)).
 			body("entity.alleleVariantAssociations", hasSize(2)).
@@ -351,7 +351,7 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].hgvs", is(hgvs)).
 			body("entity.curatedVariantGenomicLocations[0].variationStrand", is("+")).
 			body("entity.curatedVariantGenomicLocations[0].dnaMutationType.curie", is(type)).
-			body("entity.curatedVariantGenomicLocations[0].consequence", is(nullValue())).
+			body("entity.curatedVariantGenomicLocations[0].curatedConsequence", is(nullValue())).
 			body("entity.curatedVariantGenomicLocations[0].evidence", is(nullValue())).
 			body("entity.curatedVariantGenomicLocations[0].insertedSequence", is(inserted)).
 			body("entity.curatedVariantGenomicLocations[0].numberAdditionalDnaBasePairs", is(added)).
