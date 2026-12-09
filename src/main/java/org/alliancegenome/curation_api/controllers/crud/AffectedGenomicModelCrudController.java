@@ -9,6 +9,7 @@ import org.alliancegenome.curation_api.jobs.executors.AgmExecutor;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.ingest.dto.AffectedGenomicModelDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
+import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.AffectedGenomicModelService;
 
 import jakarta.annotation.PostConstruct;
@@ -28,6 +29,20 @@ public class AffectedGenomicModelCrudController extends SubmittedObjectCrudContr
 	@PostConstruct
 	protected void init() {
 		setService(affectedGenomicModelService);
+	}
+
+	// The responses are fresh reads made after the write's transaction: the written AGM's lazy collections, such as
+	// its STR associations' STRs' related notes, would otherwise be serialized after its session has closed.
+	@Override
+	public ObjectResponse<AffectedGenomicModel> create(AffectedGenomicModel entity) {
+		ObjectResponse<AffectedGenomicModel> response = affectedGenomicModelService.create(entity);
+		return affectedGenomicModelService.getById(response.getEntity().getId());
+	}
+
+	@Override
+	public ObjectResponse<AffectedGenomicModel> update(AffectedGenomicModel entity) {
+		ObjectResponse<AffectedGenomicModel> response = affectedGenomicModelService.update(entity);
+		return affectedGenomicModelService.getById(response.getEntity().getId());
 	}
 
 	@Override
