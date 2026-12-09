@@ -23,6 +23,7 @@ import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.PersonService;
 import org.alliancegenome.curation_api.services.base.BaseAssociationDTOCrudService;
+import org.alliancegenome.curation_api.services.validation.associations.AgmStrAssociationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.associations.AgmSequenceTargetingReagentAssociationDTOValidator;
 
 import jakarta.annotation.PostConstruct;
@@ -35,6 +36,7 @@ public class AgmStrAssociationService extends BaseAssociationDTOCrudService<AgmS
 
 	@Inject AgmSequenceTargetingReagentAssociationDAO agmStrAssociationDAO;
 	@Inject AgmSequenceTargetingReagentAssociationDTOValidator agmStrAssociationDtoValidator;
+	@Inject AgmStrAssociationValidator agmStrAssociationValidator;
 	@Inject AffectedGenomicModelDAO agmDAO;
 	@Inject NoteDAO noteDAO;
 	@Inject SequenceTargetingReagentDAO strDAO;
@@ -45,6 +47,31 @@ public class AgmStrAssociationService extends BaseAssociationDTOCrudService<AgmS
 	@PostConstruct
 	protected void init() {
 		setSQLDao(agmStrAssociationDAO);
+	}
+
+	/**
+	 * Creates or updates an association from the curation UI, adding it to its AGM's and its STR's lists.
+	 *
+	 * @param uiEntity the submitted association, with its AGM
+	 * @return the stored association
+	 */
+	@Transactional
+	public ObjectResponse<AgmSequenceTargetingReagentAssociation> upsert(AgmSequenceTargetingReagentAssociation uiEntity) {
+		AgmSequenceTargetingReagentAssociation dbEntity = agmStrAssociationValidator.validateAgmStrAssociation(uiEntity, true, true);
+		dbEntity = agmStrAssociationDAO.persist(dbEntity);
+		addAssociationToAgm(dbEntity);
+		addAssociationToStr(dbEntity);
+		return new ObjectResponse<>(dbEntity);
+	}
+
+	/**
+	 * Validates an association from the curation UI without its AGM, storing nothing.
+	 *
+	 * @param uiEntity the submitted association
+	 * @return the validated association
+	 */
+	public ObjectResponse<AgmSequenceTargetingReagentAssociation> validate(AgmSequenceTargetingReagentAssociation uiEntity) {
+		return new ObjectResponse<>(agmStrAssociationValidator.validateAgmStrAssociation(uiEntity, true, false));
 	}
 
 	@Override

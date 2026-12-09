@@ -32,6 +32,21 @@ public class AgmSequenceTargetingReagentAssociationCrudController extends
 		setService(agmStrAssociationService);
 	}
 
+	@Override
+	public ObjectResponse<AgmSequenceTargetingReagentAssociation> create(AgmSequenceTargetingReagentAssociation entity) {
+		return agmStrAssociationService.upsert(entity);
+	}
+
+	@Override
+	public ObjectResponse<AgmSequenceTargetingReagentAssociation> update(AgmSequenceTargetingReagentAssociation entity) {
+		return agmStrAssociationService.upsert(entity);
+	}
+
+	@Override
+	public ObjectResponse<AgmSequenceTargetingReagentAssociation> validate(AgmSequenceTargetingReagentAssociation entity) {
+		return agmStrAssociationService.validate(entity);
+	}
+
 	public ObjectResponse<AgmSequenceTargetingReagentAssociation> getAssociation(Long agmId, String relationName, Long strId) {
 		return agmStrAssociationService.getAssociation(agmId, relationName, strId);
 	}
