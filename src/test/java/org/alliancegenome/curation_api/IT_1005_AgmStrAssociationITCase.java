@@ -1,8 +1,10 @@
 package org.alliancegenome.curation_api;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
@@ -24,8 +26,8 @@ import io.restassured.RestAssured;
 import io.restassured.response.Response;
 
 /**
- * AGM STR associations as the curation UI validates and writes them, through /api/agmstrassociation. Runs on its own
- * AGM and STRs.
+ * AGM STR associations as the curation UI validates and writes them, through /api/agmstrassociation and
+ * /api/agm/{id}/strassociations. Runs on its own AGMs and STRs.
  */
 @QuarkusIntegrationTest
 @QuarkusTestResource(TestContainerResource.Initializer.class)
@@ -46,6 +48,8 @@ public class IT_1005_AgmStrAssociationITCase extends BaseITCase {
 	private SequenceTargetingReagent str;
 	private SequenceTargetingReagent otherStr;
 	private SequenceTargetingReagent obsoleteStr;
+	private SequenceTargetingReagent movedToStr;
+	private AffectedGenomicModel otherAgm;
 	private VocabularyTerm contains;
 	private VocabularyTerm notAnAgmStrRelation;
 
@@ -54,6 +58,8 @@ public class IT_1005_AgmStrAssociationITCase extends BaseITCase {
 		str = createSequenceTargetingReagent("AGMSTRTEST:Str0001", false, "agm-str-test-str-1");
 		obsoleteStr = createSequenceTargetingReagent("AGMSTRTEST:Str0002", true, "agm-str-test-str-2");
 		otherStr = createSequenceTargetingReagent("AGMSTRTEST:Str0003", false, "agm-str-test-str-3");
+		movedToStr = createSequenceTargetingReagent("AGMSTRTEST:Str0004", false, "agm-str-test-str-4");
+		otherAgm = createAffectedGenomicModel("AGMSTRTEST:Agm0002", "NCBITaxon:7955", "fish", false, getOrganization("ZFIN"));
 		contains = getVocabularyTerm(getVocabulary("agm_relation"), "contains");
 		// a cassette relation, not in the AGM STR relation term set
 		notAnAgmStrRelation = getVocabularyTerm(getVocabulary("cassette_relation"), "expresses");
@@ -176,6 +182,105 @@ public class IT_1005_AgmStrAssociationITCase extends BaseITCase {
 		put(ASSOCIATION_ENDPOINT, association(otherId, agm, str, contains)).then().
 			statusCode(400).
 			body("errorMessages." + STR_FIELD, is(ValidationConstants.DUPLICATE_MESSAGE));
+	}
+
+	@Test
+	@Order(8)
+	public void listEndpointReadsTheAgmsAssociations() {
+		getList(agm.getId()).then().
+			statusCode(200).
+			body("entities", hasSize(2)).
+			body("entities." + STR_FIELD + ".primaryExternalId", containsInAnyOrder("AGMSTRTEST:Str0001", "AGMSTRTEST:Str0003"));
+	}
+
+	@Test
+	@Order(9)
+	public void listReplacementAddsMovesAndRemovesRows() {
+		Long keptId = storedAssociationIdOn("AGMSTRTEST:Str0001");
+		AgmSequenceTargetingReagentAssociation moved = association(keptId, null, movedToStr, contains);
+		AgmSequenceTargetingReagentAssociation added = association(null, null, str, contains);
+
+		putList(agm.getId(), moved, added).then().
+			statusCode(200).
+			body("entities", hasSize(2)).
+			body("entities.find { it.id == " + keptId + " }." + STR_FIELD + ".primaryExternalId", is("AGMSTRTEST:Str0004")).
+			body("entities.find { it.id != " + keptId + " }." + STR_FIELD + ".primaryExternalId", is("AGMSTRTEST:Str0001"));
+
+		getList(agm.getId()).then().
+			statusCode(200).
+			body("entities." + STR_FIELD + ".primaryExternalId", containsInAnyOrder("AGMSTRTEST:Str0004", "AGMSTRTEST:Str0001"));
+
+		// The removed row is gone from its STR too; the STR itself remains
+		RestAssured.given().when().get("/api/sqtr/AGMSTRTEST:Str0003").then().
+			statusCode(200).
+			body("entity.agmSequenceTargetingReagentAssociations", nullValue());
+	}
+
+	@Test
+	@Order(10)
+	public void listReplacementRejectsInvalidLists() {
+		post(ASSOCIATION_ENDPOINT, association(otherAgm, str, contains)).then().
+			statusCode(200);
+		Long otherAgmRowId = getList(otherAgm.getId()).then().
+			statusCode(200).
+			extract().jsonPath().getLong("entities[0].id");
+		Long storedId = storedAssociationIdOn("AGMSTRTEST:Str0001");
+
+		putList(agm.getId(), association(otherAgmRowId, null, str, contains)).then().
+			statusCode(400).
+			body("supplementalData.errorMap.agmSequenceTargetingReagentAssociations.'0'.id", is(ValidationConstants.INVALID_MESSAGE));
+
+		putList(agm.getId(), association(storedId, null, str, contains), association(storedId, null, movedToStr, contains)).then().
+			statusCode(400).
+			body("supplementalData.errorMap.agmSequenceTargetingReagentAssociations.'1'.id", is(ValidationConstants.DUPLICATE_MESSAGE));
+
+		putList(agm.getId(), association(null, null, otherStr, contains), association(null, null, otherStr, contains)).then().
+			statusCode(400).
+			body("supplementalData.errorMap.agmSequenceTargetingReagentAssociations.'1'." + STR_FIELD, is(ValidationConstants.DUPLICATE_MESSAGE));
+
+		putList(agm.getId(), association(null, null, otherStr, null)).then().
+			statusCode(400).
+			body("errorMessages.agmSequenceTargetingReagentAssociations", notNullValue()).
+			body("supplementalData.errorMap.agmSequenceTargetingReagentAssociations.'0'.relation", is(ValidationConstants.REQUIRED_MESSAGE));
+
+		// Nothing was stored
+		getList(agm.getId()).then().
+			statusCode(200).
+			body("entities." + STR_FIELD + ".primaryExternalId", containsInAnyOrder("AGMSTRTEST:Str0004", "AGMSTRTEST:Str0001"));
+	}
+
+	@Test
+	@Order(11)
+	public void listReplacementClearsTheListAndRequiresOne() {
+		RestAssured.given().contentType("application/json").when().put(listEndpoint(agm.getId())).then().
+			statusCode(400).
+			body("errorMessages.agmSequenceTargetingReagentAssociations", is(ValidationConstants.REQUIRED_MESSAGE));
+
+		putList(agm.getId()).then().
+			statusCode(200).
+			body("entities", nullValue());
+
+		RestAssured.given().when().get(AGM_ENDPOINT).then().
+			statusCode(200).
+			body("entity.agmSequenceTargetingReagentAssociations", nullValue());
+	}
+
+	private String listEndpoint(Long agmId) {
+		return "/api/agm/" + agmId + "/strassociations";
+	}
+
+	private Response getList(Long agmId) {
+		return RestAssured.given().when().get(listEndpoint(agmId));
+	}
+
+	private Response putList(Long agmId, Object... rows) {
+		return RestAssured.given().contentType("application/json").body(rows).when().put(listEndpoint(agmId));
+	}
+
+	private Long storedAssociationIdOn(String strId) {
+		return getList(agm.getId()).then().
+			statusCode(200).
+			extract().jsonPath().getLong("entities.find { it." + STR_FIELD + ".primaryExternalId == '" + strId + "' }.id");
 	}
 
 	private Long storedAssociationId(int index) {
