@@ -2,6 +2,7 @@ package org.alliancegenome.curation_api;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -96,7 +97,7 @@ public class IT_1005_TransgenicAlleleDocumentITCase extends BaseITCase {
 		summary = noteTypeInSets(noteTypes, "summary", VocabularyConstants.CASSETTE_AND_TRANSGENIC_TOOL_NOTE_TYPES_VOCABULARY_TERM_SET,
 			VocabularyConstants.CASSETTE_GENOMIC_ENTITY_ASSOCIATION_NOTE_TYPES_VOCABULARY_TERM_SET, VocabularyConstants.CASSETTE_TRANSGENIC_TOOL_ASSOCIATION_NOTE_TYPES_VOCABULARY_TERM_SET);
 		comment = noteTypeInSets(noteTypes, "comment", VocabularyConstants.CASSETTE_AND_TRANSGENIC_TOOL_NOTE_TYPES_VOCABULARY_TERM_SET);
-		internalNote = noteTypeInSets(noteTypes, "internal_note", VocabularyConstants.CASSETTE_AND_TRANSGENIC_TOOL_NOTE_TYPES_VOCABULARY_TERM_SET);
+		internalNote = noteTypeInSets(noteTypes, VocabularyConstants.INTERNAL_NOTE_TYPE, VocabularyConstants.CASSETTE_AND_TRANSGENIC_TOOL_NOTE_TYPES_VOCABULARY_TERM_SET);
 		cassetteRelations = getVocabulary("cassette_relation");
 		constructCassetteRelations = getVocabulary(VocabularyConstants.CONSTRUCT_CASSETTE_RELATION_VOCABULARY_TERM_SET);
 		dataProvider = createOrganization("TAD6759", false);
@@ -218,7 +219,7 @@ public class IT_1005_TransgenicAlleleDocumentITCase extends BaseITCase {
 			// a gene in a cassette: the flags are computed (no annotations here)
 			body("results[0].hasDiseaseAnnotations", is(false)).
 			body("results[0].hasPhenotypeAnnotations", is(false)).
-			body(not(org.hamcrest.Matchers.containsString("TAD TOOL RECORD NOTE")));
+			body(not(containsString("TAD TOOL RECORD NOTE")));
 	}
 
 	@Test

@@ -13,6 +13,7 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.Transgenic
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.TransgenicToolUseSlotAnnotation;
 import org.alliancegenome.curation_api.model.output.AssociatedTransgenicTool;
 import org.alliancegenome.curation_api.view.CurationView;
+import org.alliancegenome.curation_api.view.FilterPrivateData;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.hibernate.search.mapper.pojo.automaticindexing.ReindexOnUpdate;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.Indexed;
@@ -22,6 +23,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexingDe
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -71,6 +73,7 @@ public class TransgenicTool extends Reagent {
 	@OneToMany(mappedBy = "singleTransgenicTool", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.TransgenicToolView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	private List<TransgenicToolUseSlotAnnotation> transgenicToolUses;
 
 	@IndexedEmbedded(includePaths = {

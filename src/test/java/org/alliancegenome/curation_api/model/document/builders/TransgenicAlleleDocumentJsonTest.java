@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.alliancegenome.curation_api.config.RestDefaultObjectMapper;
+import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.model.document.es.TransgenicAlleleDocument;
 import org.alliancegenome.curation_api.model.entities.Allele;
 import org.alliancegenome.curation_api.model.entities.Cassette;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * SCRUM-6759: the construct - cassette model in JSON.
@@ -68,16 +70,18 @@ class TransgenicAlleleDocumentJsonTest {
 		gene.setPrimaryExternalId("FB:FBgn0039044");
 		gene.setGeneSymbol(geneSymbol);
 		gene.setRelatedNotes(List.of(note("summary", "GENE RECORD NOTE")));
+		gene.setInternal(false);
 
 		SOTerm codingRegion = new SOTerm();
 		codingRegion.setName("coding_region");
 		CassetteGenomicEntityAssociation geneAssociation = new CassetteGenomicEntityAssociation();
 		geneAssociation.setRelation(term("expresses"));
 		geneAssociation.setCassetteGenomicEntityAssociationObject(gene);
+		geneAssociation.setInternal(false);
 		geneAssociation.setComponentTypes(List.of(codingRegion));
 		Note internalNote = note("comment", "INTERNAL NOTE");
 		internalNote.setInternal(true);
-		geneAssociation.setRelatedNotes(List.of(note("comment", "gene component note"), internalNote, note("internal_note", "INTERNAL TYPE NOTE")));
+		geneAssociation.setRelatedNotes(List.of(note("comment", "gene component note"), internalNote, note(VocabularyConstants.INTERNAL_NOTE_TYPE, "INTERNAL TYPE NOTE")));
 		CassetteGenomicEntityAssociation internalGeneAssociation = new CassetteGenomicEntityAssociation();
 		internalGeneAssociation.setRelation(term("is_regulated_by"));
 		internalGeneAssociation.setCassetteGenomicEntityAssociationObject(gene);
@@ -111,6 +115,7 @@ class TransgenicAlleleDocumentJsonTest {
 		Cassette cassette = new Cassette();
 		cassette.setPrimaryExternalId("FB:FBca0000001");
 		cassette.setCassetteSymbol(cassetteSymbol);
+		cassette.setInternal(false);
 		cassette.setRelatedNotes(List.of(note("summary", "cassette summary")));
 		cassette.setCassetteGenomicEntityAssociations(List.of(geneAssociation, internalGeneAssociation));
 		cassette.setCassetteTransgenicToolAssociations(List.of(toolAssociation));
@@ -173,6 +178,12 @@ class TransgenicAlleleDocumentJsonTest {
 		assertEquals("epitope tag", tool.at("/cassetteTransgenicToolAssociationObject/transgenicToolUses/0/uses/0/name").asText(), json);
 
 		assertEquals("SV40 polyA", cassette.at("/cassetteComponents/0/componentSymbol").asText(), json);
+
+		// only the cassette carries its internal flag (the site hides an internal cassette's symbol)
+		assertFalse(cassette.path("internal").asBoolean(true), json);
+		assertTrue(gene.path("internal").isMissingNode(), json);
+		assertTrue(gene.at("/cassetteGenomicEntityAssociationObject/internal").isMissingNode(), json);
+		assertTrue(link.path("internal").isMissingNode(), json);
 
 		// internal and obsolete items are left out (FilterPrivateData)
 		assertEquals(1, cassette.path("cassetteGenomicEntityAssociations").size(), json);
@@ -250,7 +261,7 @@ class TransgenicAlleleDocumentJsonTest {
 
 		JsonNode search = mapper.readTree(json(cassette, CurationView.CassetteSearchView.class));
 		JsonNode fieldsAndLists = mapper.readTree(json(cassette, CurationView.FieldsAndLists.class));
-		((com.fasterxml.jackson.databind.node.ObjectNode) search).remove(List.of("cassetteGenomicEntityAssociations", "cassetteTransgenicToolAssociations", "cassetteStrAssociations", "cassetteComponents"));
+		((ObjectNode) search).remove(List.of("cassetteGenomicEntityAssociations", "cassetteTransgenicToolAssociations", "cassetteStrAssociations", "cassetteComponents"));
 
 		assertEquals(fieldsAndLists, search);
 	}

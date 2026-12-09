@@ -93,6 +93,8 @@ public final class VocabularyConstants {
 	public static final String ANTIBODY_ANTIGEN_TAXON_VOCABULARY_TERM_SET = "antibody_antigen_taxon";
 
 	public static final String NOTE_TYPE_VOCABULARY = "note_type";
+	// Notes of this type are private: left out of public documents even when they are not flagged internal
+	public static final String INTERNAL_NOTE_TYPE = "internal_note";
 	public static final String AGM_NOTE_TYPES_VOCABULARY_TERM_SET = "agm_note_type";
 	public static final String ALLELE_NOTE_TYPES_VOCABULARY_TERM_SET = "allele_note_type";
 	public static final String DISEASE_ANNOTATION_NOTE_TYPES_VOCABULARY_TERM_SET = "da_note_type";

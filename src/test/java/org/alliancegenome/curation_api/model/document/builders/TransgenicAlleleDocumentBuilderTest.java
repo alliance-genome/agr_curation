@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.alliancegenome.curation_api.config.RestDefaultObjectMapper;
+import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.model.document.es.TransgenicAlleleDocument;
 import org.alliancegenome.curation_api.model.entities.AGMDiseaseAnnotation;
 import org.alliancegenome.curation_api.model.entities.Allele;
@@ -68,7 +69,7 @@ class TransgenicAlleleDocumentBuilderTest {
 	}
 
 	private List<Note> mixedNotes(String publicText) {
-		return new ArrayList<>(List.of(note("comment", publicText, false), note("comment", "internal flag note", true), note("internal_note", "internal type note", false)));
+		return new ArrayList<>(List.of(note("comment", publicText, false), note("comment", "internal flag note", true), note(VocabularyConstants.INTERNAL_NOTE_TYPE, "internal type note", false)));
 	}
 
 	private Gene gene(String id, String symbol) {
@@ -274,6 +275,30 @@ class TransgenicAlleleDocumentBuilderTest {
 		assertEquals(1, construct.getConstructGenomicEntityAssociations().size());
 		assertTrue(doc.getHasDiseaseAnnotations());
 		assertFalse(doc.getHasPhenotypeAnnotations());
+	}
+
+	@Test
+	void oldModelLinksToPrivateGenesDoNotTriggerTheFlags() {
+		Gene internalGene = gene("FB:FBgn0000003", "internalGene");
+		internalGene.setInternal(true);
+		Gene obsoleteGene = gene("FB:FBgn0000004", "obsoleteGene");
+		obsoleteGene.setObsolete(true);
+		Construct construct = construct();
+		construct.setConstructGenomicEntityAssociations(List.of(oldModelLink(internalGene), oldModelLink(obsoleteGene)));
+		Allele allele = allele();
+		allele.setAlleleDiseaseAnnotations(List.of(new AlleleDiseaseAnnotation()));
+
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, construct));
+
+		assertNull(doc.getHasDiseaseAnnotations());
+		assertNull(doc.getHasPhenotypeAnnotations());
+	}
+
+	private ConstructGenomicEntityAssociation oldModelLink(Gene gene) {
+		ConstructGenomicEntityAssociation association = new ConstructGenomicEntityAssociation();
+		association.setRelation(term("expresses"));
+		association.setConstructGenomicEntityAssociationObject(gene);
+		return association;
 	}
 
 	@Test

@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.alliancegenome.curation_api.config.RestDefaultObjectMapper;
+import org.alliancegenome.curation_api.constants.VocabularyConstants;
+import org.alliancegenome.curation_api.model.entities.Allele;
 import org.alliancegenome.curation_api.model.entities.Cassette;
 import org.alliancegenome.curation_api.model.entities.Construct;
 import org.alliancegenome.curation_api.model.entities.Gene;
@@ -19,10 +21,12 @@ import org.alliancegenome.curation_api.model.entities.associations.CassetteGenom
 import org.alliancegenome.curation_api.model.entities.associations.CassetteStrAssociation;
 import org.alliancegenome.curation_api.model.entities.associations.CassetteTransgenicToolAssociation;
 import org.alliancegenome.curation_api.model.entities.associations.ConstructCassetteAssociation;
+import org.alliancegenome.curation_api.model.entities.ontology.FBCVTerm;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteComponentSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.GeneSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.TransgenicToolSymbolSlotAnnotation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.TransgenicToolUseSlotAnnotation;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -31,7 +35,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * SCRUM-6759: FilterPrivateData, through the system mapper. Under a document view the annotated lists keep only public
  * items, in id order, and a list left with none is omitted; under curation views, or without a view, they are written
- * in full. The lists themselves are never modified.
+ * in full. The lists themselves are never modified. Notes are filtered on every document (SubmittedObject.relatedNotes),
+ * not only in the transgenic allele document.
  */
 class FilterPrivateDataTest {
 
@@ -62,7 +67,7 @@ class FilterPrivateDataTest {
 
 	// one public note and one of each kind of non-public note
 	private List<Note> mixedNotes(String publicText) {
-		return new ArrayList<>(List.of(note(publicText), note("comment", "INTERNAL FLAG NOTE", true, false), note("comment", "OBSOLETE NOTE", false, true), note("internal_note", "INTERNAL TYPE NOTE", false, false)));
+		return new ArrayList<>(List.of(note(publicText), note("comment", "INTERNAL FLAG NOTE", true, false), note("comment", "OBSOLETE NOTE", false, true), note(VocabularyConstants.INTERNAL_NOTE_TYPE, "INTERNAL TYPE NOTE", false, false)));
 	}
 
 	private Gene gene(String symbol, boolean internal, boolean obsolete) {
@@ -241,6 +246,41 @@ class FilterPrivateDataTest {
 	}
 
 	@Test
+	void summaryDocumentsDropNonPublicNotes() throws Exception {
+		Gene gene = gene("p53", false, false);
+		gene.setRelatedNotes(mixedNotes("gene summary"));
+		Allele allele = new Allele();
+		allele.setId(nextId++);
+		allele.setRelatedNotes(mixedNotes("allele summary"));
+
+		assertEquals(List.of("gene summary"), texts(json(gene, CurationView.GeneSummaryDocument.class).path("relatedNotes"), "/freeText"));
+		assertEquals(List.of("allele summary"), texts(json(allele, CurationView.AlleleSummaryDocument.class).path("relatedNotes"), "/freeText"));
+		// curators still see every note
+		assertEquals(4, json(gene, CurationView.GeneView.class).path("relatedNotes").size());
+		assertEquals(4, json(allele, CurationView.AlleleView.class).path("relatedNotes").size());
+	}
+
+	@Test
+	void documentViewDropsNonPublicToolUses() throws Exception {
+		TransgenicTool tool = toolAssociation("Tag:PM(hLYN)", false).getCassetteTransgenicToolAssociationObject();
+		tool.setTransgenicToolUses(new ArrayList<>(List.of(toolUse("epitope tag", false, false), toolUse("INTERNAL USE", true, false), toolUse("OBSOLETE USE", false, true))));
+
+		assertEquals(List.of("epitope tag"), texts(json(tool, CurationView.TransgenicAllelesDocument.class).path("transgenicToolUses"), "/uses/0/name"));
+		assertEquals(3, json(tool, CurationView.TransgenicToolView.class).path("transgenicToolUses").size());
+	}
+
+	private TransgenicToolUseSlotAnnotation toolUse(String name, boolean internal, boolean obsolete) {
+		FBCVTerm term = new FBCVTerm();
+		term.setName(name);
+		TransgenicToolUseSlotAnnotation use = new TransgenicToolUseSlotAnnotation();
+		use.setId(nextId++);
+		use.setUses(List.of(term));
+		use.setInternal(internal);
+		use.setObsolete(obsolete);
+		return use;
+	}
+
+	@Test
 	void noViewWritesEverything() throws Exception {
 		Cassette cassette = cassette("notes only");
 		cassette.setRelatedNotes(mixedNotes("cassette summary"));
@@ -253,7 +293,7 @@ class FilterPrivateDataTest {
 	@Test
 	void documentViewLeavesOutAListWithNoPublicItems() throws Exception {
 		Cassette cassette = cassette("no public notes");
-		cassette.setRelatedNotes(new ArrayList<>(List.of(note("comment", "INTERNAL FLAG NOTE", true, false), note("internal_note", "INTERNAL TYPE NOTE", false, false))));
+		cassette.setRelatedNotes(new ArrayList<>(List.of(note("comment", "INTERNAL FLAG NOTE", true, false), note(VocabularyConstants.INTERNAL_NOTE_TYPE, "INTERNAL TYPE NOTE", false, false))));
 
 		assertTrue(json(cassette, CurationView.TransgenicAllelesDocument.class).path("relatedNotes").isMissingNode());
 		assertEquals(2, json(cassette, CurationView.CassetteView.class).path("relatedNotes").size());
