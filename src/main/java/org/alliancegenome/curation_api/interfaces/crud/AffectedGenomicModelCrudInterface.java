@@ -7,8 +7,10 @@ import org.alliancegenome.curation_api.interfaces.base.BaseSubmittedObjectCrudIn
 import org.alliancegenome.curation_api.interfaces.base.BaseUpsertControllerInterface;
 import org.alliancegenome.curation_api.interfaces.base.crud.BaseReadIdentifierControllerInterface;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
+import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
 import org.alliancegenome.curation_api.model.ingest.dto.AffectedGenomicModelDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
+import org.alliancegenome.curation_api.response.ObjectListResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.view.CurationView;
@@ -35,6 +37,18 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 public interface AffectedGenomicModelCrudInterface extends BaseSubmittedObjectCrudInterface<AffectedGenomicModel>,
 	BaseReadIdentifierControllerInterface<AffectedGenomicModel>,
 	BaseUpsertControllerInterface<AffectedGenomicModel, AffectedGenomicModelDTO> {
+
+	@Operation(summary = "Get STR associations for AGM", description = "The AGM's sequence targeting reagent associations")
+	@GET
+	@Path("/{id}/strassociations")
+	@JsonView(CurationView.AffectedGenomicModelView.class)
+	ObjectListResponse<AgmSequenceTargetingReagentAssociation> getStrAssociations(@PathParam("id") Long id);
+
+	@Operation(summary = "Replace STR associations for AGM", description = "Replace the AGM's sequence targeting reagent associations with the submitted list: an entry with an id updates that row, one without creates one, and rows the list omits are deleted")
+	@PUT
+	@Path("/{id}/strassociations")
+	@JsonView(CurationView.AffectedGenomicModelView.class)
+	ObjectListResponse<AgmSequenceTargetingReagentAssociation> updateStrAssociations(@PathParam("id") Long id, List<AgmSequenceTargetingReagentAssociation> rows);
 
 	@Operation(summary = "Bulk load affected genomic model data", description = "Bulk load affected genomic model records from a data provider submission")
 	@POST
