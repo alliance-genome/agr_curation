@@ -6,6 +6,9 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 
+import java.util.List;
+import java.util.Map;
+
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
@@ -27,7 +30,8 @@ import io.restassured.response.Response;
 
 /**
  * AGM STR associations as the curation UI validates and writes them, through /api/agmstrassociation and
- * /api/agm/{id}/strassociations. Runs on its own AGMs and STRs.
+ * /api/agm/{id}/strassociations, and as PUT /api/agm and /api/agm/updateDetail carry them. Runs on its own AGMs and
+ * STRs.
  */
 @QuarkusIntegrationTest
 @QuarkusTestResource(TestContainerResource.Initializer.class)
@@ -42,6 +46,7 @@ public class IT_1005_AgmStrAssociationITCase extends BaseITCase {
 	private static final String VALIDATE_ENDPOINT = ASSOCIATION_ENDPOINT + "/validate";
 	private static final String AGM_ID = "AGMSTRTEST:Agm0001";
 	private static final String AGM_ENDPOINT = "/api/agm/" + AGM_ID;
+	private static final String AGM_PUT_ENDPOINT = "/api/agm";
 	private static final String STR_FIELD = "agmSequenceTargetingReagentAssociationObject";
 
 	private AffectedGenomicModel agm;
@@ -263,6 +268,66 @@ public class IT_1005_AgmStrAssociationITCase extends BaseITCase {
 		RestAssured.given().when().get(AGM_ENDPOINT).then().
 			statusCode(200).
 			body("entity.agmSequenceTargetingReagentAssociations", nullValue());
+	}
+
+	@Test
+	@Order(12)
+	public void agmUpdateReplacesStrAssociationsFromTheRow() {
+		Map<String, Object> row = storedAgm();
+		row.put("agmSequenceTargetingReagentAssociations", List.of(association(null, null, str, contains)));
+
+		putAgm(AGM_PUT_ENDPOINT, row).then().
+			statusCode(200).
+			body("entity.agmSequenceTargetingReagentAssociations", hasSize(1)).
+			body("entity.agmSequenceTargetingReagentAssociations[0]." + STR_FIELD + ".primaryExternalId", is("AGMSTRTEST:Str0001"));
+
+		Map<String, Object> invalidRow = storedAgm();
+		invalidRow.put("agmSequenceTargetingReagentAssociations", List.of(association(null, null, otherStr, null)));
+
+		putAgm(AGM_PUT_ENDPOINT, invalidRow).then().
+			statusCode(400).
+			body("supplementalData.errorMap.agmSequenceTargetingReagentAssociations.'0'.relation", is(ValidationConstants.REQUIRED_MESSAGE));
+
+		getList(agm.getId()).then().
+			statusCode(200).
+			body("entities", hasSize(1)).
+			body("entities[0]." + STR_FIELD + ".primaryExternalId", is("AGMSTRTEST:Str0001"));
+	}
+
+	@Test
+	@Order(13)
+	public void agmUpdateWithoutTheListKeepsStrAssociations() {
+		Map<String, Object> row = storedAgm();
+		row.remove("agmSequenceTargetingReagentAssociations");
+
+		putAgm(AGM_PUT_ENDPOINT, row).then().
+			statusCode(200).
+			body("entity.agmSequenceTargetingReagentAssociations", hasSize(1));
+	}
+
+	@Test
+	@Order(14)
+	public void detailUpdateLeavesStrAssociations() {
+		Map<String, Object> detail = storedAgm();
+		detail.put("agmSequenceTargetingReagentAssociations", List.of());
+
+		putAgm(AGM_PUT_ENDPOINT + "/updateDetail", detail).then().
+			statusCode(200).
+			body("entity.agmSequenceTargetingReagentAssociations", hasSize(1));
+
+		getList(agm.getId()).then().
+			statusCode(200).
+			body("entities", hasSize(1));
+	}
+
+	private Map<String, Object> storedAgm() {
+		return RestAssured.given().when().get(AGM_ENDPOINT).then().
+			statusCode(200).
+			extract().jsonPath().getMap("entity");
+	}
+
+	private Response putAgm(String endpoint, Map<String, Object> body) {
+		return RestAssured.given().contentType("application/json").body(body).when().put(endpoint);
 	}
 
 	private String listEndpoint(Long agmId) {
