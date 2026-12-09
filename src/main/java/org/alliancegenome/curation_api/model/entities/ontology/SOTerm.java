@@ -29,4 +29,11 @@ public class SOTerm extends OntologyTerm {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleSummaryDocument.class, CurationView.VariantSummaryDocument.class, CurationView.EntityDetailView.class })
 	private Integer severityOrder;
 
+	// OntologyTerm.name's views plus the transgenic allele document (SCRUM-6759), where
+	// the cassette genomic entity associations' component types are shown by name. Other terms in that document carry only their curie.
+	@Override
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class, CurationView.GeneToGeneOrthologyDocument.class, CurationView.GeneSummaryDocument.class, CurationView.GeneCacheDocument.class, CurationView.DiseaseSummaryDocument.class, CurationView.ModelDocument.class, CurationView.AlleleSummaryDocument.class, CurationView.GeneExpressionDocument.class, CurationView.VariantSummaryDocument.class, CurationView.SequenceSummaryDocument.class, CurationView.EntityDetailView.class, CurationView.ModVariantView.class, CurationView.TransgenicAllelesDocument.class })
+	public String getName() {
+		return super.getName();
+	}
 }
