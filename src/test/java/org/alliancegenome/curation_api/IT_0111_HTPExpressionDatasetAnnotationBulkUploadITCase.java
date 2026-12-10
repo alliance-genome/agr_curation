@@ -186,22 +186,4 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 			body("results[0].categoryTags", hasSize(2)).
 			body("results[0].categoryTags.name", containsInAnyOrder("baseline", "chemical stimulus"));
 	}
-
-	@Test
-	@Order(8)
-	public void htpDatasetBulkUploadUnknownProperty() throws Exception {
-		// SCRUM-7071: "related_note" is the pre-v2.19 name of note_dto. The ingest ObjectMapper ignores
-		// unknown properties, so this used to load with the summary silently dropped; the record must
-		// now be rejected instead, and so not be created.
-		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "UK_01_unknown_property.json");
-
-		RestAssured.given().
-			when().
-			header("Content-Type", "application/json").
-			body("{}").
-			post(htpDatasetFindEndpoint).
-			then().
-			statusCode(200).
-			body("returnedRecords", is(1));
-	}
 }

@@ -192,8 +192,6 @@ public class HTPExpressionDatasetSampleAnnotation extends AuditedObject implemen
 	// SCRUM-7071: the MOD's free-text description of where the sample was taken from (FMS
 	// sampleLocations.whereExpressedStatement); one per sample, as in the LinkML model.
 	@JsonView({ CurationView.FieldsOnly.class })
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
-	@KeywordField(name = "whereExpressedStatement_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
 	@Column(columnDefinition = "TEXT")
 	private String whereExpressedStatement;
 

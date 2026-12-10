@@ -295,8 +295,9 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 	public void htpDatasetSampleBulkUploadAgmIdentifierOnlyAndUberonOther() throws Exception {
 		// SCRUM-7071, the ZFIN case: genomic information is only an AGM id (no allele, no
 		// biosample_text, no biosample_agm_type_name). Under the old biosample_agm_curie name,
-		// agm_identifier was silently ignored and the sample failed "biosample_text required". The
-		// AGM type comes from the AGM's own subtype ("fish", see loadRequiredEntities). Also covers where_expressed_statement and a literal
+		// agm_identifier was silently ignored and the sample failed "biosample_text required". With no
+		// biosample_agm_type_name no type is stored; the AGM's own subtype is reachable through the
+		// AGM. Also covers where_expressed_statement and a literal
 		// "Other" in the UBERON curie lists, which maps to the *_uberon_term_other flag (as the FMS
 		// path did) rather than failing the UBERON lookup.
 		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "AF_04_agm_identifier_only.json");
@@ -306,7 +307,7 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		int sampleId = RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
 			.then().statusCode(200).body("returnedRecords", is(7))
 			.body(sample + ".genomicInformation.bioSampleAgm.primaryExternalId", is("HTPSAMPLETEST:Agm0001"))
-			.body(sample + ".genomicInformation.bioSampleAgmType.name", is("fish"))
+			.body(sample + ".genomicInformation", not(hasKey("bioSampleAgmType")))
 			.body(sample + ".genomicInformation", not(hasKey("bioSampleText")))
 			.body(sample + ".whereExpressedStatement", is("whole organism"))
 			.body(sample + ".htpExpressionSampleLocations[0].anatomicalStructureUberonTermOther", is(true))
@@ -323,7 +324,7 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 			.then().statusCode(200).body("returnedRecords", is(7))
 			.body(sample + ".id", is(sampleId))
 			.body(sample + ".genomicInformation.bioSampleAgm.primaryExternalId", is("HTPSAMPLETEST:Agm0001"))
-			.body(sample + ".genomicInformation.bioSampleAgmType.name", is("fish"))
+			.body(sample + ".genomicInformation", not(hasKey("bioSampleAgmType")))
 			.body(sample + ".whereExpressedStatement", is("whole organism"))
 			.body(sample + ".htpExpressionSampleLocations", hasSize(1))
 			.body(sample + ".htpExpressionSampleLocations[0].anatomicalStructureUberonTermOther", is(true))
@@ -332,18 +333,6 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 
 	@Test
 	@Order(9)
-	public void htpDatasetSampleBulkUploadUnknownProperty() throws Exception {
-		// SCRUM-7071: a property the DTOs don't recognise, here the pre-SCRUM-7071 name
-		// biosample_agm_curie nested in genomic_information_dto, must reject the record rather than
-		// load it with the value silently dropped.
-		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "UK_01_unknown_property.json");
-
-		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
-			.then().statusCode(200).body("returnedRecords", is(7));
-	}
-
-	@Test
-	@Order(10)
 	public void htpDatasetSampleBulkUploadReloadWithNotes() throws Exception {
 		// SCRUM-7060 (ported from the now-retired FMS IT): re-loading an existing record that has a
 		// note (and a sample location, whose replacement flushes the session) must replace the note

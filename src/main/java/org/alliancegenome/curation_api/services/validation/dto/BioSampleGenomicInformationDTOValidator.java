@@ -59,14 +59,7 @@ public class BioSampleGenomicInformationDTOValidator extends AuditedObjectDTOVal
 				response.addErrorMessage("agm_identifier", ValidationConstants.INVALID_MESSAGE + " (" + dto.getAgmIdentifier() + ")");
 			} else {
 				genomicInformation.setBioSampleAgm(agm);
-				// SCRUM-7071: biosample_agm_type_name is optional. When it's omitted (e.g. ZFIN's
-				// samples, which carry only agm_identifier) the type comes from the AGM's own subtype,
-				// a term from the same agm_subtype vocabulary.
-				if (StringUtils.isNotBlank(dto.getBioSampleAgmTypeName())) {
-					genomicInformation.setBioSampleAgmType(validateTermInVocabulary("biosample_agm_type_name", dto.getBioSampleAgmTypeName(), VocabularyConstants.AGM_SUBTYPE_VOCABULARY));
-				} else {
-					genomicInformation.setBioSampleAgmType(agm.getSubtype());
-				}
+				genomicInformation.setBioSampleAgmType(validateTermInVocabulary("biosample_agm_type_name", dto.getBioSampleAgmTypeName(), VocabularyConstants.AGM_SUBTYPE_VOCABULARY));
 			}
 		} else {
 			genomicInformation.setBioSampleAgm(null);
