@@ -122,6 +122,7 @@ public class HTPExpressionDatasetSampleAnnotationDTOValidator extends AuditedObj
 			htpSampleAnnotation.setHtpExpressionSampleLocations(null);
 		}
 
+		htpSampleAnnotation.setWhereExpressedStatement(handleStringField(dto.getWhereExpressedStatement()));
 		htpSampleAnnotation.setAbundance(handleStringField(dto.getAbundance()));
 
 		if (dto.getGenomicInformationDto() != null) {

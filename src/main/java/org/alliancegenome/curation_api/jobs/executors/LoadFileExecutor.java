@@ -21,6 +21,7 @@ import org.alliancegenome.curation_api.exceptions.KnownIssueValidationException;
 import org.alliancegenome.curation_api.exceptions.ObjectUpdateException;
 import org.alliancegenome.curation_api.exceptions.ObjectUpdateException.ObjectUpdateExceptionData;
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
+import org.alliancegenome.curation_api.interfaces.RejectUnknownProperties;
 import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterface;
 import org.alliancegenome.curation_api.jobs.util.SlackNotifier;
 import org.alliancegenome.curation_api.model.entities.base.AuditedObject;
@@ -28,6 +29,7 @@ import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileExce
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHistory;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.base.BaseDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.base.UnknownPropertyCollector;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.LoadHistoryResponce;
 import org.alliancegenome.curation_api.response.ObjectResponse;
@@ -288,16 +290,26 @@ public class LoadFileExecutor {
 			updateHistory(history);
 			for (T dtoObject : objectList) {
 				try {
-					ObjectResponse<E> dbObject = service.upsert(dtoObject, dataProvider);
-					if (dbObject.hasWarnings()) {
-						for (Entry<String, String> entry : dbObject.getWarningMessages().entrySet()) {
+					List<String> unknownProperties = UnknownPropertyCollector.collect(dtoObject);
+					if (!unknownProperties.isEmpty() && dtoObject.getClass().isAnnotationPresent(RejectUnknownProperties.class)) {
+						history.incrementFailed(countType);
+						addException(history, new ObjectUpdateExceptionData(dtoObject, unknownPropertiesMessage(unknownProperties), null));
+					} else {
+						ObjectResponse<E> dbObject = service.upsert(dtoObject, dataProvider);
+						if (!unknownProperties.isEmpty()) {
 							history.incrementWarnings(countType);
+							addException(history, new ObjectUpdateExceptionData(dtoObject, unknownPropertiesMessage(unknownProperties) + " - values were ignored", null));
 						}
-						addException(history, new ObjectUpdateExceptionData(dtoObject, dbObject.warningMessagesString(), null));
-					}
-					history.incrementCompleted(countType);
-					if (idsAdded != null) {
-						idsAdded.add(dbObject.getEntity().getId());
+						if (dbObject.hasWarnings()) {
+							for (Entry<String, String> entry : dbObject.getWarningMessages().entrySet()) {
+								history.incrementWarnings(countType);
+							}
+							addException(history, new ObjectUpdateExceptionData(dtoObject, dbObject.warningMessagesString(), null));
+						}
+						history.incrementCompleted(countType);
+						if (idsAdded != null) {
+							idsAdded.add(dbObject.getEntity().getId());
+						}
 					}
 				} catch (ObjectUpdateException e) {
 					history.incrementFailed(countType);
@@ -331,6 +343,12 @@ public class LoadFileExecutor {
 			ph.finishProcess();
 		}
 		return true;
+	}
+
+	// SCRUM-7071: a submitted property the ingest DTO doesn't recognise (typically a LinkML slot whose
+	// name has drifted from the Java DTO's @JsonProperty) would otherwise be dropped without trace.
+	private static String unknownPropertiesMessage(List<String> unknownProperties) {
+		return "Unrecognised properties: " + String.join(", ", unknownProperties);
 	}
 
 	protected <S extends BaseEntityCrudService<?, ?>> void runCleanup(S service, BulkLoadFileHistory history, String dataProviderName, List<Long> annotationIdsBefore, List<Long> annotationIdsAfter, String loadTypeString) {

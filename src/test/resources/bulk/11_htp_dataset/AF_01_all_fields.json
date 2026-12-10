@@ -35,6 +35,7 @@
       "HTPDATASETTEST:HtpDataset0001"
     ],
     "symbol": "htp-test-symbol",
+    "laboratory_of_origin_curie": "HTPDATASETTEST:Lab0001",
     "analysis_dto": {
       "analysis_type_curie": "FBcv:HTPTEST0000001",
       "note_dtos": [

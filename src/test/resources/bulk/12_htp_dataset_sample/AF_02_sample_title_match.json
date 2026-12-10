@@ -9,8 +9,8 @@
       }
     ],
     "genomic_information_dto": {
-      "biosample_agm_curie": "HTPSAMPLETEST:Agm0001",
-      "biosample_agm_type": "fish"
+      "agm_identifier": "HTPSAMPLETEST:Agm0001",
+      "biosample_agm_type_name": "fish"
     },
     "dataset_ids": [
       "HTPDATASETTEST:SampleTestDataset0001"

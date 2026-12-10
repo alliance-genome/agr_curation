@@ -21,7 +21,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class })
+@AGRCurationSchemaVersion(min = LinkMLSchemaConstants.HTP_DIRECT_SUBMISSION_MIN_RELEASE, max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class })
 public class AnatomicalSiteDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
@@ -53,8 +53,8 @@ public class AnatomicalSiteDTO extends AuditedObjectDTO {
 	private List<String> anatomicalSubstructureUberonTermCuries;
 
 	@JsonView({ CurationView.FieldsOnly.class })
-	@JsonProperty("anatomical_sub_structure_uberon_term_other")
-	private Boolean anatomicalSubStructureUberonTermOther;
+	@JsonProperty("anatomical_substructure_uberon_term_other")
+	private Boolean anatomicalSubstructureUberonTermOther;
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("cellular_component_curie")

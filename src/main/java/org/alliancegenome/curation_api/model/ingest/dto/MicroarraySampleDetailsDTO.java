@@ -20,7 +20,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class })
+@AGRCurationSchemaVersion(min = LinkMLSchemaConstants.HTP_DIRECT_SUBMISSION_MIN_RELEASE, max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class })
 public class MicroarraySampleDetailsDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })

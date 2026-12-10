@@ -15,13 +15,13 @@ import lombok.EqualsAndHashCode;
 
 /**
  * SCRUM-6715: ingest form of TemporalContext, currently only used to carry the "stage" of a
- * BioSampleAgeDTO on an HTPExpressionDatasetSampleAnnotationDTO. temporal_qualifiers is omitted -
- * no vocabulary is defined for it yet anywhere in the codebase (the FMS path doesn't populate it
- * either), so there's nothing to validate it against.
+ * BioSampleAgeDTO on an HTPExpressionDatasetSampleAnnotationDTO. temporal_qualifier_names is accepted
+ * (it is a LinkML slot) but rejected when populated: no vocabulary is defined for it yet anywhere in
+ * the codebase, so there's nothing to validate it against, and dropping it silently would lose data.
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class })
+@AGRCurationSchemaVersion(min = LinkMLSchemaConstants.HTP_DIRECT_SUBMISSION_MIN_RELEASE, max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class })
 public class TemporalContextDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
@@ -36,7 +36,11 @@ public class TemporalContextDTO extends AuditedObjectDTO {
 	private String age;
 
 	@JsonView({ CurationView.FieldsAndLists.class })
-	@JsonProperty("stage_uberon_slim_terms")
-	private List<String> stageUberonSlimTerms;
+	@JsonProperty("stage_uberon_slim_term_names")
+	private List<String> stageUberonSlimTermNames;
+
+	@JsonView({ CurationView.FieldsAndLists.class })
+	@JsonProperty("temporal_qualifier_names")
+	private List<String> temporalQualifierNames;
 
 }

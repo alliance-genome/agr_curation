@@ -36,16 +36,16 @@ public class BioSampleGenomicInformationDTOValidator extends AuditedObjectDTOVal
 
 		genomicInformation = validateAuditedObjectDTO(genomicInformation, dto);
 
-		if (StringUtils.isBlank(dto.getBioSampleText()) && StringUtils.isBlank(dto.getBioSampleAlleleCurie()) && StringUtils.isBlank(dto.getBioSampleAgmCurie())) {
-			response.addErrorMessage("biosample_text", ValidationConstants.REQUIRED_UNLESS_OTHER_FIELD_POPULATED_MESSAGE + " biosample_allele_curie or biosample_agm_curie");
+		if (StringUtils.isBlank(dto.getBioSampleText()) && StringUtils.isBlank(dto.getAlleleIdentifier()) && StringUtils.isBlank(dto.getAgmIdentifier())) {
+			response.addErrorMessage("biosample_text", ValidationConstants.REQUIRED_UNLESS_OTHER_FIELD_POPULATED_MESSAGE + " allele_identifier or agm_identifier");
 		}
 
 		genomicInformation.setBioSampleText(handleStringField(dto.getBioSampleText()));
 
-		if (StringUtils.isNotBlank(dto.getBioSampleAlleleCurie())) {
-			Allele allele = alleleService.findByIdentifierString(dto.getBioSampleAlleleCurie());
+		if (StringUtils.isNotBlank(dto.getAlleleIdentifier())) {
+			Allele allele = alleleService.findByIdentifierString(dto.getAlleleIdentifier());
 			if (allele == null) {
-				response.addErrorMessage("biosample_allele_curie", ValidationConstants.INVALID_MESSAGE + " (" + dto.getBioSampleAlleleCurie() + ")");
+				response.addErrorMessage("allele_identifier", ValidationConstants.INVALID_MESSAGE + " (" + dto.getAlleleIdentifier() + ")");
 			} else {
 				genomicInformation.setBioSampleAllele(allele);
 			}
@@ -53,13 +53,20 @@ public class BioSampleGenomicInformationDTOValidator extends AuditedObjectDTOVal
 			genomicInformation.setBioSampleAllele(null);
 		}
 
-		if (StringUtils.isNotBlank(dto.getBioSampleAgmCurie())) {
-			AffectedGenomicModel agm = affectedGenomicModelService.findByIdentifierString(dto.getBioSampleAgmCurie());
+		if (StringUtils.isNotBlank(dto.getAgmIdentifier())) {
+			AffectedGenomicModel agm = affectedGenomicModelService.findByIdentifierString(dto.getAgmIdentifier());
 			if (agm == null) {
-				response.addErrorMessage("biosample_agm_curie", ValidationConstants.INVALID_MESSAGE + " (" + dto.getBioSampleAgmCurie() + ")");
+				response.addErrorMessage("agm_identifier", ValidationConstants.INVALID_MESSAGE + " (" + dto.getAgmIdentifier() + ")");
 			} else {
 				genomicInformation.setBioSampleAgm(agm);
-				genomicInformation.setBioSampleAgmType(validateTermInVocabulary("biosample_agm_type", dto.getBioSampleAgmType(), VocabularyConstants.AGM_SUBTYPE_VOCABULARY));
+				// SCRUM-7071: biosample_agm_type_name is optional. When it's omitted (e.g. ZFIN's
+				// samples, which carry only agm_identifier) the type comes from the AGM's own subtype,
+				// a term from the same agm_subtype vocabulary.
+				if (StringUtils.isNotBlank(dto.getBioSampleAgmTypeName())) {
+					genomicInformation.setBioSampleAgmType(validateTermInVocabulary("biosample_agm_type_name", dto.getBioSampleAgmTypeName(), VocabularyConstants.AGM_SUBTYPE_VOCABULARY));
+				} else {
+					genomicInformation.setBioSampleAgmType(agm.getSubtype());
+				}
 			}
 		} else {
 			genomicInformation.setBioSampleAgm(null);

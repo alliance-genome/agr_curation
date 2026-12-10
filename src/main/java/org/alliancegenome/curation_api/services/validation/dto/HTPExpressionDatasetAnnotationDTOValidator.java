@@ -150,6 +150,7 @@ public class HTPExpressionDatasetAnnotationDTOValidator extends AuditedObjectDTO
 			}
 		}
 
+		htpAnnotation.setLaboratoryOfOrigin(handleStringField(dto.getLaboratoryOfOriginCurie()));
 		htpAnnotation.setSymbol(handleStringField(dto.getSymbol()));
 
 		if (dto.getAnalysisDto() != null) {

@@ -29,7 +29,7 @@
       "stage_dto": {
         "developmental_stage_start_curie": "HTPSAMPLETEST:Stage0001",
         "developmental_stage_stop_curie": "HTPSAMPLETEST:Stage0002",
-        "stage_uberon_slim_terms": [
+        "stage_uberon_slim_term_names": [
           "UBERON:0000113"
         ]
       }
@@ -58,13 +58,14 @@
           "HTPSAMPLETEST:Uberon0002"
         ],
         "anatomical_structure_uberon_term_other": true,
-        "anatomical_sub_structure_uberon_term_other": true,
+        "anatomical_substructure_uberon_term_other": true,
         "cellular_component_other": true
       }
     ],
+    "where_expressed_statement": "test where expressed statement",
     "abundance": "test abundance",
     "genomic_information_dto": {
-      "biosample_allele_curie": "HTPSAMPLETEST:Allele0001"
+      "allele_identifier": "HTPSAMPLETEST:Allele0001"
     },
     "taxon_curie": "NCBITaxon:7227",
     "genetic_sex_name": "male",
