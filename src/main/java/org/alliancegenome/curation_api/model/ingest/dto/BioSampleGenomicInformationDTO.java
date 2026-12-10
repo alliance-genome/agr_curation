@@ -17,20 +17,20 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class })
+@AGRCurationSchemaVersion(min = LinkMLSchemaConstants.HTP_DIRECT_SUBMISSION_MIN_RELEASE, max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class })
 public class BioSampleGenomicInformationDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
-	@JsonProperty("biosample_allele_curie")
-	private String bioSampleAlleleCurie;
+	@JsonProperty("allele_identifier")
+	private String alleleIdentifier;
 
 	@JsonView({ CurationView.FieldsOnly.class })
-	@JsonProperty("biosample_agm_curie")
-	private String bioSampleAgmCurie;
+	@JsonProperty("agm_identifier")
+	private String agmIdentifier;
 
 	@JsonView({ CurationView.FieldsOnly.class })
-	@JsonProperty("biosample_agm_type")
-	private String bioSampleAgmType;
+	@JsonProperty("biosample_agm_type_name")
+	private String bioSampleAgmTypeName;
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("biosample_text")

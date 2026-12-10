@@ -28,6 +28,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.KeywordFie
 import com.fasterxml.jackson.annotation.JsonView;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -187,6 +188,14 @@ public class HTPExpressionDatasetSampleAnnotation extends AuditedObject implemen
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "abundance_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
 	private String abundance;
+
+	// SCRUM-7071: the MOD's free-text description of where the sample was taken from (FMS
+	// sampleLocations.whereExpressedStatement); one per sample, as in the LinkML model.
+	@JsonView({ CurationView.FieldsOnly.class })
+	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
+	@KeywordField(name = "whereExpressedStatement_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
+	@Column(columnDefinition = "TEXT")
+	private String whereExpressedStatement;
 
 	// SCRUM-6715: fetch = EAGER - without it, this collection is a lazy, uninitialized Hibernate
 	// proxy whenever an entity is loaded outside of a request that itself reads this field (e.g. the

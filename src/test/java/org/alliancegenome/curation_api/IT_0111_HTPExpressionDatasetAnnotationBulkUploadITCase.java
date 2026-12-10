@@ -78,6 +78,7 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 			.body("results[0].dataProvider.abbreviation", is("FB"))
 			.body("results[0].dataProviderCrossReference.referencedCurie", is("TEST:0001"))
 			.body("results[0].symbol", is("htp-test-symbol"))
+			.body("results[0].laboratoryOfOrigin", is("HTPDATASETTEST:Lab0001"))
 			.body("results[0].analysis.analysisType.curie", is("FBcv:HTPTEST0000001"))
 			.body("results[0].analysis.dataProvider.abbreviation", is("FB"))
 			.body("results[0].analysis.dataProviderCrossReference.referencedCurie", is("TEST:0001"))
@@ -138,6 +139,7 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 			body("results[0]", not(hasKey("numberOfChannels"))).
 			body("results[0]", not(hasKey("relatedNote"))).
 			body("results[0]", not(hasKey("symbol"))).
+			body("results[0]", not(hasKey("laboratoryOfOrigin"))).
 			body("results[0]", not(hasKey("analysis"))).
 			body("results[0]", not(hasKey("dataProviderCrossReference")));
 	}
@@ -183,5 +185,23 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 			body("results", hasSize(1)).
 			body("results[0].categoryTags", hasSize(2)).
 			body("results[0].categoryTags.name", containsInAnyOrder("baseline", "chemical stimulus"));
+	}
+
+	@Test
+	@Order(8)
+	public void htpDatasetBulkUploadUnknownProperty() throws Exception {
+		// SCRUM-7071: "related_note" is the pre-v2.19 name of note_dto. The ingest ObjectMapper ignores
+		// unknown properties, so this used to load with the summary silently dropped; the record must
+		// now be rejected instead, and so not be created.
+		checkFailedBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "UK_01_unknown_property.json");
+
+		RestAssured.given().
+			when().
+			header("Content-Type", "application/json").
+			body("{}").
+			post(htpDatasetFindEndpoint).
+			then().
+			statusCode(200).
+			body("returnedRecords", is(1));
 	}
 }

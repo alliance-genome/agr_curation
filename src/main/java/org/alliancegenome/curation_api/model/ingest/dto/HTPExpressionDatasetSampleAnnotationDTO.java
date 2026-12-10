@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.alliancegenome.curation_api.constants.LinkMLSchemaConstants;
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
+import org.alliancegenome.curation_api.interfaces.RejectUnknownProperties;
 import org.alliancegenome.curation_api.model.ingest.dto.base.AuditedObjectDTO;
 import org.alliancegenome.curation_api.view.CurationView;
 
@@ -21,7 +22,8 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class, ExternalDataBaseEntityDTO.class, BioSampleAgeDTO.class,
+@RejectUnknownProperties
+@AGRCurationSchemaVersion(min = LinkMLSchemaConstants.HTP_DIRECT_SUBMISSION_MIN_RELEASE, max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class, ExternalDataBaseEntityDTO.class, BioSampleAgeDTO.class,
 	AnatomicalSiteDTO.class, BioSampleGenomicInformationDTO.class, NoteDTO.class, MicroarraySampleDetailsDTO.class, AnalysisDTO.class, DataProviderDTO.class }, submitted = true)
 public class HTPExpressionDatasetSampleAnnotationDTO extends AuditedObjectDTO {
 
@@ -51,6 +53,10 @@ public class HTPExpressionDatasetSampleAnnotationDTO extends AuditedObjectDTO {
 	@JsonView({ CurationView.FieldsAndLists.class })
 	@JsonProperty("htp_expression_sample_location_dtos")
 	private List<AnatomicalSiteDTO> htpExpressionSampleLocationDtos;
+
+	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonProperty("where_expressed_statement")
+	private String whereExpressedStatement;
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String abundance;

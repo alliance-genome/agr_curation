@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.alliancegenome.curation_api.constants.LinkMLSchemaConstants;
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
+import org.alliancegenome.curation_api.interfaces.RejectUnknownProperties;
 import org.alliancegenome.curation_api.model.ingest.dto.base.AuditedObjectDTO;
 import org.alliancegenome.curation_api.view.CurationView;
 
@@ -20,7 +21,8 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class, ExternalDataBaseEntityDTO.class, NoteDTO.class, DataProviderDTO.class, AnalysisDTO.class }, submitted = true)
+@RejectUnknownProperties
+@AGRCurationSchemaVersion(min = LinkMLSchemaConstants.HTP_DIRECT_SUBMISSION_MIN_RELEASE, max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class, ExternalDataBaseEntityDTO.class, NoteDTO.class, DataProviderDTO.class, AnalysisDTO.class }, submitted = true)
 public class HTPExpressionDatasetAnnotationDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
@@ -59,6 +61,10 @@ public class HTPExpressionDatasetAnnotationDTO extends AuditedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	private String symbol;
+
+	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonProperty("laboratory_of_origin_curie")
+	private String laboratoryOfOriginCurie;
 
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("analysis_dto")
