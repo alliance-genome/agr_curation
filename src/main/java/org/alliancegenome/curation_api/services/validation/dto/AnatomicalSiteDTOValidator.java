@@ -2,6 +2,7 @@ package org.alliancegenome.curation_api.services.validation.dto;
 
 import java.util.List;
 
+import org.alliancegenome.curation_api.constants.OntologyConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.model.entities.AnatomicalSite;
 import org.alliancegenome.curation_api.model.ingest.dto.AnatomicalSiteDTO;
@@ -64,21 +65,17 @@ public class AnatomicalSiteDTOValidator extends AuditedObjectDTOValidator<Anatom
 		return response;
 	}
 
-	// SCRUM-7071: FMS files listed "Other" among the UBERON slim term ids to mean "none of the slim
-	// terms apply"; the FMS loader turned it into the *_uberon_term_other flag. Converted LinkML files
-	// still carry it in the curie list, so it's honoured here the same way instead of failing the
-	// UBERON lookup and rejecting the whole sample.
-	private static final String UBERON_OTHER = "Other";
-
+	// SCRUM-7071: converted LinkML files carry "Other" in the UBERON curie list, as FMS files did;
+	// it sets the *_uberon_term_other flag instead of failing the UBERON lookup.
 	private static boolean containsOther(List<String> uberonCuries) {
-		return uberonCuries != null && uberonCuries.contains(UBERON_OTHER);
+		return uberonCuries != null && uberonCuries.contains(OntologyConstants.UBERON_OTHER);
 	}
 
 	private static List<String> withoutOther(List<String> uberonCuries) {
 		if (!containsOther(uberonCuries)) {
 			return uberonCuries;
 		}
-		return uberonCuries.stream().filter(curie -> !UBERON_OTHER.equals(curie)).toList();
+		return uberonCuries.stream().filter(curie -> !OntologyConstants.UBERON_OTHER.equals(curie)).toList();
 	}
 
 }

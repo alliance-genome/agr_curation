@@ -15,9 +15,8 @@ import lombok.EqualsAndHashCode;
 
 /**
  * SCRUM-6715: ingest form of TemporalContext, currently only used to carry the "stage" of a
- * BioSampleAgeDTO on an HTPExpressionDatasetSampleAnnotationDTO. temporal_qualifier_names is accepted
- * (it is a LinkML slot) but rejected when populated: no vocabulary is defined for it yet anywhere in
- * the codebase, so there's nothing to validate it against, and dropping it silently would lose data.
+ * BioSampleAgeDTO on an HTPExpressionDatasetSampleAnnotationDTO. temporal_qualifier_names has no
+ * vocabulary yet, so it isn't mapped and is ignored like any other unmapped property.
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -38,9 +37,5 @@ public class TemporalContextDTO extends AuditedObjectDTO {
 	@JsonView({ CurationView.FieldsAndLists.class })
 	@JsonProperty("stage_uberon_slim_term_names")
 	private List<String> stageUberonSlimTermNames;
-
-	@JsonView({ CurationView.FieldsAndLists.class })
-	@JsonProperty("temporal_qualifier_names")
-	private List<String> temporalQualifierNames;
 
 }

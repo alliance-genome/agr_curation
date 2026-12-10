@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.alliancegenome.curation_api.constants.OntologyConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.model.document.es.GeneExpressionRibbonSummaryDocument;
 import org.alliancegenome.curation_api.model.entities.VocabularyTermSet;
@@ -38,10 +39,10 @@ public class GeneExpressionRibbonDocumentBuilder {
 		List<String> anatomicalTerms = asVocabTermSet.getSingleResult().getMemberTerms().stream().map(e -> e.getName()).collect(Collectors.toList());
 		List<UBERONTerm> anatomicalUberonTerms = new ArrayList<>();
 		for (String term : anatomicalTerms) {
-			if (term.equals("Other")) {
+			if (term.equals(OntologyConstants.UBERON_OTHER)) {
 				UBERONTerm otherTerm = new UBERONTerm();
 				otherTerm.setCurie("AnatomyOtherLocation");
-				otherTerm.setName("Other");
+				otherTerm.setName(OntologyConstants.UBERON_OTHER);
 				anatomicalUberonTerms.add(otherTerm);
 			} else {
 				anatomicalUberonTerms.add(uberonTermService.getByCurie(term).getEntity());

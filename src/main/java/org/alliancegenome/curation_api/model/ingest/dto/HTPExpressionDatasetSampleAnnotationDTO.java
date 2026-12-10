@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.alliancegenome.curation_api.constants.LinkMLSchemaConstants;
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
-import org.alliancegenome.curation_api.interfaces.RejectUnknownProperties;
 import org.alliancegenome.curation_api.model.ingest.dto.base.AuditedObjectDTO;
 import org.alliancegenome.curation_api.view.CurationView;
 
@@ -22,7 +21,6 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@RejectUnknownProperties
 @AGRCurationSchemaVersion(min = LinkMLSchemaConstants.HTP_DIRECT_SUBMISSION_MIN_RELEASE, max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { AuditedObjectDTO.class, ExternalDataBaseEntityDTO.class, BioSampleAgeDTO.class,
 	AnatomicalSiteDTO.class, BioSampleGenomicInformationDTO.class, NoteDTO.class, MicroarraySampleDetailsDTO.class, AnalysisDTO.class, DataProviderDTO.class }, submitted = true)
 public class HTPExpressionDatasetSampleAnnotationDTO extends AuditedObjectDTO {
