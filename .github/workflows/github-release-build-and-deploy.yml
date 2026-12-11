@@ -19,13 +19,20 @@ jobs:
     - name: Amazon ECR login
       id: login-ecr
       uses: aws-actions/amazon-ecr-login@v2
+    - name: Restore Maven repository cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-repo-${{ hashFiles('**/pom.xml') }}
+        restore-keys: maven-repo-
     - name: Build, tag, and push image to Amazon ECR
       env:
         ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         ECR_REPOSITORY: agr_curation
         ENV_TAG: "${{github.event.release.prerelease == false && 'production' || 'beta'}}"
       run: |
-        docker build --build-arg OVERWRITE_VERSION=${{ github.event.release.tag_name }} -t $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.event.release.tag_name }} .
+        mkdir -p ~/.m2/repository
+        docker build --build-context maven_repository=$HOME/.m2/repository --build-arg OVERWRITE_VERSION=${{ github.event.release.tag_name }} -t $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.event.release.tag_name }} .
         docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.event.release.tag_name }}
         docker tag $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.event.release.tag_name }} $ECR_REGISTRY/$ECR_REPOSITORY:$ENV_TAG
         docker push $ECR_REGISTRY/$ECR_REPOSITORY:$ENV_TAG
@@ -40,10 +47,15 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
           server-id: ossrh
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Set Proper version
         run: mvn versions:set -ntp -DnewVersion=${{ github.event.release.tag_name }}
       - id: install-secret-key
