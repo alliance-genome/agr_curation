@@ -1,0 +1,36 @@
+name: Maven dependency cache
+on:
+  push:
+    branches:
+      - alpha
+  workflow_dispatch:
+jobs:
+  save-maven-cache:
+    name: Save Maven Cache
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+      - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Restore Maven repository cache
+        id: maven-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
+      - name: Download dependencies and plugins
+        if: steps.maven-cache.outputs.cache-hit != 'true'
+        run: |
+          mvn -B -ntp -DskipTests -Dmaven.javadoc.skip=true -Dgpg.skip=true -Dcheckstyle.skip=true verify checkstyle:check
+      - name: Save Maven repository cache
+        if: steps.maven-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.m2/repository
+          key: ${{ steps.maven-cache.outputs.cache-primary-key }}
