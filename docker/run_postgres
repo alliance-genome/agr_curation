@@ -1,1 +1,7 @@
-docker run -d -p 5432:5432 --net curation --name postgres -v data:/var/lib/postgresql/data --shm-size=512MB -e POSTGRES_HOST_AUTH_METHOD=trust postgres:13
+docker run -d \
+	-p 5432:5432 \
+	--net curation \
+	--name postgres \
+	-v postgres_data:/var/lib/postgresql \
+	--shm-size=2GB \
+	-e POSTGRES_HOST_AUTH_METHOD=trust postgres:18
