@@ -4,8 +4,7 @@ import { IdTemplate } from '../../../components/Templates/IdTemplate';
 import { getIdentifier } from '../../../utils/utils';
 
 /**
- * Read-only table of the STRs associated with an AGM. A stand-in for the eventual full
- * association-details table; for now it mirrors the table cell's popup dialog.
+ * Read-only table of the STRs associated with an AGM: each STR's name and primary external ID, sorted by name.
  */
 export const AssociatedSTRsTemplate = ({ list }) => {
 	if (!list || list.length === 0) return null;

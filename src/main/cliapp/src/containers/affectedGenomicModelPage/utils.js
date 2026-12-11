@@ -13,6 +13,17 @@ export const strLabel = (str) => {
 };
 
 /**
+ * An AGM - STR association as one line of text: its relation, then its STR's name and identifier.
+ *
+ * @param {Object} association an AGM - STR association
+ * @returns {string} e.g. "contains morpholino-1 (ZFIN:ZDB-MRPHLNO-1)"; the parts the association lacks are left out
+ */
+export const strAssociationText = (association) =>
+	[association?.relation?.name, strLabel(association?.agmSequenceTargetingReagentAssociationObject)]
+		.filter(Boolean)
+		.join(' ');
+
+/**
  * A new AGM carrying the fields of a stored one that the create form edits, for the create page
  * to start from.
  *

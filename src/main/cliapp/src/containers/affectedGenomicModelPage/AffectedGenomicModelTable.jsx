@@ -29,7 +29,7 @@ import { TaxonTableEditor } from '../../components/Editors/autocomplete/taxon/Ta
 import { BooleanTableEditor } from '../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { ControlledVocabularyTableEditor } from '../../components/Editors/dropdown/vocabulary/ControlledVocabularyTableEditor';
 import { AssociatedSTRsReadOnlyDialog } from './associatedSTRs/AssociatedSTRsReadOnlyDialog';
-import { strLabel } from './utils';
+import { strAssociationText } from './utils';
 import { NewAGMButton, useOpenAGMCreatePage } from './NewAGMButton';
 import { getIdentifier } from '../../utils/utils';
 
@@ -307,7 +307,7 @@ export const AffectedGenomicModelTable = () => {
 					<ListDialogTemplate
 						entities={rowData.agmSequenceTargetingReagentAssociations}
 						handleOpen={handleAssociatedSTRsOpen}
-						getTextField={(association) => strLabel(association?.agmSequenceTargetingReagentAssociationObject)}
+						getTextField={strAssociationText}
 						underline={false}
 					/>
 				),
