@@ -144,8 +144,10 @@ public class BulkLoadJobExecutor {
 			if (loadType == CASSETTE || loadTypeOwnsIngestSet(loadType, "cassette_ingest_set")) {
 				cassetteExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
 			}
-			// Before the associations, so those naming an STR find the one this file creates
-			if (loadType == STR || loadTypeOwnsIngestSet(loadType, "str_ingest_set")) {
+			// Before the associations, so those naming an STR find the one this file creates.
+			// STR loads only: a FULL_INGEST would clean up the same STRs as the FMS SQTR load, which
+			// stays in use until the direct loads also carry the STR-gene associations.
+			if (loadType == STR) {
 				sqtrExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
 			}
 			if (loadType == ANTIBODY || loadTypeOwnsIngestSet(loadType, "antibody_ingest_set")) {
@@ -262,7 +264,7 @@ public class BulkLoadJobExecutor {
 	 * CONSTRUCT_ASSOCIATION_&lt;MOD&gt; submission carries their associations. Listing the sets each
 	 * owns keeps them from straying into the rest of a FULL_INGEST when the two overlap in a file.
 	 *
-	 * str_ingest_set is not one of them: STRs have their own load type, STR (SCRUM-6713).
+	 * str_ingest_set is not one of them: STRs are loaded by the STR load type only (SCRUM-6713).
 	 */
 	private static final Set<String> CONSTRUCT_INGEST_SETS = Set.of(
 		"construct_ingest_set",

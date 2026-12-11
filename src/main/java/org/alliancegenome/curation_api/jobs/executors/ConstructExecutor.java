@@ -12,6 +12,7 @@ import org.alliancegenome.curation_api.model.entities.bulkloads.BulkManualLoad;
 import org.alliancegenome.curation_api.model.ingest.dto.ConstructDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
 import org.alliancegenome.curation_api.services.ConstructService;
+import org.alliancegenome.curation_api.services.ReferenceService;
 import org.alliancegenome.curation_api.services.ontology.NcbiTaxonTermService;
 
 import io.quarkus.logging.Log;
@@ -20,6 +21,8 @@ import jakarta.inject.Inject;
 
 @ApplicationScoped
 public class ConstructExecutor extends LoadFileExecutor {
+
+	@Inject ReferenceService referenceService;
 
 	private static final String INGEST_SET = "construct_ingest_set";
 
@@ -65,7 +68,7 @@ public class ConstructExecutor extends LoadFileExecutor {
 			.flatMap(obj -> Stream.ofNullable(obj.getReferenceCuries()).flatMap(List::stream))
 			.collect(Collectors.toSet());
 
-		constructService.preLoadReferences(refList);
+		referenceService.preLoadReferences(refList);
 
 		boolean success = runLoad(constructService, bulkLoadFileHistory, dataProvider, constructs, constructIdsLoaded, countLabel(INGEST_SET));
 		if (success && cleanUp) {

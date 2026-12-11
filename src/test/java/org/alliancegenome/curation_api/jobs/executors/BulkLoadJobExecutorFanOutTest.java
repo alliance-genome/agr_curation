@@ -96,10 +96,12 @@ class BulkLoadJobExecutorFanOutTest {
 		assertTrue(executor.loadTypeOwnsIngestSet(FULL_INGEST, "allele_ingest_set"));
 	}
 
-	/** SCRUM-6713: STRs have their own STR load; a FULL_INGEST carries them too, a construct submission does not. */
+	/**
+	 * SCRUM-6713: a construct submission doesn't own STRs. Nor does a FULL_INGEST in practice: the
+	 * dispatch loads str_ingest_set for the STR load type only, whatever this returns.
+	 */
 	@Test
-	void strsLoadUnderFullIngestButNotConstruct() {
-		assertTrue(executor.loadTypeOwnsIngestSet(FULL_INGEST, "str_ingest_set"));
+	void constructSubmissionsDoNotOwnStrs() {
 		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT, "str_ingest_set"));
 		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT_ASSOCIATION, "str_ingest_set"));
 		assertFalse(executor.loadTypeOwnsIngestSet(STR, "str_ingest_set"), "STR is a single type load with its own check");

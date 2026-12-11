@@ -12,6 +12,7 @@ import org.alliancegenome.curation_api.model.entities.bulkloads.BulkManualLoad;
 import org.alliancegenome.curation_api.model.ingest.dto.CassetteDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
 import org.alliancegenome.curation_api.services.CassetteService;
+import org.alliancegenome.curation_api.services.ReferenceService;
 
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -20,6 +21,8 @@ import jakarta.inject.Inject;
 /** SCRUM-6535: bulk load for cassettes. Mirrors ConstructExecutor. */
 @ApplicationScoped
 public class CassetteExecutor extends LoadFileExecutor {
+
+	@Inject ReferenceService referenceService;
 
 	private static final String INGEST_SET = "cassette_ingest_set";
 
@@ -61,7 +64,7 @@ public class CassetteExecutor extends LoadFileExecutor {
 			.flatMap(obj -> Stream.ofNullable(obj.getReferenceCuries()).flatMap(List::stream))
 			.collect(Collectors.toSet());
 
-		cassetteService.preLoadReferences(refList);
+		referenceService.preLoadReferences(refList);
 
 		boolean success = runLoad(cassetteService, bulkLoadFileHistory, dataProvider, cassettes, idsLoaded, countLabel(INGEST_SET));
 		if (success && cleanUp) {
