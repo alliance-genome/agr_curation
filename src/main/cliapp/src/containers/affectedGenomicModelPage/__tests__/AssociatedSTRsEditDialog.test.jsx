@@ -36,6 +36,8 @@ const firstAssociation = {
 	agmSequenceTargetingReagentAssociationObject: firstStr,
 	internal: false,
 	obsolete: false,
+	createdBy: { uniqueId: 'creator@example.org' },
+	dateCreated: '2026-01-02T03:04:05Z',
 	updatedBy: { uniqueId: 'updater@example.org' },
 	dateUpdated: '2026-02-03T04:05:06Z',
 };
@@ -117,6 +119,11 @@ describe('<AssociatedSTRsEditDialog />', () => {
 		await waitFor(() => expect(editorCallback).toHaveBeenCalled());
 		expect(validate).toHaveBeenCalledTimes(2);
 		expect(validate).toHaveBeenCalledWith('agmstrassociation', expect.objectContaining({ id: 12 }));
+		const validatedFirstRow = validate.mock.calls.find(([, association]) => association.id === 11)[1];
+		expect(validatedFirstRow).not.toHaveProperty('updatedBy');
+		expect(validatedFirstRow).not.toHaveProperty('createdBy');
+		expect(validatedFirstRow).not.toHaveProperty('dateCreated');
+		expect(validatedFirstRow).not.toHaveProperty('dateUpdated');
 		expect(editorCallback).toHaveBeenCalledWith([
 			firstAssociation,
 			{ ...secondAssociation, relation: TARGETS, obsolete: true },

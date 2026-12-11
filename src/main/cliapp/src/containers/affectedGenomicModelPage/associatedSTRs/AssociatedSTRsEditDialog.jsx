@@ -27,6 +27,9 @@ const DUPLICATE_MESSAGE = 'Duplicate entries found';
 // Shown on the STR when the API rejects a row without naming a field
 const INVALID_MESSAGE = 'Not a valid entry';
 
+// The association as validated: its audit fields are set by the API, not sent to it
+const withoutAuditFields = ({ createdBy, updatedBy, dateCreated, dateUpdated, ...association }) => association;
+
 const editors = (relationTerms) => ({
 	relation: (editorOptions) => (
 		<ControlledVocabularyTableEditor
@@ -142,7 +145,10 @@ export const AssociatedSTRsEditDialog = ({
 				rowErrors[dataKey] = { [OBJECT_FIELD]: { severity: 'error', message: 'Select from the autosuggest' } };
 				continue;
 			}
-			const result = await validationService.validate(Endpoints.Entity.AGM_STR_ASSOCIATION, association);
+			const result = await validationService.validate(
+				Endpoints.Entity.AGM_STR_ASSOCIATION,
+				withoutAuditFields(association)
+			);
 			if (result.isError) {
 				const fieldErrors =
 					result.data && Object.keys(result.data).length > 0 ? result.data : { [OBJECT_FIELD]: INVALID_MESSAGE };
