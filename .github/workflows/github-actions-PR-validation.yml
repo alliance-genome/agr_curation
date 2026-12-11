@@ -42,7 +42,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -75,7 +80,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -113,7 +123,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -145,7 +160,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -178,7 +198,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -227,8 +252,16 @@ jobs:
       steps:
         - name: Check out repository code
           uses: actions/checkout@v3
+        - name: Restore Maven repository cache
+          uses: actions/cache/restore@v6
+          with:
+            path: ~/.m2/repository
+            key: maven-repo-${{ hashFiles('**/pom.xml') }}
+            restore-keys: maven-repo-
         - name: Build docker image
           env:
             ECR_REPOSITORY: agr_curation
             IMAGE_TAG: ${{ github.sha }}
-          run: docker build -t $ECR_REPOSITORY:$IMAGE_TAG .
+          run: |
+            mkdir -p ~/.m2/repository
+            docker build --build-context maven_repository=$HOME/.m2/repository -t $ECR_REPOSITORY:$IMAGE_TAG .
