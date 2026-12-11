@@ -99,7 +99,12 @@ public class BaseESDAO<E extends BaseDocument> extends BaseDocumentDAO<E> {
 
 		SearchRequest searchRequest = searchRequestBuilder.build();
 
-		if (params.containsKey("debug")) {
+		Boolean debug = params.containsKey("debug");
+		if(debug) {
+			debug &= params.get("debug").equals("true");
+		}
+		
+		if (debug) {
 			Log.info(searchRequest.toJsonString());
 		} else {
 			Log.debug(searchRequest.toJsonString());
