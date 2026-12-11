@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
 /** SCRUM-6713: ingest form of SequenceTargetingReagent, submitted in str_ingest_set. */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.3.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { GenomicEntityDTO.class }, submitted = true)
+@AGRCurationSchemaVersion(min = "2.14.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { GenomicEntityDTO.class }, submitted = true)
 public class SequenceTargetingReagentDTO extends GenomicEntityDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })

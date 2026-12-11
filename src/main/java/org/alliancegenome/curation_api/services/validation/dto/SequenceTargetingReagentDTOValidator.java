@@ -25,8 +25,8 @@ import jakarta.transaction.Transactional;
  * SCRUM-6713: validates a direct (LinkML) submission of a sequence targeting reagent.
  *
  * An STR is matched by primary external id, the identifier the FMS load stored too, so records first
- * loaded from the FMS are updated in place and keep their AGRKB curie. The targeted genes are a separate
- * submission (str_gene_association_ingest_set) and are left untouched here.
+ * loaded from the FMS are updated in place and keep their AGRKB curie. The targeted genes
+ * (str_gene_association_ingest_set) are left untouched here; nothing loads that set yet.
  */
 @RequestScoped
 public class SequenceTargetingReagentDTOValidator extends GenomicEntityDTOValidator<SequenceTargetingReagent, SequenceTargetingReagentDTO> {

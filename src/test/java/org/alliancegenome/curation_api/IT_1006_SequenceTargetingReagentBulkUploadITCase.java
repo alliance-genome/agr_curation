@@ -36,7 +36,7 @@ import io.restassured.config.RestAssuredConfig;
 @QuarkusTestResource(TestContainerResource.Initializer.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DisplayName("1005 - Sequence Targeting Reagent bulk upload")
+@DisplayName("1006 - Sequence Targeting Reagent bulk upload")
 @Order(1006)
 @SuppressWarnings("checkstyle:TypeNameCheck")
 public class IT_1006_SequenceTargetingReagentBulkUploadITCase extends BaseITCase {

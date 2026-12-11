@@ -77,7 +77,6 @@ public class SequenceTargetingReagentFmsExecutor extends LoadFileExecutor {
 			updateExceptions(bulkLoadFileHistory);
 		} catch (Exception e) {
 			failLoad(bulkLoadFileHistory, e);
-			e.printStackTrace();
 		}
 	}
 

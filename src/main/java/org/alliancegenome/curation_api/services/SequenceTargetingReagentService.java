@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.dao.SequenceTargetingReagentDAO;
@@ -29,7 +28,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import net.nilosplace.process_display.ProcessDisplayHelper;
 
 @RequestScoped
 public class SequenceTargetingReagentService extends SubmittedObjectCrudService<SequenceTargetingReagent, SequenceTargetingReagentDTO, SequenceTargetingReagentDAO> implements BaseUpsertServiceInterface<SequenceTargetingReagent, SequenceTargetingReagentDTO> {
@@ -39,7 +37,6 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	@Inject SequenceTargetingReagentDAO strDAO;
 	@Inject PersonService personService;
 	@Inject NoteService noteService;
-	@Inject ReferenceService referenceService;
 
 	@Override
 	@PostConstruct
@@ -111,20 +108,5 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		List<Long> ids = strDAO.findIdsByParams(params);
 		ids.removeIf(Objects::isNull);
 		return ids;
-	}
-
-	/**
-	 * Resolves every reference the file names up front, so a load does not make one literature
-	 * service call per record.
-	 */
-	public void preLoadReferences(Set<String> refList) {
-		referenceService.cacheReferences();
-		ProcessDisplayHelper ph = new ProcessDisplayHelper();
-		ph.startProcess("Pre Load References", refList.size());
-		for (String curie : refList) {
-			referenceService.retrieveFromDbOrLiteratureService(curie);
-			ph.progressProcess();
-		}
-		ph.finishProcess();
 	}
 }

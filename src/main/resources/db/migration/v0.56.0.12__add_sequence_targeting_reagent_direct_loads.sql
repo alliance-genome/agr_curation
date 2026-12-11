@@ -1,5 +1,9 @@
--- SCRUM-6713: direct (LinkML) submission of sequence targeting reagents (str_ingest_set), replacing the
--- FMS SQTR load (backendbulkloadtype SEQUENCE_TARGETING_REAGENT) for FB and ZFIN.
+-- SCRUM-6713: direct (LinkML) submission of sequence targeting reagents (str_ingest_set) for FB and ZFIN,
+-- to replace the FMS SQTR load (backendbulkloadtype SEQUENCE_TARGETING_REAGENT).
+--
+-- Both loads clean up the provider's STRs, so only one may run per provider. The FMS SQTR loads stay
+-- until the direct loads also carry the STR-gene associations (str_gene_association_ingest_set); a
+-- later migration retires them then, as v0.56.0.5 did for HTP.
 --
 -- Guarded on NOT EXISTS so it is a no-op wherever a row already exists.
 
