@@ -44,6 +44,16 @@ public class CuratedVariantGenomicLocationAssociationService extends BaseEntityC
 		setSQLDao(curatedVariantGenomicLocationAssociationDAO);
 	}
 
+	/**
+	 * SCRUM-5755: sets every location's gene localization type from its VEP results. Run after each VEP
+	 * transcript load, once its consequences are loaded and cleaned up.
+	 *
+	 * @return the number of locations changed
+	 */
+	@Transactional
+	public int updateGeneLocalizationTypes() {
+		return curatedVariantGenomicLocationAssociationDAO.updateGeneLocalizationTypes();
+	}
 
 	public List<Long> getIdsByDataProvider(BackendBulkDataProvider dataProvider) {
 		Map<String, Object> params = new HashMap<>();

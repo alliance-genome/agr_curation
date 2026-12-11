@@ -51,6 +51,7 @@ public class IT_0611_VepFmsITCase extends BaseITCase {
 	private void loadRequiredEntities() throws Exception {
 		createSoTerm("SO:0001574", "splice_acceptor_variant", false);
 		createSoTerm("SO:0001630", "splice_donor_5th_base_variant", false);
+		createSoTerm("SO:0000188", "intron", false);
 	}
 	
 	@Test
@@ -88,7 +89,9 @@ public class IT_0611_VepFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0]", not(hasKey("calculatedProteinEnd"))).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].hgvsProteinNomenclature", is("WB:CE49439:p.Thr10Ile")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].hgvsCodingNomenclature", is("WB:Y74C9A.2a.1:c.29T>I")).
-			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].geneLevelConsequence", is(false));
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].geneLevelConsequence", is(false)).
+			// SCRUM-5755: splice_acceptor_variant puts the location in an intron
+			body("entity.curatedVariantGenomicLocations[0].geneLocalizationType.curie", is("SO:0000188"));
 	}
 	
 	@Test
@@ -194,7 +197,8 @@ public class IT_0611_VepFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].calculatedProteinEnd", is(250)).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].hgvsProteinNomenclature", is("WB:CE49439:p.Met10Neo")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].hgvsCodingNomenclature", is("WB:Y74C9A.2a.1:c.29M>N")).
-			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].geneLevelConsequence", is(true));
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].geneLevelConsequence", is(true)).
+			body("entity.curatedVariantGenomicLocations[0].geneLocalizationType.curie", is("SO:0000188"));
 	}
 	
 	@Test

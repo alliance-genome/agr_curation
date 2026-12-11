@@ -31,7 +31,7 @@ public class PredictedVariantConsequenceCrudController extends BaseEntityCrudCon
 	}
 
 	public APIResponse updateTranscriptLevelConsequences(String dataProvider, List<VepTxtDTO> consequenceData) {
-		return vepTranscriptExecutor.runLoadApi(predictedVariantConsequenceService, dataProvider, consequenceData);
+		return vepTranscriptExecutor.runLoadApi(dataProvider, consequenceData);
 	}
 
 	public APIResponse updateGeneLevelConsequences(String dataProvider, List<VepTxtDTO> consequenceData) {
