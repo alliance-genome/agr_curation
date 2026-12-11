@@ -24,6 +24,7 @@ import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.associations.ConstructGenomicEntityAssociationService;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
 import org.alliancegenome.curation_api.services.helpers.AgmStrAssociationListHelper;
+import org.alliancegenome.curation_api.services.helpers.SubResourceListHelper;
 import org.alliancegenome.curation_api.services.validation.AffectedGenomicModelValidator;
 import org.alliancegenome.curation_api.services.validation.dto.AffectedGenomicModelDTOValidator;
 import org.apache.commons.collections.CollectionUtils;
@@ -78,8 +79,7 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 	 * @return the associations
 	 */
 	public ObjectListResponse<AgmSequenceTargetingReagentAssociation> getStrAssociations(Long id) {
-		List<AgmSequenceTargetingReagentAssociation> associations = findAgmOrThrow(id).getAgmSequenceTargetingReagentAssociations();
-		return new ObjectListResponse<>(associations == null ? new ArrayList<>() : new ArrayList<>(associations));
+		return SubResourceListHelper.listResponse(findAgmOrThrow(id).getAgmSequenceTargetingReagentAssociations());
 	}
 
 	/**

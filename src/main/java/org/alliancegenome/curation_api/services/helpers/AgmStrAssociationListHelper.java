@@ -26,15 +26,12 @@ public final class AgmStrAssociationListHelper {
 	 * @param validated the rows the list is to hold, each assigned to the AGM
 	 */
 	public static void replace(AffectedGenomicModel agm, List<AgmSequenceTargetingReagentAssociation> validated) {
-		if (agm.getAgmSequenceTargetingReagentAssociations() == null) {
-			agm.setAgmSequenceTargetingReagentAssociations(new ArrayList<>());
-		}
-		List<AgmSequenceTargetingReagentAssociation> stored = agm.getAgmSequenceTargetingReagentAssociations();
-
 		Set<Long> keptIds = validated.stream().map(AgmSequenceTargetingReagentAssociation::getId).filter(Objects::nonNull).collect(Collectors.toSet());
-		for (AgmSequenceTargetingReagentAssociation row : stored) {
-			if (!keptIds.contains(row.getId())) {
-				removeFromStr(row);
+		if (agm.getAgmSequenceTargetingReagentAssociations() != null) {
+			for (AgmSequenceTargetingReagentAssociation row : agm.getAgmSequenceTargetingReagentAssociations()) {
+				if (!keptIds.contains(row.getId())) {
+					removeFromStr(row);
+				}
 			}
 		}
 		for (AgmSequenceTargetingReagentAssociation row : validated) {
@@ -43,8 +40,7 @@ public final class AgmStrAssociationListHelper {
 			}
 		}
 
-		stored.clear();
-		stored.addAll(validated);
+		SubResourceListHelper.replaceList(agm, validated, AffectedGenomicModel::getAgmSequenceTargetingReagentAssociations, AffectedGenomicModel::setAgmSequenceTargetingReagentAssociations);
 	}
 
 	private static void removeFromStr(AgmSequenceTargetingReagentAssociation row) {
