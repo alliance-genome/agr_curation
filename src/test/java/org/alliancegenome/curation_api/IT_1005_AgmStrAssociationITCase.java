@@ -322,6 +322,29 @@ public class IT_1005_AgmStrAssociationITCase extends BaseITCase {
 
 	@Test
 	@Order(15)
+	public void agmSearchFiltersOnAssociationRelation() {
+		searchAgmByRelation(contains.getName()).then().
+			statusCode(200).
+			body("totalResults", is(1)).
+			body("results[0].primaryExternalId", is(AGM_ID));
+
+		searchAgmByRelation(notAnAgmStrRelation.getName()).then().
+			statusCode(200).
+			body("totalResults", is(0));
+	}
+
+	private Response searchAgmByRelation(String relationName) {
+		Map<String, Object> searchFilters = Map.of(
+			"agmSequenceTargetingReagentAssociationsFilter", Map.of(
+				"agmSequenceTargetingReagentAssociations.relation.name", Map.of("queryString", relationName, "tokenOperator", "AND")),
+			"primaryExternalIdFilter", Map.of(
+				"primaryExternalId", Map.of("queryString", AGM_ID, "tokenOperator", "AND")));
+		return RestAssured.given().contentType("application/json").body(Map.of("searchFilters", searchFilters)).
+			when().post("/api/agm/search?limit=10&page=0");
+	}
+
+	@Test
+	@Order(16)
 	public void agmUpdateWithAnEmptyListRemovesStrAssociations() {
 		Map<String, Object> row = storedAgm();
 		row.put("agmSequenceTargetingReagentAssociations", List.of());

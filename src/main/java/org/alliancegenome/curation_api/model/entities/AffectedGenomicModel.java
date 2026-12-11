@@ -96,7 +96,9 @@ public class AffectedGenomicModel extends GenomicEntity {
 		"agmSequenceTargetingReagentAssociationObject.synonyms_keyword",
 		"agmSequenceTargetingReagentAssociationObject.secondaryIdentifiers_keyword",
 		"agmSequenceTargetingReagentAssociationObject.primaryExternalId",
-		"agmSequenceTargetingReagentAssociationObject.primaryExternalId_keyword"
+		"agmSequenceTargetingReagentAssociationObject.primaryExternalId_keyword",
+		"relation.name",
+		"relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "agmAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({CurationView.FieldsAndLists.class, CurationView.AffectedGenomicModelView.class, CurationView.AffectedGenomicModelDetailView.class})
