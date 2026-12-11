@@ -27,7 +27,8 @@ import jakarta.inject.Inject;
 @ApplicationScoped
 public class SequenceTargetingReagentExecutor extends LoadFileExecutor {
 
-	private static final String INGEST_SET = "str_ingest_set";
+	// "STR", not countLabel("str_ingest_set"), which would give "Str" in the load's counts
+	private static final String COUNT_LABEL = "STR";
 
 	@Inject SequenceTargetingReagentService sqtrService;
 
@@ -69,9 +70,9 @@ public class SequenceTargetingReagentExecutor extends LoadFileExecutor {
 
 		sqtrService.preLoadReferences(refList);
 
-		boolean success = runLoad(sqtrService, bulkLoadFileHistory, dataProvider, sqtrs, idsLoaded, countLabel(INGEST_SET));
+		boolean success = runLoad(sqtrService, bulkLoadFileHistory, dataProvider, sqtrs, idsLoaded, COUNT_LABEL);
 		if (success && cleanUp) {
-			runCleanup(sqtrService, bulkLoadFileHistory, dataProvider.name(), idsBefore, idsLoaded, countLabel(INGEST_SET));
+			runCleanup(sqtrService, bulkLoadFileHistory, dataProvider.name(), idsBefore, idsLoaded, COUNT_LABEL);
 		}
 		bulkLoadFileHistory.finishLoad();
 		updateHistory(bulkLoadFileHistory);
