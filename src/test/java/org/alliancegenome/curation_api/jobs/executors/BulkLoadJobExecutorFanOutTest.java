@@ -6,6 +6,7 @@ import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.CONSTRUC
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.CONSTRUCT_ASSOCIATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.FULL_INGEST;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.GENE;
+import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -93,6 +94,15 @@ class BulkLoadJobExecutorFanOutTest {
 		// FULL_INGEST does reach all of them.
 		assertTrue(executor.loadTypeOwnsIngestSet(FULL_INGEST, "gene_ingest_set"));
 		assertTrue(executor.loadTypeOwnsIngestSet(FULL_INGEST, "allele_ingest_set"));
+	}
+
+	/** SCRUM-6713: STRs have their own STR load; a FULL_INGEST carries them too, a construct submission does not. */
+	@Test
+	void strsLoadUnderFullIngestButNotConstruct() {
+		assertTrue(executor.loadTypeOwnsIngestSet(FULL_INGEST, "str_ingest_set"));
+		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT, "str_ingest_set"));
+		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT_ASSOCIATION, "str_ingest_set"));
+		assertFalse(executor.loadTypeOwnsIngestSet(STR, "str_ingest_set"), "STR is a single type load with its own check");
 	}
 
 	/** Single type loads never reach this path; they are gated by their own equality check. */

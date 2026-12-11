@@ -1,0 +1,10 @@
+[
+  {
+    "primary_external_id": "ZFIN:ZDB-TALEN-180503-1",
+    "name": "TALEN-inhbaa",
+    "taxon_curie": "NCBITaxon:7955",
+    "data_provider_dto": {
+      "source_organization_abbreviation": "ZFIN"
+    }
+  }
+]

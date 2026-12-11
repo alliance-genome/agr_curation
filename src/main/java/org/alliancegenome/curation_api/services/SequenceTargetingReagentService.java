@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.dao.SequenceTargetingReagentDAO;
@@ -16,9 +17,11 @@ import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterfac
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.Variant;
+import org.alliancegenome.curation_api.model.ingest.dto.SequenceTargetingReagentDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.fms.SequenceTargetingReagentFmsDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
+import org.alliancegenome.curation_api.services.validation.dto.SequenceTargetingReagentDTOValidator;
 import org.alliancegenome.curation_api.services.validation.dto.fms.SequenceTargetingReagentFmsDTOValidator;
 import org.apache.commons.collections.CollectionUtils;
 
@@ -26,14 +29,17 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import net.nilosplace.process_display.ProcessDisplayHelper;
 
 @RequestScoped
-public class SequenceTargetingReagentService extends SubmittedObjectCrudService<SequenceTargetingReagent, SequenceTargetingReagentFmsDTO, SequenceTargetingReagentDAO> implements BaseUpsertServiceInterface<SequenceTargetingReagent, SequenceTargetingReagentFmsDTO> {
+public class SequenceTargetingReagentService extends SubmittedObjectCrudService<SequenceTargetingReagent, SequenceTargetingReagentDTO, SequenceTargetingReagentDAO> implements BaseUpsertServiceInterface<SequenceTargetingReagent, SequenceTargetingReagentDTO> {
 
-	@Inject SequenceTargetingReagentFmsDTOValidator strDtoValidator;
+	@Inject SequenceTargetingReagentDTOValidator strDtoValidator;
+	@Inject SequenceTargetingReagentFmsDTOValidator strFmsDtoValidator;
 	@Inject SequenceTargetingReagentDAO strDAO;
 	@Inject PersonService personService;
 	@Inject NoteService noteService;
+	@Inject ReferenceService referenceService;
 
 	@Override
 	@PostConstruct
@@ -41,10 +47,17 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		setSQLDao(strDAO);
 	}
 
+	/** SCRUM-6713: the direct (LinkML) submission. */
 	@Override
 	@Transactional
-	public ObjectResponse<SequenceTargetingReagent> upsert(SequenceTargetingReagentFmsDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
-		return strDtoValidator.validateStrFmsDTO(dto, dataProvider);
+	public ObjectResponse<SequenceTargetingReagent> upsert(SequenceTargetingReagentDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
+		return strDtoValidator.validateSequenceTargetingReagentDTO(dto, dataProvider);
+	}
+
+	/** The FMS SQTR submission, until that load is retired. */
+	@Transactional
+	public ObjectResponse<SequenceTargetingReagent> upsertFms(SequenceTargetingReagentFmsDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
+		return strFmsDtoValidator.validateStrFmsDTO(dto, dataProvider);
 	}
 
 	@Override
@@ -98,5 +111,20 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		List<Long> ids = strDAO.findIdsByParams(params);
 		ids.removeIf(Objects::isNull);
 		return ids;
+	}
+
+	/**
+	 * Resolves every reference the file names up front, so a load does not make one literature
+	 * service call per record.
+	 */
+	public void preLoadReferences(Set<String> refList) {
+		referenceService.cacheReferences();
+		ProcessDisplayHelper ph = new ProcessDisplayHelper();
+		ph.startProcess("Pre Load References", refList.size());
+		for (String curie : refList) {
+			referenceService.retrieveFromDbOrLiteratureService(curie);
+			ph.progressProcess();
+		}
+		ph.finishProcess();
 	}
 }
