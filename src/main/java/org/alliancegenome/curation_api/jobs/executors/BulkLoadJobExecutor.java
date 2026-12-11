@@ -22,6 +22,7 @@ import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.GENE;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.GENE_DISEASE_ANNOTATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.HTP_EXPRESSION_DATASET_ANNOTATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION;
+import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.VARIANT;
 
 import java.util.List;
@@ -87,6 +88,7 @@ public class BulkLoadJobExecutor {
 	@Inject ParalogyExecutor paralogyExecutor;
 	@Inject GeneExpressionExecutor geneExpressionExecutor;
 	@Inject SequenceTargetingReagentExecutor sqtrExecutor;
+	@Inject SequenceTargetingReagentFmsExecutor sqtrFmsExecutor;
 	@Inject VariantFmsExecutor variantFmsExecutor;
 	@Inject HTPExpressionDatasetAnnotationExecutor htpExpressionDatasetAnnotationExecutor;
 	@Inject HTPExpressionDatasetSampleAnnotationExecutor htpExpressionDatasetSampleAnnotationExecutor;
@@ -110,7 +112,7 @@ public class BulkLoadJobExecutor {
 
 		BackendBulkLoadType loadType = bulkLoadFileHistory.getBulkLoad().getBackendBulkLoadType();
 
-		List<BackendBulkLoadType> ingestTypes = List.of(AGM_DISEASE_ANNOTATION, ALLELE_DISEASE_ANNOTATION, GENE_DISEASE_ANNOTATION, DISEASE_ANNOTATION, AGM, ALLELE, GENE, VARIANT, CONSTRUCT, ANTIBODY, CASSETTE, TRANSGENIC_TOOL, FULL_INGEST, ALLELE_ASSOCIATION, AGM_ASSOCIATION, AGM_AGM_ASSOCIATION, CONSTRUCT_ASSOCIATION, CONSTRUCT_CASSETTE_ASSOCIATION, CASSETTE_GENOMIC_ENTITY_ASSOCIATION, CASSETTE_TRANSGENIC_TOOL_ASSOCIATION, CASSETTE_STR_ASSOCIATION, HTP_EXPRESSION_DATASET_ANNOTATION, HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION);
+		List<BackendBulkLoadType> ingestTypes = List.of(AGM_DISEASE_ANNOTATION, ALLELE_DISEASE_ANNOTATION, GENE_DISEASE_ANNOTATION, DISEASE_ANNOTATION, AGM, ALLELE, GENE, VARIANT, CONSTRUCT, ANTIBODY, CASSETTE, TRANSGENIC_TOOL, FULL_INGEST, ALLELE_ASSOCIATION, AGM_ASSOCIATION, AGM_AGM_ASSOCIATION, CONSTRUCT_ASSOCIATION, CONSTRUCT_CASSETTE_ASSOCIATION, CASSETTE_GENOMIC_ENTITY_ASSOCIATION, CASSETTE_TRANSGENIC_TOOL_ASSOCIATION, CASSETTE_STR_ASSOCIATION, STR, HTP_EXPRESSION_DATASET_ANNOTATION, HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION);
 
 		if (ingestTypes.contains(loadType)) {
 
@@ -141,6 +143,12 @@ public class BulkLoadJobExecutor {
 			}
 			if (loadType == CASSETTE || loadTypeOwnsIngestSet(loadType, "cassette_ingest_set")) {
 				cassetteExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
+			}
+			// Before the associations, so those naming an STR find the one this file creates.
+			// STR loads only: a FULL_INGEST would clean up the same STRs as the FMS SQTR load, which
+			// stays in use until the direct loads also carry the STR-gene associations.
+			if (loadType == STR) {
+				sqtrExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
 			}
 			if (loadType == ANTIBODY || loadTypeOwnsIngestSet(loadType, "antibody_ingest_set")) {
 				antibodyExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
@@ -204,7 +212,7 @@ public class BulkLoadJobExecutor {
 		} else if (bulkLoadFileHistory.getBulkLoad().getBackendBulkLoadType() == BackendBulkLoadType.MOLECULE) {
 			moleculeExecutor.execLoad(bulkLoadFileHistory);
 		} else if (bulkLoadFileHistory.getBulkLoad().getBackendBulkLoadType() == BackendBulkLoadType.SEQUENCE_TARGETING_REAGENT) {
-			sqtrExecutor.execLoad(bulkLoadFileHistory);
+			sqtrFmsExecutor.execLoad(bulkLoadFileHistory);
 		} else if (bulkLoadFileHistory.getBulkLoad().getBackendBulkLoadType() == BackendBulkLoadType.INTERACTION_MOL) {
 			geneMolecularInteractionExecutor.execLoad(bulkLoadFileHistory);
 		} else if (bulkLoadFileHistory.getBulkLoad().getBackendBulkLoadType() == BackendBulkLoadType.INTERACTION_GEN) {
@@ -256,8 +264,7 @@ public class BulkLoadJobExecutor {
 	 * CONSTRUCT_ASSOCIATION_&lt;MOD&gt; submission carries their associations. Listing the sets each
 	 * owns keeps them from straying into the rest of a FULL_INGEST when the two overlap in a file.
 	 *
-	 * One set the MODs ship is deliberately absent because nothing can read it yet:
-	 * str_ingest_set, which has no LinkML DTO (only the FMS SequenceTargetingReagent path).
+	 * str_ingest_set is not one of them: STRs are loaded by the STR load type only (SCRUM-6713).
 	 */
 	private static final Set<String> CONSTRUCT_INGEST_SETS = Set.of(
 		"construct_ingest_set",

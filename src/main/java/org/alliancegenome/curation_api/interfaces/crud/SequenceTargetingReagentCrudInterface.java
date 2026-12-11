@@ -1,9 +1,11 @@
 package org.alliancegenome.curation_api.interfaces.crud;
 
 import java.util.HashMap;
+import java.util.List;
 
 import org.alliancegenome.curation_api.interfaces.base.BaseSubmittedObjectCrudInterface;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
+import org.alliancegenome.curation_api.model.ingest.dto.SequenceTargetingReagentDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.fms.SequenceTargetingReagentIngestFmsDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
@@ -30,11 +32,17 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 @Consumes(MediaType.APPLICATION_JSON)
 public interface SequenceTargetingReagentCrudInterface extends BaseSubmittedObjectCrudInterface<SequenceTargetingReagent> {
 
-	@Operation(summary = "Bulk load sequence targeting reagent data", description = "Bulk load sequence targeting reagent records from a data provider submission")
+	@Operation(summary = "Bulk load sequence targeting reagent data (FMS)", description = "Bulk load sequence targeting reagent records from a data provider's FMS submission")
 	@POST
 	@Path("/bulk/{dataProvider}/sqtrfile")
 	@JsonView(CurationView.FieldsAndLists.class)
 	APIResponse updateSequenceTargetingReagent(@PathParam("dataProvider") String dataProvider, SequenceTargetingReagentIngestFmsDTO sqtrData);
+
+	@Operation(summary = "Bulk load sequence targeting reagents", description = "Bulk load sequence targeting reagent records from a data provider's direct (LinkML) submission, without cleanup")
+	@POST
+	@Path("/bulk/{dataProvider}/strs")
+	@JsonView(CurationView.FieldsAndLists.class)
+	APIResponse updateSequenceTargetingReagents(@PathParam("dataProvider") String dataProvider, List<SequenceTargetingReagentDTO> data);
 
 	@Override
 	@POST
