@@ -6,6 +6,10 @@ import { TaxonTableEditor } from '../../../components/Editors/autocomplete/taxon
 import { InputTextTableEditor } from '../../../components/Editors/text/InputTextTableEditor';
 import { DialogTriggerTableEditor } from '../../../components/Editors/dialog/DialogTriggerTableEditor';
 import { alleleGeneObjectSearchConfig } from '../../../components/Editors/autocomplete/gene/utils';
+import {
+	strSearchConfig,
+	strSuggestionLabel,
+} from '../../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
 import { ontologyTermLabel } from '../../../components/Editors/autocomplete/ontology/utils';
 import { Endpoints } from '../../../constants/Endpoints';
 import { AUTOCOMPLETE_CONFIGS, getAutocompleteFields } from '../../../constants/FilterFields';
@@ -89,15 +93,6 @@ const transgenicToolSearchConfig = {
 	autocompleteFields: getAutocompleteFields(AUTOCOMPLETE_CONFIGS.transgenicToolAutocompleteConfig),
 	filterName: 'cassetteTransgenicToolFilter',
 	valueDisplay: entityValueDisplay(transgenicToolDisplayValue),
-};
-
-const strLabel = labelled((str) => str?.name);
-
-const strSearchConfig = {
-	endpoint: Endpoints.Entity.SEQUENCE_TARGETING_REAGENT,
-	autocompleteFields: getAutocompleteFields(AUTOCOMPLETE_CONFIGS.sequenceTargetingReagentAutocompleteConfig),
-	filterName: 'cassetteStrFilter',
-	valueDisplay: entityValueDisplay(strLabel),
 };
 
 // SCRUM-6895: each chosen SO term shows as its name and curie, e.g. "promoter (SO:0000167)", as in the other ontology
@@ -204,7 +199,7 @@ export const STR_COMPONENTS = {
 	newRow: newAssociation('cassetteStrAssociationObject'),
 	columns: (context) => [
 		relationColumn(context),
-		objectColumn('cassetteStrAssociationObject', 'Sequence Targeting Reagent', strSearchConfig, strLabel),
+		objectColumn('cassetteStrAssociationObject', 'Sequence Targeting Reagent', strSearchConfig, strSuggestionLabel),
 		evidenceColumn(),
 		relatedNotesColumn(context),
 	],

@@ -2,6 +2,7 @@ export const Endpoints = Object.freeze({
 	Entity: Object.freeze({
 		AGM: 'agm',
 		AGM_ALLELE_ASSOCIATION: 'agmalleleassociation',
+		AGM_STR_ASSOCIATION: 'agmstrassociation',
 		ALLELE: 'allele',
 		ALLELE_GENE_ASSOCIATION: 'allelegeneassociation',
 		ANTIBODY: 'antibody',
