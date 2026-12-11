@@ -1,48 +1,34 @@
-import { useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { IdTemplate } from '../../../components/Templates/IdTemplate';
-import { getIdentifier } from '../../../utils/utils';
+import { STR_ASSOCIATION_COLUMNS } from './strAssociationColumns';
 
 /**
- * Read-only popup listing the STRs (sequence targeting reagents) associated with an AGM - each
- * row's primary external ID comes from the STR object, not the association itself.
+ * Read-only pop-up listing an AGM's STR associations, one row per association with every field of
+ * `STR_ASSOCIATION_COLUMNS`. It stays closed when opened from the row editor.
+ *
+ * @param {Object} props
+ * @param {Object} props.originalAssociatedSTRsData - `originalAssociatedSTRs` (the associations), `dialog` (open) and
+ *   `isInEdit` (opened from the row editor)
+ * @param {Function} props.setOriginalAssociatedSTRsData - sets that state; closing sets `dialog` false
  */
 export const AssociatedSTRsReadOnlyDialog = ({ originalAssociatedSTRsData, setOriginalAssociatedSTRsData }) => {
-	const { originalAssociatedSTRs, dialog } = originalAssociatedSTRsData;
-	const [localAssociatedSTRs, setLocalAssociatedSTRs] = useState(null);
-
-	const showDialogHandler = () => {
-		let _localAssociatedSTRs = [];
-		if (originalAssociatedSTRs?.length > 0) {
-			_localAssociatedSTRs = originalAssociatedSTRs.map(
-				(association) => association.agmSequenceTargetingReagentAssociationObject
-			);
-		}
-		setLocalAssociatedSTRs(_localAssociatedSTRs);
-	};
+	const { originalAssociatedSTRs, dialog, isInEdit } = originalAssociatedSTRsData;
 
 	const hideDialog = () => {
-		setOriginalAssociatedSTRsData((originalAssociatedSTRsData) => {
-			return {
-				...originalAssociatedSTRsData,
-				dialog: false,
-			};
-		});
-		setLocalAssociatedSTRs([]);
+		setOriginalAssociatedSTRsData((originalAssociatedSTRsData) => ({
+			...originalAssociatedSTRsData,
+			dialog: false,
+		}));
 	};
 
 	return (
-		<Dialog visible={!!dialog} className="w-6" modal onHide={hideDialog} closable onShow={showDialogHandler}>
+		<Dialog visible={!!dialog && !isInEdit} className="w-8" modal onHide={hideDialog} closable>
 			<h3>Associated STRs</h3>
-			<DataTable value={localAssociatedSTRs} dataKey="id" showGridlines>
-				<Column field="name" header="Name" />
-				<Column
-					field="primaryExternalId"
-					header="Primary External ID"
-					body={(rowData) => <IdTemplate id={getIdentifier(rowData)} />}
-				/>
+			<DataTable value={originalAssociatedSTRs || []} dataKey="id" showGridlines>
+				{STR_ASSOCIATION_COLUMNS.map(({ field, header, body }) => (
+					<Column key={field} field={field} header={header} body={body} />
+				))}
 			</DataTable>
 		</Dialog>
 	);
