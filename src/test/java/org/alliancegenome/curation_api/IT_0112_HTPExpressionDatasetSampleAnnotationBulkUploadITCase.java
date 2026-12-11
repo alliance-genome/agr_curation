@@ -5,6 +5,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 
+import java.util.List;
+
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.model.entities.Organization;
@@ -94,6 +96,9 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		VocabularyTerm symbolTerm = getVocabularyTerm(nameTypeVocabulary, "nomenclature_symbol");
 		Organization dataProvider = getOrganization("FB");
 		createAllele("HTPSAMPLETEST:Allele0001", "TestAllele", "NCBITaxon:7227", symbolTerm, false, dataProvider);
+
+		// A genetic_sex term only reachable through its synonym, as FlyBase submits "pooled".
+		createVocabularyTerm(getVocabulary(VocabularyConstants.GENETIC_SEX_VOCABULARY), "HTPSAMPLETEST pooled sex", List.of("pooled"), false);
 	}
 
 	@Test
@@ -180,10 +185,11 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_04_invalid_sample_type.json");
 		// IV_05: the genomic information identifier resolves as neither an Allele nor an AGM.
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_05_invalid_genomic_information_biosample_id.json");
-		// IV_06: "unknown" isn't a genetic_sex term - the vocabulary only has "male"/"female" (seeded
-		// by IT_0104_DiseaseAnnotationBulkUploadITCase, which runs earlier in the suite; genetic_sex is
-		// a single global vocabulary, shared with disease annotations - see IT_0304's own getVocabulary
-		// for the same precedent).
+		// IV_06: "unknown" is neither the name nor a synonym of a genetic_sex term here - the test
+		// vocabulary only has "male"/"female" (seeded by IT_0104_DiseaseAnnotationBulkUploadITCase,
+		// which runs earlier in the suite; genetic_sex is a single global vocabulary, shared with
+		// disease annotations - see IT_0304's own getVocabulary for the same precedent) and the
+		// "pooled"-synonym term added in loadRequiredEntities.
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_06_invalid_genetic_sex.json");
 		checkFailedBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "IV_07_invalid_taxon.json");
 	}
@@ -353,5 +359,16 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 			.body(noteRecord + ".relatedNotes", hasSize(1))
 			.body(noteRecord + ".relatedNotes[0].freeText", is("second note"))
 			.body(noteRecord + ".htpExpressionSampleLocations", hasSize(1));
+	}
+
+	@Test
+	@Order(10)
+	public void htpDatasetSampleBulkUploadGeneticSexSynonym() throws Exception {
+		// A vocabulary term synonym is accepted in place of the term name: FlyBase submits genetic_sex
+		// "pooled", a synonym rather than the name of its genetic_sex term.
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "AF_05_genetic_sex_synonym.json");
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(9))
+			.body("results.find { it.htpExpressionSample?.curie == 'HTPSAMPLETEST:Sample0005' }.geneticSex.name", is("HTPSAMPLETEST pooled sex"));
 	}
 }
