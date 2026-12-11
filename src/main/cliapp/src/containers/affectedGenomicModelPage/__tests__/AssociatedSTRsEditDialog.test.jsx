@@ -175,6 +175,24 @@ describe('<AssociatedSTRsEditDialog />', () => {
 		expect(editorCallback).not.toHaveBeenCalled();
 	});
 
+	it('flags the new row, not the stored one, when a new row repeats a stored row', async () => {
+		const newDuplicate = {
+			relation: CONTAINS,
+			agmSequenceTargetingReagentAssociationObject: firstStr,
+			internal: false,
+			obsolete: false,
+		};
+		const { baseElement, editorCallback } = await renderDialog([newDuplicate, firstAssociation]);
+
+		clickButton(baseElement, 'Keep Edits');
+
+		await waitFor(() =>
+			expect(getCellByHeader(baseElement, 'STR', 0).textContent).toContain('Duplicate entries found')
+		);
+		expect(getCellByHeader(baseElement, 'STR', 1).textContent).not.toContain('Duplicate entries found');
+		expect(editorCallback).not.toHaveBeenCalled();
+	});
+
 	it('accepts the same STR under a different relation', async () => {
 		const otherRelation = {
 			...secondAssociation,

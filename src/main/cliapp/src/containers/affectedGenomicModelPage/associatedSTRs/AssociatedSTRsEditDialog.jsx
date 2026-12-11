@@ -30,6 +30,25 @@ const INVALID_MESSAGE = 'Not a valid entry';
 // The association as validated: its audit fields are set by the API, not sent to it
 const withoutAuditFields = ({ createdBy, updatedBy, dateCreated, dateUpdated, ...association }) => association;
 
+/**
+ * Flags each row that repeats another row's relation and STR. Stored rows are kept ahead of new ones, so when a new
+ * row repeats a stored one, the new row is the one flagged.
+ *
+ * @param {Object[]} rows the rows that passed validation, each with its `dataKey`
+ * @param {Object} rowErrors errors keyed by `dataKey`, to which the duplicate errors are added
+ */
+const flagDuplicates = (rows, rowErrors) => {
+	const seen = new Set();
+	const storedFirst = [...rows.filter((row) => row.id), ...rows.filter((row) => !row.id)];
+	for (const row of storedFirst) {
+		const identity = `${row.relation?.id}|${row[OBJECT_FIELD]?.id}`;
+		if (seen.has(identity)) {
+			rowErrors[row.dataKey] = { [OBJECT_FIELD]: { severity: 'error', message: DUPLICATE_MESSAGE } };
+		}
+		seen.add(identity);
+	}
+};
+
 const editors = (relationTerms) => ({
 	relation: (editorOptions) => (
 		<ControlledVocabularyTableEditor
@@ -138,7 +157,7 @@ export const AssociatedSTRsEditDialog = ({
 
 	const findRowErrors = async () => {
 		const rowErrors = {};
-		const seen = new Set();
+		const validRows = [];
 		for (const row of localAssociations) {
 			const { dataKey, ...association } = row;
 			if (association[OBJECT_FIELD] && !association[OBJECT_FIELD].id) {
@@ -158,12 +177,9 @@ export const AssociatedSTRsEditDialog = ({
 				});
 				continue;
 			}
-			const identity = `${association.relation?.id}|${association[OBJECT_FIELD]?.id}`;
-			if (seen.has(identity)) {
-				rowErrors[dataKey] = { [OBJECT_FIELD]: { severity: 'error', message: DUPLICATE_MESSAGE } };
-			}
-			seen.add(identity);
+			validRows.push(row);
 		}
+		flagDuplicates(validRows, rowErrors);
 		return rowErrors;
 	};
 
