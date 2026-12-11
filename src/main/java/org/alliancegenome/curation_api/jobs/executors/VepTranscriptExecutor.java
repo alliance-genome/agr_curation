@@ -11,13 +11,16 @@ import org.alliancegenome.curation_api.jobs.util.CsvSchemaBuilder;
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkFMSLoad;
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHistory;
 import org.alliancegenome.curation_api.model.ingest.dto.fms.VepTxtDTO;
+import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.services.PredictedVariantConsequenceService;
+import org.alliancegenome.curation_api.services.associations.CuratedVariantGenomicLocationAssociationService;
 
 import com.fasterxml.jackson.databind.MappingIterator;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvParser;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -26,6 +29,7 @@ public class VepTranscriptExecutor extends LoadFileExecutor {
 
 	@Inject PredictedVariantConsequenceDAO predictedVariantConsequenceDAO;
 	@Inject PredictedVariantConsequenceService predictedVariantConsequenceService;
+	@Inject CuratedVariantGenomicLocationAssociationService curatedVariantGenomicLocationAssociationService;
 
 	public void execLoad(BulkLoadFileHistory bulkLoadFileHistory) {
 		try {
@@ -48,6 +52,7 @@ public class VepTranscriptExecutor extends LoadFileExecutor {
 			boolean success = runLoad(predictedVariantConsequenceService, bulkLoadFileHistory, dataProvider, vepData, consequenceIdsLoaded);
 			if (success) {
 				runCleanup(predictedVariantConsequenceService, bulkLoadFileHistory, dataProvider.name(), consequenceIdsBefore, consequenceIdsLoaded, "predicted variant consequences");
+				updateGeneLocalizationTypes();
 			}
 			bulkLoadFileHistory.finishLoad();
 			updateHistory(bulkLoadFileHistory);
@@ -57,6 +62,22 @@ public class VepTranscriptExecutor extends LoadFileExecutor {
 			failLoad(bulkLoadFileHistory, e);
 			e.printStackTrace();
 		}
+	}
+
+	/**
+	 * The bulk endpoint's load, which also sets the locations' gene localization types afterwards.
+	 */
+	public APIResponse runLoadApi(String dataProviderName, List<VepTxtDTO> consequenceData) {
+		APIResponse response = runLoadApi(predictedVariantConsequenceService, dataProviderName, consequenceData);
+		updateGeneLocalizationTypes();
+		return response;
+	}
+
+	// SCRUM-5755: the gene localization type of a location follows from the VEP consequences of all its
+	// transcripts, so it is worked out again once they are loaded.
+	private void updateGeneLocalizationTypes() {
+		int changed = curatedVariantGenomicLocationAssociationService.updateGeneLocalizationTypes();
+		Log.info("Gene localization type changed on " + changed + " variant locations");
 	}
 
 }
