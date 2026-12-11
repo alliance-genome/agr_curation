@@ -183,6 +183,11 @@
 			<version>3.4.5</version>
 		</dependency>
 		<dependency>
+			<groupId>io.quarkiverse.opensearch</groupId>
+			<artifactId>quarkus-opensearch-transport-apache</artifactId>
+			<version>3.4.5</version>
+		</dependency>
+		<dependency>
 			<groupId>io.quarkus</groupId>
 			<artifactId>quarkus-smallrye-openapi</artifactId>
 		</dependency>
