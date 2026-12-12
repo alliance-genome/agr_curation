@@ -1,5 +1,9 @@
 ARG OVERWRITE_VERSION
 
+# Maven repository to build with: empty by default; CI replaces it with the
+# restored GitHub Actions cache via --build-context maven_repository=<dir>.
+FROM scratch AS maven_repository
+
 ### Stage 1: build UI
 # Keep this identical to .nvmrc (a FROM line cannot read a file).
 FROM node:22 AS BUILD_UI_STAGE
@@ -25,11 +29,13 @@ COPY --from=BUILD_UI_STAGE /agr_curation/cliapp/build/assets/ ./src/main/resourc
 COPY --from=BUILD_UI_STAGE /agr_curation/cliapp/build/static/ ./src/main/resources/META-INF/resources/static/
 
 # Optionally overwrite the application version stored in the pom.xml
-RUN if [ "${OVERWRITE_VERSION}" != "" ]; then \
+RUN --mount=type=bind,from=maven_repository,target=/root/.m2/repository,rw \
+    if [ "${OVERWRITE_VERSION}" != "" ]; then \
         mvn versions:set -ntp -DnewVersion=$OVERWRITE_VERSION; \
     fi;
 # build the api jar
-RUN mvn -T 8 clean package -Dquarkus.package.type=uber-jar -ntp
+RUN --mount=type=bind,from=maven_repository,target=/root/.m2/repository,rw \
+    mvn -T 8 clean package -Dquarkus.package.type=uber-jar -ntp
 
 ### Stage 3: build final application image
 FROM eclipse-temurin:21-jre-alpine
