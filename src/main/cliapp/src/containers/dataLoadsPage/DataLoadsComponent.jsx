@@ -45,6 +45,7 @@ export const DataLoadsComponent = () => {
 	const [groups, setGroups] = useState({});
 	const [errorLoads, setErrorLoads] = useState([]);
 	const [runningLoads, setRunningLoads] = useState({});
+	const progressSocket = useRef(null);
 	const [history, setHistory] = useState({ id: 0 });
 	const [bulkLoadGroupDialog, setBulkLoadGroupDialog] = useState(false);
 	const [historyDialog, setHistoryDialog] = useState(false);
@@ -139,7 +140,11 @@ export const DataLoadsComponent = () => {
 			setGroups(bulkloadData.results.sort((a, b) => (a.name > b.name ? 1 : -1)));
 			setErrorLoads(_errorLoads.sort((a, b) => (a.name > b.name ? 1 : -1)));
 
-			// WebSocket setup for load processing events
+			// Refresh the table without opening another progress connection.
+			if (progressSocket.current && progressSocket.current.readyState !== WebSocket.CLOSED) {
+				return;
+			}
+
 			var loc = window.location,
 				new_uri;
 			if (loc.protocol === 'https:') {
@@ -155,7 +160,8 @@ export const DataLoadsComponent = () => {
 
 			new_uri += loc.pathname + 'load_processing_events';
 			//console.log(new_uri);
-			let ws = new WebSocket(new_uri);
+			const ws = new WebSocket(new_uri);
+			progressSocket.current = ws;
 
 			ws.onopen = () => console.log('ws opened');
 			ws.onclose = () => console.log('ws closed');
@@ -172,6 +178,16 @@ export const DataLoadsComponent = () => {
 			};
 		}
 	}, [bulkloadData, bulkloadIsSuccess]);
+
+	useEffect(() => {
+		return () => {
+			if (progressSocket.current) {
+				progressSocket.current.onmessage = null;
+				progressSocket.current.close();
+				progressSocket.current = null;
+			}
+		};
+	}, []);
 
 	const getService = () => {
 		if (!dataLoadService) {
