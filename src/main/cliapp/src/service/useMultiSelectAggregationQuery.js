@@ -11,7 +11,7 @@ export function useMultiSelectAggregationQuery({
 	fieldSet,
 }) {
 	const { data: aggData, isSuccess } = useQuery({
-		queryKey: [filterConfig?.aggregationFieldSet],
+		queryKey: [endpoint, filterConfig?.aggregationFieldSet],
 		queryFn: () => searchService.search(endpoint, 0, 0, null, {}, {}, filterConfig?.aggregationFieldSet.fields),
 		placeholderData: (previousData) => previousData,
 		refetchOnWindowFocus: false,
