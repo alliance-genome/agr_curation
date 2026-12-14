@@ -16,9 +16,11 @@ import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterfac
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.Variant;
+import org.alliancegenome.curation_api.model.ingest.dto.SequenceTargetingReagentDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.fms.SequenceTargetingReagentFmsDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
+import org.alliancegenome.curation_api.services.validation.dto.SequenceTargetingReagentDTOValidator;
 import org.alliancegenome.curation_api.services.validation.dto.fms.SequenceTargetingReagentFmsDTOValidator;
 import org.apache.commons.collections.CollectionUtils;
 
@@ -28,9 +30,10 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @RequestScoped
-public class SequenceTargetingReagentService extends SubmittedObjectCrudService<SequenceTargetingReagent, SequenceTargetingReagentFmsDTO, SequenceTargetingReagentDAO> implements BaseUpsertServiceInterface<SequenceTargetingReagent, SequenceTargetingReagentFmsDTO> {
+public class SequenceTargetingReagentService extends SubmittedObjectCrudService<SequenceTargetingReagent, SequenceTargetingReagentDTO, SequenceTargetingReagentDAO> implements BaseUpsertServiceInterface<SequenceTargetingReagent, SequenceTargetingReagentDTO> {
 
-	@Inject SequenceTargetingReagentFmsDTOValidator strDtoValidator;
+	@Inject SequenceTargetingReagentDTOValidator strDtoValidator;
+	@Inject SequenceTargetingReagentFmsDTOValidator strFmsDtoValidator;
 	@Inject SequenceTargetingReagentDAO strDAO;
 	@Inject PersonService personService;
 	@Inject NoteService noteService;
@@ -41,10 +44,17 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		setSQLDao(strDAO);
 	}
 
+	/** SCRUM-6713: the direct (LinkML) submission. */
 	@Override
 	@Transactional
-	public ObjectResponse<SequenceTargetingReagent> upsert(SequenceTargetingReagentFmsDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
-		return strDtoValidator.validateStrFmsDTO(dto, dataProvider);
+	public ObjectResponse<SequenceTargetingReagent> upsert(SequenceTargetingReagentDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
+		return strDtoValidator.validateSequenceTargetingReagentDTO(dto, dataProvider);
+	}
+
+	/** The FMS SQTR submission, until that load is retired. */
+	@Transactional
+	public ObjectResponse<SequenceTargetingReagent> upsertFms(SequenceTargetingReagentFmsDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
+		return strFmsDtoValidator.validateStrFmsDTO(dto, dataProvider);
 	}
 
 	@Override

@@ -102,6 +102,7 @@ export const DataLoadsComponent = () => {
 		// ['VARIANT', ['VariantDTO']],
 		['CONSTRUCT', ['ConstructDTO']],
 		['ANTIBODY', ['AntibodyDTO']],
+		['STR', ['SequenceTargetingReagentDTO']],
 		[
 			'AGM_ASSOCIATION',
 			['AgmAgmAssociationDTO', 'AgmAlleleAssociationDTO', 'AgmSequenceTargetingReagentAssociationDTO'],

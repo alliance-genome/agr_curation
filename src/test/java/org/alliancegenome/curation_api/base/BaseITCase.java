@@ -959,8 +959,13 @@ public class BaseITCase {
 	}
 
 	public VocabularyTerm createVocabularyTerm(Vocabulary vocabulary, String name, Boolean obsolete) {
+		return createVocabularyTerm(vocabulary, name, null, obsolete);
+	}
+
+	public VocabularyTerm createVocabularyTerm(Vocabulary vocabulary, String name, List<String> synonyms, Boolean obsolete) {
 		VocabularyTerm vocabularyTerm = new VocabularyTerm();
 		vocabularyTerm.setName(name);
+		vocabularyTerm.setSynonyms(synonyms);
 		vocabularyTerm.setVocabulary(vocabulary);
 		vocabularyTerm.setObsolete(obsolete);
 		vocabularyTerm.setInternal(false);
