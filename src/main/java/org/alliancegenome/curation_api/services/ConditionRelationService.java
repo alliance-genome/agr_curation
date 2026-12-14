@@ -18,6 +18,7 @@ import org.alliancegenome.curation_api.services.validation.ConditionRelationVali
 import org.alliancegenome.curation_api.util.ProcessDisplayHelper;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.Hibernate;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
@@ -56,8 +57,12 @@ public class ConditionRelationService extends BaseEntityCrudService<ConditionRel
 	@Override
 	@Transactional
 	public ObjectResponse<ConditionRelation> deleteById(Long id) {
+		ConditionRelation conditionRelation = conditionRelationDAO.find(id);
+		if (conditionRelation != null && conditionRelation.getSingleReference() != null) {
+			Hibernate.initialize(conditionRelation.getSingleReference().getCrossReferences());
+		}
 		conditionRelationDAO.remove(id);
-		return new ObjectResponse<>();
+		return new ObjectResponse<>(conditionRelation);
 	}
 
 	public ObjectResponse<ConditionRelation> validate(ConditionRelation uiEntity) {

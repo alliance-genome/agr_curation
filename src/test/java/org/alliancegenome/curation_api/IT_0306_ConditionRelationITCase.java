@@ -480,7 +480,9 @@ public class IT_0306_ConditionRelationITCase extends BaseITCase {
 			when().
 			delete("/api/condition-relation/" + toDelete.getId()).
 			then().
-			statusCode(200);
+			statusCode(200).
+			body("entity.handle", is("to_delete")).
+			body("entity.singleReference.curie", is(testReference.getCurie()));
 
 		RestAssured.given().
 			when().
