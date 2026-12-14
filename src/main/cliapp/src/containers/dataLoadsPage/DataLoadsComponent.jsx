@@ -141,8 +141,12 @@ export const DataLoadsComponent = () => {
 			setErrorLoads(_errorLoads.sort((a, b) => (a.name > b.name ? 1 : -1)));
 
 			// Refresh the table without opening another progress connection.
-			if (progressSocket.current && progressSocket.current.readyState !== WebSocket.CLOSED) {
-				return;
+			const previous = progressSocket.current;
+			if (previous) {
+				if (previous.readyState === WebSocket.CONNECTING || previous.readyState === WebSocket.OPEN) {
+					return;
+				}
+				previous.onmessage = null;
 			}
 
 			var loc = window.location,

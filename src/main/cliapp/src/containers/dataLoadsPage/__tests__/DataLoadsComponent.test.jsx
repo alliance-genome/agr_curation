@@ -14,11 +14,13 @@ vi.mock('../../../service/SearchService', () => ({
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('keeps one progress socket across refreshes and closes it on unmount', async () => {
+it.each(['CLOSING', 'CLOSED'])('reuses a live socket, replaces a %s socket and closes on unmount', async (state) => {
 	const user = userEvent.setup();
 	const sockets = [];
 	class MockWebSocket {
+		static CONNECTING = 0;
 		static OPEN = 1;
+		static CLOSING = 2;
 		static CLOSED = 3;
 		readyState = MockWebSocket.OPEN;
 		constructor() {
@@ -46,10 +48,11 @@ it('keeps one progress socket across refreshes and closes it on unmount', async 
 	act(() => sockets[0].onmessage({ data: JSON.stringify({ message: 'Gene load', currentCount: 1, totalSize: 2 }) }));
 	expect(screen.getByText('Gene load')).toBeInTheDocument();
 
-	sockets[0].close();
+	sockets[0].readyState = MockWebSocket[state];
 	await user.click(refresh);
 	await screen.findByText('Another update');
 	expect(sockets).toHaveLength(2);
+	expect(sockets[0].onmessage).toBeNull();
 
 	unmount();
 	expect(sockets[1].readyState).toBe(MockWebSocket.CLOSED);
