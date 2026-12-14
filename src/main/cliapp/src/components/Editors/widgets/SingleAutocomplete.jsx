@@ -1,18 +1,20 @@
 import { useRef, useState } from 'react';
 import { AutoComplete } from 'primereact/autocomplete';
 import { EditorTooltip } from './EditorTooltip';
-import { onSelectionOver, getIdentifier } from '../../../utils/utils';
+import { onSelectionOver, getIdentifier, labelWithIdentifier } from '../../../utils/utils';
+import { FormattingHtml } from '../../FormattingHtml';
 import { useSyncedState } from '../../../hooks/useSyncedState';
 
 /**
  * Single-select autocomplete over entities supplied by a caller-provided search.
  * Selecting a suggestion emits that entity; free text is emitted as
- * `{ [subField]: text }`.
+ * `{ [subField]: text }`, and whitespace-only text as null.
  *
  * @param {string} [id] - id for the input, so a `<label htmlFor>` can point at it.
  *   Forwarded as PrimeReact's `inputId`.
  * @param {object|null} value - the currently selected entity
  * @param {(value: object|null) => void} onChange - called with the entity, or null when emptied
+ *   or holding only whitespace
  * @param {(event: {query: string}, setSuggestions: Function, setQuery: Function) => void} search -
  *   populates suggestions; PrimeReact debounces this by 300ms
  * @param {string} [subField='curie'] - entity property used as the display and free-text key
@@ -51,9 +53,9 @@ export function SingleAutocomplete({
 
 		return (
 			<div>
-				<div
+				<FormattingHtml
 					onMouseOver={(event) => onSelectionOver(event, item, query, tooltip, setHoverItem)}
-					dangerouslySetInnerHTML={{ __html: item.name + ' (' + getIdentifier(item) + ') ' }}
+					html={labelWithIdentifier(item.name, getIdentifier(item))}
 				/>
 			</div>
 		);
@@ -73,7 +75,7 @@ export function SingleAutocomplete({
 			return;
 		}
 		setDisplayValue(raw);
-		onChange({ [subField]: raw });
+		onChange(raw.trim() ? { [subField]: raw } : null);
 	};
 
 	return (

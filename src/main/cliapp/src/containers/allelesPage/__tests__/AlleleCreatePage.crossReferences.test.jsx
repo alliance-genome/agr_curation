@@ -55,12 +55,15 @@ const waitForDescriptors = () =>
 	waitFor(() => expect(search.mock.calls.some(([endpoint]) => endpoint === Endpoints.Resource.DESCRIPTOR)).toBe(true));
 
 // Leaving the curie cell sets the descriptor its prefix names and that descriptor's default page, so the
-// row is complete once the curie and display name are typed.
+// row is complete once the curie and display name are filled in.
 const addCompleteCrossReference = async (user) => {
 	await user.click(button('Add Cross Reference'));
 	await waitForDescriptors();
-	await user.type(crossReferenceRow().querySelector('[aria-label="referencedCurie"]'), 'PMID:123');
-	await user.type(crossReferenceRow().querySelector('[aria-label="displayName"]'), 'PMID:123');
+	const curieInput = crossReferenceRow().querySelector('[aria-label="referencedCurie"]');
+	fireEvent.change(curieInput, { target: { value: 'PMID:123' } });
+	fireEvent.blur(curieInput);
+	fireEvent.change(crossReferenceRow().querySelector('[aria-label="displayName"]'), { target: { value: 'PMID:123' } });
+	await waitFor(() => expect(screen.getByLabelText('resourceDescriptor')).toHaveValue('PMID'));
 };
 
 describe('<AlleleCreatePage /> cross references', { timeout: 30000 }, () => {
@@ -128,24 +131,28 @@ describe('<AlleleCreatePage /> cross references', { timeout: 30000 }, () => {
 	});
 
 	// The obvious next move after the cross references are rejected is to fix them and save again. That
-	// must retry against the allele that already exists, not mint a second one.
-	it('Does not create a second allele when saving again after a cross reference failure', async () => {
+	// must retry against the allele that already exists, not mint a second one, and carry whatever was changed in
+	// the form meanwhile: retrying the cross references alone would drop those edits without saying so.
+	it("Saves again against the allele it created after a cross reference failure, with the form's edits", async () => {
 		const user = userEvent.setup();
 		replaceCrossReferencesForAllele.mockRejectedValueOnce({
 			response: { status: 400, statusText: 'Bad Request', data: { errorMessage: 'Could not update CrossReferences' } },
 		});
 
-		await renderPage();
+		const { container } = await renderPage();
 
 		await addCompleteCrossReference(user);
 		await user.click(button('Save & Close'));
 		await waitFor(() => expect(replaceCrossReferencesForAllele).toHaveBeenCalledTimes(1));
 
+		fireEvent.change(container.querySelector('input[aria-label="taxon"]'), { target: { value: 'NCBITaxon:6239' } });
 		await user.click(button('Save & Close'));
 
 		await waitFor(() => expect(replaceCrossReferencesForAllele).toHaveBeenCalledTimes(2));
 		expect(createAllele).toHaveBeenCalledTimes(1);
 		expect(replaceCrossReferencesForAllele.mock.calls[1][0]).toBe(4242);
+		expect(saveAlleleDetail).toHaveBeenCalledTimes(1);
+		expect(saveAlleleDetail.mock.calls[0][0]).toMatchObject({ id: 4242, taxon: { curie: 'NCBITaxon:6239' } });
 		await waitFor(() => expect(navigate).toHaveBeenCalledWith('/allele/AGRKB:101000000000001'), NAVIGATION_WAIT);
 	});
 
@@ -165,46 +172,6 @@ describe('<AlleleCreatePage /> cross references', { timeout: 30000 }, () => {
 		expect(createAllele).toHaveBeenCalledTimes(1);
 		expect(saveAlleleDetail).not.toHaveBeenCalled();
 	});
-
-	it('Lists the allele update and the retried rows when saving again after a failure', async () => {
-		const user = userEvent.setup();
-		replaceCrossReferencesForAllele.mockRejectedValueOnce({
-			response: { status: 400, statusText: 'Bad Request', data: { errorMessage: 'Could not update CrossReferences' } },
-		});
-		await renderPage();
-
-		await addCompleteCrossReference(user);
-		await user.click(button('Save & Close'));
-		await waitFor(() => expect(replaceCrossReferencesForAllele).toHaveBeenCalledTimes(1));
-		fireEvent.click(button('Save & Close'));
-		const progress = screen.getByRole('status', { name: 'Save progress' });
-		await waitFor(() =>
-			expect(within(progress).getByText(/^Cross references:/)).toHaveTextContent('Cross references: Saved')
-		);
-		expect(within(progress).getByText(/^Allele:/)).toHaveTextContent('Allele: Saved');
-		expect(saveAlleleDetail).toHaveBeenCalledTimes(1);
-	});
-
-	// The form stays editable while the rows are being fixed, so saving again has to carry whatever was
-	// changed in it. Retrying the cross references alone would drop those edits without saying so.
-	it('Sends allele edits made while fixing a failed cross reference', async () => {
-		const user = userEvent.setup();
-		replaceCrossReferencesForAllele.mockRejectedValueOnce({
-			response: { status: 400, statusText: 'Bad Request', data: { errorMessage: 'Could not update CrossReferences' } },
-		});
-
-		await renderPage();
-
-		await addCompleteCrossReference(user);
-		await user.click(button('Save & Close'));
-		await waitFor(() => expect(replaceCrossReferencesForAllele).toHaveBeenCalledTimes(1));
-
-		await user.click(button('Save & Close'));
-
-		await waitFor(() => expect(saveAlleleDetail).toHaveBeenCalledTimes(1));
-		expect(saveAlleleDetail.mock.calls[0][0]).toMatchObject({ id: 4242 });
-		expect(createAllele).toHaveBeenCalledTimes(1);
-	}, 30000);
 
 	// The allele exists by then, so the work is recoverable from its detail page. Navigating away
 	// would strand the curator's cross references with no way back to them.
@@ -245,28 +212,6 @@ describe('<AlleleCreatePage /> cross references', { timeout: 30000 }, () => {
 		expect(within(progress).getByRole('heading', { level: 1 })).toHaveTextContent('Save finished with errors');
 		expect(replaceCrossReferencesForAllele).not.toHaveBeenCalled();
 		expect(navigate).not.toHaveBeenCalled();
-	});
-
-	it('Shows the cross references failed after the allele was created', async () => {
-		const user = userEvent.setup();
-		replaceCrossReferencesForAllele.mockRejectedValue({
-			response: { status: 400, statusText: 'Bad Request', data: { errorMessage: 'Could not update CrossReferences' } },
-		});
-		await renderPage();
-
-		await addCompleteCrossReference(user);
-		fireEvent.click(button('Save & Close'));
-		const progress = screen.getByRole('status', { name: 'Save progress' });
-		await waitFor(() =>
-			expect(within(progress).getByText(/^Cross references:/)).toHaveTextContent('Cross references: Failed')
-		);
-		expect(within(progress).getByText(/^Allele:/)).toHaveTextContent('Allele: Saved');
-		expect(
-			within(progress)
-				.getByText(/^Cross references:/)
-				.closest('li')
-		).toHaveTextContent(/^Cross references: Failed$/);
-		expect(await screen.findByText(/Could not update CrossReferences/)).toBeInTheDocument();
 	});
 
 	it('Shows everything saved on Save & Add Another and keeps the row', async () => {

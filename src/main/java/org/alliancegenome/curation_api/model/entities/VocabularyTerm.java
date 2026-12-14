@@ -71,7 +71,7 @@ public class VocabularyTerm extends AuditedObject {
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "synonyms_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
 	@ElementCollection
-	@JsonView({CurationView.FieldsAndLists.class, CurationView.VocabularyTermView.class})
+	@JsonView({CurationView.FieldsAndLists.class, CurationView.VocabularyTermView.class, CurationView.VocabularyTermUpdate.class})
 	@JoinTable(indexes = @Index(columnList = "vocabularyterm_id"))
 	@Column(columnDefinition = "TEXT")
 	private List<String> synonyms;

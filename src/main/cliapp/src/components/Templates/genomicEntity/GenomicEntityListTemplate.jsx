@@ -1,5 +1,6 @@
 import { ListTableCell } from '../../ListTableCell';
-import { getGenomicEntityText, getIdentifier } from '../../../utils/utils';
+import { getGenomicEntityText, getIdentifier, labelWithIdentifier } from '../../../utils/utils';
+import { FormattingHtml } from '../../FormattingHtml';
 import { Tooltip } from 'primereact/tooltip';
 
 export const GenomicEntityListTemplate = ({ genomicEntities }) => {
@@ -7,24 +8,14 @@ export const GenomicEntityListTemplate = ({ genomicEntities }) => {
 
 	const targetClass = `a${crypto.randomUUID()}`;
 
-	const genomicEntityStrings = genomicEntities.map((genomicEntity) => {
-		const text = getGenomicEntityText(genomicEntity);
-		const indentifier = getIdentifier(genomicEntity);
-
-		if (!text) return indentifier;
-		if (!indentifier) return text;
-		return `${text} (${indentifier})`;
-	});
+	const genomicEntityStrings = genomicEntities.map((genomicEntity) =>
+		labelWithIdentifier(getGenomicEntityText(genomicEntity), getIdentifier(genomicEntity))
+	);
 
 	const sortedGenomicEntityStrings = genomicEntityStrings.sort();
 
 	const listTemplate = (genomicEntityString) => {
-		return (
-			<div
-				className="overflow-hidden text-overflow-ellipsis"
-				dangerouslySetInnerHTML={{ __html: genomicEntityString }}
-			/>
-		);
+		return <FormattingHtml className="overflow-hidden text-overflow-ellipsis" html={genomicEntityString} />;
 	};
 
 	return (

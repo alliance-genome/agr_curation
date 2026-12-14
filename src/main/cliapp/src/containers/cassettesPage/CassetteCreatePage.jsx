@@ -12,7 +12,7 @@ import { LoadingOverlay } from '../../components/LoadingOverlay';
 import { SaveProgressOverlay } from '../../components/SaveProgressOverlay';
 import { useSaveProgress } from '../../hooks/useSaveProgress';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
-import { errorMessageOf, getIdentifier } from '../../utils/utils';
+import { encodeIdentifier, errorMessageOf, getDetailIdentifier, getIdentifier } from '../../utils/utils';
 import { processErrors } from '../affectedGenomicModelPage/utils';
 import {
 	FREE_TEXT_COMPONENTS,
@@ -181,7 +181,7 @@ export default function CassetteCreatePage() {
 		if (closeAfterSubmit) {
 			// The curator sees everything saved before the page moves on; saving again meanwhile is not offered.
 			setIsLeaving(true);
-			if (await saveProgress.finish()) navigate(`/cassette/${getIdentifier(saved)}`);
+			if (await saveProgress.finish()) navigate(`/cassette/${encodeIdentifier(getDetailIdentifier(saved))}`);
 		} else {
 			carryOver(saved);
 			saveProgress.finish();

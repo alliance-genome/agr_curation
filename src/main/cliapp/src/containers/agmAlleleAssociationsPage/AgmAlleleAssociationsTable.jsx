@@ -27,14 +27,8 @@ export const AgmAlleleAssociationsTable = () => {
 	const toast_topright = useRef(null);
 
 	const sortMapping = {
-		'agmAssociationSubject.agmFullName.displayText': [
-			'agmAssociationSubject.agmFullName.formatText',
-			'agmAssociationSubject.primaryExternalId',
-		],
-		'agmAlleleAssociationObject.alleleSymbol.displayText': [
-			'agmAlleleAssociationObject.alleleSymbol.formatText',
-			'agmAlleleAssociationObject.primaryExternalId',
-		],
+		'agmAssociationSubject.agmFullName.formatText': ['agmAssociationSubject.primaryExternalId'],
+		'agmAlleleAssociationObject.alleleSymbol.formatText': ['agmAlleleAssociationObject.primaryExternalId'],
 		'agmAssociationSubject.taxon.name': ['agmAssociationSubject.primaryExternalId'],
 		'agmAssociationSubject.dataProvider.abbreviation': ['agmAssociationSubject.primaryExternalId'],
 	};
@@ -50,7 +44,7 @@ export const AgmAlleleAssociationsTable = () => {
 				filterConfig: FILTER_CONFIGS.agmAssociationSubjectTaxonFilterConfig,
 			},
 			{
-				field: 'agmAssociationSubject.agmFullName.displayText',
+				field: 'agmAssociationSubject.agmFullName.formatText',
 				header: 'Affected Genomic Model',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.agmAssociationSubject} />,
 				sortable: true,
@@ -64,7 +58,7 @@ export const AgmAlleleAssociationsTable = () => {
 				filterConfig: FILTER_CONFIGS.agmAlleleRelationFilterConfig,
 			},
 			{
-				field: 'agmAlleleAssociationObject.alleleSymbol.displayText',
+				field: 'agmAlleleAssociationObject.alleleSymbol.formatText',
 				header: 'Allele',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.agmAlleleAssociationObject} />,
 				sortable: true,

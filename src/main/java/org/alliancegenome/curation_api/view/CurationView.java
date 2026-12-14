@@ -55,11 +55,18 @@ public class CurationView {
 	public static class ConstructView extends FieldsOnly {
 	}
 
-	public static class ConstructDetailView extends ConstructView {
-	}
+
 
 	/** SCRUM-6535: the new Constructs model (epic SCRUM-6382). */
 	public static class CassetteView extends FieldsOnly {
+	}
+
+	/**
+	 * SCRUM-6759: the cassette table's /search and /find. Everything FieldsAndLists has, plus the cassette's
+	 * component lists, which are no longer in FieldsAndLists: a cassette nested in a construct row (construct
+	 * search, FieldsAndLists) leaves them out, a cassette row keeps them.
+	 */
+	public static class CassetteSearchView extends FieldsAndLists {
 	}
 
 	public static class CassetteDetailView extends CassetteView {
@@ -74,6 +81,10 @@ public class CurationView {
 	// Transgenic tool - transgenic tool associations on their own (/transgenictooltransgenictoolassociation/find
 	// and /findBy), with both tools, which have their fields only
 	public static class TransgenicToolTransgenicToolAssociationView extends FieldsOnly {
+	}
+
+	/** SCRUM-6942: nucleic-acid reagents (DNA clones, PCR products, oligos) and their supporting records. */
+	public static class NucleicAcidReagentView extends FieldsOnly {
 	}
 
 	public static class DiseaseAnnotation extends FieldsOnly {
@@ -136,6 +147,10 @@ public class CurationView {
 	public static class GeneDetailView extends EntityDetailView {
 	}
 
+	// The construct detail endpoints: the construct's own single-value fields, but none of its lists or associations
+	public static class ConstructDetailView extends EntityDetailView {
+	}
+
 	public static class GeneUpdate extends GeneView {
 	}
 
@@ -183,6 +198,9 @@ public class CurationView {
 
 	public static class BulkLoadFileHistoryView extends FieldsOnly {
 	}
+
+	// Document views (public site). Every document view's name must end in "Document", and no other view's may:
+	// FilterPrivateData filters out non-public items only under views named that way.
 
 	// Views for search results
 	public static class DiseaseSearchResultDocument { }

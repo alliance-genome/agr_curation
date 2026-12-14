@@ -8,13 +8,34 @@ import { ColumnGroup } from 'primereact/columngroup';
 import { Row } from 'primereact/row';
 import { ValidationService } from '../service/ValidationService';
 import { DeleteAction } from './Actions/DeletionAction';
-import { InternalEditor } from './Editors/legacyForm/InternalEditor';
-import { ReferencesEditor } from './Editors/legacyForm/ReferencesEditor';
-import { VocabularyTermSetEditor } from './Editors/legacyForm/VocabularyTermSetEditor';
-import { TableInputTextAreaEditor } from './Editors/text/TableInputTextAreaEditor';
 import { Endpoints } from '../constants/Endpoints';
-import { multipleAutocompleteOnChange } from '../utils/utils';
+import { useVocabularyTermSetService } from '../service/useVocabularyTermSetService';
+import { KEEP_ROWS_IN_EDIT_MODE } from '../utils/rows';
+import { TableEditorProvider } from './Editors/fields/TableEditorContext';
+import { useLocalRowsStrategy } from './Editors/fields/strategies/useLocalRowsStrategy';
+import { ControlledVocabularyTableEditor } from './Editors/dropdown/vocabulary/ControlledVocabularyTableEditor';
+import { InputTextAreaTableEditor } from './Editors/text/InputTextAreaTableEditor';
+import { ReferencesTableEditor } from './Editors/autocomplete/references/ReferencesTableEditor';
+import { BooleanTableEditor } from './Editors/dropdown/boolean/BooleanTableEditor';
+import { markPendingEdits } from '../utils/pendingEdits';
 
+/**
+ * Dialog for editing a table row's related notes. Edits stay local until Keep Edits validates every note, hands
+ * the list back through the row's editor callback and marks the row as having pending edits.
+ *
+ * @param {object} originalRelatedNotesData - the row's notes, dialog visibility, row index, PrimeReact editor
+ *   options and, for tables whose errors are keyed by row key, the row's `rowKey`
+ * @param {Function} setOriginalRelatedNotesData - its setter
+ * @param {object} errorMessagesMainRow - the table's errors, keyed by `rowKey` when given, otherwise by row index
+ * @param {Function} setErrorMessagesMainRow - its setter
+ * @param {string} noteTypeVocabularyTermSet - the term set the note types come from
+ * @param {boolean} [showReferences=true] - whether to offer the references column
+ * @param {boolean} [singleValue=false] - whether the row holds at most one note; a row with none opens with a new
+ *   note
+ * @param {string} [defaultNoteType] - the name of the note type a new note starts with
+ * @param {string} [pendingEditsField='relatedNotes'] - the row field the pending edits mark is shown under
+ * @returns {JSX.Element}
+ */
 export const RelatedNotesEditDialog = ({
 	originalRelatedNotesData,
 	setOriginalRelatedNotesData,
@@ -22,8 +43,11 @@ export const RelatedNotesEditDialog = ({
 	setErrorMessagesMainRow,
 	noteTypeVocabularyTermSet,
 	showReferences = true,
+	singleValue = false,
+	defaultNoteType,
+	pendingEditsField = 'relatedNotes',
 }) => {
-	const { originalRelatedNotes, isInEdit, dialog, rowIndex, mainRowProps } = originalRelatedNotesData;
+	const { originalRelatedNotes, isInEdit, dialog, rowIndex, rowKey, mainRowProps } = originalRelatedNotesData;
 	const [localRelatedNotes, setLocalRelatedNotes] = useState(null);
 	const [editingRows, setEditingRows] = useState({});
 	const [errorMessages, setErrorMessages] = useState({});
@@ -32,6 +56,14 @@ export const RelatedNotesEditDialog = ({
 	const dataKeyCounter = useRef(0);
 	const tableRef = useRef(null);
 	const toast_topright = useRef(null);
+
+	const noteTypeTerms = useVocabularyTermSetService(noteTypeVocabularyTermSet);
+
+	const strategy = useLocalRowsStrategy({
+		rows: localRelatedNotes,
+		setRows: setLocalRelatedNotes,
+		errors: errorMessages,
+	});
 
 	const showDialogHandler = () => {
 		let _localRelatedNotes = cloneNotes(originalRelatedNotes);
@@ -47,10 +79,6 @@ export const RelatedNotesEditDialog = ({
 		setErrorMessages({});
 	};
 
-	const onRowEditChange = () => {
-		return null;
-	};
-
 	const hideDialog = () => {
 		setErrorMessages({});
 		setOriginalRelatedNotesData((originalRelatedNotesData) => {
@@ -62,64 +90,30 @@ export const RelatedNotesEditDialog = ({
 		setLocalRelatedNotes([]);
 	};
 
+	const buildNewNote = () => ({
+		dataKey: dataKeyCounter.current++,
+		noteType: {
+			name: defaultNoteType ?? '',
+		},
+		internal: false,
+	});
+
 	const cloneNotes = (clonableNotes) => {
-		let _clonableNotes = structuredClone(clonableNotes);
-		if (_clonableNotes) {
-			_clonableNotes.forEach((note) => {
-				note.dataKey = dataKeyCounter.current++;
-			});
-		} else {
-			_clonableNotes = [];
+		if (!clonableNotes?.length) {
+			return singleValue ? [buildNewNote()] : [];
 		}
+		const _clonableNotes = structuredClone(clonableNotes);
+		_clonableNotes.forEach((note) => {
+			note.dataKey = dataKeyCounter.current++;
+		});
 		return _clonableNotes;
 	};
 
-	const noteTypeOnChangeHandler = (editorOptions, event) => {
-		editorOptions.editorCallback(event.value);
-		setLocalRelatedNotes((prev) => {
-			const updated = [...prev];
-			updated[editorOptions.rowIndex] = { ...updated[editorOptions.rowIndex], noteType: event.value };
-			return updated;
-		});
-	};
-
-	const textOnChangeHandler = (rowIndex, event, field) => {
-		setLocalRelatedNotes((prev) => {
-			const updated = [...prev];
-			updated[rowIndex] = { ...updated[rowIndex], [field]: event.target.value };
-			return updated;
-		});
-	};
-
-	const referencesOnChangeHandler = (event, setFieldValue, editorOptions) => {
-		multipleAutocompleteOnChange(editorOptions, event, 'references', setFieldValue);
-		setLocalRelatedNotes((prev) => {
-			const updated = [...prev];
-			updated[editorOptions.rowIndex] = { ...updated[editorOptions.rowIndex], references: event.target.value };
-			return updated;
-		});
-	};
-
-	const internalOnChangeHandler = (editorOptions, event) => {
-		editorOptions.editorCallback(event.target.value?.name);
-		setLocalRelatedNotes((prev) => {
-			const updated = [...prev];
-			updated[editorOptions.rowIndex] = { ...updated[editorOptions.rowIndex], internal: event.target?.value?.name };
-			return updated;
-		});
-	};
-
 	const createNewNoteHandler = () => {
-		const newKey = dataKeyCounter.current++;
+		const newNote = buildNewNote();
 		const _localRelatedNotes = structuredClone(localRelatedNotes);
-		_localRelatedNotes.push({
-			dataKey: newKey,
-			noteType: {
-				name: '',
-			},
-			internal: false,
-		});
-		let _editingRows = { ...editingRows, ...{ [`${newKey}`]: true } };
+		_localRelatedNotes.push(newNote);
+		let _editingRows = { ...editingRows, ...{ [`${newNote.dataKey}`]: true } };
 		setEditingRows(_editingRows);
 		setLocalRelatedNotes(_localRelatedNotes);
 	};
@@ -128,6 +122,11 @@ export const RelatedNotesEditDialog = ({
 		let _localRelatedNotes = structuredClone(localRelatedNotes);
 		_localRelatedNotes = _localRelatedNotes.filter((note) => note.dataKey !== dataKey);
 		setLocalRelatedNotes(_localRelatedNotes);
+		setErrorMessages((previous) => {
+			const remaining = { ...previous };
+			delete remaining[dataKey];
+			return remaining;
+		});
 	};
 
 	const saveDataHandler = () => {
@@ -140,14 +139,7 @@ export const RelatedNotesEditDialog = ({
 			mainRowProps.editorCallback(_localRelatedNotes);
 		}
 
-		const errorMessagesCopy = structuredClone(errorMessagesMainRow);
-		let messageObject = {
-			severity: 'warn',
-			message: 'Pending Edits!',
-		};
-		errorMessagesCopy[rowIndex] = {};
-		errorMessagesCopy[rowIndex]['relatedNotes'] = messageObject;
-		setErrorMessagesMainRow({ ...errorMessagesCopy });
+		setErrorMessagesMainRow(markPendingEdits(errorMessagesMainRow, rowKey ?? rowIndex, pendingEditsField));
 
 		setOriginalRelatedNotesData((originalRelatedNotesData) => {
 			return {
@@ -222,7 +214,12 @@ export const RelatedNotesEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Note" icon="pi pi-plus" onClick={createNewNoteHandler} />
+				<Button
+					label="New Note"
+					icon="pi pi-plus"
+					onClick={createNewNoteHandler}
+					disabled={singleValue && localRelatedNotes?.length > 0}
+				/>
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}
@@ -258,99 +255,66 @@ export const RelatedNotesEditDialog = ({
 				footer={footerTemplate}
 			>
 				<h3>Related Notes</h3>
-				<DataTable
-					value={localRelatedNotes}
-					dataKey="dataKey"
-					showGridlines
-					editMode="row"
-					headerColumnGroup={headerGroup}
-					editingRows={editingRows}
-					onRowEditChange={onRowEditChange}
-					ref={tableRef}
-					cellMemo={false}
-				>
-					<Column
-						editor={(editorOptions) => (
-							<DeleteAction deletionHandler={handleDeleteRelatedNote} id={editorOptions?.rowData?.dataKey} />
-						)}
-						className="max-w-4rem"
-						bodyClassName="text-center"
-						headerClassName="surface-0"
-						frozen
-					/>
-					<Column
-						editor={(editorOptions) => {
-							return (
-								<VocabularyTermSetEditor
+				<TableEditorProvider strategy={strategy}>
+					<DataTable
+						value={localRelatedNotes}
+						dataKey="dataKey"
+						showGridlines
+						editMode="row"
+						headerColumnGroup={headerGroup}
+						editingRows={editingRows}
+						onRowEditChange={KEEP_ROWS_IN_EDIT_MODE}
+						ref={tableRef}
+						cellMemo={false}
+					>
+						<Column
+							editor={(editorOptions) => (
+								<DeleteAction deletionHandler={handleDeleteRelatedNote} id={editorOptions?.rowData?.dataKey} />
+							)}
+							className="max-w-4rem"
+							bodyClassName="text-center"
+							headerClassName="surface-0"
+							frozen
+						/>
+						<Column
+							editor={(editorOptions) => (
+								<ControlledVocabularyTableEditor
 									editorOptions={editorOptions}
-									onChangeHandler={noteTypeOnChangeHandler}
-									errorMessages={errorMessages}
-									dataKey={editorOptions?.rowData?.dataKey}
-									vocabType={noteTypeVocabularyTermSet}
 									field="noteType"
+									options={noteTypeTerms}
 									showClear={false}
 								/>
-							);
-						}}
-						field="noteType"
-						header="Note Type"
-						headerClassName="surface-0"
-					/>
-					<Column
-						editor={(editorOptions) => {
-							return (
-								<TableInputTextAreaEditor
-									value={editorOptions.value}
-									rowIndex={editorOptions.rowIndex}
-									errorMessages={errorMessages}
-									dataKey={editorOptions?.rowData?.dataKey}
-									textOnChangeHandler={textOnChangeHandler}
-									field="freeText"
-									rows={5}
-									columns={30}
-								/>
-							);
-						}}
-						field="freeText"
-						header="Text"
-						headerClassName="surface-0"
-						className="wrap-word max-w-35rem"
-					/>
-					{showReferences && (
-						<Column
-							editor={(editorOptions) => {
-								return (
-									<ReferencesEditor
-										editorOptions={editorOptions}
-										errorMessages={errorMessages}
-										onChange={referencesOnChangeHandler}
-										dataKey={editorOptions?.rowData?.dataKey}
-									/>
-								);
-							}}
-							field="evidence"
-							header="Evidence"
+							)}
+							field="noteType"
+							header="Note Type"
 							headerClassName="surface-0"
-							className="wrap-word max-w-25rem"
 						/>
-					)}
-					<Column
-						editor={(editorOptions) => {
-							return (
-								<InternalEditor
-									editorOptions={editorOptions}
-									rowIndex={editorOptions.rowIndex}
-									errorMessages={errorMessages}
-									dataKey={editorOptions?.rowData?.dataKey}
-									internalOnChangeHandler={internalOnChangeHandler}
-								/>
-							);
-						}}
-						field="internal"
-						header="Internal"
-						headerClassName="surface-0"
-					/>
-				</DataTable>
+						<Column
+							editor={(editorOptions) => (
+								<InputTextAreaTableEditor editorOptions={editorOptions} field="freeText" rows={5} cols={30} />
+							)}
+							field="freeText"
+							header="Text"
+							headerClassName="surface-0"
+							className="wrap-word max-w-35rem"
+						/>
+						{showReferences && (
+							<Column
+								editor={(editorOptions) => <ReferencesTableEditor editorOptions={editorOptions} />}
+								field="evidence"
+								header="Evidence"
+								headerClassName="surface-0"
+								className="wrap-word max-w-25rem"
+							/>
+						)}
+						<Column
+							editor={(editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="internal" />}
+							field="internal"
+							header="Internal"
+							headerClassName="surface-0"
+						/>
+					</DataTable>
+				</TableEditorProvider>
 			</Dialog>
 		</div>
 	);

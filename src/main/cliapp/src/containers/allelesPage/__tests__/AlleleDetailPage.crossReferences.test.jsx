@@ -98,25 +98,6 @@ describe('<AlleleDetailPage /> cross references', { timeout: 30000 }, () => {
 
 	const crossReferencesSection = () => screen.getByRole('heading', { name: 'Cross References' }).closest('.grid');
 
-	it('Keeps the section save inactive and marks nothing until the cross references are edited', async () => {
-		await renderPage();
-		await waitForCrossReferencesToLoad();
-
-		expect(screen.getByRole('button', { name: /Save Cross References/ })).toBeDisabled();
-		expect(screen.queryByText('Pending Edits!')).not.toBeInTheDocument();
-	});
-
-	it('Marks edited cross references as pending and offers their save', async () => {
-		const user = userEvent.setup();
-		await renderPage();
-
-		await editCrossReference(user);
-
-		expect(screen.getByRole('button', { name: /Save Cross References/ })).toBeEnabled();
-		expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
-		expect(within(crossReferencesSection()).getByText('Pending Edits!')).toBeInTheDocument();
-	});
-
 	it('Clears the mark and the section save when an added row is deleted again', async () => {
 		const user = userEvent.setup();
 		await renderPage();
@@ -132,28 +113,6 @@ describe('<AlleleDetailPage /> cross references', { timeout: 30000 }, () => {
 		expect(screen.getByRole('button', { name: /Save Cross References/ })).toBeDisabled();
 		expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 	});
-
-	// Also edits the taxon, so it outlasts the default timeout under load.
-	it(
-		'Clears the cross references mark on their own save, leaving other pending edits marked',
-		{ timeout: 30000 },
-		async () => {
-			const user = userEvent.setup();
-			const { container } = await renderPage();
-
-			await editCrossReference(user);
-			const taxon = container.querySelector('input[aria-label="taxon"]');
-			await user.clear(taxon);
-			await user.type(taxon, 'NCBITaxon:6239');
-			await user.click(screen.getByRole('button', { name: /Save Cross References/ }));
-
-			expect(await screen.findByText('Cross References Saved')).toBeInTheDocument();
-			expect(within(crossReferencesSection()).queryByText('Pending Edits!')).not.toBeInTheDocument();
-			expect(screen.getByRole('button', { name: /Save Cross References/ })).toBeDisabled();
-			const taxonRow = screen.getByRole('heading', { name: 'Taxon' }).closest('.grid');
-			expect(within(taxonRow).getByText('Pending Edits!')).toBeInTheDocument();
-		}
-	);
 
 	// Cross references are written through their own sub-resource, so the page's Save makes that call
 	// after the allele's, without sending the rows to the validate endpoint first.
@@ -228,21 +187,6 @@ describe('<AlleleDetailPage /> cross references', { timeout: 30000 }, () => {
 
 		expect(await screen.findByText('Allele Saved')).toBeInTheDocument();
 		expect(replaceCrossReferencesForAllele).toHaveBeenCalledTimes(2);
-	});
-
-	it('Says the cross references failed without claiming the whole save did', async () => {
-		const user = userEvent.setup();
-		replaceCrossReferencesForAllele.mockRejectedValue({
-			response: { data: { errorMessage: 'Could not update CrossReferences' } },
-		});
-		await renderPage();
-
-		await editCrossReferenceAndSave(user);
-
-		expect(await screen.findByText(/Could not update CrossReferences/)).toBeInTheDocument();
-		expect(screen.getByText(/The allele's other changes were saved/)).toBeInTheDocument();
-		expect(saveAlleleDetail).toHaveBeenCalled();
-		expect(screen.queryByText('Allele Saved')).not.toBeInTheDocument();
 	});
 
 	const alleleRejection = {

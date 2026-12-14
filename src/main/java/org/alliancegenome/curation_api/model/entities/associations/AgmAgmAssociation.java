@@ -58,7 +58,7 @@ public class AgmAgmAssociation extends Association {
 	@JsonView({CurationView.FieldsOnly.class})
 	private VocabularyTerm relation;
 
-	@IndexedEmbedded(includePaths = {"name", "synonyms"})
+	@IndexedEmbedded(includePaths = {"synonyms"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({CurationView.FieldsOnly.class})

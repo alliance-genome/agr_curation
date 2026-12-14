@@ -12,28 +12,23 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
+@JsonView({ CurationView.FieldsOnly.class })
 @AGRCurationSchemaVersion(min = "1.4.0", max = LinkMLSchemaConstants.LATEST_RELEASE)
 public class AuditedObjectDTO extends BaseDTO {
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	private Boolean internal = false;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	private Boolean obsolete = false;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("created_by_curie")
 	private String createdByCurie;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("updated_by_curie")
 	private String updatedByCurie;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("date_created")
 	private String dateCreated;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("date_updated")
 	private String dateUpdated;
 

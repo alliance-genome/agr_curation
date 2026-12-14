@@ -1,8 +1,10 @@
 package org.alliancegenome.curation_api.interfaces.crud;
 
+import java.util.List;
+
 import org.alliancegenome.curation_api.interfaces.base.BaseIdCrudInterface;
 import org.alliancegenome.curation_api.model.entities.HTPExpressionDatasetAnnotation;
-import org.alliancegenome.curation_api.model.ingest.dto.fms.HTPExpressionDatasetAnnotationIngestFmsDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.HTPExpressionDatasetAnnotationDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.view.CurationView;
@@ -25,11 +27,13 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 @Consumes(MediaType.APPLICATION_JSON)
 public interface HTPExpressionDatasetAnnotationCrudInterface extends BaseIdCrudInterface<HTPExpressionDatasetAnnotation> {
 
-	@Operation(summary = "Bulk load HTP expression dataset annotation data", description = "Bulk load HTP expression dataset annotation records from a data provider submission")
+	// SCRUM-6714: direct LinkML DQM submission. Mirrors ConstructCrudInterface's own
+	// bulk/{dataProvider}/constructs endpoint.
+	@Operation(summary = "Bulk load HTP expression dataset annotation data via direct LinkML submission", description = "Bulk load HTP expression dataset annotation records submitted directly as LinkML DTOs")
 	@POST
-	@Path("/bulk/{dataProvider}/htpexpressiondatasetannotationfile")
+	@Path("/bulk/{dataProvider}/htpexpressiondatasetannotations")
 	@JsonView(CurationView.FieldsAndLists.class)
-	APIResponse updateHTPExpressionDatasetAnnotation(@PathParam("dataProvider") String dataProvider, HTPExpressionDatasetAnnotationIngestFmsDTO htpDatasetData);
+	APIResponse updateHTPExpressionDatasetAnnotations(@PathParam("dataProvider") String dataProvider, List<HTPExpressionDatasetAnnotationDTO> htpDatasetData);
 
 	// SCRUM-6174: the detail page's stable URL. BaseIdCrudInterface's getById is keyed on the numeric
 	// DB id and @JsonView(FieldsOnly), which would omit subSeries/references/categoryTags

@@ -1,0 +1,17 @@
+[
+  {
+    "htp_expression_dataset_dto": {
+      "curie": "HTPDATASETTEST:HtpDatasetIVTest06"
+    },
+    "name": "TEST HTP DATASET TITLE",
+    "reference_curies": [
+      "PMID:00000000"
+    ],
+    "category_tag_names": [
+      "age"
+    ],
+    "data_provider_dto": {
+      "source_organization_abbreviation": "FB"
+    }
+  }
+]

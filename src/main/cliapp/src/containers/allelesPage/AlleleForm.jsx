@@ -6,21 +6,21 @@ import { DataProviderDetailPageTemplate } from '../../components/Templates/DataP
 import { DateDetailPageTemplate } from '../../components/Templates/DateDetailPageTemplate';
 import { UserDetailPageTemplate } from '../../components/Templates/UserDetailPageTemplate';
 import { SynonymsForm } from '../../components/synonyms/SynonymsForm';
-import { FullNameForm } from './fullName/FullNameForm';
+import { NameSlotAnnotationForm } from '../../components/nameSlotAnnotations/NameSlotAnnotationForm';
 import { MutationTypesForm } from './mutationTypes/MutationTypesForm';
 import { InheritanceModesForm } from './inheritanceModes/InheritanceModesForm';
 import { SecondaryIdsForm } from '../../components/secondaryIds/SecondaryIdsForm';
 import { FunctionalImpactsForm } from './functionalImpacts/FunctionalImpactsForm';
 import { DatabaseStatusForm } from './databaseStatus/DatabaseStatusForm';
 import { RelatedNotesForm } from '../../components/relatedNotes/RelatedNotesForm';
-import { SymbolForm } from './symbol/SymbolForm';
-import { GermilineTransmissionStatusForm } from './germlineTransmissionStatus/GermlineTransmissionStatusForm';
+import { GermlineTransmissionStatusForm } from './germlineTransmissionStatus/GermlineTransmissionStatusForm';
 import { ReferencesForm } from './referencesTable/ReferencesForm';
 import { NomenclatureEventsForm } from './nomenclatureEvents/NomenclatureEventsForm';
 import { AlleleGeneAssociationsForm } from './alleleGeneAssociations/AlleleGeneAssociationsForm';
 import { CrossReferencesForm } from '../../components/crossReferences/CrossReferencesForm';
 import { FormSection } from '../../components/FormFieldVisibility';
 import { getEffectiveModAbbreviation } from '../../utils/affiliation';
+import { DETAIL_FIELD_LAYOUT } from '../../components/Editors/fields/fieldLayouts';
 
 // The sections create mode does not render, so its menu does not offer them.
 const FIELDS_OMITTED_ON_CREATE = [
@@ -71,10 +71,6 @@ const FIELDS_REQUIRED_ON_CREATE = ['Symbol', 'Taxon'];
 export const ALLELE_CREATE_TOGGLEABLE_FIELDS = ALLELE_DETAIL_TOGGLEABLE_FIELDS.filter(
 	(field) => !FIELDS_OMITTED_ON_CREATE.includes(field) && !FIELDS_REQUIRED_ON_CREATE.includes(field)
 );
-
-const labelColumnSize = 'col-3';
-const widgetColumnSize = 'col-4';
-const fieldDetailsColumnSize = 'col-5';
 
 /**
  * The allele field sections, in display order.
@@ -133,24 +129,23 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 	};
 
 	return (
-		<form className="mt-8">
+		<form
+			className="mt-8"
+			onKeyDown={(event) => {
+				if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+					event.preventDefault();
+				}
+			}}
+		>
 			<FormSection isVisible={!isCreate && isVisible('Curie')}>
-				<IdentifierDetailPageTemplate
-					identifier={state.allele?.curie}
-					label="Curie"
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
-				/>
+				<IdentifierDetailPageTemplate identifier={state.allele?.curie} label="Curie" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
 
 			<FormSection isVisible={!isCreate && isVisible('Primary External ID')}>
 				<IdentifierDetailPageTemplate
 					identifier={state.allele?.primaryExternalId}
 					label="Primary External ID"
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
 
@@ -158,21 +153,31 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 				<IdentifierDetailPageTemplate
 					identifier={state.allele?.modInternalId}
 					label="MOD Internal ID"
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Name')}>
-				<FullNameForm state={state} dispatch={dispatch} isPending={pendingFields?.has('alleleFullName')} />
+				<NameSlotAnnotationForm
+					name={state.allele?.alleleFullName}
+					entityState={state.entityStates.alleleFullName}
+					dispatch={dispatch}
+					entityType="alleleFullName"
+					tableName="Name"
+					addLabel="Add Full Name"
+					isPending={pendingFields?.has('alleleFullName')}
+				/>
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Symbol')}>
-				<SymbolForm
-					state={state}
+				<NameSlotAnnotationForm
+					name={state.allele?.alleleSymbol}
+					entityState={state.entityStates.alleleSymbol}
 					dispatch={dispatch}
-					labelColumnSize={labelColumnSize}
+					entityType="alleleSymbol"
+					isSymbol
+					tableName="Symbol"
+					addLabel="Add Symbol"
 					required={isCreate}
 					isPending={pendingFields?.has('alleleSymbol')}
 					showAddButton={!isCreate}
@@ -197,9 +202,7 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 					required={isCreate}
 					isPending={pendingFields?.has('taxon')}
 					onChange={onTaxonValueChange}
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
 				/>
 			</FormSection>
@@ -213,7 +216,7 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Germline Transmission Status')}>
-				<GermilineTransmissionStatusForm
+				<GermlineTransmissionStatusForm
 					state={state}
 					dispatch={dispatch}
 					isPending={pendingFields?.has('alleleGermlineTransmissionStatus')}
@@ -237,9 +240,7 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 					inCollection={state.allele?.inCollection}
 					onChange={onInCollectionValueChange}
 					isPending={pendingFields?.has('inCollection')}
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
 				/>
 			</FormSection>
@@ -251,9 +252,7 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 					isPending={pendingFields?.has('isExtinct')}
 					label={'Is Extinct'}
 					onChange={onIsExtinctValueChange}
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
 					showClear={true}
 				/>
@@ -270,9 +269,7 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 			<FormSection isVisible={isVisible('Data Provider')}>
 				<DataProviderDetailPageTemplate
 					dataProvider={isCreate ? getEffectiveModAbbreviation() : state.allele?.dataProvider?.abbreviation}
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
 
@@ -284,40 +281,24 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 				<UserDetailPageTemplate
 					user={state.allele?.updatedBy?.uniqueId}
 					fieldName="Updated By"
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
 
 			<FormSection isVisible={!isCreate && isVisible('Date Updated')}>
-				<DateDetailPageTemplate
-					date={state.allele?.dateUpdated}
-					fieldName="Date Updated"
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
-				/>
+				<DateDetailPageTemplate date={state.allele?.dateUpdated} fieldName="Date Updated" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
 
 			<FormSection isVisible={!isCreate && isVisible('Created By')}>
 				<UserDetailPageTemplate
 					user={state.allele?.createdBy?.uniqueId}
 					fieldName="Created By"
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
 
 			<FormSection isVisible={!isCreate && isVisible('Date Created')}>
-				<DateDetailPageTemplate
-					date={state.allele?.dateCreated}
-					fieldName="Date Created"
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
-				/>
+				<DateDetailPageTemplate date={state.allele?.dateCreated} fieldName="Date Created" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Internal')}>
@@ -327,9 +308,7 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 					isPending={pendingFields?.has('internal')}
 					label={'Internal'}
 					onChange={onInternalValueChange}
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
 				/>
 			</FormSection>
@@ -341,9 +320,7 @@ export const AlleleForm = ({ state, dispatch, isVisible, mode = 'detail', pendin
 					isPending={pendingFields?.has('obsolete')}
 					label={'Obsolete'}
 					onChange={onObsoleteValueChange}
-					widgetColumnSize={widgetColumnSize}
-					labelColumnSize={labelColumnSize}
-					fieldDetailsColumnSize={fieldDetailsColumnSize}
+					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
 				/>
 			</FormSection>

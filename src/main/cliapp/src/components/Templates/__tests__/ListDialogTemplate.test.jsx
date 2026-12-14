@@ -72,4 +72,14 @@ describe('ListDialogTemplate', () => {
 
 		expect(container.firstChild).toBeNull();
 	});
+
+	it('should show a "<" that is not part of a formatting tag, and the text after it', () => {
+		const entities = [{ id: 1, name: 'Heal28<SM/J' }];
+
+		const result = render(
+			<ListDialogTemplate entities={entities} handleOpen={vi.fn()} getTextField={(entity) => entity.name} />
+		);
+
+		expect(result.getByText('Heal28<SM/J')).toBeInTheDocument();
+	});
 });

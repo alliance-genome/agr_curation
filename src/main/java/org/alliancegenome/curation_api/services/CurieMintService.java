@@ -80,7 +80,7 @@ public class CurieMintService {
 			return true;
 		} catch (Exception e) {
 			log.warn("Failed to mint AGRKB curie in subdomain " + subdomain.getSubdomainName()
-				+ "; persisting without one (curie will be backfilled on the next re-load)", e);
+				+ "; persisting without one (curie will be backfilled on the next re-load)");
 			return false;
 		}
 	}

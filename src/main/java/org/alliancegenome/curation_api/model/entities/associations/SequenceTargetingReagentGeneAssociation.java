@@ -60,9 +60,9 @@ public class SequenceTargetingReagentGeneAssociation extends EvidenceAssociation
 	@JsonView({ CurationView.FieldsOnly.class })
 	private VocabularyTerm relation;
 
-	@IndexedEmbedded(includePaths = { "curie", "geneSymbol.displayText", "geneSymbol.formatText", "geneFullName.displayText",
-		"geneFullName.formatText", "curie_keyword", "geneSymbol.displayText_keyword", "geneSymbol.formatText_keyword",
-		"geneFullName.displayText_keyword", "geneFullName.formatText_keyword", "primaryExternalId", "primaryExternalId_keyword",
+	@IndexedEmbedded(includePaths = { "curie", "geneSymbol.formatText",
+		"geneFullName.formatText", "curie_keyword", "geneSymbol.formatText_keyword",
+		"geneFullName.formatText_keyword", "primaryExternalId", "primaryExternalId_keyword",
 		"modInternalId", "modInternalId_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	// In the STR views only, so a gene's own associations do not repeat the gene

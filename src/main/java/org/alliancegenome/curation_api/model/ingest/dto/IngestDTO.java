@@ -67,8 +67,20 @@ public class IngestDTO {
 	private List<TransgenicToolDTO> transgenicToolIngestSet;
 
 	@JsonView({CurationView.FieldsAndLists.class})
+	@JsonProperty("str_ingest_set")
+	private List<SequenceTargetingReagentDTO> strIngestSet;
+
+	@JsonView({CurationView.FieldsAndLists.class})
 	@JsonProperty("antibody_ingest_set")
 	private List<AntibodyDTO> antibodyIngestSet;
+
+	@JsonView({CurationView.FieldsAndLists.class})
+	@JsonProperty("high_throughput_expression_dataset_annotation_ingest_set")
+	private List<HTPExpressionDatasetAnnotationDTO> highThroughputExpressionDatasetAnnotationIngestSet;
+
+	@JsonView({CurationView.FieldsAndLists.class})
+	@JsonProperty("high_throughput_expression_dataset_sample_annotation_ingest_set")
+	private List<HTPExpressionDatasetSampleAnnotationDTO> highThroughputExpressionDatasetSampleAnnotationIngestSet;
 
 	@JsonView({CurationView.FieldsAndLists.class})
 	@JsonProperty("variant_ingest_set")

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Tooltip } from 'primereact/tooltip';
+import { encodeIdentifier } from '../../utils/utils';
 
 /**
  * A CSS class naming the row's tooltip target.
@@ -24,7 +25,11 @@ export const EntityDetailsAction = ({ endpoint, identifier, disabled }) => {
 
 	return (
 		<>
-			<Link to={`/${endpoint}/${identifier}`} target="_blank" className={`${tooltipClass} ${disabledClasses}`}>
+			<Link
+				to={`/${endpoint}/${encodeIdentifier(identifier)}`}
+				target="_blank"
+				className={`${tooltipClass} ${disabledClasses}`}
+			>
 				<i className="pi pi-info-circle"></i>
 			</Link>
 			<Tooltip target={`.${tooltipClass}`} content={'Open Details'} />

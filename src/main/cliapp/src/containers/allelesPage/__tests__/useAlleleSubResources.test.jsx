@@ -23,6 +23,7 @@ vi.mock('../../../service/ResourceDescriptorService', () => ({
 }));
 
 const { useAlleleSubResources } = await import('../useAlleleSubResources');
+const { ALLELE_SUB_RESOURCES } = await import('../constants');
 
 const storedReference = { type: 'Reference', id: 901, curie: 'AGRKB:101', crossReferences: [] };
 
@@ -58,6 +59,12 @@ describe('useAlleleSubResources', () => {
 			'relatedNotes',
 		]);
 		expect(result.current.isDirty).toBe(false);
+	});
+
+	it.each(Object.keys(ALLELE_SUB_RESOURCES))('Provides %s as its own list', (type) => {
+		const { result } = renderHook(() => useAlleleSubResources());
+
+		expect(result.current.subResources[type].label).toBe(ALLELE_SUB_RESOURCES[type].label);
 	});
 
 	it('Writes only the edited lists and reports each by its label', async () => {

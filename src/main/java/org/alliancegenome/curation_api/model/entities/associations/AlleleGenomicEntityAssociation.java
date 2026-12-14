@@ -36,13 +36,13 @@ public class AlleleGenomicEntityAssociation extends EvidenceAssociation {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleView.class, CurationView.AlleleDetailView.class })
 	private VocabularyTerm relation;
 
-	@IndexedEmbedded(includePaths = { "curie", "name", "secondaryIdentifiers", "synonyms.name", "abbreviation", "curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "abbreviation_keyword" })
+	@IndexedEmbedded(includePaths = { "curie", "name", "abbreviation", "curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "abbreviation_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleDetailView.class })
 	private ECOTerm evidenceCode;
 
-	@IndexedEmbedded(includePaths = { "freeText", "noteType.name", "references.curie", "references.primaryCrossReferenceCurie", "freeText_keyword", "noteType.name_keyword", "references.curie_keyword", "references.primaryCrossReferenceCurie_keyword" })
+	@IndexedEmbedded(includePaths = { "freeText", "freeText_keyword", "noteType.name_keyword", "references.curie_keyword", "references.primaryCrossReferenceCurie_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.AlleleDetailView.class })

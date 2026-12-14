@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import { EditMessageTooltip } from '../../EditMessageTooltip';
+import { FormattingHtml } from '../../FormattingHtml';
 
 /**
  * Underlined button that opens an editing dialog. The label falls back through
@@ -7,14 +8,15 @@ import { EditMessageTooltip } from '../../EditMessageTooltip';
  *
  * @param {(event: Event) => void} onOpen - called with the click event
  * @param {string} [displayText] - label when a value exists
- * @param {string} [displayHtml] - label rendered as markup; takes precedence over displayText
+ * @param {string} [displayHtml] - label rendered as HTML, keeping only formatting tags and http(s) links; takes
+ *   precedence over displayText
  * @param {string} [addText] - label when there is no value
  * @param {string} [tooltipObject] - entity name for the edit-message tooltip
  * @returns {JSX.Element}
  */
 export function DialogTriggerButton({ onOpen, displayText, displayHtml, addText, tooltipObject }) {
 	const content = displayHtml ? (
-		<div className="overflow-hidden text-overflow-ellipsis" dangerouslySetInnerHTML={{ __html: displayHtml }} />
+		<FormattingHtml className="overflow-hidden text-overflow-ellipsis" html={displayHtml} />
 	) : (
 		displayText || addText
 	);

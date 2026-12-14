@@ -1,11 +1,13 @@
 package org.alliancegenome.curation_api.controllers.crud;
 
+import java.util.List;
+
 import org.alliancegenome.curation_api.controllers.base.BaseEntityCrudController;
 import org.alliancegenome.curation_api.dao.HTPExpressionDatasetAnnotationDAO;
 import org.alliancegenome.curation_api.interfaces.crud.HTPExpressionDatasetAnnotationCrudInterface;
 import org.alliancegenome.curation_api.jobs.executors.HTPExpressionDatasetAnnotationExecutor;
 import org.alliancegenome.curation_api.model.entities.HTPExpressionDatasetAnnotation;
-import org.alliancegenome.curation_api.model.ingest.dto.fms.HTPExpressionDatasetAnnotationIngestFmsDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.HTPExpressionDatasetAnnotationDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.HTPExpressionDatasetAnnotationService;
@@ -28,9 +30,11 @@ public class HTPExpressionDatasetAnnotationCrudController extends BaseEntityCrud
 		setService(htpExpressionDatasetAnnotationService);
 	}
 
+	// SCRUM-6714: direct LinkML DQM submission. Mirrors ConstructCrudController's own
+	// updateConstructs.
 	@Override
-	public APIResponse updateHTPExpressionDatasetAnnotation(String dataProvider, HTPExpressionDatasetAnnotationIngestFmsDTO htpDatasetData) {
-		return htpExpressionDatasetAnnotationExecutor.runLoadApi(dataProvider, htpDatasetData.getData());
+	public APIResponse updateHTPExpressionDatasetAnnotations(String dataProvider, List<HTPExpressionDatasetAnnotationDTO> htpDatasetData) {
+		return htpExpressionDatasetAnnotationExecutor.runLoadApi(htpExpressionDatasetAnnotationService::upsert, dataProvider, htpDatasetData);
 	}
 
 	// SCRUM-6174: the detail page's stable URL. The entity has no primaryExternalId/modInternalId

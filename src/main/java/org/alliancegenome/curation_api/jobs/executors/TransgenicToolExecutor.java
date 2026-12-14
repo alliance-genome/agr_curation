@@ -11,6 +11,7 @@ import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHist
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkManualLoad;
 import org.alliancegenome.curation_api.model.ingest.dto.TransgenicToolDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
+import org.alliancegenome.curation_api.services.ReferenceService;
 import org.alliancegenome.curation_api.services.TransgenicToolService;
 
 import io.quarkus.logging.Log;
@@ -20,6 +21,8 @@ import jakarta.inject.Inject;
 /** SCRUM-6535: bulk load for transgenic tools. Mirrors ConstructExecutor. */
 @ApplicationScoped
 public class TransgenicToolExecutor extends LoadFileExecutor {
+
+	@Inject ReferenceService referenceService;
 
 	private static final String INGEST_SET = "transgenic_tool_ingest_set";
 
@@ -61,7 +64,7 @@ public class TransgenicToolExecutor extends LoadFileExecutor {
 			.flatMap(obj -> Stream.ofNullable(obj.getReferenceCuries()).flatMap(List::stream))
 			.collect(Collectors.toSet());
 
-		transgenicToolService.preLoadReferences(refList);
+		referenceService.preLoadReferences(refList);
 
 		boolean success = runLoad(transgenicToolService, bulkLoadFileHistory, dataProvider, transgenicTools, idsLoaded, countLabel(INGEST_SET));
 		if (success && cleanUp) {

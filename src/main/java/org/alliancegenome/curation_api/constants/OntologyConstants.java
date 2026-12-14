@@ -9,4 +9,7 @@ public final class OntologyConstants {
 	public static final String ECO_TERM_ABBREVIATION_VOCABULARY = VocabularyConstants.ECO_TERM_ABBREVIATION_VOCABULARY;
 	
 	public static final String AGR_ECO_TERM_SUBSET = "agr_eco_terms";
+
+	// Stands in for an UBERON slim term when none of the slim terms apply
+	public static final String UBERON_OTHER = "Other";
 }

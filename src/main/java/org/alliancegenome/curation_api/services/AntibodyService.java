@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.dao.AntibodyDAO;
@@ -21,13 +20,11 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import net.nilosplace.process_display.ProcessDisplayHelper;
 
 @RequestScoped
 public class AntibodyService extends SubmittedObjectCrudService<Antibody, AntibodyDTO, AntibodyDAO> {
 
 	@Inject AntibodyDAO antibodyDAO;
-	@Inject ReferenceService referenceService;
 	@Inject AntibodyValidator antibodyValidator;
 	@Inject AntibodyDTOValidator antibodyDtoValidator;
 
@@ -64,16 +61,5 @@ public class AntibodyService extends SubmittedObjectCrudService<Antibody, Antibo
 		antibodyIds.removeIf(Objects::isNull);
 
 		return antibodyIds;
-	}
-
-	public void preLoadReferences(Set<String> refList) {
-		referenceService.cacheReferences();
-		ProcessDisplayHelper ph = new ProcessDisplayHelper();
-		ph.startProcess("Pre Load References", refList.size());
-		for (String curie : refList) {
-			referenceService.retrieveFromDbOrLiteratureService(curie);
-			ph.progressProcess();
-		}
-		ph.finishProcess();
 	}
 }

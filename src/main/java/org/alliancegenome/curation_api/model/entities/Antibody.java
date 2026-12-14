@@ -2,7 +2,6 @@ package org.alliancegenome.curation_api.model.entities;
 
 import java.util.List;
 
-import org.alliancegenome.curation_api.constants.LinkMLSchemaConstants;
 import org.alliancegenome.curation_api.enums.MatiSubdomain;
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
 import org.alliancegenome.curation_api.interfaces.CurieSubdomain;
@@ -38,7 +37,7 @@ import lombok.ToString;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
 @Schema(name = "antibody", description = "Antibody: an immunoglobulin reagent used for detection")
 @ToString(exclude = { "antibodyTargetGenes", "references", "crossReferences" }, callSuper = true)
-@AGRCurationSchemaVersion(min = "2.18.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { Reagent.class })
+@AGRCurationSchemaVersion(min = "2.18.0", max = "2.19.0", dependencies = { Reagent.class })
 @Table(indexes = {
 	@Index(name = "antibody_clonality_index", columnList = "clonality_id"),
 	@Index(name = "antibody_heavychainisotype_index", columnList = "heavychainisotype_id"),
@@ -89,8 +88,8 @@ public class Antibody extends Reagent {
 	@IndexedEmbedded(includePaths = {
 		"curie", "primaryExternalId", "modInternalId",
 		"curie_keyword", "primaryExternalId_keyword", "modInternalId_keyword",
-		"geneSymbol.formatText", "geneSymbol.displayText",
-		"geneSymbol.formatText_keyword", "geneSymbol.displayText_keyword"
+		"geneSymbol.formatText",
+		"geneSymbol.formatText_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany
@@ -108,7 +107,7 @@ public class Antibody extends Reagent {
 	})
 	private List<Gene> antibodyTargetGenes;
 
-	@IndexedEmbedded(includePaths = { "primaryCrossReferenceCurie", "crossReferences.referencedCurie", "curie",
+	@IndexedEmbedded(includePaths = { "crossReferences.referencedCurie", "curie",
 		"primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword", "curie_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToMany

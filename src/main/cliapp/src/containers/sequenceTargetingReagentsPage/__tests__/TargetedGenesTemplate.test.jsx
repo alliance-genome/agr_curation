@@ -25,4 +25,17 @@ describe('<TargetedGenesTemplate />', () => {
 		);
 		expect(result.container).toBeEmptyDOMElement();
 	});
+
+	it('shows a "<" in a gene symbol that is not part of a formatting tag, and the text after it', () => {
+		const result = render(
+			<TargetedGenesTemplate
+				sequenceTargetingReagent={{
+					targetedGenesPreview: [{ relation: 'targets', geneSymbol: 'Heal28<SM/J' }],
+					targetedGeneCount: 1,
+				}}
+				handleOpen={() => {}}
+			/>
+		);
+		expect(result.getByText('targets: Heal28<SM/J')).toBeInTheDocument();
+	});
 });

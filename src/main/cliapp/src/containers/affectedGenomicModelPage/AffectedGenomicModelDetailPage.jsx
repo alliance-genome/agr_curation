@@ -3,7 +3,8 @@ import { Toast } from 'primereact/toast';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
 import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useDetailIdentifier } from '../../hooks/useDetailIdentifier';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AffectedGenomicModelService } from '../../service/AffectedGenomicModelService';
 import ErrorBoundary from '../../components/Error/ErrorBoundary';
@@ -19,7 +20,7 @@ import { CopyAGMButton, NewAGMButton } from './NewAGMButton';
 import { useDeleteOrDeprecateDialogs } from '../../components/DeleteOrDeprecateDialogs';
 
 export default function AffectedGenomicModelDetailPage() {
-	const { identifier } = useParams();
+	const identifier = useDetailIdentifier();
 	const navigate = useNavigate();
 	const { agmState, agmDispatch } = useAGMReducer();
 	const { visibleFields, setVisibleFields, showAllFields, isVisible } = useFormFieldVisibility(

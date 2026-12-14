@@ -8,6 +8,7 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -776,6 +777,31 @@ public class IT_0309_VariantITCase extends BaseITCase {
 
 	@Test
 	@Order(26)
+	public void editVariantWithBlankTaxonCurie() {
+		for (String blankCurie : List.of("", " ")) {
+			NCBITaxonTerm blankTaxon = new NCBITaxonTerm();
+			blankTaxon.setCurie(blankCurie);
+
+			Variant variant = getVariant(VARIANT);
+			String savedTaxonCurie = variant.getTaxon().getCurie();
+			variant.setTaxon(blankTaxon);
+
+			RestAssured.given().
+				contentType("application/json").
+				body(variant).
+				when().
+				put("/api/variant").
+				then().
+				statusCode(400).
+				body("errorMessages", is(aMapWithSize(1))).
+				body("errorMessages.taxon", is(ValidationConstants.REQUIRED_MESSAGE));
+
+			assertEquals(savedTaxonCurie, getVariant(VARIANT).getTaxon().getCurie());
+		}
+	}
+
+	@Test
+	@Order(27)
 	public void deleteVariant() {
 
 		RestAssured.given().
@@ -793,7 +819,7 @@ public class IT_0309_VariantITCase extends BaseITCase {
 	}
 
 	@Test
-	@Order(27)
+	@Order(28)
 	public void deleteUnknownVariant() {
 		RestAssured.given().
 			when().

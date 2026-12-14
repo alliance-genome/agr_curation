@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import { ListTableCell } from '../../ListTableCell';
+import { FormattingHtml } from '../../FormattingHtml';
 
 export const ListDialogTemplate = ({ entities, handleOpen, getTextField, underline = true }) => {
 	if (!entities || entities.length === 0 || !handleOpen || !getTextField) return null;
@@ -8,9 +9,9 @@ export const ListDialogTemplate = ({ entities, handleOpen, getTextField, underli
 	const sortedItems = Array.from(uniqueItemsSet).sort();
 
 	const listTemplate = (item) => (
-		<div
+		<FormattingHtml
 			className={`overflow-hidden text-left text-overflow-ellipsis ${underline ? 'underline' : ''}`}
-			dangerouslySetInnerHTML={{ __html: item }}
+			html={item}
 		/>
 	);
 

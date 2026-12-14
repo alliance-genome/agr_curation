@@ -28,14 +28,8 @@ export const AlleleGeneAssociationsTable = () => {
 	const toast_topright = useRef(null);
 
 	const sortMapping = {
-		'alleleAssociationSubject.alleleSymbol.displayText': [
-			'alleleAssociationSubject.alleleSymbol.formatText',
-			'alleleAssociationSubject.primaryExternalId',
-		],
-		'alleleGeneAssociationObject.geneSymbol.displayText': [
-			'alleleGeneAssociationObject.geneSymbol.formatText',
-			'alleleGeneAssociationObject.primaryExternalId',
-		],
+		'alleleAssociationSubject.alleleSymbol.formatText': ['alleleAssociationSubject.primaryExternalId'],
+		'alleleGeneAssociationObject.geneSymbol.formatText': ['alleleGeneAssociationObject.primaryExternalId'],
 		'alleleAssociationSubject.taxon.name': ['alleleAssociationSubject.primaryExternalId'],
 		'alleleAssociationSubject.dataProvider.abbreviation': ['alleleAssociationSubject.primaryExternalId'],
 	};
@@ -51,7 +45,7 @@ export const AlleleGeneAssociationsTable = () => {
 				filterConfig: FILTER_CONFIGS.alleleAssociationSubjectTaxonFilterConfig,
 			},
 			{
-				field: 'alleleAssociationSubject.alleleSymbol.displayText',
+				field: 'alleleAssociationSubject.alleleSymbol.formatText',
 				header: 'Allele',
 				body: (rowData) => (
 					<GenomicEntityTemplate genomicEntity={rowData.alleleAssociationSubject} detailPage="allele" />
@@ -67,7 +61,7 @@ export const AlleleGeneAssociationsTable = () => {
 				filterConfig: FILTER_CONFIGS.alleleGeneRelationFilterConfig,
 			},
 			{
-				field: 'alleleGeneAssociationObject.geneSymbol.displayText',
+				field: 'alleleGeneAssociationObject.geneSymbol.formatText',
 				header: 'Gene',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.alleleGeneAssociationObject} />,
 				sortable: true,

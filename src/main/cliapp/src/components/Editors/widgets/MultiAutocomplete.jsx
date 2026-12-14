@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { AutoComplete } from 'primereact/autocomplete';
 import { EditorTooltip } from './EditorTooltip';
-import { onSelectionOver, getIdentifier, getUniqueItemsByProperty } from '../../../utils/utils';
+import { onSelectionOver, getIdentifier, getUniqueItemsByProperty, labelWithIdentifier } from '../../../utils/utils';
+import { FormattingHtml } from '../../FormattingHtml';
 import { useSyncedState } from '../../../hooks/useSyncedState';
 
 const EMPTY_ARRAY = [];
@@ -55,9 +56,9 @@ export function MultiAutocomplete({
 
 		return (
 			<div>
-				<div
+				<FormattingHtml
 					onMouseOver={(event) => onSelectionOver(event, item, query, tooltip, setHoverItem)}
-					dangerouslySetInnerHTML={{ __html: item.name + ' (' + getIdentifier(item) + ') ' }}
+					html={labelWithIdentifier(item.name, getIdentifier(item))}
 				/>
 			</div>
 		);

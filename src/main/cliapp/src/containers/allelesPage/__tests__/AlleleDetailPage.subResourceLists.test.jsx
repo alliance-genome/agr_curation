@@ -11,6 +11,8 @@ const { getAllele, saveAlleleDetail, getRows, replaceRows } = vi.hoisted(() => (
 	replaceRows: vi.fn(),
 }));
 
+// The page wires every list through the same section save and page save, so it runs the flow for a slot annotation
+// list and for related notes; useAlleleSubResource.test.jsx checks each list's path, error field and row shape.
 const LISTS = [
 	{
 		path: 'synonyms',
@@ -20,56 +22,6 @@ const LISTS = [
 		rows: [
 			{ id: 31, internal: false, displayText: 'syn-1', formatText: 'syn-1', nameType: { name: 'systematic_name' } },
 			{ id: 32, internal: false, displayText: 'syn-2', formatText: 'syn-2', nameType: { name: 'systematic_name' } },
-		],
-	},
-	{
-		path: 'secondaryids',
-		label: 'secondary IDs',
-		title: 'Secondary IDs',
-		errorField: 'alleleSecondaryIds',
-		rows: [
-			{ id: 41, internal: false, secondaryId: 'WB:WBVar0001' },
-			{ id: 42, internal: false, secondaryId: 'WB:WBVar0002' },
-		],
-	},
-	{
-		path: 'nomenclatureevents',
-		label: 'nomenclature events',
-		title: 'Nomenclature Events',
-		errorField: 'alleleNomenclatureEvents',
-		rows: [
-			{ id: 51, internal: false, obsolete: false, nomenclatureEvent: { name: 'data_merged' } },
-			{ id: 52, internal: false, obsolete: false, nomenclatureEvent: { name: 'symbol_updated' } },
-		],
-	},
-	{
-		path: 'mutationtypes',
-		label: 'mutation types',
-		title: 'Mutation Types',
-		errorField: 'alleleMutationTypes',
-		rows: [
-			{ id: 61, internal: false, mutationTypes: [{ curie: 'SO:0001', name: 'point_mutation' }] },
-			{ id: 62, internal: false, mutationTypes: [{ curie: 'SO:0002', name: 'deletion' }] },
-		],
-	},
-	{
-		path: 'functionalimpacts',
-		label: 'functional impacts',
-		title: 'Functional Impacts',
-		errorField: 'alleleFunctionalImpacts',
-		rows: [
-			{ id: 71, internal: false, functionalImpacts: [{ name: 'amorph' }], phenotypeStatement: 'statement 1' },
-			{ id: 72, internal: false, functionalImpacts: [{ name: 'hypermorph' }], phenotypeStatement: 'statement 2' },
-		],
-	},
-	{
-		path: 'inheritancemodes',
-		label: 'inheritance modes',
-		title: 'Inheritance Modes',
-		errorField: 'alleleInheritanceModes',
-		rows: [
-			{ id: 81, internal: false, inheritanceMode: { name: 'dominant' }, phenotypeStatement: 'statement 1' },
-			{ id: 82, internal: false, inheritanceMode: { name: 'recessive' }, phenotypeStatement: 'statement 2' },
 		],
 	},
 	{
@@ -101,7 +53,7 @@ const renderPage = () => renderInRouter(<AlleleDetailPage />);
 
 const rowsOf = (path) => LISTS.find((list) => list.path === path)?.rows ?? [];
 
-describe.each(LISTS)('<AlleleDetailPage /> $title', { timeout: 60000 }, ({ path, label, title, errorField, rows }) => {
+describe.each(LISTS)('<AlleleDetailPage /> $title', ({ path, label, title, errorField, rows }) => {
 	const replaceCalls = () => replaceRows.mock.calls.filter(([calledPath]) => calledPath === path);
 
 	beforeEach(() => {

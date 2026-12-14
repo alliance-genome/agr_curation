@@ -11,11 +11,11 @@ import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterface;
 import org.alliancegenome.curation_api.model.entities.HTPExpressionDatasetSampleAnnotation;
-import org.alliancegenome.curation_api.model.ingest.dto.fms.HTPExpressionDatasetSampleAnnotationFmsDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.HTPExpressionDatasetSampleAnnotationDTO;
 import org.alliancegenome.curation_api.response.ObjectListResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.base.BaseEntityCrudService;
-import org.alliancegenome.curation_api.services.validation.dto.fms.HTPExpressionDatasetSampleAnnotationFmsDTOValidator;
+import org.alliancegenome.curation_api.services.validation.dto.HTPExpressionDatasetSampleAnnotationDTOValidator;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
@@ -23,10 +23,10 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @RequestScoped
-public class HTPExpressionDatasetSampleAnnotationService extends BaseEntityCrudService<HTPExpressionDatasetSampleAnnotation, HTPExpressionDatasetSampleAnnotationDAO> implements BaseUpsertServiceInterface<HTPExpressionDatasetSampleAnnotation, HTPExpressionDatasetSampleAnnotationFmsDTO> {
-	
+public class HTPExpressionDatasetSampleAnnotationService extends BaseEntityCrudService<HTPExpressionDatasetSampleAnnotation, HTPExpressionDatasetSampleAnnotationDAO> implements BaseUpsertServiceInterface<HTPExpressionDatasetSampleAnnotation, HTPExpressionDatasetSampleAnnotationDTO> {
+
 	@Inject HTPExpressionDatasetSampleAnnotationDAO htpExpressionDatasetSampleAnnotationDAO;
-	@Inject HTPExpressionDatasetSampleAnnotationFmsDTOValidator htpExpressionDatasetSampleAnnotationFmsDtoValidator;
+	@Inject HTPExpressionDatasetSampleAnnotationDTOValidator htpExpressionDatasetSampleAnnotationDtoValidator;
 	@Inject CurieMintService curieMintService;
 
 	@Override
@@ -34,10 +34,12 @@ public class HTPExpressionDatasetSampleAnnotationService extends BaseEntityCrudS
 	protected void init() {
 		setSQLDao(htpExpressionDatasetSampleAnnotationDAO);
 	}
+
+	// SCRUM-6715: direct-submission upsert, the sole upsert and the one satisfying
+	// BaseUpsertServiceInterface, same reasoning as HTPExpressionDatasetAnnotationService.
 	@Override
-	@Transactional
-	public ObjectResponse<HTPExpressionDatasetSampleAnnotation> upsert(HTPExpressionDatasetSampleAnnotationFmsDTO htpExpressionDatasetSampleAnnotationData, BackendBulkDataProvider backendBulkDataProvider) throws ValidationException {
-		return htpExpressionDatasetSampleAnnotationFmsDtoValidator.validateHTPExpressionDatasetSampleAnnotationFmsDTO(htpExpressionDatasetSampleAnnotationData, backendBulkDataProvider);
+	public ObjectResponse<HTPExpressionDatasetSampleAnnotation> upsert(HTPExpressionDatasetSampleAnnotationDTO htpExpressionDatasetSampleAnnotationData, BackendBulkDataProvider backendBulkDataProvider) throws ValidationException {
+		return htpExpressionDatasetSampleAnnotationDtoValidator.validateHTPExpressionDatasetSampleAnnotationDTO(htpExpressionDatasetSampleAnnotationData, backendBulkDataProvider);
 	}
 
 	public List<Long> getAnnotationIdsByDataProvider(String dataProvider) {
@@ -49,8 +51,9 @@ public class HTPExpressionDatasetSampleAnnotationService extends BaseEntityCrudS
 	}
 
 	// SCRUM-6463 — mint on the curator create paths. Both are exposed as REST endpoints (POST / and
-	// POST /multiple), so both need it. The bulk upsert path mints in the FMS DTO validator instead,
-	// which is where the persist lives for that route.
+	// POST /multiple), so both need it. The bulk upsert path mints in
+	// HTPExpressionDatasetSampleAnnotationDTOValidator instead, which is where the persist lives for
+	// that route.
 	@Override
 	@Transactional
 	public ObjectResponse<HTPExpressionDatasetSampleAnnotation> create(HTPExpressionDatasetSampleAnnotation uiEntity) {

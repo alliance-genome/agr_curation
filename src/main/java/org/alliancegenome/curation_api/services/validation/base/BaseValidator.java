@@ -246,26 +246,23 @@ public class BaseValidator<E extends Object> {
 	}
 
 	protected NCBITaxonTerm validateTaxon(NCBITaxonTerm uiTaxon, NCBITaxonTerm dbTaxon, boolean isRequired, String field) {
-		if (uiTaxon == null) {
+		if (uiTaxon == null || StringUtils.isBlank(uiTaxon.getCurie())) {
 			if (isRequired) {
 				addMessageResponse(field, ValidationConstants.REQUIRED_MESSAGE);
 			}
 			return null;
 		}
 
-		NCBITaxonTerm taxon = null;
-		if (StringUtils.isNotBlank(uiTaxon.getCurie())) {
-			ObjectResponse<NCBITaxonTerm> taxonResponse = ncbiTaxonTermService.getByCurie(uiTaxon.getCurie());
-			if (taxonResponse == null || taxonResponse.getEntity() == null) {
-				addMessageResponse(field, ValidationConstants.INVALID_MESSAGE);
-				return null;
-			}
+		ObjectResponse<NCBITaxonTerm> taxonResponse = ncbiTaxonTermService.getByCurie(uiTaxon.getCurie());
+		if (taxonResponse == null || taxonResponse.getEntity() == null) {
+			addMessageResponse(field, ValidationConstants.INVALID_MESSAGE);
+			return null;
+		}
 
-			taxon = taxonResponse.getEntity();
-			if (taxon.getObsolete() && (dbTaxon == null || !taxon.getCurie().equals(dbTaxon.getCurie()))) {
-				addMessageResponse(field, ValidationConstants.OBSOLETE_MESSAGE);
-				return null;
-			}
+		NCBITaxonTerm taxon = taxonResponse.getEntity();
+		if (taxon.getObsolete() && (dbTaxon == null || !taxon.getCurie().equals(dbTaxon.getCurie()))) {
+			addMessageResponse(field, ValidationConstants.OBSOLETE_MESSAGE);
+			return null;
 		}
 
 		return taxon;

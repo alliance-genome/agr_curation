@@ -1,4 +1,5 @@
 import { Button } from 'primereact/button';
+import { FormattingHtml } from '../../FormattingHtml';
 
 export const TextDialogTemplate = ({ entity, handleOpen, text, underline = true }) => {
 	if (!entity || !handleOpen || !text) return null;
@@ -10,9 +11,9 @@ export const TextDialogTemplate = ({ entity, handleOpen, text, underline = true 
 					handleOpen(entity);
 				}}
 			>
-				<div
+				<FormattingHtml
 					className={`m-0 p-1 overflow-hidden text-overflow-ellipsis ${underline ? 'underline' : ''}`}
-					dangerouslySetInnerHTML={{ __html: text }}
+					html={text}
 				/>
 			</Button>
 		</>

@@ -7,6 +7,7 @@ import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
 import org.alliancegenome.curation_api.model.entities.TransgenicTool;
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.view.CurationView;
+import org.alliancegenome.curation_api.view.FilterPrivateData;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.hibernate.search.mapper.pojo.automaticindexing.ReindexOnUpdate;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexedEmbedded;
@@ -14,6 +15,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexingDe
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -49,12 +51,12 @@ public class CassetteTransgenicToolAssociation extends CassetteAssociation {
 
 	// Depth 1 plus the symbol, which the cassette table shows and filters on.
 	@IndexedEmbedded(includeDepth = 1, includePaths = {
-		"transgenicToolSymbol.displayText", "transgenicToolSymbol.formatText",
-		"transgenicToolSymbol.displayText_keyword", "transgenicToolSymbol.formatText_keyword"
+		"transgenicToolSymbol.formatText",
+		"transgenicToolSymbol.formatText_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@JsonIgnoreProperties({"cassetteTransgenicToolAssociations", "transgenicToolTransgenicToolAssociations"})
 	private TransgenicTool cassetteTransgenicToolAssociationObject;
 
@@ -64,7 +66,8 @@ public class CassetteTransgenicToolAssociation extends CassetteAssociation {
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class , CurationView.CassetteView.class})
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	@JoinTable(
 		name = "cassettetransgenictoolassociation_note",
 		joinColumns = @JoinColumn(name = "cassettetransgenictoolassociation_id"),
