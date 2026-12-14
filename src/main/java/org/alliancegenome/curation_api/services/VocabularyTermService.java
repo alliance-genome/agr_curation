@@ -2,6 +2,7 @@ package org.alliancegenome.curation_api.services;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.alliancegenome.curation_api.dao.VocabularyTermDAO;
@@ -104,23 +105,41 @@ public class VocabularyTermService extends BaseEntityCrudService<VocabularyTerm,
 	}
 
 	private VocabularyTerm getTermInVocabularyFromDB(String vocabularyLabel, String termName) {
-		Map<String, Object> params = new HashMap<>();
-		params.put("name", termName);
-		if (vocabularyLabel != null) {
-			params.put("vocabulary.vocabularyLabel", vocabularyLabel);
-		}
-		SearchResponse<VocabularyTerm> resp = vocabularyTermDAO.findByParams(params);
-		return resp.getSingleResult();
+		return findTermByNameOrSynonym("vocabulary.vocabularyLabel", vocabularyLabel, termName);
 	}
 
 	private VocabularyTerm getTermInVocabularyTermSetFromDB(String vocabularyTermSetLabel, String termName) {
-		Map<String, Object> params = new HashMap<>();
-		params.put("name", termName);
-		if (vocabularyTermSetLabel != null) {
-			params.put("vocabularyTermSets.vocabularyLabel", vocabularyTermSetLabel);
+		return findTermByNameOrSynonym("vocabularyTermSets.vocabularyLabel", vocabularyTermSetLabel, termName);
+	}
+
+	// Submitters may use a synonym of a term rather than its name (e.g. FlyBase's genetic_sex
+	// "pooled", or "unknown" for "unknown sex"). An exact name match always wins; otherwise the term
+	// whose synonyms include termName is used, provided exactly one term in the vocabulary has it.
+	private VocabularyTerm findTermByNameOrSynonym(String labelField, String label, String termName) {
+		VocabularyTerm term = findTerms(labelField, label, "name", termName).getSingleResult();
+		if (term != null) {
+			return term;
 		}
-		SearchResponse<VocabularyTerm> resp = vocabularyTermDAO.findByParams(params);
-		return resp.getSingleResult();
+
+		SearchResponse<VocabularyTerm> synonymMatches = findTerms(labelField, label, "synonyms", termName);
+		if (synonymMatches.getResults() == null) {
+			return null;
+		}
+		List<VocabularyTerm> distinctMatches = synonymMatches.getResults().stream().distinct().toList();
+		if (distinctMatches.size() > 1) {
+			Log.warn("Synonym " + termName + " matches " + distinctMatches.size() + " terms in " + label + ", not using it");
+			return null;
+		}
+		return distinctMatches.isEmpty() ? null : distinctMatches.get(0);
+	}
+
+	private SearchResponse<VocabularyTerm> findTerms(String labelField, String label, String matchField, String termName) {
+		Map<String, Object> params = new HashMap<>();
+		params.put(matchField, termName);
+		if (label != null) {
+			params.put(labelField, label);
+		}
+		return vocabularyTermDAO.findByParams(params);
 	}
 
 	@Override

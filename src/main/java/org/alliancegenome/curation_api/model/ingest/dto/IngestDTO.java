@@ -67,6 +67,10 @@ public class IngestDTO {
 	private List<TransgenicToolDTO> transgenicToolIngestSet;
 
 	@JsonView({CurationView.FieldsAndLists.class})
+	@JsonProperty("str_ingest_set")
+	private List<SequenceTargetingReagentDTO> strIngestSet;
+
+	@JsonView({CurationView.FieldsAndLists.class})
 	@JsonProperty("antibody_ingest_set")
 	private List<AntibodyDTO> antibodyIngestSet;
 
