@@ -172,6 +172,8 @@ Once docker is setup and installed you will need to issue the following docker c
 
 [Run Postgres Script](docker/run_postgres) which will launch an empty postgres instance locally from the official postgres docker image.
 
+The script runs PostgreSQL 18 with a volume named `postgres_data`. Data from an older local instance (the previous `data` volume) cannot be used by 18, so after upgrading you need to reload your local database: take a `pg_dump` before removing the old container, or restore from a production backup.
+
 If you are needing to connect to the production version of the database, use your personal postgres credentials that have been provided to you,
 or contact a system admin to recover them when you lost them.
 

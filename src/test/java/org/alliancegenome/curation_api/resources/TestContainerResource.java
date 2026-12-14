@@ -25,7 +25,7 @@ public class TestContainerResource {
 			
 			//esContainer = new ElasticsearchContainer(esImage);
 			osContainer = new OpenSearchContainer("opensearchproject/opensearch:2.16.0");
-			pgContainer = new PostgreSQLContainer("postgres:14.2");
+			pgContainer = new PostgreSQLContainer("postgres:18");
 			
 			
 			pgContainer.withEnv("POSTGRES_HOST_AUTH_METHOD", "trust");

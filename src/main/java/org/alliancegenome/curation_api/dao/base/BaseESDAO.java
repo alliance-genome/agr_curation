@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.alliancegenome.curation_api.document.base.BaseDocument;
+import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.model.input.Pagination;
+import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch._types.SortOrder;
@@ -99,10 +101,7 @@ public class BaseESDAO<E extends BaseDocument> extends BaseDocumentDAO<E> {
 
 		SearchRequest searchRequest = searchRequestBuilder.build();
 
-		Boolean debug = params.containsKey("debug");
-		if (debug) {
-			debug &= params.get("debug").equals("true");
-		}
+		boolean debug = "true".equals(String.valueOf(params.get("debug")));
 
 		if (debug) {
 			Log.info(searchRequest.toJsonString());
@@ -122,8 +121,10 @@ public class BaseESDAO<E extends BaseDocument> extends BaseDocumentDAO<E> {
 			resp.setTotalResults(hits.total().value());
 			return resp;
 		} catch (Exception e) {
-			Log.error(e.getLocalizedMessage() + " " + e.getMessage());
-			return new SearchResponse<E>();
+			Log.error("OpenSearch search failed", e);
+			ObjectResponse<E> response = new ObjectResponse<>();
+			response.setErrorMessage("OpenSearch search failed: " + e.getMessage());
+			throw new ApiErrorException(response, e);
 		}
 
 	}
