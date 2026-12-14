@@ -66,9 +66,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 	private static final String USER_FIRST_NAME_FIELD = "given_name";
 	private static final String USER_LAST_NAME_FIELD = "family_name";
 
-	private static final String ADMIN_CLIENTID_FIELD = "client_id";
-	private static final String ADMIN_SCOPE_FIELD = "scope";
-	private static final String ADMIN_SCOPE_VALUE = "curation-api/admin";
+	private static final String CLIENT_ID_FIELD = "client_id";
 
 	private static final String ALLIANCE_MEMBER_FIELD = "custom:allianceMember";
 
@@ -79,11 +77,17 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 	@Override
 	public void filter(ContainerRequestContext requestContext) throws IOException {
 
-		// Log.info("Security Filter Firing: ");
-		// Log.info("Token: " + jsonWebToken);
-		// Log.info("Claim Names: " + jsonWebToken.getClaimNames());
-
 		if (jsonWebToken.getClaimNames() != null) {
+			// Constrain search tokens before any Person lookup, including tokens with additional scopes.
+			if (CognitoScopePolicy.hasScope(jsonWebToken, CognitoScopePolicy.SEARCH_READ)) {
+				if (machineClientId() == null) {
+					failAuthentication(requestContext, AUTHENTICATION_BEARER);
+				} else if (!CognitoScopePolicy.allowsSearch(requestContext.getMethod(), info.getRequestUri().getRawPath())) {
+					requestContext.abortWith(Response.status(Response.Status.FORBIDDEN).build());
+				}
+				return;
+			}
+
 			Person person = validateUserTokenById(); // Does not require id token
 
 			if (person == null) {
@@ -202,12 +206,17 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
 	}
 
+	private String machineClientId() {
+		if (!"access".equals(jsonWebToken.getClaim("token_use")) || jsonWebToken.getClaim(USER_ID_FIELD) != null) {
+			return null;
+		}
+		return jsonWebToken.getClaim(CLIENT_ID_FIELD) instanceof String clientId && !clientId.isBlank() ? clientId : null;
+	}
+
 	private Person validateAdminToken() {
 
-		String cognitoClientId = (String) jsonWebToken.getClaim(ADMIN_CLIENTID_FIELD);
-		String scope = (String) jsonWebToken.getClaim(ADMIN_SCOPE_FIELD);
-
-		if (cognitoClientId != null && !cognitoClientId.isEmpty() && !scope.isEmpty() && scope.equals(ADMIN_SCOPE_VALUE)) {
+		String cognitoClientId = machineClientId();
+		if (cognitoClientId != null && CognitoScopePolicy.hasScope(jsonWebToken, CognitoScopePolicy.ADMIN)) {
 
 			Person authenticatedUser = personService.findPersonByAuthenticationId(cognitoClientId);
 

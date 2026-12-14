@@ -12,6 +12,23 @@ POST /api/{object}/search?page={page}&limit={limit}
 
 `{object}` is any entity that has a corresponding table in the curation system (e.g., `gene`, `allele`, `disease-annotation`).
 
+## Read-only autocomplete access
+
+For server-side autocomplete, use a dedicated Cognito app client with the `client_credentials` grant and only the `curation-api/search.read` scope. Request that scope at `https://auth.alliancegenome.org/oauth2/token` and send the returned access token as `Authorization: Bearer <access_token>`. Keep the client secret and tokens on the server. This flow requires no Person record or `SiteIdentity` header.
+
+Before enabling a client, deploy and verify the API policy. Add `search.read` to the existing `curation-api` resource server, preserving the `admin` scope and existing grants. Create a separate confidential client with only the search scope. Store the client ID, secret, token URL and scope in AWS Secrets Manager for the calling service. Verify the client cannot obtain an admin token and check both allowed and forbidden operations before enabling traffic.
+
+The scope permits only `POST /api/{object}/search` for the following objects.
+
+| Category | Allowed objects |
+| --- | --- |
+| Ontology terms | `doterm`, `goterm`, `mmoterm`, `ecoterm`, `chebiterm`, `zfaterm`, `zfsterm`, `emapaterm`, `mmusdvterm`, `wbbtterm`, `wblsterm`, `daoterm`, `fbdvterm`, `mpterm`, `wbphenotypeterm`, `zecoterm`, `xcoterm`, `anatomicalterm`, `experimentalconditionontologyterm`, `chemicalterm`, `phenotypeterm`, `ncbitaxonterm` |
+| Biological entities | `gene`, `allele`, `agm` |
+
+For example, use `POST /api/gene/search?page=0&limit=15` with the JSON request body described below. The search results use the same fields and visibility rules as the existing search operations.
+
+With authentication enabled, missing, invalid or expired credentials return `401 Unauthorized`. A valid search token used outside the allowlist returns `403 Forbidden`. This includes `reference` and `literature-reference/document` searches, all other searches, direct object reads, writes, sync operations and GraphQL. The restriction applies even when the token includes other space-separated scopes, including `curation-api/admin`.
+
 ## Query Parameters
 
 | Parameter | Type    | Default | Description                                      |
