@@ -4,8 +4,11 @@ on:
     branches:
       - alpha
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   save-maven-cache:
+    if: github.ref == 'refs/heads/alpha'
     strategy:
       fail-fast: false
       matrix:
@@ -23,9 +26,7 @@ jobs:
         with:
           path: ~/.m2/repository
           key: maven-repo-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.github/workflows/maven-cache.yml') }}
-          restore-keys: |
-            maven-repo-${{ runner.arch }}-
-            maven-repo-
+          restore-keys: maven-repo-${{ runner.arch }}-
       - name: Set up JDK 21
         if: runner.arch == 'X64' && steps.maven-cache.outputs.cache-hit != 'true'
         uses: actions/setup-java@v4
