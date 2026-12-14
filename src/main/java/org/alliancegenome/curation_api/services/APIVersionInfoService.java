@@ -9,9 +9,9 @@ import java.util.regex.Pattern;
 
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
 
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.enterprise.context.ApplicationScoped;
 
-@RequestScoped
+@ApplicationScoped
 public class APIVersionInfoService {
 
 	public Boolean isPartiallyImplemented(Class<?> clazz, AGRCurationSchemaVersion version) {

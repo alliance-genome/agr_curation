@@ -2,6 +2,7 @@ package org.alliancegenome.curation_api.controllers;
 
 import static org.reflections.scanners.Scanners.TypesAnnotated;
 
+import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -12,10 +13,11 @@ import org.alliancegenome.curation_api.services.APIVersionInfoService;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.reflections.Reflections;
 
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-@RequestScoped
+@ApplicationScoped
 public class APIVersionInfoController implements APIVersionInterface {
 
 	@Inject
@@ -36,17 +38,18 @@ public class APIVersionInfoController implements APIVersionInterface {
 	@ConfigProperty(name = "mati.url")
 	String matiURL;
 
-	@Override
-	public APIVersionInfo get() {
+	private final TreeMap<String, String> linkMLClassVersions = new TreeMap<>();
+	private final TreeMap<String, String> submittedClassVersions = new TreeMap<>();
 
+	@PostConstruct
+	void buildSchemaMaps() {
 		Reflections reflections = new Reflections("org.alliancegenome.curation_api");
 		Set<Class<?>> annotatedClasses = reflections.get(TypesAnnotated.with(AGRCurationSchemaVersion.class).asClass(reflections.getConfiguration().getClassLoaders()));
-		TreeMap<String, String> linkMLClassVersions = new TreeMap<String, String>();
-		TreeMap<String, String> submittedClassVersions = new TreeMap<String, String>();
 		for (Class<?> clazz : annotatedClasses) {
 			AGRCurationSchemaVersion version = clazz.getAnnotation(AGRCurationSchemaVersion.class);
-			String minVersion = apiVersionInfoService.getVersionRange(version).get(0);
-			String maxVersion = apiVersionInfoService.getVersionRange(version).get(1);
+			List<String> range = apiVersionInfoService.getVersionRange(version);
+			String minVersion = range.get(0);
+			String maxVersion = range.get(1);
 			String versionRange = minVersion.equals(maxVersion) ? minVersion : minVersion + " - " + maxVersion;
 			if (apiVersionInfoService.isPartiallyImplemented(clazz, version)) {
 				versionRange = versionRange + " (partial)";
@@ -56,12 +59,15 @@ public class APIVersionInfoController implements APIVersionInterface {
 				submittedClassVersions.put(clazz.getSimpleName(), versionRange);
 			}
 		}
+	}
 
+	@Override
+	public APIVersionInfo get() {
 		APIVersionInfo info = new APIVersionInfo();
 		info.setVersion(version);
 		info.setName(name);
-		info.setAgrCurationSchemaVersions(linkMLClassVersions);
-		info.setSubmittedClassSchemaVersions(submittedClassVersions);
+		info.setAgrCurationSchemaVersions(new TreeMap<>(linkMLClassVersions));
+		info.setSubmittedClassSchemaVersions(new TreeMap<>(submittedClassVersions));
 		String[] array = esHost.split(",");
 		if (array.length > 0) {
 			info.setEsHost(array[0]);

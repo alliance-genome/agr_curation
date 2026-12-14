@@ -34,10 +34,17 @@ class IT_1000_APIVersionInfoControllerITCase {
 	@Test
 	void testGet() {
 
+		String first = RestAssured.given()
+			.when().get("/api/version")
+			.then()
+			.statusCode(200)
+			.body("name", is("agr_curation_api"))
+			.extract().asString();
+
 		RestAssured.given()
 			.when().get("/api/version")
 			.then()
 			.statusCode(200)
-			.body("name", is("agr_curation_api"));
+			.body(is(first));
 	}
 }
