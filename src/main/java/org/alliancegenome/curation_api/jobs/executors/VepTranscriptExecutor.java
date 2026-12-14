@@ -7,6 +7,7 @@ import java.util.zip.GZIPInputStream;
 
 import org.alliancegenome.curation_api.dao.PredictedVariantConsequenceDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
+import org.alliancegenome.curation_api.exceptions.ObjectUpdateException.ObjectUpdateExceptionData;
 import org.alliancegenome.curation_api.jobs.util.CsvSchemaBuilder;
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkFMSLoad;
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHistory;
@@ -52,7 +53,10 @@ public class VepTranscriptExecutor extends LoadFileExecutor {
 			boolean success = runLoad(predictedVariantConsequenceService, bulkLoadFileHistory, dataProvider, vepData, consequenceIdsLoaded);
 			if (success) {
 				runCleanup(predictedVariantConsequenceService, bulkLoadFileHistory, dataProvider.name(), consequenceIdsBefore, consequenceIdsLoaded, "predicted variant consequences");
-				updateGeneLocalizationTypes();
+				String error = updateGeneLocalizationTypes(dataProvider);
+				if (error != null) {
+					addException(bulkLoadFileHistory, new ObjectUpdateExceptionData(null, error, null));
+				}
 			}
 			bulkLoadFileHistory.finishLoad();
 			updateHistory(bulkLoadFileHistory);
@@ -65,19 +69,30 @@ public class VepTranscriptExecutor extends LoadFileExecutor {
 	}
 
 	/**
-	 * The bulk endpoint's load, which also sets the locations' gene localization types afterwards.
+	 * The bulk endpoint's load, which also sets the provider's gene localization types afterwards.
 	 */
 	public APIResponse runLoadApi(String dataProviderName, List<VepTxtDTO> consequenceData) {
 		APIResponse response = runLoadApi(predictedVariantConsequenceService, dataProviderName, consequenceData);
-		updateGeneLocalizationTypes();
+		String error = updateGeneLocalizationTypes(BackendBulkDataProvider.valueOf(dataProviderName));
+		if (error != null) {
+			response.addErrorMessage("geneLocalizationType", error);
+		}
 		return response;
 	}
 
 	// SCRUM-5755: the gene localization type of a location follows from the VEP consequences of all its
-	// transcripts, so it is worked out again once they are loaded.
-	private void updateGeneLocalizationTypes() {
-		int changed = curatedVariantGenomicLocationAssociationService.updateGeneLocalizationTypes();
-		Log.info("Gene localization type changed on " + changed + " variant locations");
+	// transcripts, so the provider's locations are worked out again once they are loaded. A failure here
+	// doesn't fail the consequence load, which has already succeeded: it is logged and returned.
+	private String updateGeneLocalizationTypes(BackendBulkDataProvider dataProvider) {
+		try {
+			int changed = curatedVariantGenomicLocationAssociationService.updateGeneLocalizationTypes(dataProvider);
+			Log.info("Gene localization type changed on " + changed + " " + dataProvider.name() + " variant locations");
+			return null;
+		} catch (Exception e) {
+			String error = "Updating the gene localization types failed: " + unwrapExceptionMessage(e);
+			Log.error(error, e);
+			return error;
+		}
 	}
 
 }

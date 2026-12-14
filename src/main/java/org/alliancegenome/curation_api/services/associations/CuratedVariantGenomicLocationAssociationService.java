@@ -45,14 +45,15 @@ public class CuratedVariantGenomicLocationAssociationService extends BaseEntityC
 	}
 
 	/**
-	 * SCRUM-5755: sets every location's gene localization type from its VEP results. Run after each VEP
-	 * transcript load, once its consequences are loaded and cleaned up.
+	 * SCRUM-5755: sets the gene localization type of a data provider's variant locations from their VEP
+	 * results. Run after each VEP transcript load, once its consequences are loaded and cleaned up.
 	 *
 	 * @return the number of locations changed
 	 */
 	@Transactional
-	public int updateGeneLocalizationTypes() {
-		return curatedVariantGenomicLocationAssociationDAO.updateGeneLocalizationTypes();
+	public int updateGeneLocalizationTypes(BackendBulkDataProvider dataProvider) {
+		String taxonCurie = StringUtils.equals(dataProvider.sourceOrganization, "RGD") ? dataProvider.canonicalTaxonCurie : null;
+		return curatedVariantGenomicLocationAssociationDAO.updateGeneLocalizationTypes(dataProvider.sourceOrganization, taxonCurie);
 	}
 
 	public List<Long> getIdsByDataProvider(BackendBulkDataProvider dataProvider) {

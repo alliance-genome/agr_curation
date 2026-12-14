@@ -4,7 +4,7 @@
 		"location": "I:1-1000",
 		"feature": "WB:Y74C9A.2a.1",
 		"featureType": "Transcript",
-		"consequence": "splice_acceptor_variant",
+		"consequence": "missense_variant",
 		"cdnaPosition": "3-800",
 		"cdsPosition": "1-600",
 		"proteinPosition": "246-?",
