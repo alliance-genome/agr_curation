@@ -11,13 +11,16 @@ import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.dao.associations.SequenceTargetingReagentGeneAssociationDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
+import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterface;
 import org.alliancegenome.curation_api.model.entities.Gene;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
+import org.alliancegenome.curation_api.model.ingest.dto.associations.StrGeneAssociationDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.fms.SequenceTargetingReagentFmsDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.base.BaseEntityCrudService;
+import org.alliancegenome.curation_api.services.validation.dto.associations.StrGeneAssociationDTOValidator;
 import org.alliancegenome.curation_api.services.validation.dto.fms.SequenceTargetingReagentGeneAssociationFmsDTOValidator;
 
 import jakarta.annotation.PostConstruct;
@@ -26,12 +29,15 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @RequestScoped
-public class SequenceTargetingReagentGeneAssociationService extends BaseEntityCrudService<SequenceTargetingReagentGeneAssociation, SequenceTargetingReagentGeneAssociationDAO> {
+public class SequenceTargetingReagentGeneAssociationService extends BaseEntityCrudService<SequenceTargetingReagentGeneAssociation, SequenceTargetingReagentGeneAssociationDAO>
+	implements BaseUpsertServiceInterface<SequenceTargetingReagentGeneAssociation, StrGeneAssociationDTO> {
 	
 	@Inject
 	SequenceTargetingReagentGeneAssociationDAO sequenceTargetingReagentGeneAssociationDAO;
 	@Inject
 	SequenceTargetingReagentGeneAssociationFmsDTOValidator sequenceTargetingReagentGeneAssociationFmsDTOValidator;
+	@Inject
+	StrGeneAssociationDTOValidator strGeneAssociationDtoValidator;
 
 	@Override
 	@PostConstruct
@@ -59,6 +65,17 @@ public class SequenceTargetingReagentGeneAssociationService extends BaseEntityCr
 
 		return associations.stream().map(SequenceTargetingReagentGeneAssociation::getId)
 				.collect(Collectors.toList());
+	}
+
+	/** SCRUM-6718: one association from a direct (LinkML) submission (str_gene_association_ingest_set). */
+	@Override
+	@Transactional
+	public ObjectResponse<SequenceTargetingReagentGeneAssociation> upsert(StrGeneAssociationDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
+		ObjectResponse<SequenceTargetingReagentGeneAssociation> response = strGeneAssociationDtoValidator.validateStrGeneAssociationDTO(dto, dataProvider);
+		SequenceTargetingReagentGeneAssociation association = sequenceTargetingReagentGeneAssociationDAO.persist(response.getEntity());
+		addAssociationToSQTR(association);
+		addAssociationToGene(association);
+		return new ObjectResponse<>(association);
 	}
 
 	private void addAssociationToSQTR(SequenceTargetingReagentGeneAssociation association) {

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
+import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.SequenceTargetingReagentDAO;
 import org.alliancegenome.curation_api.dao.associations.SequenceTargetingReagentGeneAssociationDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
@@ -52,16 +53,15 @@ public class SequenceTargetingReagentGeneAssociationFmsDTOValidator {
 			sqtr = sqtrSearchResponse.getSingleResult();
 		}
 
-		VocabularyTerm relation;
-		SearchResponse<VocabularyTerm> relationSearchResponse = vocabularyTermService.findByField("name", "targets");
-		if (relationSearchResponse == null || relationSearchResponse.getSingleResult() == null) {
-			sqtrResponse.addErrorMessage("relation", ValidationConstants.INVALID_MESSAGE + " (" + "targets" + ")");
-			relation = new VocabularyTerm();
-		} else {
-			relation = relationSearchResponse.getSingleResult();
-		}
+		if (dto.getTargetGeneIds() != null && !dto.getTargetGeneIds().isEmpty()) {
+			// SCRUM-6718: from the str_gene_relation set, as the direct load takes it, so both loads use
+			// the same term. A lookup by name alone could return cassette_relation's targets instead.
+			VocabularyTerm relation = vocabularyTermService.getTermInVocabularyTermSet(VocabularyConstants.STR_GENE_RELATION_VOCABULARY_TERM_SET, "targets").getEntity();
+			if (relation == null) {
+				sqtrResponse.addErrorMessage("relation", ValidationConstants.INVALID_MESSAGE + " (" + "targets" + ")");
+				relation = new VocabularyTerm();
+			}
 
-		if (dto.getTargetGeneIds() != null) {
 			Set<Long> geneIdsSeen = new HashSet<>();
 			for (String geneId : dto.getTargetGeneIds()) {
 				Gene gene = geneService.findByIdentifierString(geneId);
