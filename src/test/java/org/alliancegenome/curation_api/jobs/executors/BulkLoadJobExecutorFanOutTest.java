@@ -7,6 +7,7 @@ import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.CONSTRUC
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.FULL_INGEST;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.GENE;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR;
+import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR_GENE_ASSOCIATION;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -105,6 +106,17 @@ class BulkLoadJobExecutorFanOutTest {
 		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT, "str_ingest_set"));
 		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT_ASSOCIATION, "str_ingest_set"));
 		assertFalse(executor.loadTypeOwnsIngestSet(STR, "str_ingest_set"), "STR is a single type load with its own check");
+	}
+
+	/**
+	 * SCRUM-6718: likewise for the STR-gene associations, which the dispatch loads for the
+	 * STR_GENE_ASSOCIATION load type only.
+	 */
+	@Test
+	void constructSubmissionsDoNotOwnStrGeneAssociations() {
+		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT, "str_gene_association_ingest_set"));
+		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT_ASSOCIATION, "str_gene_association_ingest_set"));
+		assertFalse(executor.loadTypeOwnsIngestSet(STR_GENE_ASSOCIATION, "str_gene_association_ingest_set"), "STR_GENE_ASSOCIATION is a single type load with its own check");
 	}
 
 	/** Single type loads never reach this path; they are gated by their own equality check. */

@@ -23,6 +23,7 @@ import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.GENE_DIS
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.HTP_EXPRESSION_DATASET_ANNOTATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR;
+import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR_GENE_ASSOCIATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.VARIANT;
 
 import java.util.List;
@@ -34,6 +35,7 @@ import org.alliancegenome.curation_api.jobs.executors.associations.CassetteGenom
 import org.alliancegenome.curation_api.jobs.executors.associations.CassetteStrAssociationExecutor;
 import org.alliancegenome.curation_api.jobs.executors.associations.CassetteTransgenicToolAssociationExecutor;
 import org.alliancegenome.curation_api.jobs.executors.associations.ConstructCassetteAssociationExecutor;
+import org.alliancegenome.curation_api.jobs.executors.associations.StrGeneAssociationExecutor;
 import org.alliancegenome.curation_api.jobs.executors.associations.TransgenicToolTransgenicToolAssociationExecutor;
 import org.alliancegenome.curation_api.jobs.executors.associations.AgmAlleleAssociationExecutor;
 import org.alliancegenome.curation_api.jobs.executors.associations.AgmStrAssociationExecutor;
@@ -73,6 +75,7 @@ public class BulkLoadJobExecutor {
 	@Inject CassetteGenomicEntityAssociationExecutor cassetteGenomicEntityAssociationExecutor;
 	@Inject CassetteTransgenicToolAssociationExecutor cassetteTransgenicToolAssociationExecutor;
 	@Inject CassetteStrAssociationExecutor cassetteStrAssociationExecutor;
+	@Inject StrGeneAssociationExecutor strGeneAssociationExecutor;
 	@Inject TransgenicToolTransgenicToolAssociationExecutor transgenicToolTransgenicToolAssociationExecutor;
 	@Inject AntibodyExecutor antibodyExecutor;
 	@Inject AlleleGeneAssociationExecutor alleleGeneAssociationExecutor;
@@ -112,7 +115,7 @@ public class BulkLoadJobExecutor {
 
 		BackendBulkLoadType loadType = bulkLoadFileHistory.getBulkLoad().getBackendBulkLoadType();
 
-		List<BackendBulkLoadType> ingestTypes = List.of(AGM_DISEASE_ANNOTATION, ALLELE_DISEASE_ANNOTATION, GENE_DISEASE_ANNOTATION, DISEASE_ANNOTATION, AGM, ALLELE, GENE, VARIANT, CONSTRUCT, ANTIBODY, CASSETTE, TRANSGENIC_TOOL, FULL_INGEST, ALLELE_ASSOCIATION, AGM_ASSOCIATION, AGM_AGM_ASSOCIATION, CONSTRUCT_ASSOCIATION, CONSTRUCT_CASSETTE_ASSOCIATION, CASSETTE_GENOMIC_ENTITY_ASSOCIATION, CASSETTE_TRANSGENIC_TOOL_ASSOCIATION, CASSETTE_STR_ASSOCIATION, STR, HTP_EXPRESSION_DATASET_ANNOTATION, HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION);
+		List<BackendBulkLoadType> ingestTypes = List.of(AGM_DISEASE_ANNOTATION, ALLELE_DISEASE_ANNOTATION, GENE_DISEASE_ANNOTATION, DISEASE_ANNOTATION, AGM, ALLELE, GENE, VARIANT, CONSTRUCT, ANTIBODY, CASSETTE, TRANSGENIC_TOOL, FULL_INGEST, ALLELE_ASSOCIATION, AGM_ASSOCIATION, AGM_AGM_ASSOCIATION, CONSTRUCT_ASSOCIATION, CONSTRUCT_CASSETTE_ASSOCIATION, CASSETTE_GENOMIC_ENTITY_ASSOCIATION, CASSETTE_TRANSGENIC_TOOL_ASSOCIATION, CASSETTE_STR_ASSOCIATION, STR, STR_GENE_ASSOCIATION, HTP_EXPRESSION_DATASET_ANNOTATION, HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION);
 
 		if (ingestTypes.contains(loadType)) {
 
@@ -193,6 +196,11 @@ public class BulkLoadJobExecutor {
 			}
 			if (loadType == CASSETTE_STR_ASSOCIATION || loadTypeOwnsIngestSet(loadType, "cassette_str_association_ingest_set")) {
 				cassetteStrAssociationExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
+			}
+			// STR_GENE_ASSOCIATION loads only, as for STR: its cleanup covers the same associations as
+			// the FMS SQTR load's, so a FULL_INGEST must not run it alongside that load (SCRUM-6718).
+			if (loadType == STR_GENE_ASSOCIATION) {
+				strGeneAssociationExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
 			}
 			if (loadTypeOwnsIngestSet(loadType, "transgenic_tool_transgenic_tool_association_ingest_set")) {
 				transgenicToolTransgenicToolAssociationExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);

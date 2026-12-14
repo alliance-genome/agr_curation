@@ -47,6 +47,7 @@ public enum BackendBulkLoadType {
 	PARALOGY("json"),
 	SEQUENCE_TARGETING_REAGENT("json"), // FMS SQTR, as opposed to direct submission for STR
 	STR("json"),
+	STR_GENE_ASSOCIATION("json"), // direct submission of the STR-gene associations the FMS SQTR load carries as targetGeneIds
 	EXPRESSION("json"),
 	HTP_EXPRESSION_DATASET_ANNOTATION("json"),
 	HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION("json"),

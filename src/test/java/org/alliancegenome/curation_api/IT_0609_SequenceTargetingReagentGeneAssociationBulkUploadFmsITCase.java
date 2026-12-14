@@ -5,7 +5,10 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 
+import java.util.List;
+
 import org.alliancegenome.curation_api.base.BaseITCase;
+import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.model.entities.Gene;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.Vocabulary;
@@ -44,8 +47,10 @@ public class IT_0609_SequenceTargetingReagentGeneAssociationBulkUploadFmsITCase 
 	private final String sqtrBulkPostEndpoint = "/api/sqtr/bulk/ZFIN/sqtrfile";
 
 	private void loadRequiredEntities() throws Exception {
-		Vocabulary noteTypeVocab = getVocabulary("construct_relation");
-		getVocabularyTerm(noteTypeVocab, relationName);
+		// v0.56.0.13 builds str_gene_relation over construct_relation's targets term, but in the test
+		// database IT_0105 creates that vocabulary after the migrations ran, so the set is made here.
+		Vocabulary relationVocabulary = getVocabulary(VocabularyConstants.CONSTRUCT_RELATION_VOCABULARY);
+		createVocabularyTermSet(VocabularyConstants.STR_GENE_RELATION_VOCABULARY_TERM_SET, relationVocabulary, List.of(getVocabularyTerm(relationVocabulary, relationName)));
 		gene = getGene(geneCurie);
 		sqtr = getSequenceTargetingReagent(sqtrPrimaryExternalId);
 	}

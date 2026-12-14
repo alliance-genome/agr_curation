@@ -38,6 +38,7 @@ export const loadTypeClasses = new Map([
 	['TRANSGENIC_TOOL', ['TransgenicToolDTO']],
 	['ANTIBODY', ['AntibodyDTO']],
 	['STR', ['SequenceTargetingReagentDTO']],
+	['STR_GENE_ASSOCIATION', ['StrGeneAssociationDTO']],
 	['AGM_AGM_ASSOCIATION', ['AgmAgmAssociationDTO']],
 	['AGM_ASSOCIATION', ['AgmAgmAssociationDTO', 'AgmAlleleAssociationDTO', 'AgmSequenceTargetingReagentAssociationDTO']],
 	['ALLELE_ASSOCIATION', ['AlleleGeneAssociationDTO']],
