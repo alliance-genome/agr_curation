@@ -53,6 +53,13 @@ public class ConditionRelationService extends BaseEntityCrudService<ConditionRel
 		return new ObjectResponse<>(conditionRelationDAO.persist(dbEntity));
 	}
 
+	@Override
+	@Transactional
+	public ObjectResponse<ConditionRelation> deleteById(Long id) {
+		conditionRelationDAO.remove(id);
+		return new ObjectResponse<>();
+	}
+
 	public ObjectResponse<ConditionRelation> validate(ConditionRelation uiEntity) {
 		ConditionRelation conditionRelation;
 		if (uiEntity.getId() == null) {
