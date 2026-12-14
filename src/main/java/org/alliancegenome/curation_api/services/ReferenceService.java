@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.alliancegenome.curation_api.dao.ReferenceDAO;
 import org.alliancegenome.curation_api.model.entities.Reference;
@@ -18,6 +19,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import net.nilosplace.process_display.ProcessDisplayHelper;
 
 @RequestScoped
 public class ReferenceService extends BaseEntityCrudService<Reference, ReferenceDAO> {
@@ -99,6 +101,21 @@ public class ReferenceService extends BaseEntityCrudService<Reference, Reference
 				referenceCacheMap.put(entry.getKey(), entry.getValue() == null ? null : entry.getValue().getId());
 			}
 		}
+	}
+
+	/**
+	 * Resolves every reference a load file names up front, so the load does not make one literature
+	 * service call per record.
+	 */
+	public void preLoadReferences(Set<String> refList) {
+		cacheReferences();
+		ProcessDisplayHelper ph = new ProcessDisplayHelper();
+		ph.startProcess("Pre Load References", refList.size());
+		for (String curie : refList) {
+			retrieveFromDbOrLiteratureService(curie);
+			ph.progressProcess();
+		}
+		ph.finishProcess();
 	}
 
 	@Transactional

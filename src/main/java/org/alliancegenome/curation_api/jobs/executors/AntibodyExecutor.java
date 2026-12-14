@@ -12,6 +12,7 @@ import org.alliancegenome.curation_api.model.entities.bulkloads.BulkManualLoad;
 import org.alliancegenome.curation_api.model.ingest.dto.AntibodyDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
 import org.alliancegenome.curation_api.services.AntibodyService;
+import org.alliancegenome.curation_api.services.ReferenceService;
 
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -19,6 +20,8 @@ import jakarta.inject.Inject;
 
 @ApplicationScoped
 public class AntibodyExecutor extends LoadFileExecutor {
+
+	@Inject ReferenceService referenceService;
 
 	@Inject
 	AntibodyService antibodyService;
@@ -63,7 +66,7 @@ public class AntibodyExecutor extends LoadFileExecutor {
 				Stream.ofNullable(obj.getOriginalReferenceCurie())))
 			.collect(Collectors.toSet());
 
-		antibodyService.preLoadReferences(refList);
+		referenceService.preLoadReferences(refList);
 
 		boolean success = runLoad(antibodyService, bulkLoadFileHistory, dataProvider, antibodies, antibodyIdsLoaded);
 		if (success && cleanUp) {
