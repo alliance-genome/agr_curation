@@ -16,7 +16,6 @@ import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterface;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
-import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
 import org.alliancegenome.curation_api.model.ingest.dto.associations.AgmSequenceTargetingReagentAssociationDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
@@ -50,7 +49,7 @@ public class AgmStrAssociationService extends BaseAssociationDTOCrudService<AgmS
 	}
 
 	/**
-	 * Creates or updates an association from the curation UI, adding it to its AGM's and its STR's lists.
+	 * Creates or updates an association from the curation UI, adding it to its AGM's list.
 	 *
 	 * @param uiEntity the submitted association, with its AGM
 	 * @return the stored association
@@ -60,7 +59,6 @@ public class AgmStrAssociationService extends BaseAssociationDTOCrudService<AgmS
 		AgmSequenceTargetingReagentAssociation dbEntity = agmStrAssociationValidator.validateAgmStrAssociation(uiEntity, true, true);
 		dbEntity = agmStrAssociationDAO.persist(dbEntity);
 		addAssociationToAgm(dbEntity);
-		addAssociationToStr(dbEntity);
 		return new ObjectResponse<>(dbEntity);
 	}
 
@@ -124,24 +122,5 @@ public class AgmStrAssociationService extends BaseAssociationDTOCrudService<AgmS
 		if (!currentAssociationIds.contains(association.getId())) {
 			currentAssociations.add(association);
 		}
-	}
-
-	private void addAssociationToStr(AgmSequenceTargetingReagentAssociation association) {
-		SequenceTargetingReagent str = association.getAgmSequenceTargetingReagentAssociationObject();
-		List<AgmSequenceTargetingReagentAssociation> currentAssociations = str.getAgmSequenceTargetingReagentAssociations();
-		if (currentAssociations == null) {
-			currentAssociations = new ArrayList<>();
-			str.setAgmSequenceTargetingReagentAssociations(currentAssociations);
-		}
-
-		List<Long> currentAssociationIds = new ArrayList<>();
-		for (AgmSequenceTargetingReagentAssociation aga : currentAssociations) {
-			currentAssociationIds.add(aga.getId());
-		}
-
-		if (!currentAssociationIds.contains(association.getId())) {
-			currentAssociations.add(association);
-		}
-		
 	}
 }
