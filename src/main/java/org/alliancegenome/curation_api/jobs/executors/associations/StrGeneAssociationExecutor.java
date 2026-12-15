@@ -11,9 +11,9 @@ import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.associations.StrGeneAssociationDTO;
 import org.alliancegenome.curation_api.services.associations.SequenceTargetingReagentGeneAssociationService;
 
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import lombok.extern.jbosslog.JBossLog;
 
 /**
  * SCRUM-6718: direct (LinkML) load of the genes targeted by sequence targeting reagents, from
@@ -23,7 +23,6 @@ import lombok.extern.jbosslog.JBossLog;
  * Its cleanup covers the same associations as the FMS SQTR load's, so only one of the two runs per
  * provider until the FMS loads are retired.
  */
-@JBossLog
 @ApplicationScoped
 public class StrGeneAssociationExecutor extends LoadFileExecutor {
 
@@ -47,7 +46,7 @@ public class StrGeneAssociationExecutor extends LoadFileExecutor {
 
 		BulkManualLoad manual = (BulkManualLoad) bulkLoadFileHistory.getBulkLoad();
 		BackendBulkDataProvider dataProvider = manual.getDataProvider();
-		log.info("Running with dataProvider: " + dataProvider.name());
+		Log.info("Running with dataProvider: " + dataProvider.name());
 
 		List<StrGeneAssociationDTO> associations = ingestDto.getStrGeneAssociationIngestSet();
 

@@ -86,6 +86,8 @@ public final class VocabularyConstants {
 	public static final String CASSETTE_STR_RELATION_VOCABULARY_TERM_SET = "cassette_str_relation";
 	/** SCRUM-6718: relations between an STR and a gene it targets; v0.56.0.13 creates it over construct_relation. */
 	public static final String STR_GENE_RELATION_VOCABULARY_TERM_SET = "str_gene_relation";
+	/** The construct_relation term for a gene that an STR or a construct component targets (knocks down). */
+	public static final String TARGETS_RELATION_TERM = "targets";
 	public static final String CONSTRUCT_CASSETTE_RELATION_VOCABULARY_TERM_SET = "construct_cassette_relation";
 
 	public static final String ANTIBODY_CLONALITY_VOCABULARY = "antibody_clonality";
