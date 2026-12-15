@@ -1,0 +1,74 @@
+{
+	"mcpServers": {
+		"pg-local": {
+			"command": "node",
+			"args": [
+				"${AGR_POSTGRES_MCP}/dist/index.js"
+			],
+			"env": {
+				"PG_SERVER_NAME": "pg-local",
+				"PG_HOST": "${PG_LOCAL_HOST}",
+				"PG_USER": "${PG_LOCAL_USER}",
+				"PG_PASSWORD": "${PG_LOCAL_PASSWORD}",
+				"PG_DATABASE": "${PG_LOCAL_DATABASE}",
+				"PGOPTIONS": "-c default_transaction_read_only=on"
+			}
+		},
+		"pg-alpha": {
+			"command": "node",
+			"args": [
+				"${AGR_POSTGRES_MCP}/dist/index.js"
+			],
+			"env": {
+				"PG_SERVER_NAME": "pg-alpha",
+				"PG_HOST": "${PG_ALPHA_HOST}",
+				"PG_USER": "${PG_ALPHA_USER}",
+				"PG_PASSWORD": "${PG_ALPHA_PASSWORD}",
+				"PG_DATABASE": "curation",
+				"PGOPTIONS": "-c default_transaction_read_only=on"
+			}
+		},
+		"pg-beta": {
+			"command": "node",
+			"args": [
+				"${AGR_POSTGRES_MCP}/dist/index.js"
+			],
+			"env": {
+				"PG_SERVER_NAME": "pg-beta",
+				"PG_HOST": "${PG_BETA_HOST}",
+				"PG_USER": "${PG_BETA_USER}",
+				"PG_PASSWORD": "${PG_BETA_PASSWORD}",
+				"PG_DATABASE": "curation",
+				"PGOPTIONS": "-c default_transaction_read_only=on"
+			}
+		},
+		"pg-production": {
+			"command": "node",
+			"args": [
+				"${AGR_POSTGRES_MCP}/dist/index.js"
+			],
+			"env": {
+				"PG_SERVER_NAME": "pg-production",
+				"PG_HOST": "${PG_PRODUCTION_HOST}",
+				"PG_USER": "${PG_PRODUCTION_USER}",
+				"PG_PASSWORD": "${PG_PRODUCTION_PASSWORD}",
+				"PG_DATABASE": "curation",
+				"PGOPTIONS": "-c default_transaction_read_only=on"
+			}
+		},
+		"pg-stage-curation": {
+			"command": "node",
+			"args": [
+				"${AGR_POSTGRES_MCP}/dist/index.js"
+			],
+			"env": {
+				"PG_SERVER_NAME": "pg-stage-curation",
+				"PG_HOST": "${PG_STAGE_CURATION_HOST}",
+				"PG_USER": "${PG_STAGE_CURATION_USER}",
+				"PG_PASSWORD": "${PG_STAGE_CURATION_PASSWORD}",
+				"PG_DATABASE": "curation",
+				"PGOPTIONS": "-c default_transaction_read_only=on"
+			}
+		}
+	}
+}

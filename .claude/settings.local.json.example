@@ -1,0 +1,21 @@
+{
+	"env": {
+		"AGR_POSTGRES_MCP": "<full path to your agr_postgres_mcp clone>",
+		"PG_LOCAL_HOST": "localhost",
+		"PG_LOCAL_USER": "postgres",
+		"PG_LOCAL_PASSWORD": "",
+		"PG_LOCAL_DATABASE": "curation",
+		"PG_ALPHA_HOST": "<alpha-database-host>",
+		"PG_ALPHA_USER": "<alpha-database-user>",
+		"PG_ALPHA_PASSWORD": "",
+		"PG_BETA_HOST": "<beta-database-host>",
+		"PG_BETA_USER": "<beta-database-user>",
+		"PG_BETA_PASSWORD": "",
+		"PG_PRODUCTION_HOST": "<production-database-host>",
+		"PG_PRODUCTION_USER": "<production-database-user>",
+		"PG_PRODUCTION_PASSWORD": "",
+		"PG_STAGE_CURATION_HOST": "<stage-curation-database-host>",
+		"PG_STAGE_CURATION_USER": "<stage-curation-database-user>",
+		"PG_STAGE_CURATION_PASSWORD": ""
+	}
+}

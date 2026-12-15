@@ -21,6 +21,7 @@ search_index
 /bin/
 *.sublime-*
 
-# MCP server configuration: holds plaintext database passwords for alpha, beta,
-# production and stage, plus log viewer credentials. Never commit.
-.mcp.json
+# Claude Code personal files
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/agent-memory/
