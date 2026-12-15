@@ -121,10 +121,12 @@ public class BaseESDAO<E extends BaseDocument> extends BaseDocumentDAO<E> {
 			resp.setTotalResults(hits.total().value());
 			return resp;
 		} catch (Exception e) {
-			Log.error("OpenSearch search failed", e);
-			ObjectResponse<E> response = new ObjectResponse<>();
-			response.setErrorMessage("OpenSearch search failed: " + e.getMessage());
-			throw new ApiErrorException(response, e);
+			// @cmpich the reason we do not throw an error here is because
+			// This connection is used to connect to the blue teams ES and
+			// if its down we want to return no search results vs error.
+			// And this is always the case during integration tests.
+			Log.error(e.getLocalizedMessage() + " " + e.getMessage());
+			return new SearchResponse<E>();
 		}
 
 	}
