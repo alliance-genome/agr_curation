@@ -1,0 +1,49 @@
+---
+paths:
+  - "src/test/**"
+---
+
+# Testing
+
+## Which kind of test
+
+| Testing | Use |
+|---|---|
+| Endpoints, bulk loads, or anything saved to or read from the database | Integration test, `IT_<number>_<Name>ITCase.java` |
+| Helpers, JSON output, or validator logic that needs no database | Unit test, `<Class>Test.java`, with Mockito where needed |
+
+Don't mock the database to test persistence. Cover it with an integration test through the API.
+
+## Running tests
+
+- `make test` runs the unit tests.
+- `make integration-test` builds the application and runs the integration tests. It needs Docker, because it starts PostgreSQL and OpenSearch in containers, and it is slow.
+- Report failures with their cause. Never change an assertion, loosen a count or remove a test just to make it pass.
+
+## Integration tests
+
+- Extend `BaseITCase`, and copy the class annotations from a similar test.
+- Every integration test has its own number. Never reuse one, and check both `origin/alpha` and open pull requests before picking it.
+- Use the same number in the file name, `@Order` and `@DisplayName`. Pick one in the range of similar tests, for example `01xx` for entity bulk loads and `03xx` for entity endpoints.
+- All integration tests share one database and run in `@Order` sequence, and some use data created by earlier ones. A test can fail when run alone, and changing existing test data can break later tests.
+- Use identifiers that no other test uses, such as `GENETEST:Gene0001`.
+- Create supporting data with the `create...` and `get...` helpers in `BaseITCase`. Check for an existing helper before writing one.
+- Don't rely on the order of a returned list unless the API guarantees it. Use `containsInAnyOrder` or `find { ... }` instead of `[0]`, unless the list can only have one item.
+
+## Bulk load tests
+
+Every new load, and every new validation rule, needs fixture files covering each condition. They go in the load's folder under `src/test/resources/bulk/`, with one condition per file, named `<prefix>_<number>_<description>.json`:
+
+| Prefix | Covers |
+|---|---|
+| `AF` | All fields filled in |
+| `MR` | A required field is missing |
+| `ER` | A required field is empty |
+| `IV` | A field has an invalid value |
+| `MN` | Non-required fields are missing |
+| `EN` | Non-required fields are empty |
+| `UD`, `UM`, `UE` | Updating a record: changed fields, missing fields, empty fields |
+
+- Copy the formatting and structure of the existing fixtures in that folder, or of a similar load if the folder is new.
+- Check results with `checkSuccessfulBulkLoad`, `checkFailedBulkLoad`, `checkSkippedBulkLoad`, `checkWarningBulkLoad` or `checkBulkLoadRecordCounts`.
+- After a successful load, read the record back through the API and check its fields. Don't stop at the record counts.
