@@ -28,6 +28,7 @@ Formatting is covered in `style.md`, and tests in `testing.md`.
 - Look for an existing part first: components in `components/`, hooks in `hooks/`, helpers in `utils/`, table cell bodies in `components/Templates/`, and the details shown beside a form field (`additionalDataField`) in `components/FieldData/`.
 - Use PrimeReact components and PrimeFlex classes for controls and layout before writing custom ones or adding CSS.
 - Use `GenericDataTable` for the main entity tables. Its rules are in `data-tables.md`.
+- Build detail and create pages the way the existing ones are built. Their rules are in `detail-pages.md`.
 - Read `components/Editors/README.md` before adding or changing a form field, table editor or autocomplete. The rules that matter most are in `editors.md`.
 - Don't copy code from one page to another. A helper that a second page needs moves to `utils/`, `hooks/` or `components/`. Never import it from the other page's folder.
 
