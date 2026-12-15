@@ -6,8 +6,10 @@ import org.alliancegenome.curation_api.interfaces.DQMSubmissionInterface;
 import org.alliancegenome.curation_api.jobs.processors.BulkLoadManualProcessor;
 import org.jboss.resteasy.plugins.providers.multipart.MultipartFormDataInput;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class DQMSubmissionController implements DQMSubmissionInterface {
 
 	@Inject

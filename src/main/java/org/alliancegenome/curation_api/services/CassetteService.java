@@ -55,6 +55,7 @@ public class CassetteService extends SubmittedObjectCrudService<Cassette, Casset
 	}
 
 	@Override
+	@Transactional
 	public ObjectResponse<Cassette> upsert(CassetteDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		return cassetteDtoValidator.validateCassetteDTO(dto, dataProvider);
 	}

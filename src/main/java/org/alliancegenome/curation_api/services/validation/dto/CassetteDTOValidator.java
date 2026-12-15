@@ -38,7 +38,6 @@ import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 /**
  * SCRUM-6535: mirrors ConstructDTOValidator.
@@ -59,7 +58,6 @@ public class CassetteDTOValidator extends ReagentDTOValidator<Cassette, Cassette
 	@Inject SlotAnnotationIdentityHelper identityHelper;
 	@Inject ReferenceService referenceService;
 
-	@Transactional
 	public ObjectResponse<Cassette> validateCassetteDTO(CassetteDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 
 		response = new ObjectResponse<Cassette>();

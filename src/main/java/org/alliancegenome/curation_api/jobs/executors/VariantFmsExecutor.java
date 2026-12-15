@@ -18,7 +18,6 @@ import org.alliancegenome.curation_api.response.LoadHistoryResponce;
 import org.alliancegenome.curation_api.services.VariantService;
 import org.alliancegenome.curation_api.services.associations.AlleleVariantAssociationService;
 import org.alliancegenome.curation_api.services.associations.CuratedVariantGenomicLocationAssociationService;
-import org.alliancegenome.curation_api.services.validation.dto.fms.VariantFmsDTOValidator;
 import org.alliancegenome.curation_api.util.ProcessDisplayHelper;
 import org.apache.commons.lang3.StringUtils;
 
@@ -31,7 +30,6 @@ public class VariantFmsExecutor extends LoadFileExecutor {
 	@Inject VariantService variantService;
 	@Inject CuratedVariantGenomicLocationAssociationService curatedVariantGenomicLocationAssociationService;
 	@Inject AlleleVariantAssociationService alleleVariantAssociationService;
-	@Inject VariantFmsDTOValidator variantFmsDtoValidator;
 
 	public void execLoad(BulkLoadFileHistory bulkLoadFileHistory) {
 		try {
@@ -90,7 +88,7 @@ public class VariantFmsExecutor extends LoadFileExecutor {
 			countType = "Entities";
 			Long variantId = null;
 			try {
-				variantId = variantFmsDtoValidator.validateVariant(dto, entityIdsAdded, dataProvider);
+				variantId = variantService.upsertFromFms(dto, entityIdsAdded, dataProvider);
 				history.incrementCompleted(countType);
 			} catch (ObjectUpdateException e) {
 				history.incrementFailed(countType);
@@ -102,7 +100,7 @@ public class VariantFmsExecutor extends LoadFileExecutor {
 			}
 			countType = "Locations";
 			try {
-				variantFmsDtoValidator.validateCuratedVariantGenomicLocationAssociation(dto, locationIdsAdded, variantId);
+				curatedVariantGenomicLocationAssociationService.upsertFromFms(dto, locationIdsAdded, variantId);
 				history.incrementCompleted(countType);
 			} catch (ObjectUpdateException e) {
 				history.incrementFailed(countType);
@@ -114,7 +112,7 @@ public class VariantFmsExecutor extends LoadFileExecutor {
 			}
 			countType = "Associations";
 			try {
-				variantFmsDtoValidator.validateAlleleVariantAssociation(dto, associationIdsAdded, variantId);
+				alleleVariantAssociationService.upsertFromFms(dto, associationIdsAdded, variantId);
 				history.incrementCompleted(countType);
 			} catch (ObjectUpdateException e) {
 				history.incrementFailed(countType);
@@ -134,7 +132,7 @@ public class VariantFmsExecutor extends LoadFileExecutor {
 		updateHistory(history);
 		ph.finishProcess();
 		
-		return true;
+		return !data.isEmpty();
 	}
 
 	public APIResponse runLoadApi(String dataProviderName, List<VariantFmsDTO> gffData) {

@@ -7,8 +7,10 @@ import org.alliancegenome.curation_api.model.entities.GeneMolecularInteraction;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.GeneMolecularInteractionService;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class GeneMolecularInteractionDocumentController implements GeneMolecularInteractionDocumentInterface {
 
 	@Inject

@@ -16,15 +16,18 @@ import org.alliancegenome.curation_api.dao.VariantDAO;
 import org.alliancegenome.curation_api.dao.associations.AlleleVariantAssociationDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
+import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.model.entities.Allele;
 import org.alliancegenome.curation_api.model.entities.Variant;
 import org.alliancegenome.curation_api.model.entities.associations.AlleleVariantAssociation;
+import org.alliancegenome.curation_api.model.ingest.dto.fms.VariantFmsDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.PersonService;
 import org.alliancegenome.curation_api.services.base.BaseEntityCrudService;
 import org.alliancegenome.curation_api.services.validation.associations.AlleleVariantAssociationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.associations.AlleleVariantAssociationDTOValidator;
+import org.alliancegenome.curation_api.services.validation.dto.fms.VariantFmsDTOValidator;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
@@ -39,6 +42,7 @@ public class AlleleVariantAssociationService extends BaseEntityCrudService<Allel
 	@Inject AlleleVariantAssociationDAO alleleVariantAssociationDAO;
 	@Inject AlleleVariantAssociationValidator alleleVariantAssociationValidator;
 	@Inject AlleleVariantAssociationDTOValidator alleleVariantAssociationDtoValidator;
+	@Inject VariantFmsDTOValidator variantFmsDtoValidator;
 	@Inject AlleleDAO alleleDAO;
 	@Inject VariantDAO variantDAO;
 	@Inject NoteDAO noteDAO;
@@ -62,6 +66,11 @@ public class AlleleVariantAssociationService extends BaseEntityCrudService<Allel
 		addAssociationToAllele(dbEntity);
 		addAssociationToVariant(dbEntity);
 		return new ObjectResponse<AlleleVariantAssociation>(dbEntity);
+	}
+
+	@Transactional
+	public void upsertFromFms(VariantFmsDTO dto, List<Long> idsAdded, Long variantId) throws ValidationException {
+		variantFmsDtoValidator.validateAlleleVariantAssociation(dto, idsAdded, variantId);
 	}
 
 	public ObjectResponse<AlleleVariantAssociation> validate(AlleleVariantAssociation uiEntity) {

@@ -13,8 +13,10 @@ import org.alliancegenome.curation_api.dao.PersonDAO;
 import org.alliancegenome.curation_api.dao.associations.CuratedVariantGenomicLocationAssociationDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
+import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.model.entities.Variant;
 import org.alliancegenome.curation_api.model.entities.associations.CuratedVariantGenomicLocationAssociation;
+import org.alliancegenome.curation_api.model.ingest.dto.fms.VariantFmsDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.PersonService;
@@ -54,6 +56,11 @@ public class CuratedVariantGenomicLocationAssociationService extends BaseEntityC
 	public int updateGeneLocalizationTypes(BackendBulkDataProvider dataProvider) {
 		String taxonCurie = StringUtils.equals(dataProvider.sourceOrganization, "RGD") ? dataProvider.canonicalTaxonCurie : null;
 		return curatedVariantGenomicLocationAssociationDAO.updateGeneLocalizationTypes(dataProvider.sourceOrganization, taxonCurie);
+	}
+
+	@Transactional
+	public void upsertFromFms(VariantFmsDTO dto, List<Long> idsAdded, Long variantId) throws ValidationException {
+		variantFmsDtoValidator.validateCuratedVariantGenomicLocationAssociation(dto, idsAdded, variantId);
 	}
 
 	public List<Long> getIdsByDataProvider(BackendBulkDataProvider dataProvider) {

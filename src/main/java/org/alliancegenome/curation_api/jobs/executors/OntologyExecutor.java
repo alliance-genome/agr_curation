@@ -384,6 +384,10 @@ public class OntologyExecutor extends LoadFileExecutor {
 			ph2.finishProcess();
 		}
 		
+		if (ontologyIdsLoaded.isEmpty()) {
+			Log.warn("No " + ontologyType + " terms were loaded, skipping cleanup");
+			return;
+		}
 		runCleanup(service, bulkLoadFileHistory, ontologyIdsBefore, ontologyIdsLoaded);
 	}
 

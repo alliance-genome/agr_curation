@@ -11,8 +11,10 @@ import org.alliancegenome.curation_api.model.entities.ontology.OntologyTermClosu
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.ontology.OntologyTermClosureService;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class OntologyTermClosureDocumentController implements OntologyTermClosureDocumentInterface {
 
 	@Inject

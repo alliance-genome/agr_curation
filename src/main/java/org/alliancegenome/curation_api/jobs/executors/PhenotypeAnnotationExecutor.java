@@ -65,7 +65,9 @@ public class PhenotypeAnnotationExecutor extends LoadFileExecutor {
 
 			runLoad(bulkLoadFileHistory, phenotypeData.getData(), annotationIdsLoaded, dataProvider);
 			
-			runCleanup(phenotypeAnnotationService, bulkLoadFileHistory, dataProvider.name(), annotationIdsBefore, annotationIdsLoaded.stream().collect(Collectors.toList()), "phenotype annotation");
+			if (isSafeToCleanUp(bulkLoadFileHistory)) {
+				runCleanup(phenotypeAnnotationService, bulkLoadFileHistory, dataProvider.name(), annotationIdsBefore, annotationIdsLoaded.stream().collect(Collectors.toList()), "phenotype annotation");
+			}
 
 			bulkLoadFileHistory.finishLoad();
 			updateHistory(bulkLoadFileHistory);

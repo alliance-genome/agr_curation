@@ -29,7 +29,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class AntibodyDTOValidator extends ReagentDTOValidator<Antibody, AntibodyDTO> {
@@ -47,7 +46,6 @@ public class AntibodyDTOValidator extends ReagentDTOValidator<Antibody, Antibody
 	@Inject
 	CurieMintService curieMintService;
 
-	@Transactional
 	public ObjectResponse<Antibody> validateAntibodyDTO(AntibodyDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 
 		response = new ObjectResponse<Antibody>();

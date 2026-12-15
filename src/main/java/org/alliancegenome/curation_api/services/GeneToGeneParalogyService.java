@@ -19,6 +19,7 @@ import org.apache.commons.lang3.StringUtils;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class GeneToGeneParalogyService extends BaseEntityCrudService<GeneToGeneParalogy, GeneToGeneParalogyDAO> implements BaseUpsertServiceInterface<GeneToGeneParalogy, ParalogyFmsDTO> {
@@ -33,6 +34,7 @@ public class GeneToGeneParalogyService extends BaseEntityCrudService<GeneToGeneP
 	}
 
 	@Override
+	@Transactional
 	public ObjectResponse<GeneToGeneParalogy> upsert(ParalogyFmsDTO paralogyData, BackendBulkDataProvider backendBulkDataProvider) throws ValidationException {
 		return paralogyFmsDtoValidator.validateParalogyFmsDTO(paralogyData);
 	}

@@ -117,7 +117,7 @@ public class Gff3TranscriptExecutor extends Gff3Executor {
 		}
 		updateHistory(history);
 		ph.finishProcess();
-		return true;
+		return !gffData.isEmpty();
 	}
 
 	public APIResponse runLoadApi(String dataProviderName, String assemblyName, List<Gff3DTO> gffData) {

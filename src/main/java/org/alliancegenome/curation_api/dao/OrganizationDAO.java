@@ -25,13 +25,12 @@ public class OrganizationDAO extends BaseSQLDAO<Organization> {
 			HashMap<String, Object> params = new HashMap<>();
 			params.put(EntityFieldConstants.ORGANIZATION_ABBREVIATION, abbreviation);
 			SearchResponse<Organization> resp = findByParams(params);
-			if (resp != null) {
+			if (resp != null && resp.getSingleResult() != null) {
 				organizationCache.put(abbreviation, resp.getSingleResult());
 				return resp.getSingleResult();
 			} else {
 				Organization o = new Organization();
 				o.setAbbreviation(abbreviation);
-				organizationCache.put(abbreviation, o);
 				return persist(o);
 			}
 		}
