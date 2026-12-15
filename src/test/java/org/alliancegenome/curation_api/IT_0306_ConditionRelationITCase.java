@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -468,5 +469,26 @@ public class IT_0306_ConditionRelationITCase extends BaseITCase {
 		assertNotNull(response);
 		assertTrue(response.getErrorMessage().startsWith("Could not update ConditionRelation"));
 		assertEquals(response.getErrorMessages().get("handle"), ValidationConstants.REQUIRED_MESSAGE);
+	}
+
+	@Test
+	@Order(18)
+	public void deleteConditionRelationWithReference() {
+		ConditionRelation toDelete = createConditionRelation("to_delete", testReference, conditionRelationType, List.of(experimentalCondition));
+
+		RestAssured.given().
+			when().
+			delete("/api/condition-relation/" + toDelete.getId()).
+			then().
+			statusCode(200).
+			body("entity.handle", is("to_delete")).
+			body("entity.singleReference.curie", is(testReference.getCurie()));
+
+		RestAssured.given().
+			when().
+			get("/api/condition-relation/" + toDelete.getId()).
+			then().
+			statusCode(200).
+			body("entity", nullValue());
 	}
 }
