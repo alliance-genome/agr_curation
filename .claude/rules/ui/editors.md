@@ -20,6 +20,7 @@ paths:
 - Edit an entity's fields with a widget, not with a PrimeReact input used directly in a page, form or column. If no widget has the option you need, add it to the widget.
 - A widget's `onChange` is called with the new value, never with an event.
 - Keep tables, forms and validation out of widgets.
+- A widget that holds what it shows uses `useSyncedState`, which resets whenever the value it follows changes identity. Pass it a primitive or a stable value, or it throws away the user's edits on every render.
 
 ## Forms
 
