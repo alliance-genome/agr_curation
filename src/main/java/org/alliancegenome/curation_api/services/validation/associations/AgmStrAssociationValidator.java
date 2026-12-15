@@ -1,5 +1,6 @@
 package org.alliancegenome.curation_api.services.validation.associations;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.AffectedGenomicModelDAO;
@@ -66,19 +67,19 @@ public class AgmStrAssociationValidator extends AuditedObjectValidator<AgmSequen
 		dbEntity = validateAuditedObjectFields(uiEntity, dbEntity, id == null);
 
 		if (validateAgm) {
-			AffectedGenomicModel subject = validateRequiredEntity(affectedGenomicModelDAO, "agmAssociationSubject", uiEntity.getAgmAssociationSubject(), dbEntity.getAgmAssociationSubject());
+			AffectedGenomicModel subject = validateRequiredEntity(affectedGenomicModelDAO, EntityFieldConstants.AGM_ASSOCIATION_SUBJECT, uiEntity.getAgmAssociationSubject(), dbEntity.getAgmAssociationSubject());
 			dbEntity.setAgmAssociationSubject(subject);
 		}
 
-		SequenceTargetingReagent object = validateRequiredEntity(sequenceTargetingReagentDAO, "agmSequenceTargetingReagentAssociationObject", uiEntity.getAgmSequenceTargetingReagentAssociationObject(),
+		SequenceTargetingReagent object = validateRequiredEntity(sequenceTargetingReagentDAO, EntityFieldConstants.AGM_STR_ASSOCIATION_OBJECT, uiEntity.getAgmSequenceTargetingReagentAssociationObject(),
 			dbEntity.getAgmSequenceTargetingReagentAssociationObject());
 		dbEntity.setAgmSequenceTargetingReagentAssociationObject(object);
 
-		VocabularyTerm relation = validateRequiredTermInVocabularyTermSet("relation", VocabularyConstants.AGM_STR_RELATION_VOCABULARY_TERM_SET, uiEntity.getRelation(), dbEntity.getRelation());
+		VocabularyTerm relation = validateRequiredTermInVocabularyTermSet(EntityFieldConstants.RELATION, VocabularyConstants.AGM_STR_RELATION_VOCABULARY_TERM_SET, uiEntity.getRelation(), dbEntity.getRelation());
 		dbEntity.setRelation(relation);
 
 		if (validateAgm && !response.hasErrors() && isDuplicate(dbEntity, id)) {
-			addMessageResponse("agmSequenceTargetingReagentAssociationObject", ValidationConstants.DUPLICATE_MESSAGE);
+			addMessageResponse(EntityFieldConstants.AGM_STR_ASSOCIATION_OBJECT, ValidationConstants.DUPLICATE_MESSAGE);
 		}
 
 		if (response.hasErrors()) {
@@ -92,11 +93,20 @@ public class AgmStrAssociationValidator extends AuditedObjectValidator<AgmSequen
 		return dbEntity;
 	}
 
+	/**
+	 * What makes two of an AGM's STR associations the same: their relation and their STR.
+	 *
+	 * @param association a validated association
+	 * @return the relation name and STR id, joined
+	 */
+	public static String identity(AgmSequenceTargetingReagentAssociation association) {
+		return association.getRelation().getName() + "|" + association.getAgmSequenceTargetingReagentAssociationObject().getId();
+	}
+
 	private boolean isDuplicate(AgmSequenceTargetingReagentAssociation association, Long id) {
+		String associationIdentity = identity(association);
 		return association.getAgmAssociationSubject().getAgmSequenceTargetingReagentAssociations() != null
 			&& association.getAgmAssociationSubject().getAgmSequenceTargetingReagentAssociations().stream()
-				.anyMatch(stored -> !stored.getId().equals(id)
-					&& stored.getRelation().getName().equals(association.getRelation().getName())
-					&& stored.getAgmSequenceTargetingReagentAssociationObject().getId().equals(association.getAgmSequenceTargetingReagentAssociationObject().getId()));
+				.anyMatch(stored -> !stored.getId().equals(id) && identity(stored).equals(associationIdentity));
 	}
 }

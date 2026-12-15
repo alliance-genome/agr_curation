@@ -33,6 +33,7 @@ public final class EntityFieldConstants {
 	public static final String SQTR_ASSOCIATION_SUBJECT = "sequenceTargetingReagentAssociationSubject";
 	public static final String TRANSCRIPT_ASSOCIATION_SUBJECT = "transcriptAssociationSubject";
 	public static final String ALLELE_CONSTRUCT_ASSOCIATION_OBJECT = "alleleConstructAssociationObject";
+	public static final String AGM_STR_ASSOCIATION_OBJECT = "agmSequenceTargetingReagentAssociationObject";
 	public static final String DA_MODIFIER_AGMS = "diseaseGeneticModifierAgms";
 	public static final String DA_MODIFIER_ALLELES = "diseaseGeneticModifierAlleles";
 	public static final String DA_MODIFIER_GENES = "diseaseGeneticModifierGenes";

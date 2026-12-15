@@ -320,6 +320,21 @@ public class IT_1005_AgmStrAssociationITCase extends BaseITCase {
 			body("entities", hasSize(1));
 	}
 
+	@Test
+	@Order(15)
+	public void agmUpdateWithAnEmptyListRemovesStrAssociations() {
+		Map<String, Object> row = storedAgm();
+		row.put("agmSequenceTargetingReagentAssociations", List.of());
+
+		putAgm(AGM_PUT_ENDPOINT, row).then().
+			statusCode(200).
+			body("entity.agmSequenceTargetingReagentAssociations", nullValue());
+
+		getList(agm.getId()).then().
+			statusCode(200).
+			body("entities", nullValue());
+	}
+
 	private Map<String, Object> storedAgm() {
 		return RestAssured.given().when().get(AGM_ENDPOINT).then().
 			statusCode(200).

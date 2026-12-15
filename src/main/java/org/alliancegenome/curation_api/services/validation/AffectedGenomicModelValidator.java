@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.AffectedGenomicModelDAO;
@@ -37,9 +38,8 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 	@Inject AgmStrAssociationValidator agmStrAssociationValidator;
 	
 	private static final String STR_ASSOCIATIONS_FIELD = "agmSequenceTargetingReagentAssociations";
-	private static final String STR_ASSOCIATION_IDENTITY_FIELD = "agmSequenceTargetingReagentAssociationObject";
-	private static final Function<AgmSequenceTargetingReagentAssociation, String> STR_ASSOCIATION_IDENTITY =
-		association -> association.getRelation().getName() + "|" + association.getAgmSequenceTargetingReagentAssociationObject().getId();
+	private static final String STR_ASSOCIATION_IDENTITY_FIELD = EntityFieldConstants.AGM_STR_ASSOCIATION_OBJECT;
+	private static final Function<AgmSequenceTargetingReagentAssociation, String> STR_ASSOCIATION_IDENTITY = AgmStrAssociationValidator::identity;
 
 	private String errorMessage;
 
