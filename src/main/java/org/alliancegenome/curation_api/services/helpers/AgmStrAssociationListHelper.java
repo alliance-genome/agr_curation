@@ -1,6 +1,5 @@
 package org.alliancegenome.curation_api.services.helpers;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -9,8 +8,9 @@ import java.util.stream.Collectors;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
+import org.hibernate.Hibernate;
 
-/** Replaces an AGM's STR associations, keeping each STR's own list of them in step. */
+/** Replaces an AGM's STR associations, taking deleted rows off any loaded STR list that still holds them. */
 public final class AgmStrAssociationListHelper {
 
 	private AgmStrAssociationListHelper() {
@@ -18,9 +18,9 @@ public final class AgmStrAssociationListHelper {
 
 	/**
 	 * Replaces the AGM's STR associations with the validated rows. Rows the list omits are deleted with the AGM's list
-	 * (orphan removal) and taken off their STR's list, which would otherwise save them again; new rows are added to
-	 * their STR's list. A kept row whose STR changed stays on its former STR's list, as taking it off would delete it
-	 * (orphan removal); the row's own STR reference is what is stored.
+	 * (orphan removal). When such a row's STR has its own list of associations loaded, the row is taken off it too, as
+	 * the loaded list would otherwise save it again; an STR list that is not loaded is left unloaded. Each row's own STR
+	 * reference is what is stored, so new and moved rows are not added to their STR's list.
 	 *
 	 * @param agm the AGM whose list is replaced
 	 * @param validated the rows the list is to hold, each assigned to the AGM
@@ -34,27 +34,18 @@ public final class AgmStrAssociationListHelper {
 				}
 			}
 		}
-		for (AgmSequenceTargetingReagentAssociation row : validated) {
-			if (row.getId() == null) {
-				addToStr(row);
-			}
-		}
 
 		SubResourceListHelper.replaceList(agm, validated, AffectedGenomicModel::getAgmSequenceTargetingReagentAssociations, AffectedGenomicModel::setAgmSequenceTargetingReagentAssociations);
 	}
 
 	private static void removeFromStr(AgmSequenceTargetingReagentAssociation row) {
 		SequenceTargetingReagent str = row.getAgmSequenceTargetingReagentAssociationObject();
-		if (str != null && str.getAgmSequenceTargetingReagentAssociations() != null) {
-			str.getAgmSequenceTargetingReagentAssociations().removeIf(held -> Objects.equals(held.getId(), row.getId()));
+		if (str == null) {
+			return;
 		}
-	}
-
-	private static void addToStr(AgmSequenceTargetingReagentAssociation row) {
-		SequenceTargetingReagent str = row.getAgmSequenceTargetingReagentAssociationObject();
-		if (str.getAgmSequenceTargetingReagentAssociations() == null) {
-			str.setAgmSequenceTargetingReagentAssociations(new ArrayList<>());
+		List<AgmSequenceTargetingReagentAssociation> strAssociations = str.getAgmSequenceTargetingReagentAssociations();
+		if (strAssociations != null && Hibernate.isInitialized(strAssociations)) {
+			strAssociations.removeIf(held -> Objects.equals(held.getId(), row.getId()));
 		}
-		str.getAgmSequenceTargetingReagentAssociations().add(row);
 	}
 }
