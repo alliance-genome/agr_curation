@@ -4,30 +4,52 @@ on:
     branches:
       - alpha
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   save-maven-cache:
-    name: Save Maven Cache
-    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/alpha'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Check out repository code
         uses: actions/checkout@v4
-      - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
         with:
-          java-version: '21'
-          distribution: 'temurin'
+          persist-credentials: false
+      - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
       - name: Restore Maven repository cache
         id: maven-cache
         uses: actions/cache/restore@v6
         with:
           path: ~/.m2/repository
-          key: maven-repo-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-repo-
-      - name: Download dependencies and plugins
-        if: steps.maven-cache.outputs.cache-hit != 'true'
+          key: maven-repo-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.github/workflows/maven-cache.yml') }}
+          restore-keys: maven-repo-${{ runner.arch }}-
+      - name: Set up JDK 21
+        if: runner.arch == 'X64' && steps.maven-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      # Surefire resolves the JUnit provider only when it runs tests.
+      - name: Warm the Maven cache including test providers
+        if: runner.arch == 'X64' && steps.maven-cache.outputs.cache-hit != 'true'
         run: |
-          mvn -B -ntp -DskipTests -Dmaven.javadoc.skip=true -Dgpg.skip=true -Dcheckstyle.skip=true verify checkstyle:check
+          mvn -B -ntp -Dmaven.javadoc.skip=true -Dgpg.skip=true clean verify checkstyle:check
+          # Exercise Failsafe's JUnit provider without starting the integration containers.
+          mvn -B -ntp -Dit.test='*Test' failsafe:integration-test failsafe:verify
+      # The Dockerfile uses a different Maven distribution and plugin versions.
+      - name: Warm the Docker cache in the build image
+        if: runner.arch == 'ARM64' && steps.maven-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.m2/repository
+          docker run --rm --entrypoint mvn \
+            -v "$PWD:/agr_curation" -w /agr_curation \
+            -v "$HOME/.m2/repository:/root/.m2/repository" \
+            maven:3.9-sapmachine-21 \
+            -T 8 clean package -Dquarkus.package.type=uber-jar -ntp
       - name: Save Maven repository cache
         if: steps.maven-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
