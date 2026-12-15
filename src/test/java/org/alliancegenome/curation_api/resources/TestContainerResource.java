@@ -49,8 +49,8 @@ public class TestContainerResource {
 
 			map.put("quarkus.datasource.jdbc.url", "jdbc:postgresql://" + pgContainer.getHost() + ":" + pgContainer.getMappedPort(5432) + "/curation");
 
-			//map.put("quarkus.elasticsearch.hosts", esContainer.getHost() + ":" + esContainer.getMappedPort(9200));
-			//map.put("quarkus.elasticsearch.protocol", "http");
+			map.put("quarkus.opensearch.hosts", osContainer.getHost() + ":" + osContainer.getMappedPort(9200));
+			map.put("quarkus.opensearch.protocol", "http");
 			
 			map.put("quarkus.hibernate-search-orm.elasticsearch.schema-management.required-status-wait-timeout", "180S");
 
