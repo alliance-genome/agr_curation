@@ -13,18 +13,16 @@ import lombok.EqualsAndHashCode;
 /** SCRUM-6718: ingest form of the association between a sequence targeting reagent and a gene it targets. */
 @Data
 @EqualsAndHashCode(callSuper = true)
+@JsonView({ CurationView.FieldsOnly.class })
 @AGRCurationSchemaVersion(min = "2.14.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { EvidenceAssociationDTO.class }, submitted = true)
 public class StrGeneAssociationDTO extends EvidenceAssociationDTO {
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("sequence_targeting_reagent_identifier")
 	private String sequenceTargetingReagentIdentifier;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("relation_name")
 	private String relationName;
 
-	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonProperty("gene_identifier")
 	private String geneIdentifier;
 

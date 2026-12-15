@@ -1,13 +1,11 @@
 package org.alliancegenome.curation_api.services.validation.dto.associations;
 
-import java.util.HashMap;
 import java.util.List;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.GeneDAO;
 import org.alliancegenome.curation_api.dao.SequenceTargetingReagentDAO;
-import org.alliancegenome.curation_api.dao.associations.SequenceTargetingReagentGeneAssociationDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ObjectValidationException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
@@ -17,9 +15,9 @@ import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
 import org.alliancegenome.curation_api.model.ingest.dto.associations.StrGeneAssociationDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
-import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.GeneService;
 import org.alliancegenome.curation_api.services.SequenceTargetingReagentService;
+import org.alliancegenome.curation_api.services.associations.SequenceTargetingReagentGeneAssociationService;
 import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
@@ -29,7 +27,8 @@ import jakarta.inject.Inject;
  * SCRUM-6718: a gene targeted by a sequence targeting reagent, from a direct (LinkML) submission.
  *
  * Mirrors CassetteStrAssociationDTOValidator. An association matching STR, relation and gene is
- * reused rather than duplicated, so the associations the FMS SQTR load created keep their ids.
+ * reused rather than duplicated (SequenceTargetingReagentGeneAssociationService.findOrCreate), so the
+ * associations the FMS SQTR load created keep their ids.
  */
 @RequestScoped
 public class StrGeneAssociationDTOValidator extends EvidenceAssociationDTOValidator<SequenceTargetingReagentGeneAssociation, StrGeneAssociationDTO> {
@@ -38,7 +37,7 @@ public class StrGeneAssociationDTOValidator extends EvidenceAssociationDTOValida
 	@Inject GeneService geneService;
 	@Inject SequenceTargetingReagentDAO sqtrDAO;
 	@Inject GeneDAO geneDAO;
-	@Inject SequenceTargetingReagentGeneAssociationDAO sqtrGeneAssociationDAO;
+	@Inject SequenceTargetingReagentGeneAssociationService sqtrGeneAssociationService;
 
 	public ObjectResponse<SequenceTargetingReagentGeneAssociation> validateStrGeneAssociationDTO(StrGeneAssociationDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		response = new ObjectResponse<>();
@@ -76,22 +75,7 @@ public class StrGeneAssociationDTOValidator extends EvidenceAssociationDTOValida
 
 		SequenceTargetingReagentGeneAssociation association = null;
 		if (sqtr != null && gene != null && relation != null) {
-			HashMap<String, Object> params = new HashMap<>();
-			params.put("sequenceTargetingReagentAssociationSubject.id", sqtr.getId());
-			params.put("relation.id", relation.getId());
-			params.put("sequenceTargetingReagentGeneAssociationObject.id", gene.getId());
-
-			SearchResponse<SequenceTargetingReagentGeneAssociation> searchResponse = sqtrGeneAssociationDAO.findByParams(params);
-			if (searchResponse != null && searchResponse.getResults().size() == 1) {
-				association = searchResponse.getSingleResult();
-			} else {
-				association = new SequenceTargetingReagentGeneAssociation();
-				association.setSequenceTargetingReagentAssociationSubject(sqtr);
-				association.setRelation(relation);
-				association.setSequenceTargetingReagentGeneAssociationObject(gene);
-			}
-
-			association = validateEvidenceAssociationDTO(association, dto);
+			association = validateEvidenceAssociationDTO(sqtrGeneAssociationService.findOrCreate(sqtr, relation, gene), dto);
 		}
 
 		if (response.hasErrors()) {

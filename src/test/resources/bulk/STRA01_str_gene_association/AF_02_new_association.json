@@ -1,0 +1,10 @@
+[
+  {
+    "sequence_targeting_reagent_identifier": "ZFIN:ZDB-TALEN-180503-1",
+    "relation_name": "targets",
+    "gene_identifier": "STRGENETEST:Gene0001",
+    "evidence_curies": [
+      "PMID:25920550"
+    ]
+  }
+]

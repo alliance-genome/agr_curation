@@ -14,6 +14,7 @@ import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterface;
 import org.alliancegenome.curation_api.model.entities.Gene;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
+import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
 import org.alliancegenome.curation_api.model.ingest.dto.associations.StrGeneAssociationDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.fms.SequenceTargetingReagentFmsDTO;
@@ -53,13 +54,7 @@ public class SequenceTargetingReagentGeneAssociationService extends BaseEntityCr
 
 		for (SequenceTargetingReagentGeneAssociation association : associations) {
 			if (association != null) {
-				// Persisted here rather than by cascade at commit, so its id is known: the load keeps the
-				// ids of the associations it loaded and its cleanup removes the others.
-				if (association.getId() == null) {
-					sequenceTargetingReagentGeneAssociationDAO.persist(association);
-				}
-				addAssociationToSQTR(association);
-				addAssociationToGene(association);
+				save(association);
 			}
 		}
 
@@ -72,10 +67,42 @@ public class SequenceTargetingReagentGeneAssociationService extends BaseEntityCr
 	@Transactional
 	public ObjectResponse<SequenceTargetingReagentGeneAssociation> upsert(StrGeneAssociationDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		ObjectResponse<SequenceTargetingReagentGeneAssociation> response = strGeneAssociationDtoValidator.validateStrGeneAssociationDTO(dto, dataProvider);
-		SequenceTargetingReagentGeneAssociation association = sequenceTargetingReagentGeneAssociationDAO.persist(response.getEntity());
+		return new ObjectResponse<>(save(response.getEntity()));
+	}
+
+	/**
+	 * The association between this STR, relation and gene, or a new, unsaved one if there is none. Both
+	 * the FMS SQTR load and the direct load use it, so they reuse the same record and the associations
+	 * keep their ids: with duplicates left by earlier loads (SCRUM-6685), the first one.
+	 */
+	public SequenceTargetingReagentGeneAssociation findOrCreate(SequenceTargetingReagent sqtr, VocabularyTerm relation, Gene gene) {
+		if (sqtr.getId() != null && relation.getId() != null && gene.getId() != null) {
+			Map<String, Object> params = new HashMap<>();
+			params.put("sequenceTargetingReagentAssociationSubject.id", sqtr.getId());
+			params.put("relation.id", relation.getId());
+			params.put("sequenceTargetingReagentGeneAssociationObject.id", gene.getId());
+			SearchResponse<SequenceTargetingReagentGeneAssociation> existing = sequenceTargetingReagentGeneAssociationDAO.findByParams(params);
+			if (existing != null && existing.getSingleResult() != null) {
+				return existing.getSingleResult();
+			}
+		}
+
+		SequenceTargetingReagentGeneAssociation association = new SequenceTargetingReagentGeneAssociation();
+		association.setSequenceTargetingReagentAssociationSubject(sqtr);
+		association.setRelation(relation);
+		association.setSequenceTargetingReagentGeneAssociationObject(gene);
+		return association;
+	}
+
+	// A new association is persisted here rather than by cascade at commit, so its id is known: a load
+	// keeps the ids of the associations it loaded and its cleanup removes the others.
+	private SequenceTargetingReagentGeneAssociation save(SequenceTargetingReagentGeneAssociation association) {
+		if (association.getId() == null) {
+			sequenceTargetingReagentGeneAssociationDAO.persist(association);
+		}
 		addAssociationToSQTR(association);
 		addAssociationToGene(association);
-		return new ObjectResponse<>(association);
+		return association;
 	}
 
 	private void addAssociationToSQTR(SequenceTargetingReagentGeneAssociation association) {
