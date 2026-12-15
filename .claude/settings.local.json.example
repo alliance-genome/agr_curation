@@ -16,6 +16,10 @@
 		"PG_PRODUCTION_PASSWORD": "",
 		"PG_STAGE_CURATION_HOST": "<stage-curation-database-host>",
 		"PG_STAGE_CURATION_USER": "<stage-curation-database-user>",
-		"PG_STAGE_CURATION_PASSWORD": ""
+		"PG_STAGE_CURATION_PASSWORD": "",
+		"OS_LOCAL_URL": "http://localhost:9200",
+		"OS_ALPHA_URL": "http://<alpha-opensearch-host>:9200",
+		"OS_BETA_URL": "http://<beta-opensearch-host>:9200",
+		"OS_PRODUCTION_URL": "http://<production-opensearch-host>:9200"
 	}
 }
