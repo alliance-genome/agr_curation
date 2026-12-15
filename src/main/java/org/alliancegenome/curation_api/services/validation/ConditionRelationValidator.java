@@ -120,9 +120,9 @@ public class ConditionRelationValidator extends AuditedObjectValidator<Condition
 	private String validateHandle(ConditionRelation uiEntity, ConditionRelation dbEntity) {
 		boolean hasReference = uiEntity.getSingleReference() != null && !StringUtils.isBlank(uiEntity.getSingleReference().getCurie());
 
-		// A handle is required once set, and on any condition relation with a reference.
+		// A handle is required on any condition relation with a reference.
 		if (StringUtils.isBlank(uiEntity.getHandle())) {
-			if (hasReference || !StringUtils.isBlank(dbEntity.getHandle())) {
+			if (hasReference) {
 				addMessageResponse("handle", ValidationConstants.REQUIRED_MESSAGE);
 			}
 			return null;

@@ -3,7 +3,9 @@ package org.alliancegenome.curation_api;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -128,7 +130,7 @@ public class IT_0306_ConditionRelationITCase extends BaseITCase {
 			when().
 			put("/api/condition-relation").
 			then().
-			// error: cannot update a non-empty handle to an empty one
+			// error: the handle is required while the reference is set
 				statusCode(400).
 				extract().body().as(getObjectResponseTypeRefConditionRelation());
 
@@ -468,5 +470,31 @@ public class IT_0306_ConditionRelationITCase extends BaseITCase {
 		assertNotNull(response);
 		assertTrue(response.getErrorMessage().startsWith("Could not update ConditionRelation"));
 		assertEquals(response.getErrorMessages().get("handle"), ValidationConstants.REQUIRED_MESSAGE);
+	}
+
+	@Test
+	@Order(18)
+	public void updateConditionRelationClearHandleAndReference() {
+		VocabularyTerm clearedRelationType = createVocabularyTerm(conditionRelationTypeVocabulary, "cleared_relation_type", false);
+		ConditionRelation createdRelation = createConditionRelation("glucose", testReference, clearedRelationType, List.of(experimentalCondition));
+		ConditionRelation conditionRelation = getConditionRelation(createdRelation.getId());
+
+		conditionRelation.setHandle("");
+		conditionRelation.setSingleReference(null);
+		RestAssured.given().
+			contentType("application/json").
+			body(conditionRelation).
+			when().
+			put("/api/condition-relation").
+			then().
+				statusCode(200);
+
+		RestAssured.given().
+			when().
+			get("/api/condition-relation/" + createdRelation.getId()).
+			then().
+				statusCode(200).
+				body("entity", not(hasKey("handle"))).
+				body("entity", not(hasKey("singleReference")));
 	}
 }
