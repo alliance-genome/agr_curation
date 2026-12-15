@@ -5,7 +5,7 @@ paths:
 
 # General UI Rules
 
-Formatting is covered in `style.md`. These are the rules that Prettier doesn't check.
+Formatting is covered in `style.md`, and tests in `testing.md`.
 
 ## Layers
 
@@ -79,10 +79,6 @@ The UI can only use what the API provides. Check these in the Java code before u
 - Don't add features nobody asked for.
 - Don't mix a refactor with a change in behavior, unless the user asked for both.
 - Remove code you make unused. Don't leave commented-out code behind.
+- Add or update tests for what you change. What needs a test is in `testing.md`.
 - **Never commit a `console.log` added while debugging.**
 - Before changing a shared component, hook or helper, check every page that uses it, and tell the user about anything that could break.
-
-## Tests
-
-- Tests use Vitest and React Testing Library. Run them with `make uitest`.
-- Render components that use TanStack Query with `renderWithClient` from `tools/jest/utils`.
