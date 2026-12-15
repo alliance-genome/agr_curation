@@ -11,8 +11,10 @@ import org.alliancegenome.curation_api.interfaces.document.AccessionDocumentInte
 import org.alliancegenome.curation_api.model.document.es.AccessionSummaryDocument;
 
 import io.quarkus.logging.Log;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class AccessionDocumentController implements AccessionDocumentInterface {
 
 	@Inject GeneDAO geneDAO;

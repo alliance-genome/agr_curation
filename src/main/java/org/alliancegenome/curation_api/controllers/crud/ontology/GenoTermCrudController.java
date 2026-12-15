@@ -7,8 +7,10 @@ import org.alliancegenome.curation_api.model.entities.ontology.GENOTerm;
 import org.alliancegenome.curation_api.services.ontology.GenoTermService;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class GenoTermCrudController extends BaseOntologyTermController<GenoTermService, GENOTerm, GenoTermDAO> implements GenoTermCrudInterface {
 
 	@Inject GenoTermService genoTermService;

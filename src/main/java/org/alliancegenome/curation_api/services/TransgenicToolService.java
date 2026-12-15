@@ -48,6 +48,7 @@ public class TransgenicToolService extends SubmittedObjectCrudService<Transgenic
 	}
 
 	@Override
+	@Transactional
 	public ObjectResponse<TransgenicTool> upsert(TransgenicToolDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		return transgenicToolDtoValidator.validateTransgenicToolDTO(dto, dataProvider);
 	}

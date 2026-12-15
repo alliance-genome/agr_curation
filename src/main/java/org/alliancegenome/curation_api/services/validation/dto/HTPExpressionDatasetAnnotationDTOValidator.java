@@ -33,7 +33,6 @@ import org.apache.commons.lang3.tuple.ImmutablePair;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 /**
  * SCRUM-6714: direct-submission validator for HTPExpressionDatasetAnnotation. Matches on the
@@ -51,7 +50,6 @@ public class HTPExpressionDatasetAnnotationDTOValidator extends AuditedObjectDTO
 	@Inject CrossReferenceDAO crossReferenceDAO;
 	@Inject VocabularyTermService vocabularyTermService;
 
-	@Transactional
 	public ObjectResponse<HTPExpressionDatasetAnnotation> validateHTPExpressionDatasetAnnotationDTO(HTPExpressionDatasetAnnotationDTO dto, BackendBulkDataProvider backendBulkDataProvider) throws ValidationException {
 		response = new ObjectResponse<>();
 

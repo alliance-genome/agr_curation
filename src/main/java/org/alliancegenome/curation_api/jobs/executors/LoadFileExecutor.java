@@ -329,6 +329,27 @@ public class LoadFileExecutor {
 			updateHistory(history);
 			updateExceptions(history);
 			ph.finishProcess();
+			return true;
+		}
+		Log.warn("No records to load, skipping cleanup");
+		return false;
+	}
+
+	/**
+	 * Whether a load that counts its own records went well enough to run the cleanup. Failed records are
+	 * not in the list of loaded ids, so the cleanup would delete what they were meant to update.
+	 */
+	protected boolean isSafeToCleanUp(BulkLoadFileHistory history) {
+		long failed = history.getCount().getFailed();
+		long attempted = failed + history.getCount().getCompleted();
+		if (attempted == 0) {
+			Log.warn("No records were loaded, skipping cleanup");
+			return false;
+		}
+		if ((double) failed / attempted > 0.25) {
+			Log.error("Failure Rate > 25% skipping cleanup");
+			failLoadAboveErrorRateCutoff(history);
+			return false;
 		}
 		return true;
 	}

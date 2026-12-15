@@ -156,14 +156,12 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 	}
 
 	// @Transactional is load-bearing for addGeneCardsXrefIfHumanGene below, not decoration.
-	// validateGeneDTO is itself @Transactional and ends in geneDAO.persist, and nothing above this
-	// method opens a transaction — neither GeneExecutor.execLoad, BulkLoadJobExecutor.process nor
-	// LoadFileExecutor.runLoad is annotated. Without this, the validator's transaction commits and
-	// its persistence context closes before we return, the gene is detached, and the helper's own
-	// @Transactional opens a fresh context in which entityManager.persist(gene) sees a detached
-	// entity with an assigned id and throws PersistentObjectException. Annotating here makes the
-	// helper's REQUIRED join this transaction, so the gene stays managed, and collapses what would
-	// otherwise be two transactions per human gene into one.
+	// validateGeneDTO ends in geneDAO.persist, and nothing above this method opens a transaction —
+	// neither GeneExecutor.execLoad, BulkLoadJobExecutor.process nor LoadFileExecutor.runLoad is
+	// annotated. Annotating here keeps the gene managed until the helper's own @Transactional
+	// joins this transaction. Otherwise the helper would open a fresh context, in which
+	// entityManager.persist(gene) sees a detached entity with an assigned id and throws
+	// PersistentObjectException.
 	// The three sibling entry points (addGeoXref, addBiogridXref, addExpressionAtlasXref) are
 	// annotated for the same reason.
 	@Override

@@ -13,8 +13,10 @@ import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.GeneExpressionAnnotationService;
 import org.apache.commons.collections4.CollectionUtils;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class GeneExpressionDocumentController implements GeneExpressionDocumentInterface {
 
 	@Inject GeneExpressionAnnotationService geneExpressionAnnotationService;

@@ -52,10 +52,10 @@ import io.restassured.response.Response;
 @QuarkusTestResource(TestContainerResource.Initializer.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DisplayName("0318 - TransgenicToolDetailITCase")
-@Order(318)
+@DisplayName("0323 - TransgenicToolDetailITCase")
+@Order(323)
 @SuppressWarnings("checkstyle:TypeNameCheck")
-public class IT_0318_TransgenicToolDetailITCase extends BaseITCase {
+public class IT_0323_TransgenicToolDetailITCase extends BaseITCase {
 
 	private static final String TOOL = "TTD_TEST:Tool0001";
 	private static final String TOOL2 = "TTD_TEST:Tool0002";

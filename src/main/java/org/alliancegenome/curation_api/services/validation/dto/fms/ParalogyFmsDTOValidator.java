@@ -26,7 +26,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class ParalogyFmsDTOValidator {
@@ -36,7 +35,6 @@ public class ParalogyFmsDTOValidator {
 	@Inject NcbiTaxonTermService ncbiTaxonTermService;
 	@Inject VocabularyTermService vocabularyTermService;
 
-	@Transactional
 	public ObjectResponse<GeneToGeneParalogy> validateParalogyFmsDTO(ParalogyFmsDTO dto) throws ValidationException {
 
 		ObjectResponse<GeneToGeneParalogy> paralogyResponse = new ObjectResponse<GeneToGeneParalogy>();

@@ -47,10 +47,10 @@ import io.restassured.RestAssured;
 @QuarkusTestResource(TestContainerResource.Initializer.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DisplayName("317 - CassetteITCase")
-@Order(317)
+@DisplayName("322 - CassetteITCase")
+@Order(322)
 @SuppressWarnings("checkstyle:TypeNameCheck")
-public class IT_0317_CassetteITCase extends BaseITCase {
+public class IT_0322_CassetteITCase extends BaseITCase {
 
 	private static final String CASSETTE = "WB:Cassette0001";
 	private static final String USE_NAMESPACE = "experimental_tool_descriptor";

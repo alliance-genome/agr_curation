@@ -50,7 +50,6 @@ import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class AlleleDTOValidator extends GenomicEntityDTOValidator<Allele, AlleleDTO> {
@@ -86,7 +85,6 @@ public class AlleleDTOValidator extends GenomicEntityDTOValidator<Allele, Allele
 	@Inject
 	ReferenceService referenceService;
 
-	@Transactional
 	public ObjectResponse<Allele> validateAlleleDTO(AlleleDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		response = new ObjectResponse<>();
 

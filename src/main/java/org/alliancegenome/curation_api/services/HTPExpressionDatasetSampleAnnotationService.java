@@ -38,6 +38,7 @@ public class HTPExpressionDatasetSampleAnnotationService extends BaseEntityCrudS
 	// SCRUM-6715: direct-submission upsert, the sole upsert and the one satisfying
 	// BaseUpsertServiceInterface, same reasoning as HTPExpressionDatasetAnnotationService.
 	@Override
+	@Transactional
 	public ObjectResponse<HTPExpressionDatasetSampleAnnotation> upsert(HTPExpressionDatasetSampleAnnotationDTO htpExpressionDatasetSampleAnnotationData, BackendBulkDataProvider backendBulkDataProvider) throws ValidationException {
 		return htpExpressionDatasetSampleAnnotationDtoValidator.validateHTPExpressionDatasetSampleAnnotationDTO(htpExpressionDatasetSampleAnnotationData, backendBulkDataProvider);
 	}

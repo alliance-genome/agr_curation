@@ -19,7 +19,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 /**
  * SCRUM-6713: validates a direct (LinkML) submission of a sequence targeting reagent.
@@ -35,7 +34,6 @@ public class SequenceTargetingReagentDTOValidator extends GenomicEntityDTOValida
 	@Inject ReferenceService referenceService;
 	@Inject CurieMintService curieMintService;
 
-	@Transactional
 	public ObjectResponse<SequenceTargetingReagent> validateSequenceTargetingReagentDTO(SequenceTargetingReagentDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		response = new ObjectResponse<>();
 

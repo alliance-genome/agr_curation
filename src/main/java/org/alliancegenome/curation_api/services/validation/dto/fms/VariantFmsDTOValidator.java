@@ -58,7 +58,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class VariantFmsDTOValidator {
@@ -83,7 +82,6 @@ public class VariantFmsDTOValidator {
 	@Inject VariantNoteFmsDTOValidator variantNoteFmsDtoValidator;
 	@Inject ReferenceService referenceService;
 
-	@Transactional
 	public Long validateVariant(VariantFmsDTO dto, List<Long> idsAdded, BackendBulkDataProvider dataProvider) throws ValidationException {
 
 		ObjectResponse<Variant> variantResponse = new ObjectResponse<Variant>();
@@ -263,7 +261,6 @@ public class VariantFmsDTOValidator {
 		return variant.getId();
 	}
 
-	@Transactional
 	public void validateCuratedVariantGenomicLocationAssociation(VariantFmsDTO dto, List<Long> idsAdded, Long variantId) throws ValidationException {
 
 		CuratedVariantGenomicLocationAssociation association = new CuratedVariantGenomicLocationAssociation();
@@ -396,7 +393,6 @@ public class VariantFmsDTOValidator {
 		association.setNumberRemovedDnaBasePairs(change.numberRemovedDnaBasePairs());
 	}
 
-	@Transactional
 	public void validateAlleleVariantAssociation(VariantFmsDTO dto, List<Long> idsAdded, Long variantId) throws ValidationException {
 
 		AlleleVariantAssociation association = new AlleleVariantAssociation();

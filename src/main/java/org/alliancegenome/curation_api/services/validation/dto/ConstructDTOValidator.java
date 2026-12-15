@@ -34,7 +34,6 @@ import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class ConstructDTOValidator extends ReagentDTOValidator<Construct, ConstructDTO> {
@@ -56,7 +55,6 @@ public class ConstructDTOValidator extends ReagentDTOValidator<Construct, Constr
 	@Inject
 	CurieMintService curieMintService;
 
-	@Transactional
 	public ObjectResponse<Construct> validateConstructDTO(ConstructDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 
 		response = new ObjectResponse<Construct>();

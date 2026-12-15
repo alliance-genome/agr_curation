@@ -17,7 +17,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 /**
  * SCRUM-6714: direct-submission validator for ExternalDataBaseEntity. Cross references are
@@ -31,7 +30,6 @@ public class ExternalDataBaseEntityDTOValidator extends AuditedObjectDTOValidato
 	@Inject CrossReferenceDTOValidator crossReferenceDtoValidator;
 	@Inject CrossReferenceDAO crossReferenceDAO;
 
-	@Transactional
 	public ObjectResponse<ExternalDataBaseEntity> validateExternalDataBaseEntityDTO(ExternalDataBaseEntityDTO dto) {
 		response = new ObjectResponse<>();
 
