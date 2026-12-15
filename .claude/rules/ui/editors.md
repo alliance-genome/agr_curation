@@ -30,7 +30,7 @@ paths:
 
 ## Table cells
 
-- **In a `GenericDataTable` column, `field` must be the property its editor writes.** The main tables store the edited value under the column's `field`. Put a dotted display path on `columnKey` instead.
+- **In a `GenericDataTable` column, `field` must be the property its editor writes.** The main tables store the edited value under the column's `field`. Put a dotted display path on `columnKey` instead. The other column keys are in `data-tables.md`.
 - A `TableField` reads and writes through the strategy from the nearest `TableEditorProvider`, and throws an error without one unless it is given a `strategy` prop. `GenericDataTable` sets one up. Any other table with editors needs one above it, with the strategy that matches where its rows live:
 
 | Strategy | Rows live in |

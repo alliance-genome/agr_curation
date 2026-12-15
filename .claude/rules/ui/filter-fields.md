@@ -51,6 +51,7 @@ To confirm against a real index, compare with its mapping: `curl -s "$OS_ALPHA_U
 ## When changing things
 
 - Give each field set its own `filterName`. Two filters with the same `filterName` in one table overwrite each other.
+- A new sort field also goes in `SORT_FIELDS`, and a new field set in `FIELD_SETS`, or users lose that sort or filter from their saved table settings. See `data-tables.md`.
 - When removing a column or filter, remove its field set, filter config and `sortMapping` entry if nothing else uses them.
 - If the field isn't indexed the way the UI needs, add the annotation or `includePaths` entry in the same change, and tell the user that the entity needs a reindex.
 - In the pull request, say which fields you checked and how.

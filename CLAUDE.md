@@ -32,6 +32,23 @@ Java code is in `src/main/java/org/alliancegenome/curation_api/`:
 
 Endpoints are defined in the `*Interface` classes, controllers implement them and call services, and services use a DAO directly or through a helper, such as a validator. Details are in `.claude/rules/java/general.md`.
 
+UI code is in `src/main/cliapp/src/`:
+
+| Path | Contents |
+|---|---|
+| `routes.jsx` | The URL of every page |
+| `containers/` | Mostly one folder per page, such as `allelesPage/` with the allele table, detail and create pages, form and reducer |
+| `components/GenericDataTable/` | The table behind every main entity table |
+| `components/Editors/` | Widgets, form and table fields, and ready-made editors and autocompletes, described in its `README.md` |
+| `components/` | Other shared components, such as cell templates in `Templates/` |
+| `hooks/` | Shared hooks, including those for detail pages and lists saved through their own endpoint |
+| `service/` | API calls: a service class for each entity, and hooks that wrap them with TanStack Query |
+| `constants/` | Endpoint names, filter and sort fields |
+| `utils/` | Shared helpers |
+| `tools/jest/` | Test setup and helpers |
+
+Pages are built from the shared components and call the API through `service/`. Details are in `.claude/rules/ui/general.md`.
+
 Elsewhere:
 
 | Path | Contents |
