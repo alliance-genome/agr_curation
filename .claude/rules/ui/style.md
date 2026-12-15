@@ -37,8 +37,7 @@ Prettier decides the formatting, using `src/main/cliapp/.prettierrc.yaml` and `.
 The UI can only use what the API provides. Check these in the Java code before using a field, endpoint or parameter:
 
 - The field is in the `@JsonView` of the endpoint you call. Otherwise it arrives empty, or is dropped when saving.
-- A text filter needs `@FullTextField` on the field. Sorts, aggregations and multi-select filters need `@KeywordField`. Nested fields must also be in the parent's `includePaths`.
-- The names in `constants/FilterFields.js` and the sort fields match the search field names exactly.
+- Every filter, sort, aggregation and autocomplete field is in the search index of the endpoint it is sent to. The requirements and how to check them are in `filter-fields.md`.
 - If the backend has to change too, make both changes together and tell the user that the entity may need a reindex.
 
 ## Displaying text
