@@ -1,5 +1,6 @@
 package org.alliancegenome.curation_api;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
@@ -486,8 +487,12 @@ public class IT_0323_TransgenicToolDetailITCase extends BaseITCase {
 
 	// Saves the stored tool with its cross references replaced by the given one
 	private Response updateTool(String primaryExternalId, CrossReference crossReference) {
+		return updateTool(primaryExternalId, List.of(crossReference));
+	}
+
+	private Response updateTool(String primaryExternalId, List<CrossReference> crossReferences) {
 		TransgenicTool stored = getTransgenicTool(primaryExternalId);
-		stored.setCrossReferences(List.of(crossReference));
+		stored.setCrossReferences(crossReferences);
 		// The tool's associations are written through their own endpoint only
 		stored.setTransgenicToolTransgenicToolAssociations(null);
 
@@ -567,5 +572,41 @@ public class IT_0323_TransgenicToolDetailITCase extends BaseITCase {
 			then().
 			statusCode(200).
 			body("entity", nullValue());
+	}
+
+	@Test
+	@Order(12)
+	public void updateRefusesAnotherToolsOrARepeatedCrossReference() {
+		// SCRUM-6823: an update may only name this tool's own cross references, each once. Another tool's
+		// row would otherwise be shared, and deleted when either tool dropped it.
+		CrossReference foreignXref = getTransgenicTool(TOOL3).getCrossReferences().get(0);
+		updateTool(TOOL, buildCrossReference("TTDXR:0004", foreignXref.getResourceDescriptorPage())).
+			then().
+			statusCode(200);
+		CrossReference ownXref = getTransgenicTool(TOOL).getCrossReferences().get(0);
+
+		updateTool(TOOL, List.of(ownXref, foreignXref)).
+			then().
+			statusCode(400).
+			body("supplementalData.errorMap.crossReferences.'1'.id", is(ValidationConstants.INVALID_MESSAGE));
+
+		updateTool(TOOL, List.of(ownXref, ownXref)).
+			then().
+			statusCode(400).
+			body("supplementalData.errorMap.crossReferences.'1'.id", is(ValidationConstants.DUPLICATE_MESSAGE));
+
+		// Neither tool's cross references changed
+		RestAssured.given().
+			when().
+			get("/api/transgenic-tool/" + TOOL).
+			then().
+			statusCode(200).
+			body("entity.crossReferences.id", contains(ownXref.getId().intValue()));
+		RestAssured.given().
+			when().
+			get("/api/transgenic-tool/" + TOOL3).
+			then().
+			statusCode(200).
+			body("entity.crossReferences.id", contains(foreignXref.getId().intValue()));
 	}
 }

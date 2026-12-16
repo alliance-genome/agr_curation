@@ -383,8 +383,15 @@ public class TransgenicToolValidator extends ReagentValidator {
 		List<CrossReference> validatedXrefs = new ArrayList<CrossReference>();
 		Boolean allValid = true;
 		if (CollectionUtils.isNotEmpty(uiEntity.getCrossReferences())) {
+			// SCRUM-6823: an id must name one of this tool's own cross references, once
+			Map<Integer, String> idErrors = crossReferenceService.findUnaddressableXrefs(dbEntity.getCrossReferences(), uiEntity.getCrossReferences());
 			for (int ix = 0; ix < uiEntity.getCrossReferences().size(); ix++) {
 				CrossReference xref = uiEntity.getCrossReferences().get(ix);
+				if (idErrors.containsKey(ix)) {
+					allValid = false;
+					response.addErrorMessages(field, ix, Map.of("id", idErrors.get(ix)));
+					continue;
+				}
 				ObjectResponse<CrossReference> xrefResponse = crossReferenceValidator.validateCrossReference(xref, false, true, true);
 				if (xrefResponse.hasErrors()) {
 					allValid = false;
