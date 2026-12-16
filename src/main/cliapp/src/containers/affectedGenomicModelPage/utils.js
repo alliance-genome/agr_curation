@@ -1,16 +1,20 @@
-import { getIdentifier } from '../../utils/utils';
 import { copyRow, copyRows } from '../../utils/copyRows';
+import { strLabel } from '../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
 
 export const addDataKey = (entity) => {
 	entity.dataKey = crypto.randomUUID();
 };
 
-// STR has a plain name string, not a symbol/full-name slot annotation, so its label is built
-// directly rather than read off a displayText.
-export const strLabel = (str) => {
-	if (!str) return '';
-	return str.name ? `${str.name} (${getIdentifier(str)})` : getIdentifier(str);
-};
+/**
+ * An AGM - STR association as one line of text: its relation, then its STR's name and identifier.
+ *
+ * @param {Object} association an AGM - STR association
+ * @returns {string} e.g. "contains morpholino-1 (ZFIN:ZDB-MRPHLNO-1)"; the parts the association lacks are left out
+ */
+export const strAssociationText = (association) =>
+	[association?.relation?.name, strLabel(association?.agmSequenceTargetingReagentAssociationObject)]
+		.filter(Boolean)
+		.join(' ');
 
 /**
  * A new AGM carrying the fields of a stored one that the create form edits, for the create page

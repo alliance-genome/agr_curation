@@ -28,6 +28,7 @@ export const FIELD_SETS = Object.freeze({
 		fields: [
 			'agmSequenceTargetingReagentAssociations.agmSequenceTargetingReagentAssociationObject.name',
 			'agmSequenceTargetingReagentAssociations.agmSequenceTargetingReagentAssociationObject.primaryExternalId',
+			'agmSequenceTargetingReagentAssociations.relation.name',
 		],
 	},
 	agmSynonymsFieldSet: {

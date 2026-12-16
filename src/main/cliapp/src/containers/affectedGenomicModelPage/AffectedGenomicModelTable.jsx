@@ -29,7 +29,8 @@ import { TaxonTableEditor } from '../../components/Editors/autocomplete/taxon/Ta
 import { BooleanTableEditor } from '../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { ControlledVocabularyTableEditor } from '../../components/Editors/dropdown/vocabulary/ControlledVocabularyTableEditor';
 import { AssociatedSTRsReadOnlyDialog } from './associatedSTRs/AssociatedSTRsReadOnlyDialog';
-import { strLabel } from './utils';
+import { AssociatedSTRsEditDialog } from './associatedSTRs/AssociatedSTRsEditDialog';
+import { strAssociationText } from './utils';
 import { NewAGMButton, useOpenAGMCreatePage } from './NewAGMButton';
 import { getIdentifier } from '../../utils/utils';
 
@@ -52,10 +53,7 @@ export const AffectedGenomicModelTable = () => {
 			if (!agmService) {
 				agmService = new AffectedGenomicModelService();
 			}
-			// The Associated STRs column is read only, so the save leaves the stored associations as they are
-			const agm = { ...updatedAgm };
-			delete agm.agmSequenceTargetingReagentAssociations;
-			return agmService.saveAGM(agm);
+			return agmService.saveAGM(updatedAgm);
 		},
 	});
 
@@ -155,6 +153,16 @@ export const AffectedGenomicModelTable = () => {
 		setAssociatedSTRsData({
 			originalAssociatedSTRs: agmSequenceTargetingReagentAssociations,
 			dialog: true,
+		});
+	};
+
+	const handleAssociatedSTRsOpenInEdit = (event, editorOptions, isInEdit) => {
+		setAssociatedSTRsData({
+			originalAssociatedSTRs: editorOptions.rowData.agmSequenceTargetingReagentAssociations,
+			dialog: true,
+			isInEdit: isInEdit,
+			rowIndex: editorOptions.rowIndex,
+			mainRowProps: editorOptions,
 		});
 	};
 
@@ -307,11 +315,24 @@ export const AffectedGenomicModelTable = () => {
 					<ListDialogTemplate
 						entities={rowData.agmSequenceTargetingReagentAssociations}
 						handleOpen={handleAssociatedSTRsOpen}
-						getTextField={(association) => strLabel(association?.agmSequenceTargetingReagentAssociationObject)}
+						getTextField={strAssociationText}
 						underline={false}
 					/>
 				),
 				filterConfig: FILTER_CONFIGS.agmSequenceTargetingReagentAssociationsFilterConfig,
+				editor: (editorOptions) => {
+					const count = editorOptions.rowData.agmSequenceTargetingReagentAssociations?.length;
+					return (
+						<DialogTriggerTableEditor
+							editorOptions={editorOptions}
+							onOpenInEdit={handleAssociatedSTRsOpenInEdit}
+							errorField="agmSequenceTargetingReagentAssociations"
+							displayText={count ? `Associated STRs(${count}) ` : null}
+							addText="Add STR"
+							tooltipObject="AGM"
+						/>
+					);
+				},
 			},
 			{
 				field: 'updatedBy.uniqueId',
@@ -463,6 +484,12 @@ export const AffectedGenomicModelTable = () => {
 			<SecondaryIdsReadOnlyDialog
 				originalSecondaryIdsData={secondaryIdsData}
 				setOriginalSecondaryIdsData={setSecondaryIdsData}
+			/>
+			<AssociatedSTRsEditDialog
+				originalAssociatedSTRsData={associatedSTRsData}
+				setOriginalAssociatedSTRsData={setAssociatedSTRsData}
+				errorMessagesMainRow={errorMessages}
+				setErrorMessagesMainRow={setErrorMessages}
 			/>
 			<AssociatedSTRsReadOnlyDialog
 				originalAssociatedSTRsData={associatedSTRsData}
