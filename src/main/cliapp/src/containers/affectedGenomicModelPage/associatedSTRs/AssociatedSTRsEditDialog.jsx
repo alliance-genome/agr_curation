@@ -13,10 +13,7 @@ import { useLocalRowsStrategy } from '../../../components/Editors/fields/strateg
 import { ControlledVocabularyTableEditor } from '../../../components/Editors/dropdown/vocabulary/ControlledVocabularyTableEditor';
 import { AutocompleteSingleTableEditor } from '../../../components/Editors/autocomplete/base/AutocompleteSingleTableEditor';
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
-import {
-	strSearchConfig,
-	strSuggestionLabel,
-} from '../../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
+import { strSearchConfig, strLabel } from '../../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
 import { Endpoints } from '../../../constants/Endpoints';
 import { markPendingEdits } from '../../../utils/pendingEdits';
 import { STR_ASSOCIATION_COLUMNS } from './strAssociationColumns';
@@ -65,7 +62,7 @@ const editors = (relationTerms) => ({
 			field={OBJECT_FIELD}
 			subField="primaryExternalId"
 			// A typed STR has no id, and shows what was typed
-			toDisplay={(str) => (str?.id ? strSuggestionLabel(str) : str?.primaryExternalId ?? '')}
+			toDisplay={(str) => (str?.id ? strLabel(str) : str?.primaryExternalId ?? '')}
 			{...strSearchConfig}
 		/>
 	),

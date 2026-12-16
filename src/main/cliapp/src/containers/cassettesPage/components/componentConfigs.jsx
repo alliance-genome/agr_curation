@@ -6,10 +6,7 @@ import { TaxonTableEditor } from '../../../components/Editors/autocomplete/taxon
 import { InputTextTableEditor } from '../../../components/Editors/text/InputTextTableEditor';
 import { DialogTriggerTableEditor } from '../../../components/Editors/dialog/DialogTriggerTableEditor';
 import { alleleGeneObjectSearchConfig } from '../../../components/Editors/autocomplete/gene/utils';
-import {
-	strSearchConfig,
-	strSuggestionLabel,
-} from '../../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
+import { strSearchConfig, strLabel } from '../../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
 import { ontologyTermLabel } from '../../../components/Editors/autocomplete/ontology/utils';
 import { Endpoints } from '../../../constants/Endpoints';
 import { AUTOCOMPLETE_CONFIGS, getAutocompleteFields } from '../../../constants/FilterFields';
@@ -199,7 +196,7 @@ export const STR_COMPONENTS = {
 	newRow: newAssociation('cassetteStrAssociationObject'),
 	columns: (context) => [
 		relationColumn(context),
-		objectColumn('cassetteStrAssociationObject', 'Sequence Targeting Reagent', strSearchConfig, strSuggestionLabel),
+		objectColumn('cassetteStrAssociationObject', 'Sequence Targeting Reagent', strSearchConfig, strLabel),
 		evidenceColumn(),
 		relatedNotesColumn(context),
 	],
