@@ -1,0 +1,34 @@
+[
+  {
+    "htp_expression_sample_dto": {
+      "curie": "HTPSAMPLETEST:Sample0006",
+      "preferred_cross_reference_dto": {
+        "referenced_curie": "HTPSAMPLETEST:0006",
+        "page_area": "homepage",
+        "display_name": "HTPSAMPLETEST:0006",
+        "prefix": "HTPSAMPLETEST"
+      },
+      "cross_reference_dtos": [
+        {
+          "referenced_curie": "HTPSAMPLETEST:0006",
+          "page_area": "homepage",
+          "display_name": "HTPSAMPLETEST:0006",
+          "prefix": "HTPSAMPLETEST"
+        }
+      ]
+    },
+    "htp_expression_sample_type_curie": "HTPSAMPLETEST:Obi0001",
+    "expression_assay_curie": "HTPSAMPLETEST:Mmo0001",
+    "htp_expression_sample_location_dtos": [
+      {
+        "anatomical_structure_curie": "HTPSAMPLETEST:Anat0001"
+      }
+    ],
+    "dataset_ids": [
+      "HTPDATASETTEST:SampleTestDataset0001"
+    ],
+    "data_provider_dto": {
+      "source_organization_abbreviation": "FB"
+    }
+  }
+]
