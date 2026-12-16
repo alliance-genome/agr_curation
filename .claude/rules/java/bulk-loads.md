@@ -43,7 +43,6 @@ A file whose MD5 is already known is not loaded again unless the load is forced.
 - Extend `LoadFileExecutor` and use its `runLoad` and `runCleanup`. Copy the structure of a similar executor instead of writing your own loop.
 - `BulkLoadFileDAO`, `BulkLoadFileHistoryDAO` and `BulkLoadFileExceptionDAO` manage the state of the load, so executors can use them. Everything about the data being loaded goes through its service, including getting the existing ids before a cleanup.
 - Put `@Transactional` on the service's `upsert`, so each record is saved in its own transaction. Don't put it on the DTO validator, either instead or as well, and don't wrap the whole load in one transaction.
-- Prefer an FMS load over a URL load for a new source.
 - **A new load isn't finished until it has test files.** Read `.claude/rules/java/testing.md` before you start. It defines which fixture files are needed. The validator rules are in `validators.md`.
 
 ## Cleanup
