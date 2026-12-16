@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.AffectedGenomicModelDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
@@ -15,11 +16,15 @@ import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.model.document.es.ModelSearchResultDocument;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.entities.Note;
+import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
 import org.alliancegenome.curation_api.model.ingest.dto.AffectedGenomicModelDTO;
+import org.alliancegenome.curation_api.response.ObjectListResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.associations.ConstructGenomicEntityAssociationService;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
+import org.alliancegenome.curation_api.services.helpers.AgmStrAssociationListHelper;
+import org.alliancegenome.curation_api.services.helpers.SubResourceListHelper;
 import org.alliancegenome.curation_api.services.validation.AffectedGenomicModelValidator;
 import org.alliancegenome.curation_api.services.validation.dto.AffectedGenomicModelDTOValidator;
 import org.apache.commons.collections.CollectionUtils;
@@ -51,8 +56,54 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 	@Override
 	@Transactional
 	public ObjectResponse<AffectedGenomicModel> update(AffectedGenomicModel uiEntity) {
-		AffectedGenomicModel dbEntity = agmValidator.validateAffectedGenomicModelUpdate(uiEntity);
+		AffectedGenomicModel dbEntity = agmValidator.validateAffectedGenomicModelUpdate(uiEntity, true);
 		return new ObjectResponse<>(dbEntity);
+	}
+
+	/**
+	 * Updates an AGM from its detail page, leaving its STR associations as they are stored.
+	 *
+	 * @param uiEntity the submitted AGM
+	 * @return the updated AGM
+	 */
+	@Transactional
+	public ObjectResponse<AffectedGenomicModel> updateDetail(AffectedGenomicModel uiEntity) {
+		AffectedGenomicModel dbEntity = agmValidator.validateAffectedGenomicModelUpdate(uiEntity, false);
+		return new ObjectResponse<>(dbEntity);
+	}
+
+	/**
+	 * The AGM's STR associations.
+	 *
+	 * @param id the AGM
+	 * @return the associations
+	 */
+	public ObjectListResponse<AgmSequenceTargetingReagentAssociation> getStrAssociations(Long id) {
+		return SubResourceListHelper.listResponse(findAgmOrThrow(id).getAgmSequenceTargetingReagentAssociations());
+	}
+
+	/**
+	 * Replaces the AGM's STR associations with the submitted list: an entry with an id updates that row, one without
+	 * creates one, and rows the list omits are deleted.
+	 *
+	 * @param id the AGM
+	 * @param associations the submitted associations
+	 */
+	@Transactional
+	public void replaceStrAssociations(Long id, List<AgmSequenceTargetingReagentAssociation> associations) {
+		AffectedGenomicModel agm = findAgmOrThrow(id);
+		List<AgmSequenceTargetingReagentAssociation> validated = agmValidator.validateStrAssociationReplacement(agm, associations);
+		AgmStrAssociationListHelper.replace(agm, validated);
+	}
+
+	private AffectedGenomicModel findAgmOrThrow(Long id) {
+		AffectedGenomicModel agm = agmDAO.find(id);
+		if (agm == null) {
+			ObjectResponse<AffectedGenomicModel> response = new ObjectResponse<>();
+			response.addErrorMessage("id", ValidationConstants.INVALID_MESSAGE);
+			throw new ApiErrorException(response);
+		}
+		return agm;
 	}
 
 	@Override

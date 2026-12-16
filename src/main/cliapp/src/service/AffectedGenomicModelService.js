@@ -8,6 +8,16 @@ export class AffectedGenomicModelService extends BaseAuthService {
 		return this.api.put(`/agm`, updatedAGM);
 	}
 
+	/**
+	 * Saves an AGM from its detail page, leaving its STR associations as they are stored.
+	 *
+	 * @param {Object} updatedAGM the AGM
+	 * @returns {Promise} the API's response, holding the saved AGM
+	 */
+	saveAGMDetail(updatedAGM) {
+		return this.api.put(`/agm/updateDetail`, updatedAGM);
+	}
+
 	createAGM(newAGM) {
 		return this.api.post(`/agm`, newAGM);
 	}

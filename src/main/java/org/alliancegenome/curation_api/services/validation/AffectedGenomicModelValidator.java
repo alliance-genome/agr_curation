@@ -2,18 +2,23 @@ package org.alliancegenome.curation_api.services.validation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.AffectedGenomicModelDAO;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
+import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmFullNameSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSecondaryIdSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.CurieMintService;
+import org.alliancegenome.curation_api.services.helpers.AgmStrAssociationListHelper;
+import org.alliancegenome.curation_api.services.validation.associations.AgmStrAssociationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.AgmFullNameSlotAnnotationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.AgmSecondaryIdSlotAnnotationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.AgmSynonymSlotAnnotationValidator;
@@ -30,10 +35,23 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 	@Inject AgmFullNameSlotAnnotationValidator agmFullNameValidator;
 	@Inject AgmSynonymSlotAnnotationValidator agmSynonymValidator;
 	@Inject AgmSecondaryIdSlotAnnotationValidator agmSecondaryIdValidator;
+	@Inject AgmStrAssociationValidator agmStrAssociationValidator;
 	
+	private static final String STR_ASSOCIATIONS_FIELD = "agmSequenceTargetingReagentAssociations";
+	private static final String STR_ASSOCIATION_IDENTITY_FIELD = EntityFieldConstants.AGM_STR_ASSOCIATION_OBJECT;
+	private static final Function<AgmSequenceTargetingReagentAssociation, String> STR_ASSOCIATION_IDENTITY = AgmStrAssociationValidator::identity;
+
 	private String errorMessage;
 
-	public AffectedGenomicModel validateAffectedGenomicModelUpdate(AffectedGenomicModel uiEntity) {
+	/**
+	 * Validates an update of an AGM.
+	 *
+	 * @param uiEntity the submitted AGM
+	 * @param manageStrAssociations whether the AGM's STR associations are replaced by the submitted ones. A submitted
+	 *   AGM with no list keeps the stored associations; an empty list removes them.
+	 * @return the updated AGM
+	 */
+	public AffectedGenomicModel validateAffectedGenomicModelUpdate(AffectedGenomicModel uiEntity, Boolean manageStrAssociations) {
 		response = new ObjectResponse<>(uiEntity);
 		errorMessage = "Could not update AGM: [" + uiEntity.getIdentifier() + "]";
 
@@ -51,7 +69,7 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		dbEntity = (AffectedGenomicModel) validateAuditedObjectFields(uiEntity, dbEntity, false);
 
-		return validateAffectedGenomicModel(uiEntity, dbEntity);
+		return validateAffectedGenomicModel(uiEntity, dbEntity, manageStrAssociations);
 	}
 
 	public AffectedGenomicModel validateAffectedGenomicModelCreate(AffectedGenomicModel uiEntity) {
@@ -62,10 +80,10 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		dbEntity = (AffectedGenomicModel) validateAuditedObjectFields(uiEntity, dbEntity, true);
 
-		return validateAffectedGenomicModel(uiEntity, dbEntity);
+		return validateAffectedGenomicModel(uiEntity, dbEntity, false);
 	}
 
-	private AffectedGenomicModel validateAffectedGenomicModel(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity) {
+	private AffectedGenomicModel validateAffectedGenomicModel(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity, Boolean manageStrAssociations) {
 
 		// A curator-created AGM has no MOD of record to supply a primaryExternalId/modInternalId - the
 		// AGRKB curie minted below is its identifier. Same opt-out Allele uses, and for the same reason.
@@ -77,6 +95,16 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		VocabularyTerm subtype = validateRequiredTermInVocabulary("subtype", VocabularyConstants.AGM_SUBTYPE_VOCABULARY, uiEntity.getSubtype(), dbEntity.getSubtype());
 		dbEntity.setSubtype(subtype);
+
+		boolean replaceStrAssociations = manageStrAssociations && uiEntity.getAgmSequenceTargetingReagentAssociations() != null;
+		List<AgmSequenceTargetingReagentAssociation> strAssociations = null;
+		if (replaceStrAssociations) {
+			AffectedGenomicModel agm = dbEntity;
+			strAssociations = validateListRows(dbEntity.getAgmSequenceTargetingReagentAssociations(), uiEntity.getAgmSequenceTargetingReagentAssociations(), STR_ASSOCIATIONS_FIELD,
+				association -> agmStrAssociationValidator.validateAgmStrAssociation(association),
+				association -> association.setAgmAssociationSubject(agm),
+				STR_ASSOCIATION_IDENTITY, STR_ASSOCIATION_IDENTITY_FIELD);
+		}
 
 		if (response.hasErrors()) {
 			response.setErrorMessage(errorMessage);
@@ -122,8 +150,27 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 			}
 			dbEntity.getAgmSecondaryIds().addAll(secondaryIds);
 		}
+
+		if (replaceStrAssociations) {
+			AgmStrAssociationListHelper.replace(dbEntity, strAssociations);
+		}
 		
 		return dbEntity;
+	}
+
+	/**
+	 * Validates the STR associations submitted to replace the AGM's stored ones. No two may hold the same relation to the
+	 * same STR.
+	 *
+	 * @param dbEntity the AGM
+	 * @param incoming the submitted associations
+	 * @return the validated associations, each assigned to the AGM
+	 */
+	public List<AgmSequenceTargetingReagentAssociation> validateStrAssociationReplacement(AffectedGenomicModel dbEntity, List<AgmSequenceTargetingReagentAssociation> incoming) {
+		return validateListReplacement(dbEntity.getId(), dbEntity.getAgmSequenceTargetingReagentAssociations(), incoming, STR_ASSOCIATIONS_FIELD, "STR Associations",
+			association -> agmStrAssociationValidator.validateAgmStrAssociation(association),
+			association -> association.setAgmAssociationSubject(dbEntity),
+			STR_ASSOCIATION_IDENTITY, STR_ASSOCIATION_IDENTITY_FIELD);
 	}
 
 	private AgmFullNameSlotAnnotation validateAgmFullName(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity) {

@@ -34,6 +34,12 @@ public interface AgmSequenceTargetingReagentAssociationCrudInterface extends Bas
 	@JsonView(CurationView.FieldsAndLists.class)
 	ObjectResponse<AgmSequenceTargetingReagentAssociation> getAssociation(@QueryParam("agmId") Long agmId, @QueryParam("relationName") String relationName, @QueryParam("strId") Long strId);
 
+	@Operation(summary = "Validate agm sequence targeting reagent association", description = "Validate an agm sequence targeting reagent association without persisting it")
+	@POST
+	@Path("/validate")
+	@JsonView(CurationView.FieldsAndLists.class)
+	ObjectResponse<AgmSequenceTargetingReagentAssociation> validate(AgmSequenceTargetingReagentAssociation entity);
+
 	@Operation(summary = "Bulk load agm sequence targeting reagent association data", description = "Bulk load agm sequence targeting reagent association records from a data provider submission")
 	@POST
 	@Path("/bulk/{dataProvider}/associationFile")
