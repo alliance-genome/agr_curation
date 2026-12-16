@@ -620,7 +620,6 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 
 			SearchResult<E> result = query.fetch(pagination.getPage() * pagination.getLimit(), pagination.getLimit());
 
-		
 			if (aggKeys.size() > 0) {
 				Map<String, Map<String, Long>> aggregations = aggKeys.stream().collect(Collectors.toMap(AggregationKey::name, result::aggregation));
 				results.setAggregations(aggregations);
@@ -632,9 +631,7 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 			return results;
 		} catch (Exception e) {
 			Log.error("Hibernate Search request failed", e);
-			SearchException se = new SearchException(e.getMessage());
-			se.setDebug(level == Level.INFO);
-			se.setPagination(pagination);
+			SearchException se = new SearchException(e.getMessage(), e);
 			se.setParams(params);
 			throw se;
 		}
