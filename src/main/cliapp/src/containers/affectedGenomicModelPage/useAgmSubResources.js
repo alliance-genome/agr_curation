@@ -17,8 +17,13 @@ export const useAgmSubResources = (agmId) => {
 	const subResourceService = useMemo(() => new AgmSubResourceService(), []);
 	const agmSynonyms = useEntitySubResource(AGM_SUB_RESOURCES.agmSynonyms, subResourceService, agmId);
 	const agmSecondaryIds = useEntitySubResource(AGM_SUB_RESOURCES.agmSecondaryIds, subResourceService, agmId);
+	const agmSequenceTargetingReagentAssociations = useEntitySubResource(
+		AGM_SUB_RESOURCES.agmSequenceTargetingReagentAssociations,
+		subResourceService,
+		agmId
+	);
 
-	const subResources = { agmSynonyms, agmSecondaryIds };
+	const subResources = { agmSynonyms, agmSecondaryIds, agmSequenceTargetingReagentAssociations };
 
 	/**
 	 * Starts every list over with copies of the rows it shows, for the next AGM to be created from the last one's
