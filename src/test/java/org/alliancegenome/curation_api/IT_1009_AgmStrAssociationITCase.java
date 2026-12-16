@@ -37,10 +37,10 @@ import io.restassured.response.Response;
 @QuarkusTestResource(TestContainerResource.Initializer.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DisplayName("1005 - AffectedGenomicModel SequenceTargetingReagent Associations from the curation UI")
-@Order(1005)
+@DisplayName("1009 - AffectedGenomicModel SequenceTargetingReagent Associations from the curation UI")
+@Order(1009)
 @SuppressWarnings("checkstyle:TypeNameCheck")
-public class IT_1005_AgmStrAssociationITCase extends BaseITCase {
+public class IT_1009_AgmStrAssociationITCase extends BaseITCase {
 
 	private static final String ASSOCIATION_ENDPOINT = "/api/agmstrassociation";
 	private static final String VALIDATE_ENDPOINT = ASSOCIATION_ENDPOINT + "/validate";
