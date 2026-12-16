@@ -230,18 +230,15 @@ jobs:
       - name: Report Maven version
         run: |
           mvn --version
-      - name: Pull Docker Hub images through mirror.gcr.io
-        # Docker Hub can refuse pulls from GitHub's runners outright (outage of 2026-12-16), which failed every
-        # test container and image build; Google's mirror of Docker Hub serves the same images.
-        run: |
-          if sudo test -s /etc/docker/daemon.json; then config=$(sudo cat /etc/docker/daemon.json); else config='{}'; fi
-          echo "$config" | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-          docker info --format 'Registry mirrors: {{.RegistryConfig.Mirrors}}'
       - name: Create test containers properties file
         run: |
           touch ~/.testcontainers.properties
       - name: Run Integration tests
+        env:
+          # Testcontainers pulls its Docker Hub images (postgres, opensearch, ryuk) from Google's mirror of Docker Hub:
+          # Docker Hub can refuse pulls from GitHub's runners outright (outage of 2026-12-16), and a daemon-level
+          # registry mirror still falls back to Docker Hub.
+          TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
         run: |
           make integration-test
 
