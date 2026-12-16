@@ -16,6 +16,7 @@ import org.alliancegenome.curation_api.model.entities.Reference;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
+import org.alliancegenome.curation_api.services.CrossReferenceService;
 import org.alliancegenome.curation_api.services.CurieMintService;
 import org.alliancegenome.curation_api.services.helpers.AntibodyUniqueIdHelper;
 import org.apache.commons.collections.CollectionUtils;
@@ -32,6 +33,7 @@ public class AntibodyValidator extends ReagentValidator {
 	@Inject GeneDAO geneDAO;
 	@Inject ReferenceValidator referenceValidator;
 	@Inject CrossReferenceValidator crossReferenceValidator;
+	@Inject CrossReferenceService crossReferenceService;
 
 	private String errorMessage;
 
@@ -92,7 +94,7 @@ public class AntibodyValidator extends ReagentValidator {
 
 		dbEntity.setReferences(validateReferences(uiEntity, dbEntity));
 		dbEntity.setOriginalReference(validateOriginalReference(uiEntity, dbEntity));
-		dbEntity.setCrossReferences(validateCrossReferences(uiEntity, dbEntity));
+		dbEntity.setCrossReferences(crossReferenceService.replaceInPlace(dbEntity.getCrossReferences(), validateCrossReferences(uiEntity, dbEntity)));
 
 		String uniqueId = validateUniqueId(uiEntity, dbEntity);
 		dbEntity.setUniqueId(uniqueId);

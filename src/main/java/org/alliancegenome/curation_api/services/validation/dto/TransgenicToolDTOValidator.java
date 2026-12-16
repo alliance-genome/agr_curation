@@ -87,7 +87,7 @@ public class TransgenicToolDTOValidator extends ReagentDTOValidator<TransgenicTo
 		List<Reference> refs = validateOptionalEntities("reference_curies", dto.getReferenceCuries(), referenceService::retrieveFromDbOrLiteratureService);
 		transgenicTool.setReferences(refs);
 
-		transgenicTool.setCrossReferences(validateCrossReferences(dto, transgenicTool));
+		transgenicTool.setCrossReferences(crossReferenceService.replaceInPlace(transgenicTool.getCrossReferences(), validateCrossReferences(dto, transgenicTool)));
 
 		TransgenicToolSymbolSlotAnnotation symbol = validateTransgenicToolSymbol(transgenicTool, dto);
 		transgenicTool.setTransgenicToolSymbol(symbol);

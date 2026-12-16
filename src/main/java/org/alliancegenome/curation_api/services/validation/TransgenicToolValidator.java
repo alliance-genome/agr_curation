@@ -21,6 +21,7 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.Transgenic
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.TransgenicToolUseSlotAnnotation;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
+import org.alliancegenome.curation_api.services.CrossReferenceService;
 import org.alliancegenome.curation_api.services.CurieMintService;
 import org.alliancegenome.curation_api.services.helpers.TransgenicToolUniqueIdHelper;
 import org.alliancegenome.curation_api.services.validation.associations.TransgenicToolTransgenicToolAssociationValidator;
@@ -46,6 +47,7 @@ public class TransgenicToolValidator extends ReagentValidator {
 	@Inject CurieMintService curieMintService;
 	@Inject ReferenceValidator referenceValidator;
 	@Inject CrossReferenceValidator crossReferenceValidator;
+	@Inject CrossReferenceService crossReferenceService;
 	@Inject TransgenicToolSymbolSlotAnnotationValidator transgenicToolSymbolValidator;
 	@Inject TransgenicToolFullNameSlotAnnotationValidator transgenicToolFullNameValidator;
 	@Inject TransgenicToolSynonymSlotAnnotationValidator transgenicToolSynonymValidator;
@@ -104,7 +106,7 @@ public class TransgenicToolValidator extends ReagentValidator {
 		// for cassettes; this serves the curation UI only, the load validates through TransgenicToolDTOValidator
 		dbEntity = (TransgenicTool) validateCommonReagentFields(uiEntity, dbEntity, VocabularyConstants.CASSETTE_AND_TRANSGENIC_TOOL_NOTE_TYPES_VOCABULARY_TERM_SET, false);
 
-		dbEntity.setCrossReferences(validateCrossReferences(uiEntity, dbEntity));
+		dbEntity.setCrossReferences(crossReferenceService.replaceInPlace(dbEntity.getCrossReferences(), validateCrossReferences(uiEntity, dbEntity)));
 
 		TransgenicToolSymbolSlotAnnotation symbol = validateTransgenicToolSymbol(uiEntity);
 		TransgenicToolFullNameSlotAnnotation fullName = validateTransgenicToolFullName(uiEntity);
