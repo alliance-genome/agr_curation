@@ -15,10 +15,10 @@ const TYPE = 'agmSequenceTargetingReagentAssociations';
 const OBJECT_FIELD = 'agmSequenceTargetingReagentAssociationObject';
 
 /**
- * The AGM detail page's STR associations section: one row per AGM - STR association, always in edit mode,
+ * The AGM detail and create pages' STR associations section: one row per AGM - STR association, always in edit mode,
  * whose trash icon removes the association and leaves the STR itself alone. A new row is added below the others, so
  * the save reports a duplicate on it rather than on the row already held. Its rows are saved by the page's Save along
- * with the AGM, and by this section's own button, which saves them alone.
+ * with the AGM, and on the detail page also by this section's own button, which saves them alone.
  *
  * @param {Object} props
  * @param {'detail'|'create'} [props.mode]

@@ -2,6 +2,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
+import {
+	getCellByHeader,
+	pickSuggestionInColumn,
+	selectInColumn,
+	typeInColumn,
+} from '../../allelesPage/__tests__/alleleFormTestUtils';
 
 const { getAGM, createAGM, saveAGMDetail, navigate, getRows, replaceRows } = vi.hoisted(() => ({
 	getAGM: vi.fn(),
@@ -23,11 +29,20 @@ vi.mock('../../../service/AffectedGenomicModelService', () => ({
 vi.mock('../../../service/AgmSubResourceService', async () =>
 	(await import('./agmServiceMocks')).mockAgmSubResourceService({ getRows, replaceRows })
 );
+// The STR autosuggest finds one STR for any query.
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
-		search = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
+		search = vi.fn(() =>
+			Promise.resolve({
+				results: [{ id: 21, name: 'MO1-bmpr1ab', primaryExternalId: 'ZFIN:ZDB-MRPHLNO-1' }],
+				totalResults: 1,
+			})
+		);
 		find = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
 	},
+}));
+vi.mock('../../../service/useVocabularyTermSetService', () => ({
+	useVocabularyTermSetService: () => [{ id: 1, name: 'contains' }],
 }));
 vi.mock('react-router-dom', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -61,6 +76,10 @@ const renderPage = (path = '/agm/create') =>
 const button = (name) => screen.getByRole('button', { name });
 const section = (name) => screen.getByRole('heading', { name }).closest('.grid').parentElement;
 const rowsOf = (name) => within(section(name)).queryAllByRole('row').slice(1);
+
+const STR_FIELD = 'agmSequenceTargetingReagentAssociationObject';
+const strSection = () => section('AGM STR Associations');
+const strRows = () => strSection().querySelectorAll('tbody tr');
 
 const addSecondaryId = async (user, secondaryId) => {
 	await user.click(button('Add Secondary ID'));
@@ -143,6 +162,87 @@ describe('<AffectedGenomicModelCreatePage /> lists', { timeout: 30000 }, () => {
 		const [copied] = replaceRows.mock.calls.find(([path]) => path === 'synonyms')[2];
 		expect(copied).not.toHaveProperty('id');
 		expect(replaceRows).not.toHaveBeenCalledWith('secondaryids', expect.anything(), expect.anything());
+	});
+
+	it('saves an STR association added on create once the AGM exists', async () => {
+		const user = userEvent.setup();
+		renderPage();
+
+		await user.click(button('Add STR Association'));
+		await waitFor(() => expect(strRows()).toHaveLength(1));
+		selectInColumn(strSection(), 'Relation', 'contains', 0);
+		await pickSuggestionInColumn(strSection(), 'STR', 'MO1', 'MO1-bmpr1ab (ZFIN:ZDB-MRPHLNO-1)', 0);
+		await user.click(button('Save & Close'));
+
+		await waitFor(() =>
+			expect(replaceRows).toHaveBeenCalledWith('strassociations', createdAgm.id, [
+				{
+					relation: { id: 1, name: 'contains' },
+					[STR_FIELD]: expect.objectContaining({ id: 21 }),
+					internal: false,
+					obsolete: false,
+				},
+			])
+		);
+	});
+
+	it('flags an STR only typed, keeping the created AGM', async () => {
+		const user = userEvent.setup();
+		renderPage();
+
+		await user.click(button('Add STR Association'));
+		await waitFor(() => expect(strRows()).toHaveLength(1));
+		typeInColumn(strSection(), 'STR', 'typed-str', 0);
+		await user.click(button('Save & Close'));
+
+		await waitFor(
+			() => expect(getCellByHeader(strSection(), 'STR', 0).textContent).toContain('Select from the autosuggest'),
+			PAGE_LOAD_WAIT
+		);
+		expect(createAGM).toHaveBeenCalledTimes(1);
+		expect(replaceRows).not.toHaveBeenCalledWith('strassociations', expect.anything(), expect.anything());
+		expect(navigate).not.toHaveBeenCalled();
+	});
+
+	it("copies the cloned AGM's STR associations as new rows", async () => {
+		getAGM.mockResolvedValue({ data: { entity: sourceAgm } });
+		getRows.mockImplementation((path) =>
+			Promise.resolve({
+				data: {
+					entities:
+						path === 'strassociations'
+							? [
+									{
+										id: 11,
+										relation: { id: 1, name: 'contains' },
+										[STR_FIELD]: { id: 21, name: 'MO1-bmpr1ab', primaryExternalId: 'ZFIN:ZDB-MRPHLNO-1' },
+										internal: false,
+										obsolete: false,
+										createdBy: { uniqueId: 'ZFIN:CURATOR' },
+										dateCreated: '2015-08-31T22:00:00Z',
+									},
+								]
+							: [],
+				},
+			})
+		);
+		renderPage(`/agm/create?from=${encodeURIComponent(sourceAgm.curie)}`);
+
+		await waitFor(() => expect(strRows()).toHaveLength(1), PAGE_LOAD_WAIT);
+		expect(getRows).toHaveBeenCalledWith('strassociations', sourceAgm.id);
+
+		await userEvent.setup().click(button('Save & Close'));
+
+		await waitFor(() =>
+			expect(replaceRows).toHaveBeenCalledWith('strassociations', createdAgm.id, [
+				{
+					relation: { id: 1, name: 'contains' },
+					[STR_FIELD]: expect.objectContaining({ id: 21 }),
+					internal: false,
+					obsolete: false,
+				},
+			])
+		);
 	});
 
 	it("copies the cloned AGM's synonyms as new rows, but not its secondary IDs", async () => {
