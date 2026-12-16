@@ -47,6 +47,7 @@ paths:
 - Watch for loops, where a nested object leads back to the one being returned. Break them with a narrower view or `@JsonIgnoreProperties`.
 - Before adding a lazy list to an existing view, check which endpoints use that view. Table searches can become much slower.
 - Don't use `ForPublic` in new code.
+- For lists that use `@JsonSerialize(using = FilterPrivateData.class)`, the public JSON view name has to end in `Document` or the full list is returned. When adding an association, check whether `FilterPrivateData.isPublic` also needs to check its target. See `FilterPrivateDataTest` for examples of what curators and the public should each see.
 
 ## Search
 
