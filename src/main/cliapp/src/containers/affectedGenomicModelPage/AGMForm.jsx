@@ -8,8 +8,8 @@ import { UserDetailPageTemplate } from '../../components/Templates/UserDetailPag
 import { CrossReferencesTemplate } from '../../components/Templates/CrossReferencesTemplate';
 import { DetailPageFieldWrapper } from '../../components/DetailPageFieldWrapper';
 import { NameSlotAnnotationForm } from '../../components/nameSlotAnnotations/NameSlotAnnotationForm';
-import { SynonymsForm } from './synonyms/SynonymsForm';
-import { SecondaryIdsForm } from './secondaryIds/SecondaryIdsForm';
+import { SynonymsForm } from '../../components/synonyms/SynonymsForm';
+import { SecondaryIdsForm } from '../../components/secondaryIds/SecondaryIdsForm';
 import { AssociatedSTRsTemplate } from './associatedSTRs/AssociatedSTRsTemplate';
 import { FormSection } from '../../components/FormFieldVisibility';
 import { DETAIL_FIELD_LAYOUT } from '../../components/Editors/fields/fieldLayouts';
@@ -61,7 +61,8 @@ export const AGM_CREATE_TOGGLEABLE_FIELDS = AGM_DETAIL_TOGGLEABLE_FIELDS.filter(
 );
 
 /**
- * The AGM field sections, in display order.
+ * The AGM field sections, in display order. The Synonyms and Secondary IDs sections read their rows from the
+ * page's SubResourcesProvider.
  *
  * @param {Object} props
  * @param {Object} props.state - AGM reducer state
@@ -117,11 +118,11 @@ export const AGMForm = ({ state, dispatch, isVisible, pendingFields, mode = 'det
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Synonyms')}>
-				<SynonymsForm labelColumnSize={DETAIL_FIELD_LAYOUT.labelColumnSize} state={state} dispatch={dispatch} />
+				<SynonymsForm type="agmSynonyms" labelColumnSize={DETAIL_FIELD_LAYOUT.labelColumnSize} mode={mode} />
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Secondary IDs')}>
-				<SecondaryIdsForm state={state} dispatch={dispatch} />
+				<SecondaryIdsForm type="agmSecondaryIds" mode={mode} />
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Sub Type')}>

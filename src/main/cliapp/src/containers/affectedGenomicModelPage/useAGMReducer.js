@@ -10,8 +10,6 @@ const initialAGMState = {
 		},
 		subtype: null,
 		agmFullName: null,
-		agmSynonyms: [],
-		agmSecondaryIds: [],
 		crossReferences: [],
 		internal: false,
 		obsolete: false,
@@ -25,22 +23,6 @@ const initialAGMState = {
 			editingRows: {},
 			type: 'object',
 		},
-		agmSynonyms: {
-			field: 'agmSynonyms',
-			endpoint: Endpoints.SlotAnnotation.AGM_SYNONYM,
-			show: false,
-			errorMessages: {},
-			editingRows: {},
-			type: 'table',
-		},
-		agmSecondaryIds: {
-			field: 'agmSecondaryIds',
-			endpoint: Endpoints.SlotAnnotation.AGM_SECONDARY_ID,
-			show: false,
-			errorMessages: {},
-			editingRows: {},
-			type: 'table',
-		},
 		crossReferences: {
 			field: 'crossReferences',
 			show: false,
@@ -51,27 +33,6 @@ const initialAGMState = {
 	},
 	errorMessages: {},
 	submitted: false,
-};
-
-const processTable = (field, agm, draft) => {
-	if (!agm) return;
-
-	// A list the AGM lacks has no rows to edit, so its section closes as it is on a blank form.
-	if (!agm[field]) {
-		agm[field] = [];
-		draft.entityStates[field].show = false;
-		draft.entityStates[field].editingRows = {};
-		return;
-	}
-
-	let clonableEntities = structuredClone(agm[field]);
-	clonableEntities.forEach((entity) => {
-		addDataKey(entity);
-		draft.entityStates[field].editingRows[`${entity.dataKey}`] = true;
-	});
-
-	agm[field] = clonableEntities;
-	draft.entityStates[field].show = true;
 };
 
 const processDisplayTable = (field, agm, draft) => {
@@ -108,7 +69,6 @@ const agmReducer = (draft, action, initialState) => {
 			const agm = structuredClone(action.value);
 
 			Object.values(draft.entityStates).forEach((state) => {
-				if (state.type === 'table') processTable(state.field, agm, draft);
 				if (state.type === 'object') processObject(state.field, agm, draft);
 				if (state.type === 'display') processDisplayTable(state.field, agm, draft);
 			});
@@ -130,32 +90,13 @@ const agmReducer = (draft, action, initialState) => {
 		case 'EDIT':
 			draft.agm[action.field] = action.value;
 			break;
-		case 'EDIT_ROW':
-			draft.agm[action.entityType][action.index][action.field] = action.value;
-			break;
-		case 'EDIT_ROW_BY_KEY': {
-			const row = draft.agm[action.entityType].find((candidate) => candidate.dataKey === action.dataKey);
-			if (row) row[action.field] = action.value;
-			break;
-		}
 		case 'EDIT_OBJECT':
 			draft.agm[action.entityType][action.field] = action.value;
-			break;
-		case 'ADD_ROW':
-			draft.agm[action.entityType].unshift(action.row);
-			draft.entityStates[action.entityType].editingRows[`${action.row.dataKey}`] = true;
-			draft.entityStates[action.entityType].show = true;
 			break;
 		case 'ADD_OBJECT':
 			draft.agm[action.entityType] = action.value;
 			draft.entityStates[action.entityType].editingRows[`${action.value.dataKey}`] = true;
 			draft.entityStates[action.entityType].show = true;
-			break;
-		case 'DELETE_ROW':
-			draft.agm[action.entityType] = draft.agm[action.entityType].filter((row) => row.dataKey !== action.dataKey);
-			if (draft.agm[action.entityType].length === 0) {
-				draft.entityStates[action.entityType].show = false;
-			}
 			break;
 		case 'DELETE_OBJECT':
 			draft.agm[action.entityType] = null;

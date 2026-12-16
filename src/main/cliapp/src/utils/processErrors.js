@@ -32,6 +32,8 @@ export const processTableErrors = (tableErrors, dispatch, entityType, table) => 
 	Object.keys(tableErrors).forEach((index) => {
 		let row = Array.isArray(table) ? table[index] : table;
 		let rowErrors = Array.isArray(table) ? tableErrors[index] : tableErrors;
+		// An index the form has no row for has nowhere to show its errors.
+		if (!row) return;
 		errors[row.dataKey] = {};
 		Object.keys(rowErrors).forEach((field) => {
 			errors[row.dataKey][field] = {

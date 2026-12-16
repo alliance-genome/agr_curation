@@ -31,6 +31,7 @@ const { useAlleleReducer } = await import('../../../containers/allelesPage/useAl
 const { useAlleleSubResources } = await import('../../../containers/allelesPage/useAlleleSubResources');
 const { AGMForm } = await import('../../../containers/affectedGenomicModelPage/AGMForm');
 const { useAGMReducer } = await import('../../../containers/affectedGenomicModelPage/useAGMReducer');
+const { useAgmSubResources } = await import('../../../containers/affectedGenomicModelPage/useAgmSubResources');
 const { SubResourcesProvider } = await import('../../SubResourcesContext');
 
 const name = (displayText, nameTypeSet) => ({
@@ -80,7 +81,10 @@ const AlleleSubResources = ({ children }) => {
 	return <SubResourcesProvider value={subResources}>{children}</SubResourcesProvider>;
 };
 
-const NoProvider = ({ children }) => children;
+const AgmSubResources = ({ children }) => {
+	const { subResources } = useAgmSubResources();
+	return <SubResourcesProvider value={subResources}>{children}</SubResourcesProvider>;
+};
 
 const ENTITIES = {
 	gene: {
@@ -104,7 +108,7 @@ const ENTITIES = {
 	AGM: {
 		Form: AGMForm,
 		stateKey: 'agm',
-		Provider: NoProvider,
+		Provider: AgmSubResources,
 		useReducer: () => {
 			const { agmState, agmDispatch } = useAGMReducer();
 			return { state: agmState, dispatch: agmDispatch };
