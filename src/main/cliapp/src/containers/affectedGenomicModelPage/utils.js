@@ -40,7 +40,7 @@ export const strAssociationText = (association) =>
  * to start from.
  *
  * Left behind: everything that identifies the stored AGM (its ids), and its data provider, cross
- * references, STR associations and audit fields, which the create form does not edit. The copied name
+ * references and audit fields, which the create form does not edit. The copied name
  * loses its own id and audit fields, so it is created afresh. The lists in AGM_SUB_RESOURCES are
  * copied separately.
  *

@@ -36,16 +36,14 @@ export const AGM_DETAIL_TOGGLEABLE_FIELDS = [
 ];
 
 // The sections create mode does not render, so its menu does not offer them. A brand new AGM has no
-// cross references, which nothing edits, and its STR associations are added on its detail page. A
-// curator-created AGM has no MOD of record, so it has neither a Primary External ID nor a MOD Internal
-// ID - AffectedGenomicModelValidator opts out of requiring either (same as Allele), and the AGRKB curie
-// minted on create is its identifier instead.
+// cross references, which nothing edits. A curator-created AGM has no MOD of record, so it has neither
+// a Primary External ID nor a MOD Internal ID - AffectedGenomicModelValidator opts out of requiring
+// either (same as Allele), and the AGRKB curie minted on create is its identifier instead.
 const FIELDS_OMITTED_ON_CREATE = [
 	'Curie',
 	'Primary External ID',
 	'MOD Internal ID',
 	'Cross References',
-	'AGM STR Associations',
 	'Updated By',
 	'Date Updated',
 	'Created By',
@@ -164,7 +162,7 @@ export const AGMForm = ({ state, dispatch, isVisible, pendingFields, mode = 'det
 				/>
 			</FormSection>
 
-			<FormSection isVisible={!isCreate && isVisible('AGM STR Associations')}>
+			<FormSection isVisible={isVisible('AGM STR Associations')}>
 				<StrAssociationsForm mode={mode} />
 			</FormSection>
 
