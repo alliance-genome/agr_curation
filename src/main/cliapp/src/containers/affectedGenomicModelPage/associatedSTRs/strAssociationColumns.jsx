@@ -1,6 +1,6 @@
 import { StringTemplate } from '../../../components/Templates/StringTemplate';
 import { BooleanTemplate } from '../../../components/Templates/BooleanTemplate';
-import { strLabel } from '../utils';
+import { strLabel } from '../../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
 
 /**
  * The columns of an AGM - STR association, each with its header and a read-only cell: the relation, the STR's name and

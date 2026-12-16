@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import { strSearchConfig } from '../sequenceTargetingReagent/utils';
+import { strLabel, strSearchConfig } from '../sequenceTargetingReagent/utils';
 import { EditorTooltip } from '../../widgets/EditorTooltip';
 
 vi.mock('primereact/tooltip', () => ({ Tooltip: ({ children }) => <div>{children}</div> }));
@@ -10,6 +10,23 @@ const str = {
 	primaryExternalId: 'ZFIN:ZDB-MRPHLNO-090609-2',
 	synonyms: ['bmpr1ab-MO1', 'unrelated synonym'],
 };
+
+describe('strLabel', () => {
+	it('gives the name and identifier', () => {
+		expect(strLabel(str)).toBe('MO1-bmpr1ab (ZFIN:ZDB-MRPHLNO-090609-2)');
+	});
+
+	it('gives the identifier alone when the STR has no name, or a name equal to it', () => {
+		expect(strLabel({ primaryExternalId: 'ZFIN:ZDB-MRPHLNO-1' })).toBe('ZFIN:ZDB-MRPHLNO-1');
+		expect(strLabel({ name: 'ZFIN:ZDB-MRPHLNO-1', primaryExternalId: 'ZFIN:ZDB-MRPHLNO-1' })).toBe(
+			'ZFIN:ZDB-MRPHLNO-1'
+		);
+	});
+
+	it('gives an empty label for no STR', () => {
+		expect(strLabel(undefined)).toBe('');
+	});
+});
 
 describe('strSearchConfig', () => {
 	it('shows each suggestion by its name and identifier', () => {

@@ -1,15 +1,8 @@
-import { getIdentifier } from '../../utils/utils';
 import { copyRow, copyRows } from '../../utils/copyRows';
+import { strLabel } from '../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
 
 export const addDataKey = (entity) => {
 	entity.dataKey = crypto.randomUUID();
-};
-
-// STR has a plain name string, not a symbol/full-name slot annotation, so its label is built
-// directly rather than read off a displayText.
-export const strLabel = (str) => {
-	if (!str) return '';
-	return str.name ? `${str.name} (${getIdentifier(str)})` : getIdentifier(str);
 };
 
 /**

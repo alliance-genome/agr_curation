@@ -10,7 +10,7 @@ import { FormattingHtml } from '../../../FormattingHtml';
  * @param {Object} str a sequence targeting reagent
  * @returns {string} the label
  */
-export const strSuggestionLabel = (str) => {
+export const strLabel = (str) => {
 	const identifier = getIdentifier(str) || '';
 	return str?.name && str.name !== identifier ? `${str.name} (${identifier})` : identifier;
 };
@@ -27,7 +27,7 @@ export const strSearchConfig = {
 		<div>
 			<FormattingHtml
 				onMouseOver={(event) => onSelectionOver(event, item, query, op, setAutocompleteHoverItem)}
-				html={strSuggestionLabel(item)}
+				html={strLabel(item)}
 			/>
 		</div>
 	),
