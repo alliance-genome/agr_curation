@@ -3,6 +3,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
 
+const { saveAGM } = vi.hoisted(() => ({ saveAGM: vi.fn() }));
+
 const association = {
 	id: 11,
 	relation: { id: 1, name: 'contains' },
@@ -33,7 +35,7 @@ vi.mock('../../../service/SearchService', async () => {
 
 vi.mock('../../../service/AffectedGenomicModelService', () => ({
 	AffectedGenomicModelService: class {
-		saveAGM = vi.fn();
+		saveAGM = saveAGM;
 		deleteAGM = vi.fn();
 	},
 }));
@@ -69,6 +71,8 @@ const openedDialog = async () => {
 describe('<AffectedGenomicModelTable /> Associated STRs', { timeout: 30000 }, () => {
 	beforeEach(() => {
 		window.localStorage.clear();
+		saveAGM.mockReset();
+		saveAGM.mockResolvedValue({ data: {} });
 	});
 
 	it('lists each association in the cell and opens the read-only pop-up outside row edit mode', async () => {
@@ -82,7 +86,7 @@ describe('<AffectedGenomicModelTable /> Associated STRs', { timeout: 30000 }, ()
 		expect(within(dialog).queryByRole('button', { name: 'Keep Edits' })).not.toBeInTheDocument();
 	});
 
-	it('opens the editable pop-up in row edit mode, and marks the cell pending after Keep Edits', async () => {
+	it('edits the associations in row edit mode, marking the cell pending, and saves them with the row', async () => {
 		const user = userEvent.setup();
 		renderTable();
 		await screen.findByText(CELL_TEXT, {}, { timeout: 5000 });
@@ -93,9 +97,17 @@ describe('<AffectedGenomicModelTable /> Associated STRs', { timeout: 30000 }, ()
 		await user.click(trigger);
 		const dialog = await openedDialog();
 
+		await user.click(dialog.querySelector('tbody tr td:first-child button'));
 		await user.click(within(dialog).getByRole('button', { name: 'Keep Edits' }));
 
 		await waitFor(() => expect(dialog).not.toBeInTheDocument());
 		await waitFor(() => expect(cell.textContent).toContain('Pending Edits!'));
+
+		await user.click(document.querySelector('.p-row-editor-save'));
+
+		await waitFor(() => expect(saveAGM).toHaveBeenCalled());
+		const savedAgm = saveAGM.mock.calls[0][0];
+		expect(savedAgm.primaryExternalId).toBe('WB:WBStrain00051221');
+		expect(savedAgm.agmSequenceTargetingReagentAssociations).toEqual([]);
 	});
 });
