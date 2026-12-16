@@ -47,11 +47,13 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 	 * Validates an update of an AGM.
 	 *
 	 * @param uiEntity the submitted AGM
-	 * @param manageStrAssociations whether the AGM's STR associations are replaced by the submitted ones. A submitted
-	 *   AGM with no list keeps the stored associations; an empty list removes them.
+	 * @param manageSubResourceFields whether the AGM's synonyms, secondary IDs and STR associations are replaced by the
+	 *   submitted ones. When false, all three stay as they are stored. When true, synonyms and secondary IDs are
+	 *   replaced by the submitted lists, none meaning none; a submitted AGM with no STR association list keeps the
+	 *   stored associations, and an empty list removes them.
 	 * @return the updated AGM
 	 */
-	public AffectedGenomicModel validateAffectedGenomicModelUpdate(AffectedGenomicModel uiEntity, Boolean manageStrAssociations) {
+	public AffectedGenomicModel validateAffectedGenomicModelUpdate(AffectedGenomicModel uiEntity, Boolean manageSubResourceFields) {
 		response = new ObjectResponse<>(uiEntity);
 		errorMessage = "Could not update AGM: [" + uiEntity.getIdentifier() + "]";
 
@@ -69,7 +71,7 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		dbEntity = (AffectedGenomicModel) validateAuditedObjectFields(uiEntity, dbEntity, false);
 
-		return validateAffectedGenomicModel(uiEntity, dbEntity, manageStrAssociations);
+		return validateAffectedGenomicModel(uiEntity, dbEntity, manageSubResourceFields, manageSubResourceFields);
 	}
 
 	public AffectedGenomicModel validateAffectedGenomicModelCreate(AffectedGenomicModel uiEntity) {
@@ -80,18 +82,18 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		dbEntity = (AffectedGenomicModel) validateAuditedObjectFields(uiEntity, dbEntity, true);
 
-		return validateAffectedGenomicModel(uiEntity, dbEntity, false);
+		return validateAffectedGenomicModel(uiEntity, dbEntity, true, false);
 	}
 
-	private AffectedGenomicModel validateAffectedGenomicModel(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity, Boolean manageStrAssociations) {
+	private AffectedGenomicModel validateAffectedGenomicModel(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity, Boolean manageSlotAnnotationLists, Boolean manageStrAssociations) {
 
 		// A curator-created AGM has no MOD of record to supply a primaryExternalId/modInternalId - the
 		// AGRKB curie minted below is its identifier. Same opt-out Allele uses, and for the same reason.
 		dbEntity = validateGenomicEntityFields(uiEntity, dbEntity, VocabularyConstants.AGM_NOTE_TYPES_VOCABULARY_TERM_SET, false);
 
 		AgmFullNameSlotAnnotation fullName = validateAgmFullName(uiEntity, dbEntity);
-		List<AgmSynonymSlotAnnotation> synonyms = validateAgmSynonyms(uiEntity, dbEntity);
-		List<AgmSecondaryIdSlotAnnotation> secondaryIds = validateAgmSecondaryIds(uiEntity, dbEntity);
+		List<AgmSynonymSlotAnnotation> synonyms = manageSlotAnnotationLists ? validateAgmSynonyms(uiEntity, dbEntity) : null;
+		List<AgmSecondaryIdSlotAnnotation> secondaryIds = manageSlotAnnotationLists ? validateAgmSecondaryIds(uiEntity, dbEntity) : null;
 
 		VocabularyTerm subtype = validateRequiredTermInVocabulary("subtype", VocabularyConstants.AGM_SUBTYPE_VOCABULARY, uiEntity.getSubtype(), dbEntity.getSubtype());
 		dbEntity.setSubtype(subtype);
@@ -131,24 +133,26 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 		}
 		dbEntity.setAgmFullName(fullName);
 
-		if (dbEntity.getAgmSynonyms() != null) {
-			dbEntity.getAgmSynonyms().clear();
-		}
-		if (synonyms != null) {
-			if (dbEntity.getAgmSynonyms() == null) {
-				dbEntity.setAgmSynonyms(new ArrayList<>());
+		if (manageSlotAnnotationLists) {
+			if (dbEntity.getAgmSynonyms() != null) {
+				dbEntity.getAgmSynonyms().clear();
 			}
-			dbEntity.getAgmSynonyms().addAll(synonyms);
-		}
+			if (synonyms != null) {
+				if (dbEntity.getAgmSynonyms() == null) {
+					dbEntity.setAgmSynonyms(new ArrayList<>());
+				}
+				dbEntity.getAgmSynonyms().addAll(synonyms);
+			}
 
-		if (dbEntity.getAgmSecondaryIds() != null) {
-			dbEntity.getAgmSecondaryIds().clear();
-		}
-		if (secondaryIds != null) {
-			if (dbEntity.getAgmSecondaryIds() == null) {
-				dbEntity.setAgmSecondaryIds(new ArrayList<>());
+			if (dbEntity.getAgmSecondaryIds() != null) {
+				dbEntity.getAgmSecondaryIds().clear();
 			}
-			dbEntity.getAgmSecondaryIds().addAll(secondaryIds);
+			if (secondaryIds != null) {
+				if (dbEntity.getAgmSecondaryIds() == null) {
+					dbEntity.setAgmSecondaryIds(new ArrayList<>());
+				}
+				dbEntity.getAgmSecondaryIds().addAll(secondaryIds);
+			}
 		}
 
 		if (replaceStrAssociations) {
@@ -171,6 +175,30 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 			association -> agmStrAssociationValidator.validateAgmStrAssociation(association),
 			association -> association.setAgmAssociationSubject(dbEntity),
 			STR_ASSOCIATION_IDENTITY, STR_ASSOCIATION_IDENTITY_FIELD);
+	}
+
+	/**
+	 * Validates the synonyms submitted to replace the AGM's stored ones.
+	 *
+	 * @param dbEntity the AGM
+	 * @param incomingSynonyms the submitted synonyms
+	 * @return the validated synonyms, each assigned to the AGM
+	 */
+	public List<AgmSynonymSlotAnnotation> validateSynonymReplacement(AffectedGenomicModel dbEntity, List<AgmSynonymSlotAnnotation> incomingSynonyms) {
+		return validateSlotAnnotationReplacement(dbEntity, incomingSynonyms, dbEntity.getAgmSynonyms(), "agmSynonyms", "displayText", "Synonyms",
+			agmSynonymValidator::validateAgmSynonymSlotAnnotation, AgmSynonymSlotAnnotation::setSingleAgm);
+	}
+
+	/**
+	 * Validates the secondary IDs submitted to replace the AGM's stored ones.
+	 *
+	 * @param dbEntity the AGM
+	 * @param incomingSecondaryIds the submitted secondary IDs
+	 * @return the validated secondary IDs, each assigned to the AGM
+	 */
+	public List<AgmSecondaryIdSlotAnnotation> validateSecondaryIdReplacement(AffectedGenomicModel dbEntity, List<AgmSecondaryIdSlotAnnotation> incomingSecondaryIds) {
+		return validateSlotAnnotationReplacement(dbEntity, incomingSecondaryIds, dbEntity.getAgmSecondaryIds(), "agmSecondaryIds", "secondaryId", "Secondary IDs",
+			agmSecondaryIdValidator::validateAgmSecondaryIdSlotAnnotation, AgmSecondaryIdSlotAnnotation::setSingleAgm);
 	}
 
 	private AgmFullNameSlotAnnotation validateAgmFullName(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity) {

@@ -8,6 +8,8 @@ import org.alliancegenome.curation_api.interfaces.base.BaseUpsertControllerInter
 import org.alliancegenome.curation_api.interfaces.base.crud.BaseReadIdentifierControllerInterface;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSecondaryIdSlotAnnotation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.model.ingest.dto.AffectedGenomicModelDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectListResponse;
@@ -38,11 +40,35 @@ public interface AffectedGenomicModelCrudInterface extends BaseSubmittedObjectCr
 	BaseReadIdentifierControllerInterface<AffectedGenomicModel>,
 	BaseUpsertControllerInterface<AffectedGenomicModel, AffectedGenomicModelDTO> {
 
-	@Operation(summary = "Update AGM from its detail page", description = "Update an AGM, leaving its STR associations as they are stored")
+	@Operation(summary = "Update AGM from its detail page", description = "Update an AGM, leaving its synonyms, secondary IDs and STR associations as they are stored")
 	@PUT
 	@Path("/updateDetail")
 	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
 	ObjectResponse<AffectedGenomicModel> updateDetail(AffectedGenomicModel entity);
+
+	@Operation(summary = "Get synonyms for AGM", description = "Retrieve all synonyms belonging to this AGM")
+	@GET
+	@Path("/{id}/synonyms")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectListResponse<AgmSynonymSlotAnnotation> getSynonyms(@PathParam("id") Long id);
+
+	@Operation(summary = "Replace synonyms for AGM", description = "Replace this AGM's synonyms with the submitted list, deleting any that are omitted")
+	@PUT
+	@Path("/{id}/synonyms")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectListResponse<AgmSynonymSlotAnnotation> updateSynonyms(@PathParam("id") Long id, List<AgmSynonymSlotAnnotation> synonyms);
+
+	@Operation(summary = "Get secondary IDs for AGM", description = "Retrieve all secondary IDs belonging to this AGM")
+	@GET
+	@Path("/{id}/secondaryids")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectListResponse<AgmSecondaryIdSlotAnnotation> getSecondaryIds(@PathParam("id") Long id);
+
+	@Operation(summary = "Replace secondary IDs for AGM", description = "Replace this AGM's secondary IDs with the submitted list, deleting any that are omitted")
+	@PUT
+	@Path("/{id}/secondaryids")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectListResponse<AgmSecondaryIdSlotAnnotation> updateSecondaryIds(@PathParam("id") Long id, List<AgmSecondaryIdSlotAnnotation> secondaryIds);
 
 	@Operation(summary = "Get STR associations for AGM", description = "The AGM's sequence targeting reagent associations")
 	@GET

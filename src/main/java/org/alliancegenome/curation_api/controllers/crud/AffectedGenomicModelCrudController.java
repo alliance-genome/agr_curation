@@ -8,6 +8,8 @@ import org.alliancegenome.curation_api.interfaces.crud.AffectedGenomicModelCrudI
 import org.alliancegenome.curation_api.jobs.executors.AgmExecutor;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSecondaryIdSlotAnnotation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.model.ingest.dto.AffectedGenomicModelDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectListResponse;
@@ -51,6 +53,26 @@ public class AffectedGenomicModelCrudController extends SubmittedObjectCrudContr
 	public ObjectResponse<AffectedGenomicModel> updateDetail(AffectedGenomicModel entity) {
 		ObjectResponse<AffectedGenomicModel> response = affectedGenomicModelService.updateDetail(entity);
 		return affectedGenomicModelService.getById(response.getEntity().getId());
+	}
+
+	@Override
+	public ObjectListResponse<AgmSynonymSlotAnnotation> getSynonyms(Long id) {
+		return affectedGenomicModelService.getSynonyms(id);
+	}
+
+	@Override
+	public ObjectListResponse<AgmSynonymSlotAnnotation> updateSynonyms(Long id, List<AgmSynonymSlotAnnotation> synonyms) {
+		return affectedGenomicModelService.updateSynonyms(id, synonyms);
+	}
+
+	@Override
+	public ObjectListResponse<AgmSecondaryIdSlotAnnotation> getSecondaryIds(Long id) {
+		return affectedGenomicModelService.getSecondaryIds(id);
+	}
+
+	@Override
+	public ObjectListResponse<AgmSecondaryIdSlotAnnotation> updateSecondaryIds(Long id, List<AgmSecondaryIdSlotAnnotation> secondaryIds) {
+		return affectedGenomicModelService.updateSecondaryIds(id, secondaryIds);
 	}
 
 	@Override
