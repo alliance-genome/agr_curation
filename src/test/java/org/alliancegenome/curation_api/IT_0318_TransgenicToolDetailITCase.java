@@ -261,13 +261,28 @@ public class IT_0318_TransgenicToolDetailITCase extends BaseITCase {
 			statusCode(400).
 			body("supplementalData.errorMap.crossReferences.'0'.resourceDescriptorPage", is(ValidationConstants.REQUIRED_MESSAGE));
 
-		RestAssured.given().
+		Long replacedXrefId = RestAssured.given().
 			when().
 			get("/api/transgenic-tool/" + TOOL3).
 			then().
 			statusCode(200).
 			body("entity.crossReferences", hasSize(1)).
-			body("entity.crossReferences[0].referencedCurie", is("TTDXR:0001"));
+			body("entity.crossReferences[0].referencedCurie", is("TTDXR:0001")).
+			extract().jsonPath().getLong("entity.crossReferences[0].id");
+
+		// SCRUM-6823: a cross reference the update drops is deleted, not left behind unreferenced
+		updateTool(TOOL3, buildCrossReference("TTDXR:0003", page)).
+			then().
+			statusCode(200).
+			body("entity.crossReferences", hasSize(1)).
+			body("entity.crossReferences[0].referencedCurie", is("TTDXR:0003"));
+
+		RestAssured.given().
+			when().
+			get("/api/cross-reference/" + replacedXrefId).
+			then().
+			statusCode(200).
+			body("entity", nullValue());
 	}
 
 	@Test
@@ -523,5 +538,34 @@ public class IT_0318_TransgenicToolDetailITCase extends BaseITCase {
 			statusCode(200).
 			body("entities", hasSize(1)).
 			body("entities[0].id", is(associationId.intValue()));
+	}
+
+	@Test
+	@Order(11)
+	public void deletingToolDeletesItsCrossReferences() {
+		// SCRUM-6823: deleting a tool deletes its cross references along with it
+		ResourceDescriptor descriptor = createResourceDescriptor("TTDDEL", "^TTDDEL:\\d+$");
+		ResourceDescriptorPage page = createResourceDescriptorPage("default", "http://test.org/ttddel/[%s]", descriptor);
+		String deletedTool = "TTD_TEST:ToolDeleted";
+		createTool(deletedTool);
+
+		Long xrefId = updateTool(deletedTool, buildCrossReference("TTDDEL:0001", page)).
+			then().
+			statusCode(200).
+			body("entity.crossReferences", hasSize(1)).
+			extract().jsonPath().getLong("entity.crossReferences[0].id");
+
+		RestAssured.given().
+			when().
+			delete("/api/transgenic-tool/" + deletedTool).
+			then().
+			statusCode(200);
+
+		RestAssured.given().
+			when().
+			get("/api/cross-reference/" + xrefId).
+			then().
+			statusCode(200).
+			body("entity", nullValue());
 	}
 }

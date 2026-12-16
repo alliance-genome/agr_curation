@@ -107,7 +107,7 @@ public class NucleicAcidSequenceRecord extends SubmittedObject {
 
 	@IndexedEmbedded(includePaths = { "referencedCurie", "displayName", "resourceDescriptorPage.name", "referencedCurie_keyword", "displayName_keyword", "resourceDescriptorPage.name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
-	@ManyToMany
+	@OneToMany(orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	@JoinTable(
 		name = "nucleicacidsequencerecord_crossreference",

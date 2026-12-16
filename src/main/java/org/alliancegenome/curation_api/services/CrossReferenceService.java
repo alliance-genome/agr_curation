@@ -189,6 +189,22 @@ public class CrossReferenceService extends BaseEntityCrudService<CrossReference,
 		return finalXrefs;
 	}
 
+	/**
+	 * SCRUM-6823: makes an orphanRemoval cross reference list hold exactly the given cross references, changing
+	 * the list in place: Hibernate deletes the ones dropped from it, rather than leaving them orphaned, only
+	 * while the entity keeps the collection it loaded.
+	 *
+	 * @return the list to set back on the entity: existingXrefs itself, or a new list when it was null
+	 */
+	public List<CrossReference> replaceInPlace(List<CrossReference> existingXrefs, List<CrossReference> xrefs) {
+		// Copied first, so clearing the list can't empty xrefs when it's the same list or a view of it
+		List<CrossReference> incoming = xrefs == null ? List.of() : new ArrayList<>(xrefs);
+		List<CrossReference> replaced = existingXrefs == null ? new ArrayList<>() : existingXrefs;
+		replaced.clear();
+		replaced.addAll(incoming);
+		return replaced;
+	}
+
 	public CrossReference updateCrossReference(CrossReference oldXref, CrossReference newXref) {
 		oldXref.setDisplayName(newXref.getDisplayName());
 		oldXref.setCreatedBy(newXref.getCreatedBy());

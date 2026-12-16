@@ -121,7 +121,7 @@ public abstract class NucleicAcidReagent extends Reagent {
 	// The same paths as GenomicEntity.crossReferences, so the shared Cross References filter works.
 	@IndexedEmbedded(includePaths = { "referencedCurie", "displayName", "resourceDescriptorPage.name", "referencedCurie_keyword", "displayName_keyword", "resourceDescriptorPage.name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
-	@ManyToMany
+	@OneToMany(orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	@JoinTable(
 		name = "nucleicacidreagent_crossreference",
