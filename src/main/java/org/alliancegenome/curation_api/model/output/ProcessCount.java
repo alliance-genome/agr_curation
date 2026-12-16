@@ -44,7 +44,7 @@ public class ProcessCount {
 		warnings++;
 	}
 	public double getErrorRate() {
-		return error / 1000.0;
+		return error / 1000;
 	}
 
 	public void add(ProcessCount count) {
