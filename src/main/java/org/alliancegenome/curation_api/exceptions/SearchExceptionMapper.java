@@ -2,8 +2,6 @@ package org.alliancegenome.curation_api.exceptions;
 
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.hibernate.search.util.common.SearchException;
-
 import io.quarkus.logging.Log;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
@@ -19,6 +17,7 @@ public class SearchExceptionMapper implements ExceptionMapper<SearchException> {
 	public Response toResponse(SearchException e) {
 		Log.error("Hibernate Search request failed", e);
 		APIResponse response = new APIResponse();
+		response.setSupplementalData(e.getParams());
 		response.setErrorMessage(ExceptionUtils.getRootCauseMessage(e));
 		return Response.status(Response.Status.INTERNAL_SERVER_ERROR).type(MediaType.APPLICATION_JSON).entity(response).build();
 	}
