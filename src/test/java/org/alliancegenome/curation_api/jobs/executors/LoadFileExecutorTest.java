@@ -46,6 +46,18 @@ class LoadFileExecutorTest {
 	}
 
 	@Test
+	void checksEveryCountType() {
+		BulkLoadFileHistory history = new BulkLoadFileHistory();
+		history.incrementCompleted("Entities");
+		assertFalse(executor.isSafeToCleanUp(history, "Entities", "Locations"));
+		history.incrementCompleted("Locations");
+		assertTrue(executor.isSafeToCleanUp(history, "Entities", "Locations"));
+		history.incrementFailed("Locations");
+		assertFalse(executor.isSafeToCleanUp(history, "Entities", "Locations"));
+		assertEquals(JobStatus.FAILED, history.getBulkloadStatus());
+	}
+
+	@Test
 	void skipsTheCleanupWhenNothingWasLoaded() {
 		assertFalse(executor.isSafeToCleanUp(history(0, 0)));
 	}
