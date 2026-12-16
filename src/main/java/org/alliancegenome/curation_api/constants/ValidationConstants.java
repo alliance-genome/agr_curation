@@ -14,6 +14,7 @@ public final class ValidationConstants {
 	public static final String ALLELE_SYMBOL_NOT_UNIQUE_IN_TAXON_MESSAGE = "Another allele is already using this taxon/symbol combination";
 	public static final String GENE_SYMBOL_NOT_UNIQUE_IN_TAXON_MESSAGE = "Another gene is already using this taxon/symbol combination";
 	public static final String UNSUPPORTED_MESSAGE = "Unsupported value specified";
+	public static final String NOT_SUPPORTED_YET_MESSAGE = "Not stored: field not supported by the load yet";
 	public static final String DUPLICATE_MESSAGE = "Duplicate entries found";
 	public static final String DUPLICATE_RELATION_PREFIX = "Entries found with same relation field -";
 	public static final String UNRECOGNIZED_MESSAGE = "Unrecognized entry"; // To be used instead of INVALID_MESSAGE when entry to be skipped instead of failed

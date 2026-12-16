@@ -4,7 +4,6 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.nullValue;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -502,22 +501,22 @@ public class IT_0105_ConstructBulkUploadITCase extends BaseITCase {
 	@Test
 	@Order(15)
 	public void constructBulkUploadUnsupportedSlots() throws Exception {
-		// LinkML 2.21.0 slots the construct load does not store yet: the record fails instead of losing them
-		checkFailedBulkLoad(constructBulkPostEndpoint, constructTestFilePath + "NS_01_unsupported_construct_sequences.json");
-		checkFailedBulkLoad(constructBulkPostEndpoint, constructTestFilePath + "NS_02_unsupported_construct_progenitor_clone_identifiers.json");
+		// LinkML 2.21.0 slots the construct load does not store yet: the construct loads, with a warning per slot
+		checkWarningBulkLoad(constructBulkPostEndpoint, constructTestFilePath + "NS_01_unsupported_construct_sequences.json");
+		checkWarningBulkLoad(constructBulkPostEndpoint, constructTestFilePath + "NS_02_unsupported_construct_progenitor_clone_identifiers.json");
 
 		RestAssured.given().
 			when().
 			get(constructGetEndpoint + "WB:NS01").
 			then().
 			statusCode(200).
-			body("entity", nullValue());
+			body("entity.primaryExternalId", is("WB:NS01"));
 
 		RestAssured.given().
 			when().
 			get(constructGetEndpoint + "WB:NS02").
 			then().
 			statusCode(200).
-			body("entity", nullValue());
+			body("entity.primaryExternalId", is("WB:NS02"));
 	}
 }
