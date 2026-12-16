@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 
 import java.util.List;
 
@@ -27,6 +28,7 @@ import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.RestAssured;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.path.json.JsonPath;
 
 /**
  * SCRUM-6715: direct LinkML DQM submission for HTPExpressionDatasetSampleAnnotation. Test files
@@ -370,5 +372,32 @@ public class IT_0112_HTPExpressionDatasetSampleAnnotationBulkUploadITCase extend
 		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
 			.then().statusCode(200).body("returnedRecords", is(9))
 			.body("results.find { it.htpExpressionSample?.curie == 'HTPSAMPLETEST:Sample0005' }.geneticSex.name", is("HTPSAMPLETEST pooled sex"));
+	}
+
+	@Test
+	@Order(11)
+	public void htpDatasetSampleDeleteDeletesItsCrossReferences() throws Exception {
+		// SCRUM-6823: deleting a sample annotation cascades to its ExternalDataBaseEntity, which must take its
+		// preferred and list cross references with it. Load cleanup deletes dropped samples the same way
+		// (removeByIds / deprecateOrDelete -> EntityManager.remove), so this covers a cleanup load as well.
+		String sampleRecord = "results.find { it.htpExpressionSample?.curie == 'HTPSAMPLETEST:Sample0006' }";
+
+		checkSuccessfulBulkLoad(htpDatasetSampleBulkPostEndpointFb, testFilePath + "DL_01_sample_to_delete.json");
+		JsonPath loaded = RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(10))
+			.body(sampleRecord + ".htpExpressionSample.crossReferences", hasSize(1))
+			.extract().jsonPath();
+		long annotationId = loaded.getLong(sampleRecord + ".id");
+		long preferredXrefId = loaded.getLong(sampleRecord + ".htpExpressionSample.preferredCrossReference.id");
+		long xrefId = loaded.getLong(sampleRecord + ".htpExpressionSample.crossReferences[0].id");
+
+		RestAssured.given().when().delete("/api/htpexpressiondatasetsampleannotation/" + annotationId).then().statusCode(200);
+
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetSampleFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(9));
+		for (long deletedXrefId : List.of(preferredXrefId, xrefId)) {
+			RestAssured.given().when().get("/api/cross-reference/" + deletedXrefId)
+				.then().statusCode(200).body("entity", nullValue());
+		}
 	}
 }

@@ -54,7 +54,8 @@ public class ExternalDataBaseEntityDTOValidator extends AuditedObjectDTOValidato
 		entity.setSecondaryIdentifiers(handleStringListField(dto.getSecondaryIdentifiers()));
 
 		// SCRUM-6823: cross references this entity holds now but the submission no longer has are deleted
-		// once the entity is saved; neither field is orphanRemoval, so otherwise they'd be left orphaned.
+		// once the entity is saved. Neither field is orphanRemoval (they can share a row), so otherwise
+		// they'd be left orphaned.
 		Set<Long> staleXrefIds = new HashSet<>();
 		if (entity.getCrossReferences() != null) {
 			entity.getCrossReferences().forEach(xref -> staleXrefIds.add(xref.getId()));
@@ -103,9 +104,7 @@ public class ExternalDataBaseEntityDTOValidator extends AuditedObjectDTOValidato
 		if (entity.getPreferredCrossReference() != null) {
 			staleXrefIds.remove(entity.getPreferredCrossReference().getId());
 		}
-		for (Long staleXrefId : staleXrefIds) {
-			crossReferenceDAO.remove(staleXrefId);
-		}
+		crossReferenceDAO.removeByIds(staleXrefIds);
 
 		return response;
 	}
