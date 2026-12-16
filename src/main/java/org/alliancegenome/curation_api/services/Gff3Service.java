@@ -27,6 +27,7 @@ import org.alliancegenome.curation_api.exceptions.ObjectUpdateException;
 import org.alliancegenome.curation_api.exceptions.ObjectUpdateException.ObjectUpdateExceptionData;
 import org.alliancegenome.curation_api.exceptions.ObjectValidationException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
+import org.alliancegenome.curation_api.jobs.executors.LoadFileExecutor;
 import org.alliancegenome.curation_api.model.entities.CodingSequence;
 import org.alliancegenome.curation_api.model.entities.Exon;
 import org.alliancegenome.curation_api.model.entities.Gene;
@@ -371,7 +372,7 @@ public class Gff3Service {
 			} catch (Exception e) {
 				e.printStackTrace();
 				history.incrementFailed("Entities");
-				addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+				addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				exon = null;
 			}
 
@@ -390,7 +391,7 @@ public class Gff3Service {
 				} catch (Exception e) {
 					e.printStackTrace();
 					history.incrementFailed("Locations");
-					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				}
 			}
 
@@ -417,7 +418,7 @@ public class Gff3Service {
 				} catch (Exception e) {
 					e.printStackTrace();
 					history.incrementFailed("Associations");
-					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				}
 			}
 
@@ -502,7 +503,7 @@ public class Gff3Service {
 			} catch (Exception e) {
 				e.printStackTrace();
 				history.incrementFailed("Entities");
-				addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+				addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				cds = null;
 			}
 
@@ -521,7 +522,7 @@ public class Gff3Service {
 				} catch (Exception e) {
 					e.printStackTrace();
 					history.incrementFailed("Locations");
-					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				}
 			}
 
@@ -548,7 +549,7 @@ public class Gff3Service {
 				} catch (Exception e) {
 					e.printStackTrace();
 					history.incrementFailed("Associations");
-					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				}
 			}
 
@@ -670,7 +671,7 @@ public class Gff3Service {
 			} catch (Exception e) {
 				e.printStackTrace();
 				history.incrementFailed("Entities");
-				addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+				addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				transcript = null;
 			}
 
@@ -689,7 +690,7 @@ public class Gff3Service {
 				} catch (Exception e) {
 					e.printStackTrace();
 					history.incrementFailed("Locations");
-					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				}
 			}
 
@@ -719,7 +720,7 @@ public class Gff3Service {
 				} catch (Exception e) {
 					e.printStackTrace();
 					history.incrementFailed("Associations");
-					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, e.getMessage(), e.getStackTrace()));
+					addBatchException(history, new ObjectUpdateExceptionData(gffEntry, LoadFileExecutor.unwrapExceptionMessage(e), e.getStackTrace()));
 				}
 			}
 

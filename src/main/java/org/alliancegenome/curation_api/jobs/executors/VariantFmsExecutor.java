@@ -52,7 +52,7 @@ public class VariantFmsExecutor extends LoadFileExecutor {
 			updateHistory(bulkLoadFileHistory);
 			
 			boolean success = runLoad(bulkLoadFileHistory, variantData.getData(), entityIdsAdded, locationIdsAdded, associationIdsAdded, dataProvider);
-			if (success) {
+			if (success && isSafeToCleanUp(bulkLoadFileHistory, "Entities", "Locations", "Associations")) {
 				runCleanup(alleleVariantAssociationService, bulkLoadFileHistory, dataProvider.name(), alleleVariantAssociationService.getAssociationsByDataProvider(dataProvider), associationIdsAdded, "Allele variant association");
 				runCleanup(curatedVariantGenomicLocationAssociationService, bulkLoadFileHistory, dataProvider.name(), curatedVariantGenomicLocationAssociationService.getIdsByDataProvider(dataProvider), locationIdsAdded, "Curated variant genomic location association");
 				runCleanup(variantService, bulkLoadFileHistory, dataProvider.name(), variantService.getIdsByDataProvider(dataProvider.name()), entityIdsAdded, "Variant");
@@ -96,31 +96,36 @@ public class VariantFmsExecutor extends LoadFileExecutor {
 			} catch (Exception e) {
 				e.printStackTrace();
 				history.incrementFailed(countType);
-				addException(history, new ObjectUpdateExceptionData(dto, e.getMessage(), e.getStackTrace()));
+				addException(history, new ObjectUpdateExceptionData(dto, unwrapExceptionMessage(e), e.getStackTrace()));
 			}
-			countType = "Locations";
-			try {
-				curatedVariantGenomicLocationAssociationService.upsertFromFms(dto, locationIdsAdded, variantId);
-				history.incrementCompleted(countType);
-			} catch (ObjectUpdateException e) {
-				history.incrementFailed(countType);
-				addException(history, e.getData());
-			} catch (Exception e) {
-				e.printStackTrace();
-				history.incrementFailed(countType);
-				addException(history, new ObjectUpdateExceptionData(dto, e.getMessage(), e.getStackTrace()));
-			}
-			countType = "Associations";
-			try {
-				alleleVariantAssociationService.upsertFromFms(dto, associationIdsAdded, variantId);
-				history.incrementCompleted(countType);
-			} catch (ObjectUpdateException e) {
-				history.incrementFailed(countType);
-				addException(history, e.getData());
-			} catch (Exception e) {
-				e.printStackTrace();
-				history.incrementFailed(countType);
-				addException(history, new ObjectUpdateExceptionData(dto, e.getMessage(), e.getStackTrace()));
+			if (variantId == null) {
+				history.incrementSkipped("Locations");
+				history.incrementSkipped("Associations");
+			} else {
+				countType = "Locations";
+				try {
+					curatedVariantGenomicLocationAssociationService.upsertFromFms(dto, locationIdsAdded, variantId);
+					history.incrementCompleted(countType);
+				} catch (ObjectUpdateException e) {
+					history.incrementFailed(countType);
+					addException(history, e.getData());
+				} catch (Exception e) {
+					e.printStackTrace();
+					history.incrementFailed(countType);
+					addException(history, new ObjectUpdateExceptionData(dto, unwrapExceptionMessage(e), e.getStackTrace()));
+				}
+				countType = "Associations";
+				try {
+					alleleVariantAssociationService.upsertFromFms(dto, associationIdsAdded, variantId);
+					history.incrementCompleted(countType);
+				} catch (ObjectUpdateException e) {
+					history.incrementFailed(countType);
+					addException(history, e.getData());
+				} catch (Exception e) {
+					e.printStackTrace();
+					history.incrementFailed(countType);
+					addException(history, new ObjectUpdateExceptionData(dto, unwrapExceptionMessage(e), e.getStackTrace()));
+				}
 			}
 			ph.progressProcess();
 			if (Thread.currentThread().isInterrupted()) {

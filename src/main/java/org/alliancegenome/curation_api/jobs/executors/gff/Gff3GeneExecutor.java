@@ -73,7 +73,7 @@ public class Gff3GeneExecutor extends Gff3Executor {
 			String assemblyId = loadGenomeAssemblyFromGFF(bulkLoadFileHistory, gffHeaderData, dataProvider);
 
 			boolean success = runLoad(bulkLoadFileHistory, gffHeaderData, preProcessedGeneGffData, locationIdsAdded, dataProvider, assemblyId);
-			if (success) {
+			if (success && isSafeToCleanUp(bulkLoadFileHistory, "Locations")) {
 				runCleanup(geneLocationService, bulkLoadFileHistory, dataProvider.name(), geneLocationService.getIdsByDataProvider(dataProvider), locationIdsAdded, "GFF gene genomic location association");
 			}
 			bulkLoadFileHistory.finishLoad();
@@ -109,7 +109,7 @@ public class Gff3GeneExecutor extends Gff3Executor {
 				} catch (Exception e) {
 					e.printStackTrace();
 					history.incrementFailed(countType);
-					addException(history, new ObjectUpdateExceptionData(gff3EntryPair.getKey(), e.getMessage(), e.getStackTrace()));
+					addException(history, new ObjectUpdateExceptionData(gff3EntryPair.getKey(), unwrapExceptionMessage(e), e.getStackTrace()));
 				}
 			}
 			ph.progressProcess();
