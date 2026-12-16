@@ -10,13 +10,10 @@ import { useVocabularyTermSetService } from '../../../service/useVocabularyTermS
 import { KEEP_ROWS_IN_EDIT_MODE, addDataKey } from '../../../utils/rows';
 import { TableEditorProvider } from '../../../components/Editors/fields/TableEditorContext';
 import { useLocalRowsStrategy } from '../../../components/Editors/fields/strategies/useLocalRowsStrategy';
-import { ControlledVocabularyTableEditor } from '../../../components/Editors/dropdown/vocabulary/ControlledVocabularyTableEditor';
-import { AutocompleteSingleTableEditor } from '../../../components/Editors/autocomplete/base/AutocompleteSingleTableEditor';
-import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
-import { strSearchConfig, strLabel } from '../../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
 import { Endpoints } from '../../../constants/Endpoints';
 import { markPendingEdits } from '../../../utils/pendingEdits';
 import { STR_ASSOCIATION_COLUMNS } from './strAssociationColumns';
+import { strAssociationEditors } from './strAssociationEditors';
 
 const FIELD = 'agmSequenceTargetingReagentAssociations';
 const OBJECT_FIELD = 'agmSequenceTargetingReagentAssociationObject';
@@ -46,30 +43,6 @@ const flagDuplicates = (rows, rowErrors) => {
 	}
 };
 
-const editors = (relationTerms) => ({
-	relation: (editorOptions) => (
-		<ControlledVocabularyTableEditor
-			editorOptions={editorOptions}
-			field="relation"
-			options={relationTerms}
-			dataKey="id"
-			showClear={false}
-		/>
-	),
-	[OBJECT_FIELD]: (editorOptions) => (
-		<AutocompleteSingleTableEditor
-			editorOptions={editorOptions}
-			field={OBJECT_FIELD}
-			subField="primaryExternalId"
-			// A typed STR has no id, and shows what was typed
-			toDisplay={(str) => (str?.id ? strLabel(str) : str?.primaryExternalId ?? '')}
-			{...strSearchConfig}
-		/>
-	),
-	internal: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="internal" />,
-	obsolete: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="obsolete" />,
-});
-
 /**
  * The AGMs table's Associated STRs pop-up in row edit mode. Every row's relation, STR, internal and obsolete can be
  * edited, rows can be added and deleted, and the audit fields are shown read only. Keep Edits checks each row against
@@ -98,7 +71,7 @@ export const AssociatedSTRsEditDialog = ({
 	const toast_topright = useRef(null);
 
 	const relationTerms = useVocabularyTermSetService('agm_str_relation');
-	const columnEditors = editors(relationTerms);
+	const columnEditors = strAssociationEditors(relationTerms);
 
 	const strategy = useLocalRowsStrategy({
 		rows: localAssociations,

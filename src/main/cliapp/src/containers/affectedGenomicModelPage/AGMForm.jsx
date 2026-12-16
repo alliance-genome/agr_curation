@@ -10,7 +10,7 @@ import { DetailPageFieldWrapper } from '../../components/DetailPageFieldWrapper'
 import { NameSlotAnnotationForm } from '../../components/nameSlotAnnotations/NameSlotAnnotationForm';
 import { SynonymsForm } from '../../components/synonyms/SynonymsForm';
 import { SecondaryIdsForm } from '../../components/secondaryIds/SecondaryIdsForm';
-import { AssociatedSTRsTemplate } from './associatedSTRs/AssociatedSTRsTemplate';
+import { StrAssociationsForm } from './associatedSTRs/StrAssociationsForm';
 import { FormSection } from '../../components/FormFieldVisibility';
 import { DETAIL_FIELD_LAYOUT } from '../../components/Editors/fields/fieldLayouts';
 
@@ -26,7 +26,7 @@ export const AGM_DETAIL_TOGGLEABLE_FIELDS = [
 	'Taxon',
 	'Data Provider',
 	'Cross References',
-	'Associated STRs',
+	'AGM STR Associations',
 	'Updated By',
 	'Date Updated',
 	'Created By',
@@ -35,17 +35,17 @@ export const AGM_DETAIL_TOGGLEABLE_FIELDS = [
 	'Obsolete',
 ];
 
-// The sections create mode does not render, so its menu does not offer them. Cross References and
-// Associated STRs have no editor here or on the table, so a brand new AGM - which can't yet have
-// either - has nothing to show there. A curator-created AGM has no MOD of record, so it has
-// neither a Primary External ID nor a MOD Internal ID - AffectedGenomicModelValidator opts out of
-// requiring either (same as Allele), and the AGRKB curie minted on create is its identifier instead.
+// The sections create mode does not render, so its menu does not offer them. A brand new AGM has no
+// cross references, which nothing edits, and its STR associations are added on its detail page. A
+// curator-created AGM has no MOD of record, so it has neither a Primary External ID nor a MOD Internal
+// ID - AffectedGenomicModelValidator opts out of requiring either (same as Allele), and the AGRKB curie
+// minted on create is its identifier instead.
 const FIELDS_OMITTED_ON_CREATE = [
 	'Curie',
 	'Primary External ID',
 	'MOD Internal ID',
 	'Cross References',
-	'Associated STRs',
+	'AGM STR Associations',
 	'Updated By',
 	'Date Updated',
 	'Created By',
@@ -61,8 +61,8 @@ export const AGM_CREATE_TOGGLEABLE_FIELDS = AGM_DETAIL_TOGGLEABLE_FIELDS.filter(
 );
 
 /**
- * The AGM field sections, in display order. The Synonyms and Secondary IDs sections read their rows from the
- * page's SubResourcesProvider.
+ * The AGM field sections, in display order. The Synonyms, Secondary IDs and AGM STR Associations sections read their
+ * rows from the page's SubResourcesProvider.
  *
  * @param {Object} props
  * @param {Object} props.state - AGM reducer state
@@ -164,14 +164,8 @@ export const AGMForm = ({ state, dispatch, isVisible, pendingFields, mode = 'det
 				/>
 			</FormSection>
 
-			{/* Read only: STR associations are system-managed, with no editor here or on the table. */}
-			<FormSection isVisible={!isCreate && isVisible('Associated STRs')}>
-				<DetailPageFieldWrapper
-					{...DETAIL_FIELD_LAYOUT}
-					fieldName="Associated STRs"
-					formField={<AssociatedSTRsTemplate list={state.agm?.agmSequenceTargetingReagentAssociations} />}
-					showAdditionalData={false}
-				/>
+			<FormSection isVisible={!isCreate && isVisible('AGM STR Associations')}>
+				<StrAssociationsForm mode={mode} />
 			</FormSection>
 
 			<FormSection isVisible={!isCreate && isVisible('Updated By')}>
