@@ -14,6 +14,6 @@ public class SearchException extends RuntimeException {
 	private Boolean debug = false;
 
 	public SearchException(String message) {
-	    super(message);
+		super(message);
 	}
 }
