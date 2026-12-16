@@ -498,4 +498,66 @@ public class IT_0321_NucleicAcidReagentITCase extends BaseITCase {
 			then().
 			statusCode(200);
 	}
+
+	@Test
+	@Order(11)
+	public void droppedCrossReferenceIsDeleted() {
+		// SCRUM-6823: the cross reference lists are orphanRemoval, so a cross reference an update drops is
+		// deleted rather than left behind unreferenced. One entity per join table still present here.
+		Map<String, String> entities = Map.of("dna-clone", CLONE, "primer-pair", PRIMER_PAIR, "nucleic-acid-sequence-record", SEQUENCE_RECORD);
+		for (Map.Entry<String, String> entry : entities.entrySet()) {
+			String endpoint = entry.getKey();
+			String identifier = entry.getValue();
+			Long keptId = createCrossReference("IT0321:" + endpoint + "-kept");
+			Long droppedId = createCrossReference("IT0321:" + endpoint + "-dropped");
+
+			Map<String, Object> entity = get(endpoint, identifier);
+			entity.put("crossReferences", List.of(idRef(keptId), idRef(droppedId)));
+			put(endpoint, entity);
+			RestAssured.given().
+				when().
+				get("/api/" + endpoint + "/" + identifier).
+				then().
+				statusCode(200).
+				body("entity.crossReferences.id", containsInAnyOrder(keptId.intValue(), droppedId.intValue()));
+
+			entity = get(endpoint, identifier);
+			entity.put("crossReferences", List.of(idRef(keptId)));
+			put(endpoint, entity);
+			RestAssured.given().
+				when().
+				get("/api/" + endpoint + "/" + identifier).
+				then().
+				statusCode(200).
+				body("entity.crossReferences.id", contains(keptId.intValue()));
+
+			RestAssured.given().
+				when().
+				get("/api/cross-reference/" + droppedId).
+				then().
+				statusCode(200).
+				body("entity", nullValue());
+			RestAssured.given().
+				when().
+				get("/api/cross-reference/" + keptId).
+				then().
+				statusCode(200).
+				body("entity.id", is(keptId.intValue()));
+		}
+	}
+
+	private Long createCrossReference(String curie) {
+		Map<String, Object> xref = new HashMap<>();
+		xref.put("referencedCurie", curie);
+		xref.put("displayName", curie);
+		Number id = RestAssured.given().
+			contentType("application/json").
+			body(xref).
+			when().
+			post("/api/cross-reference").
+			then().
+			statusCode(200).
+			extract().path("entity.id");
+		return id.longValue();
+	}
 }

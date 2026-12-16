@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
@@ -53,6 +54,45 @@ public class CrossReferenceService extends BaseEntityCrudService<CrossReference,
 	}
 
 	/**
+	 * Checks the ids in a submitted cross reference list against the ones the owner holds, and returns an error
+	 * message for each entry index that can't be applied: an id the owner doesn't hold, or one given twice. An
+	 * entry without an id is a new cross reference and passes; a null entry is reported as missing.
+	 *
+	 * <p>Nothing on a cross reference row records its owner, so an unchecked id would attach another entity's
+	 * row to this one, and whichever of the two dropped it next would delete it (the lists are orphanRemoval).
+	 * The same row twice would leave the owner holding it under two join rows, so every later read returns it
+	 * twice.
+	 */
+	public Map<Integer, String> findUnaddressableXrefs(List<CrossReference> ownedXrefs, List<CrossReference> incomingXrefs) {
+		Map<Integer, String> errors = new TreeMap<>();
+		if (incomingXrefs == null) {
+			return errors;
+		}
+
+		Set<Long> ownedIds = ownedXrefs == null ? Set.of() : ownedXrefs.stream().map(CrossReference::getId).collect(Collectors.toSet());
+		Set<Long> seenIds = new HashSet<>();
+		for (int ix = 0; ix < incomingXrefs.size(); ix++) {
+			CrossReference incomingXref = incomingXrefs.get(ix);
+			if (incomingXref == null) {
+				errors.put(ix, ValidationConstants.REQUIRED_MESSAGE);
+				continue;
+			}
+
+			Long incomingId = incomingXref.getId();
+			if (incomingId == null) {
+				continue;
+			}
+
+			if (!ownedIds.contains(incomingId)) {
+				errors.put(ix, ValidationConstants.INVALID_MESSAGE);
+			} else if (!seenIds.add(incomingId)) {
+				errors.put(ix, ValidationConstants.DUPLICATE_MESSAGE);
+			}
+		}
+		return errors;
+	}
+
+	/**
 	 * Replaces the owner's cross references with the given list, deleting any that are no longer present.
 	 * An empty list is a valid payload and clears them all; a null list is rejected, so a malformed request
 	 * cannot be read as a deletion.
@@ -80,33 +120,9 @@ public class CrossReferenceService extends BaseEntityCrudService<CrossReference,
 			owner.setCrossReferences(new ArrayList<>());
 		}
 
-		Set<Long> ownedIds = owner.getCrossReferences().stream().map(CrossReference::getId).collect(Collectors.toSet());
-		Set<Long> seenIds = new HashSet<>();
-		boolean allAddressable = true;
-		for (int ix = 0; ix < incomingXrefs.size(); ix++) {
-			CrossReference incomingXref = incomingXrefs.get(ix);
-			if (incomingXref == null) {
-				allAddressable = false;
-				validationResponse.addErrorMessages("crossReferences", ix, Map.of("id", ValidationConstants.REQUIRED_MESSAGE));
-				continue;
-			}
-
-			Long incomingId = incomingXref.getId();
-			if (incomingId == null) {
-				continue;
-			}
-
-			if (!ownedIds.contains(incomingId)) {
-				allAddressable = false;
-				validationResponse.addErrorMessages("crossReferences", ix, Map.of("id", ValidationConstants.INVALID_MESSAGE));
-			} else if (!seenIds.add(incomingId)) {
-				// The same row twice would leave the owner holding one cross reference under two join rows,
-				// so every later read returns it twice.
-				allAddressable = false;
-				validationResponse.addErrorMessages("crossReferences", ix, Map.of("id", ValidationConstants.DUPLICATE_MESSAGE));
-			}
-		}
-		if (!allAddressable) {
+		Map<Integer, String> idErrors = findUnaddressableXrefs(owner.getCrossReferences(), incomingXrefs);
+		if (!idErrors.isEmpty()) {
+			idErrors.forEach((ix, message) -> validationResponse.addErrorMessages("crossReferences", ix, Map.of("id", message)));
 			validationResponse.convertMapToErrorMessages("crossReferences");
 			validationResponse.setErrorMessage(errorTitle);
 			throw new ApiErrorException(validationResponse);
