@@ -53,10 +53,7 @@ export const AffectedGenomicModelTable = () => {
 			if (!agmService) {
 				agmService = new AffectedGenomicModelService();
 			}
-			// The Associated STRs column is read only, so the save leaves the stored associations as they are
-			const agm = { ...updatedAgm };
-			delete agm.agmSequenceTargetingReagentAssociations;
-			return agmService.saveAGM(agm);
+			return agmService.saveAGM(updatedAgm);
 		},
 	});
 
