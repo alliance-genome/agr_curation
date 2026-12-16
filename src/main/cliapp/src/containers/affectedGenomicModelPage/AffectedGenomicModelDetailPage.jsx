@@ -11,9 +11,11 @@ import ErrorBoundary from '../../components/Error/ErrorBoundary';
 import { useAGMReducer } from './useAGMReducer';
 import { StickyHeader } from '../../components/StickyHeader';
 import { DetailPageHeading } from '../../components/DetailPageHeading';
+import { DetailPageNotFound } from '../../components/DetailPageNotFound';
 import { LoadingOverlay } from '../../components/LoadingOverlay';
-import { processErrors } from './utils';
-import { getIdentifier } from '../../utils/utils';
+import { processErrors } from '../../utils/processErrors';
+import { errorMessageOf, getIdentifier } from '../../utils/utils';
+import { getPendingAgmFields } from './utils';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { AGMForm, AGM_DETAIL_TOGGLEABLE_FIELDS } from './AGMForm';
 import { CopyAGMButton, NewAGMButton } from './NewAGMButton';
@@ -30,80 +32,83 @@ export default function AffectedGenomicModelDetailPage() {
 	const agmService = useMemo(() => new AffectedGenomicModelService(), []);
 	const toastSuccess = useRef(null);
 	const toastError = useRef(null);
+	// The AGM as the API last returned it, without the form's unsaved edits.
+	const savedAgm = useRef(null);
 
-	const { isPending: getRequestIsLoading, data: agmQueryData } = useQuery({
-		queryKey: [identifier],
+	const {
+		isPending: getRequestIsLoading,
+		data: agmQueryData,
+		error: agmQueryError,
+		isPlaceholderData: showsPreviousResponse,
+	} = useQuery({
+		queryKey: ['agm', identifier],
 		queryFn: () => agmService.getAGM(identifier),
 		placeholderData: (previousData) => previousData,
 		refetchOnWindowFocus: false,
 	});
 
-	// Handle query success in useEffect (v5 removed onSuccess from useQuery)
-	useEffect(() => {
-		if (agmQueryData) {
-			agmDispatch({ type: 'SET', value: agmQueryData?.data?.entity });
-		}
-	}, [agmQueryData, agmDispatch]);
+	/**
+	 * Shows an AGM the API returned.
+	 *
+	 * @param {Object} [entity] the AGM as the API returned it
+	 */
+	const showAgm = (entity) => {
+		if (!entity) return;
+		savedAgm.current = entity;
+		agmDispatch({ type: 'SET', value: entity });
+	};
 
-	const { isPending: agmPutRequestIsLoading, mutate: agmMutate } = useMutation({
-		mutationFn: (agm) => {
-			return agmService.saveAGMDetail(agm);
-		},
+	useEffect(() => {
+		showAgm(agmQueryData?.data?.entity);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [agmQueryData]);
+
+	const { isPending: agmPutRequestIsLoading, mutateAsync: saveAgm } = useMutation({
+		mutationFn: (agm) => agmService.saveAGMDetail(agm),
 	});
 
 	const handleSubmit = async (event) => {
 		event.preventDefault();
-		agmDispatch({
-			type: 'SUBMIT',
-		});
+		agmDispatch({ type: 'SUBMIT' });
 
-		agmMutate(agmState.agm, {
-			onSuccess: (result) => {
-				toastSuccess.current.show({ severity: 'success', summary: 'Successful', detail: 'AGM Saved' });
-				agmDispatch({ type: 'SET', value: result?.data?.entity });
-			},
-			onError: (error) => {
-				let message;
-				const data = error?.response?.data;
-
-				if (data?.errorMessage) {
-					message = data.errorMessage;
-				} else {
-					//toast will still display even if 500 error and no errorMessages
-					message = `${error.response.status} ${error.response.statusText}`;
-				}
-				toastError.current.show([
-					{ life: 7000, severity: 'error', summary: 'Page error: ', detail: message, sticky: false },
-				]);
-
-				try {
-					processErrors(data, agmDispatch, agmState.agm);
-				} catch (e) {
-					console.error(e);
-				}
-			},
-		});
+		try {
+			const result = await saveAgm(agmState.agm);
+			showAgm(result?.data?.entity);
+		} catch (error) {
+			try {
+				processErrors(error?.response?.data, agmDispatch, agmState.agm);
+			} catch (processingError) {
+				console.error(processingError);
+			}
+			toastError.current.show([
+				{ life: 7000, severity: 'error', summary: 'Page error: ', detail: errorMessageOf(error), sticky: false },
+			]);
+			return;
+		}
+		toastSuccess.current.show({ severity: 'success', summary: 'Successful', detail: 'AGM Saved' });
 	};
 
+	/**
+	 * Deprecates the AGM as last saved, so the form's unsaved edits are not written with it. They stay on the form,
+	 * which then shows the AGM as obsolete; a refused deprecation leaves the form as it was.
+	 */
 	const deprecateAgm = async () => {
 		try {
-			const result = await agmService.saveAGMDetail({ ...agmState.agm, obsolete: true });
-			agmDispatch({ type: 'SET', value: result?.data?.entity });
+			const result = await saveAgm({ ...savedAgm.current, obsolete: true });
+			savedAgm.current = result?.data?.entity;
 		} catch (error) {
-			const data = error?.response?.data;
 			toastError.current.show([
 				{
 					life: 7000,
 					severity: 'error',
 					summary: 'AGM not deprecated: ',
-					detail:
-						data?.errorMessage ??
-						(error?.response ? `${error.response.status} ${error.response.statusText}`.trim() : error?.message),
+					detail: errorMessageOf(error),
 					sticky: false,
 				},
 			]);
 			return;
 		}
+		agmDispatch({ type: 'EDIT', field: 'obsolete', value: true });
 		toastSuccess.current.show({ severity: 'success', summary: 'Successful', detail: 'AGM Deprecated' });
 	};
 
@@ -125,12 +130,22 @@ export default function AffectedGenomicModelDetailPage() {
 		onDeprecate: deprecateAgm,
 	});
 
-	if (getRequestIsLoading)
+	const pendingFields = getPendingAgmFields(agmState.agm, savedAgm.current);
+	const hasPendingEdits = pendingFields.size > 0;
+
+	const loadedAgm = agmQueryData?.data?.entity;
+
+	if (getRequestIsLoading || (showsPreviousResponse && !loadedAgm) || (loadedAgm && agmState.agm?.id !== loadedAgm.id))
 		return (
 			<div className="flex align-items-center justify-content-center h-screen">
 				<ProgressSpinner />
 			</div>
 		);
+
+	// The API answers an identifier no AGM has with an empty response rather than an error. A failed refetch keeps
+	// the AGM already loaded, so the form stays up.
+	if (!loadedAgm)
+		return <DetailPageNotFound entityType="AGM" identifier={identifier} listPath="/agms" error={agmQueryError} />;
 
 	return (
 		<>
@@ -156,7 +171,13 @@ export default function AffectedGenomicModelDetailPage() {
 							/>
 						</SplitterPanel>
 						<SplitterPanel size={30} className="flex align-items-center justify-content-start gap-2 pl-2 py-3">
-							<Button label="Save" icon="pi pi-check" className="p-button-text" size="large" onClick={handleSubmit} />
+							<Button
+								label="Save"
+								icon="pi pi-check"
+								severity="success"
+								onClick={handleSubmit}
+								disabled={!hasPendingEdits || agmPutRequestIsLoading}
+							/>
 							<NewAGMButton className="p-button-text" />
 							<CopyAGMButton
 								className="p-button-text"
@@ -172,7 +193,7 @@ export default function AffectedGenomicModelDetailPage() {
 						</SplitterPanel>
 					</Splitter>
 				</StickyHeader>
-				<AGMForm state={agmState} dispatch={agmDispatch} isVisible={isVisible} />
+				<AGMForm state={agmState} dispatch={agmDispatch} isVisible={isVisible} pendingFields={pendingFields} />
 			</ErrorBoundary>
 			{deleteOrDeprecateDialogs}
 		</>

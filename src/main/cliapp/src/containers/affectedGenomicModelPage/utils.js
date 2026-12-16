@@ -1,5 +1,24 @@
 import { copyRow, copyRows } from '../../utils/copyRows';
+import { getPendingFields, nameSlotAnnotationValue } from '../../utils/pendingFields';
 import { strLabel } from '../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
+
+// The value each of the AGM's single-value fields and its name is compared by, with an unset value read as none.
+const AGM_FIELD_VALUES = {
+	agmFullName: (agm) => nameSlotAnnotationValue(agm?.agmFullName),
+	subtype: (agm) => agm?.subtype?.name ?? null,
+	taxon: (agm) => agm?.taxon?.curie || null,
+	internal: (agm) => agm?.internal ?? null,
+	obsolete: (agm) => agm?.obsolete ?? null,
+};
+
+/**
+ * The AGM's single-value fields and name whose value on the form differs from the AGM as last saved.
+ *
+ * @param {Object} agm the AGM as the form holds it
+ * @param {Object} [savedAgm] the AGM as the API last returned it
+ * @returns {Set<string>} the pending fields' names, none while there is no saved AGM
+ */
+export const getPendingAgmFields = (agm, savedAgm) => getPendingFields(agm, savedAgm, AGM_FIELD_VALUES);
 
 export const addDataKey = (entity) => {
 	entity.dataKey = crypto.randomUUID();
