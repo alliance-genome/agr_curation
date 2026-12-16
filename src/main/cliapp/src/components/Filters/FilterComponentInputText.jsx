@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 import { InputText } from 'primereact/inputtext';
 
+/**
+ * Text filter for a table column. Typing searches every field in the filter's field set. A saved filter
+ * whose fields differ from the field set is sent again with the field set's current fields.
+ *
+ * @param {Object} props
+ * @param {boolean} props.isInEditMode - true while the table is being edited, which disables the filter
+ * @param {Object} props.filterConfig - the filter's config from `FILTER_CONFIGS`
+ * @param {Object} props.currentFilters - the table's current filters, keyed by filter name
+ * @param {Function} props.onFilter - called with the table's new filters
+ */
 export function FilterComponentInputText({ isInEditMode, filterConfig, currentFilters, onFilter }) {
 	const fieldSet = filterConfig.fieldSets[0];
 

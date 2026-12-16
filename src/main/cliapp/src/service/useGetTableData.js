@@ -1,6 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { errorMessageOf } from '../utils/utils';
 
+/**
+ * Loads one page of a table's search results and hands them to the table. When the search fails it
+ * empties the table and shows the server's error message in a sticky toast, replacing any earlier one.
+ *
+ * @param {Object} options
+ * @param {Object} options.tableState - the table's rows, page, sort and filters
+ * @param {string} options.endpoint - the entity endpoint to search
+ * @param {Object} [options.sortMapping] - sort fields to send in place of a column's own field
+ * @param {string[]} [options.nonNullFieldsTable] - fields every result must have
+ * @param {Object} [options.fixedFilters] - filters sent with every search but not shown in the table
+ * @param {Function} options.setIsInEditMode - sets whether the table is being edited
+ * @param {Function} options.setEntities - sets the rows shown in the table
+ * @param {Function} options.setTotalRecords - sets the total number of matching records
+ * @param {Object} options.toast_topleft - ref to the toast that shows search errors
+ * @param {Object} options.searchService - the service that runs the search
+ * @returns {{ data: Object, isSuccess: boolean, isError: boolean, isPending: boolean, isFetching: boolean, isLoading: boolean }} the query's results and state
+ */
 export const useGetTableData = ({
 	tableState,
 	endpoint,
@@ -43,7 +61,7 @@ export const useGetTableData = ({
 		toast_topleft?.current?.replace({
 			severity: 'error',
 			summary: 'Search error',
-			detail: error.response?.data?.errorMessage ?? error.message,
+			detail: errorMessageOf(error),
 			sticky: true,
 		});
 	}, [error, isError, setEntities, setTotalRecords, toast_topleft]);
