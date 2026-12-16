@@ -630,7 +630,6 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 
 			return results;
 		} catch (Exception e) {
-			Log.error("Hibernate Search request failed", e);
 			SearchException se = new SearchException(e.getMessage(), e);
 			se.setParams(params);
 			throw se;
