@@ -8,6 +8,8 @@
     "date_created": "",
     "date_updated": "",
     "reference_curies": [],
+    "construct_sequence_dtos": [],
+    "construct_progenitor_clone_identifiers": [],
     "construct_symbol_dto": {
       "display_text": "TaE1",
       "format_text": "TaE<sup>1</sup>",

@@ -16,7 +16,7 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { ReagentDTO.class, ConstructComponentSlotAnnotationDTO.class }, submitted = true)
+@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { ReagentDTO.class, ConstructComponentSlotAnnotationDTO.class }, submitted = true, partial = true)
 public class ConstructDTO extends ReagentDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
@@ -39,7 +39,7 @@ public class ConstructDTO extends ReagentDTO {
 	@JsonProperty("construct_component_dtos")
 	private List<ConstructComponentSlotAnnotationDTO> constructComponentDtos;
 
-	// The two construct slots of LinkML 2.21.0, read only so the load can refuse a record that fills them:
+	// The two construct slots of LinkML 2.21.0, read only so the load can warn about a record that fills them:
 	// Construct does not store them yet, and an unread field would be dropped without a word.
 	// ReagentSequenceDTO is not a dependency here, as its 2.21.0 minimum would exclude 2.19 and 2.20 files.
 
