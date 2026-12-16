@@ -4,8 +4,10 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.time.OffsetDateTime;
+import java.util.Map;
 
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
@@ -25,6 +27,7 @@ import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.RestAssured;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.response.Response;
 
 
 @QuarkusIntegrationTest
@@ -41,6 +44,9 @@ public class IT_1001_AgmStrAssociationBulkUploadITCase extends BaseITCase {
 	private String agmCurie = "AMGTEST:AffectedGenomicModel0001";
 	private String relationName = "contains";
 	private String strCurie = "ZFIN:ZDB-TALEN-180503-1";
+
+	// RESTEasy's reply when the response cannot be serialized ("deserialize" is its wording).
+	private static final String SERIALIZATION_FAILURE_BODY = "Not able to deserialize data provided.";
 	
 	@BeforeEach
 	public void init() {
@@ -54,6 +60,7 @@ public class IT_1001_AgmStrAssociationBulkUploadITCase extends BaseITCase {
 	private final String agmSequenceTargetingReagentAssociationGetEndpoint = "/api/agmstrassociation/findBy";
 	private final String agmSequenceTargetingReagentAssociationTestFilePath = "src/test/resources/bulk/AGMA01_agm_str_association/";
 	private final String agmGetEndpoint = "/api/agm/";
+	private final String agmPutEndpoint = "/api/agm";
 	private final String strGetEndpoint = "/api/sqtr/";
 
 	private void loadRequiredEntities() throws Exception {
@@ -144,6 +151,32 @@ public class IT_1001_AgmStrAssociationBulkUploadITCase extends BaseITCase {
 
 	@Test
 	@Order(3)
+	public void saveAgmWithStrAssociations() {
+		Map<String, Object> storedAgm = RestAssured.given().
+				when().
+				get(agmGetEndpoint + agmCurie).
+				then().
+				statusCode(200).
+				extract().path("entity");
+
+		// The response to an update is written after its transaction has committed, so it must not need lazy loads.
+		Response response = RestAssured.given().
+				contentType("application/json").
+				body(storedAgm).
+				when().
+				put(agmPutEndpoint).
+				then().
+				extract().response();
+
+		assertNotEquals(SERIALIZATION_FAILURE_BODY, response.body().asString().trim(), "the saved AGM could not be serialized");
+		response.then().
+				statusCode(200).
+				body("entity.agmSequenceTargetingReagentAssociations", hasSize(1)).
+				body("entity.agmSequenceTargetingReagentAssociations[0].agmSequenceTargetingReagentAssociationObject.primaryExternalId", is(strCurie));
+	}
+
+	@Test
+	@Order(4)
 	public void agmStrAssociationBulkUploadMissingRequiredFields() throws Exception {
 		checkFailedBulkLoad(agmSequenceTargetingReagentAssociationBulkPostEndpoint, agmSequenceTargetingReagentAssociationTestFilePath + "MR_01_no_subject.json");
 		checkFailedBulkLoad(agmSequenceTargetingReagentAssociationBulkPostEndpoint, agmSequenceTargetingReagentAssociationTestFilePath + "MR_02_no_relation.json");
@@ -151,7 +184,7 @@ public class IT_1001_AgmStrAssociationBulkUploadITCase extends BaseITCase {
 	}
 
 	@Test
-	@Order(4)
+	@Order(5)
 	public void agmStrAssociationBulkUploadEmptyRequiredFields() throws Exception {
 		checkFailedBulkLoad(agmSequenceTargetingReagentAssociationBulkPostEndpoint, agmSequenceTargetingReagentAssociationTestFilePath + "ER_01_empty_subject.json");
 		checkFailedBulkLoad(agmSequenceTargetingReagentAssociationBulkPostEndpoint, agmSequenceTargetingReagentAssociationTestFilePath + "ER_02_empty_relation.json");
@@ -159,7 +192,7 @@ public class IT_1001_AgmStrAssociationBulkUploadITCase extends BaseITCase {
 	}
 
 	@Test
-	@Order(5)
+	@Order(6)
 	public void agmStrAssociationBulkUploadInvalidFields() throws Exception {
 		checkFailedBulkLoad(agmSequenceTargetingReagentAssociationBulkPostEndpoint, agmSequenceTargetingReagentAssociationTestFilePath + "IV_01_invalid_subject.json");
 		checkFailedBulkLoad(agmSequenceTargetingReagentAssociationBulkPostEndpoint, agmSequenceTargetingReagentAssociationTestFilePath + "IV_02_invalid_relation.json");
