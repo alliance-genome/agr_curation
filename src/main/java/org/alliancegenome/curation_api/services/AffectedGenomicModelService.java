@@ -17,6 +17,8 @@ import org.alliancegenome.curation_api.model.document.es.ModelSearchResultDocume
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSecondaryIdSlotAnnotation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.model.ingest.dto.AffectedGenomicModelDTO;
 import org.alliancegenome.curation_api.response.ObjectListResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
@@ -61,7 +63,7 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 	}
 
 	/**
-	 * Updates an AGM from its detail page, leaving its STR associations as they are stored.
+	 * Updates an AGM from its detail page, leaving its synonyms, secondary IDs and STR associations as they are stored.
 	 *
 	 * @param uiEntity the submitted AGM
 	 * @return the updated AGM
@@ -70,6 +72,54 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 	public ObjectResponse<AffectedGenomicModel> updateDetail(AffectedGenomicModel uiEntity) {
 		AffectedGenomicModel dbEntity = agmValidator.validateAffectedGenomicModelUpdate(uiEntity, false);
 		return new ObjectResponse<>(dbEntity);
+	}
+
+	/**
+	 * The AGM's synonyms.
+	 *
+	 * @param id the AGM
+	 * @return the synonyms
+	 */
+	public ObjectListResponse<AgmSynonymSlotAnnotation> getSynonyms(Long id) {
+		return SubResourceListHelper.listResponse(findAgmOrThrow(id).getAgmSynonyms());
+	}
+
+	/**
+	 * Replaces the AGM's synonyms with the submitted list: an entry with an id updates that synonym, one without creates
+	 * one, and synonyms the list omits are deleted.
+	 *
+	 * @param id the AGM
+	 * @param synonyms the submitted synonyms
+	 * @return the AGM's synonyms
+	 */
+	@Transactional
+	public ObjectListResponse<AgmSynonymSlotAnnotation> updateSynonyms(Long id, List<AgmSynonymSlotAnnotation> synonyms) {
+		AffectedGenomicModel agm = findAgmOrThrow(id);
+		return SubResourceListHelper.replaceSlotAnnotations(agm, agmValidator.validateSynonymReplacement(agm, synonyms), AffectedGenomicModel::getAgmSynonyms, AffectedGenomicModel::setAgmSynonyms);
+	}
+
+	/**
+	 * The AGM's secondary IDs.
+	 *
+	 * @param id the AGM
+	 * @return the secondary IDs
+	 */
+	public ObjectListResponse<AgmSecondaryIdSlotAnnotation> getSecondaryIds(Long id) {
+		return SubResourceListHelper.listResponse(findAgmOrThrow(id).getAgmSecondaryIds());
+	}
+
+	/**
+	 * Replaces the AGM's secondary IDs with the submitted list: an entry with an id updates that secondary ID, one
+	 * without creates one, and secondary IDs the list omits are deleted.
+	 *
+	 * @param id the AGM
+	 * @param secondaryIds the submitted secondary IDs
+	 * @return the AGM's secondary IDs
+	 */
+	@Transactional
+	public ObjectListResponse<AgmSecondaryIdSlotAnnotation> updateSecondaryIds(Long id, List<AgmSecondaryIdSlotAnnotation> secondaryIds) {
+		AffectedGenomicModel agm = findAgmOrThrow(id);
+		return SubResourceListHelper.replaceSlotAnnotations(agm, agmValidator.validateSecondaryIdReplacement(agm, secondaryIds), AffectedGenomicModel::getAgmSecondaryIds, AffectedGenomicModel::setAgmSecondaryIds);
 	}
 
 	/**
