@@ -1,5 +1,6 @@
 package org.alliancegenome.curation_api;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -50,6 +51,7 @@ public class IT_0603_PhenotypeAnnotationBulkUploadFmsITCase extends BaseITCase {
 	private final String phenotypeAnnotationBulkPostEndpoint = "/api/phenotype-annotation/bulk/WB/annotationFile";
 	private final String phenotypeAnnotationTestFilePath = "src/test/resources/bulk/fms/03_phenotype_annotation/";
 	private final String phenotypeAnnotationGetEndpoint = "/api/phenotype-annotation/";
+	private final String phenotypeAnnotationSearchEndpoint = "/api/phenotype-annotation/search?limit=10&page=0";
 	private final String agmPhenotypeAnnotationFindEndpoint = "/api/agm-phenotype-annotation/find?limit=100&page=0";
 	private final String genePhenotypeAnnotationFindEndpoint = "/api/gene-phenotype-annotation/find?limit=100&page=0";
 	private final String allelePhenotypeAnnotationFindEndpoint = "/api/allele-phenotype-annotation/find?limit=100&page=0";
@@ -384,6 +386,36 @@ public class IT_0603_PhenotypeAnnotationBulkUploadFmsITCase extends BaseITCase {
 	public void diseaseAnnotationBulkUploadSecondaryIds() throws Exception {
 		checkSuccessfulBulkLoad(phenotypeAnnotationBulkPostEndpoint,
 				phenotypeAnnotationTestFilePath + "SI_01_secondary_ids.json");
+	}
+
+	@Test
+	@Order(14)
+	public void phenotypeAnnotationCrossReferenceFilterSearch() throws Exception {
+		RestAssured.given().
+				contentType("application/json").
+				body(crossReferenceFilterSearchBody("crossReference.displayName")).
+				when().
+				post(phenotypeAnnotationSearchEndpoint).
+				then().
+				statusCode(200);
+	}
+
+	@Test
+	@Order(15)
+	public void phenotypeAnnotationSearchUnknownFieldReportsCause() throws Exception {
+		RestAssured.given().
+				contentType("application/json").
+				body(crossReferenceFilterSearchBody("crossReferences.resourceDescriptorPage.name")).
+				when().
+				post(phenotypeAnnotationSearchEndpoint).
+				then().
+				statusCode(500).
+				body("errorMessage", containsString("HSEARCH000610")).
+				body("errorMessage", containsString("crossReferences.resourceDescriptorPage.name"));
+	}
+
+	private String crossReferenceFilterSearchBody(String field) {
+		return "{\"searchFilters\": {\"crossReferenceFilter\": {\"" + field + "\": {\"queryString\": \"MIM:6127\", \"tokenOperator\": \"AND\"}}}}";
 	}
 
 }

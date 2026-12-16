@@ -15,8 +15,12 @@ export function FilterComponentInputText({ isInEditMode, filterConfig, currentFi
 			const existingFilter = currentFilters[fieldSet.filterName];
 			const queryString = existingFilter[fieldSet.fields[0]]?.queryString;
 			setFilterValue(queryString || '');
-			// If saved filter is missing any fields (e.g. fieldSet was expanded), re-apply with all fields
-			if (queryString && fieldSet.fields.some((f) => !existingFilter[f])) {
+			// If saved filter's fields differ from the fieldSet (e.g. fieldSet was expanded or trimmed), re-apply with the current fields
+			const savedFields = Object.keys(existingFilter).filter((f) => f !== 'nonNullFields' && f !== 'nullFields');
+			if (
+				queryString &&
+				(fieldSet.fields.some((f) => !existingFilter[f]) || savedFields.some((f) => !fieldSet.fields.includes(f)))
+			) {
 				const newFilter = {};
 				fieldSet.fields.forEach((key) => {
 					newFilter[key] = { queryString, tokenOperator: 'AND' };

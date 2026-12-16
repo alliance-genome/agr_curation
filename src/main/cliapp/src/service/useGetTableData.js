@@ -17,7 +17,7 @@ export const useGetTableData = ({
 	// neither see nor remove them: e.g. a table restricted to the cassettes of one construct.
 	const filters = fixedFilters ? { ...tableState.filters, ...fixedFilters } : tableState.filters;
 
-	const { data, isSuccess, isError, isPending, isFetching, isLoading } = useQuery({
+	const { data, error, isSuccess, isError, isPending, isFetching, isLoading } = useQuery({
 		queryKey: [tableState.tableKeyName, tableState.rows, tableState.page, tableState.multiSortMeta, filters],
 
 		queryFn: () =>
@@ -36,35 +36,26 @@ export const useGetTableData = ({
 		enabled: !!tableState.rows,
 	});
 
+	useEffect(() => {
+		if (!isError || !error) return;
+		setEntities([]);
+		setTotalRecords(0);
+		toast_topleft?.current?.replace({
+			severity: 'error',
+			summary: 'Search error',
+			detail: error.response?.data?.errorMessage ?? error.message,
+			sticky: true,
+		});
+	}, [error, isError, setEntities, setTotalRecords, toast_topleft]);
+
 	// Handle query success in useEffect (v5 removed onSuccess from useQuery)
 	useEffect(() => {
-		if (isError && data) {
-			let message = '';
-			if (data.statusText) {
-				if (data.statusText.includes('NOT FOUND')) {
-					message = 'Record not found';
-				} else {
-					message = data.statusText;
-				}
-			} else {
-				message = 'Page error';
-			}
-
-			if (toast_topleft && toast_topleft.current) {
-				toast_topleft.current.show({
-					severity: 'error',
-					summary: message,
-					life: 7000,
-				});
-			}
-		}
-
 		if (isSuccess && data) {
 			setIsInEditMode(false);
 			setEntities(data.results);
 			setTotalRecords(data.totalResults);
 		}
-	}, [data, setIsInEditMode, setEntities, setTotalRecords, toast_topleft, isError, isSuccess]);
+	}, [data, setIsInEditMode, setEntities, setTotalRecords, isSuccess]);
 
 	return { data, isSuccess, isError, isPending, isFetching, isLoading };
 };
