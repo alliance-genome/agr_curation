@@ -12,7 +12,7 @@ import { StickyHeader } from '../../components/StickyHeader';
 import { DetailPageHeading } from '../../components/DetailPageHeading';
 import { LoadingOverlay } from '../../components/LoadingOverlay';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
-import { processErrors } from '../affectedGenomicModelPage/utils';
+import { processErrors } from '../../utils/processErrors';
 import { getIdentifier } from '../../utils/utils';
 import {
 	FREE_TEXT_COMPONENTS,

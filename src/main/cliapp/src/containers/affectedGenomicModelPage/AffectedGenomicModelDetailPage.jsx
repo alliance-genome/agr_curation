@@ -13,8 +13,12 @@ import { StickyHeader } from '../../components/StickyHeader';
 import { DetailPageHeading } from '../../components/DetailPageHeading';
 import { DetailPageNotFound } from '../../components/DetailPageNotFound';
 import { LoadingOverlay } from '../../components/LoadingOverlay';
+import { SaveProgressOverlay, SaveProgressProvider } from '../../components/SaveProgressOverlay';
+import { SubResourcesProvider } from '../../components/SubResourcesContext';
+import { useSaveProgress } from '../../hooks/useSaveProgress';
 import { processErrors } from '../../utils/processErrors';
-import { errorMessageOf, getIdentifier } from '../../utils/utils';
+import { capitalize, errorMessageOf, getIdentifier } from '../../utils/utils';
+import { useAgmSubResources } from './useAgmSubResources';
 import { getPendingAgmFields } from './utils';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { AGMForm, AGM_DETAIL_TOGGLEABLE_FIELDS } from './AGMForm';
@@ -32,6 +36,13 @@ export default function AffectedGenomicModelDetailPage() {
 	const agmService = useMemo(() => new AffectedGenomicModelService(), []);
 	const toastSuccess = useRef(null);
 	const toastError = useRef(null);
+	const {
+		subResources,
+		saveDirty: saveSubResources,
+		isDirty: subResourcesAreDirty,
+		dirtySteps: dirtySubResourceSteps,
+	} = useAgmSubResources(agmState.agm?.id);
+	const saveProgress = useSaveProgress();
 	// The AGM as the API last returned it, without the form's unsaved edits.
 	const savedAgm = useRef(null);
 
@@ -67,29 +78,99 @@ export default function AffectedGenomicModelDetailPage() {
 		mutationFn: (agm) => agmService.saveAGMDetail(agm),
 	});
 
+	/**
+	 * Marks a rejected AGM's field errors on the form.
+	 *
+	 * @param {Object} error the rejected request's error
+	 * @returns {string} the message describing the rejection
+	 */
+	const reportAgmErrors = (error) => {
+		try {
+			processErrors(error?.response?.data, agmDispatch, agmState.agm);
+		} catch (processingError) {
+			console.error(processingError);
+		}
+
+		return errorMessageOf(error);
+	};
+
 	const handleSubmit = async (event) => {
 		event.preventDefault();
 		agmDispatch({ type: 'SUBMIT' });
 
+		saveProgress.begin([{ key: 'agm', label: 'AGM' }, ...dirtySubResourceSteps]);
+		let agmError = null;
+		let subResourceOutcomes;
 		try {
-			const result = await saveAgm(agmState.agm);
-			showAgm(result?.data?.entity);
-		} catch (error) {
+			saveProgress.start('agm');
 			try {
-				processErrors(error?.response?.data, agmDispatch, agmState.agm);
-			} catch (processingError) {
-				console.error(processingError);
+				const result = await saveAgm(agmState.agm);
+				showAgm(result?.data?.entity);
+			} catch (error) {
+				agmError = error;
 			}
-			toastError.current.show([
-				{ life: 7000, severity: 'error', summary: 'Page error: ', detail: errorMessageOf(error), sticky: false },
-			]);
+			saveProgress.settle('agm', { isSuccess: !agmError });
+
+			// The lists are written whether or not the AGM saved, so the errors of all of them are reported together.
+			subResourceOutcomes = await saveSubResources(undefined, {
+				onStart: saveProgress.start,
+				onSettle: saveProgress.settle,
+			});
+		} finally {
+			// Anything the save stopped before writing shows as not saved, and the overlay always closes.
+			saveProgress.skipRemaining();
+			saveProgress.finish();
+		}
+		const savedLabels = subResourceOutcomes.filter(({ outcome }) => outcome.isSuccess).map(({ label }) => label);
+		const failedSubResources = subResourceOutcomes.filter(({ outcome }) => !outcome.isSuccess);
+		const failureToast = ({ label }, detail) => ({
+			life: 10000,
+			severity: 'error',
+			summary: `${capitalize(label)} not saved: `,
+			detail,
+			sticky: false,
+		});
+
+		if (agmError) {
+			const agmMessage = reportAgmErrors(agmError);
+
+			if (subResourceOutcomes.length === 0) {
+				toastError.current.show([
+					{ life: 7000, severity: 'error', summary: 'Page error: ', detail: agmMessage, sticky: false },
+				]);
+			} else {
+				toastError.current.show([
+					{
+						life: 10000,
+						severity: 'error',
+						summary: 'AGM not saved: ',
+						detail:
+							savedLabels.length > 0
+								? `${agmMessage}. The ${new Intl.ListFormat('en').format(savedLabels)} were saved.`
+								: agmMessage,
+						sticky: false,
+					},
+					...failedSubResources.map((failure) => failureToast(failure, failure.outcome.message)),
+				]);
+			}
 			return;
 		}
+
+		if (failedSubResources.length > 0) {
+			toastError.current.show(
+				failedSubResources.map((failure) =>
+					failureToast(failure, `${failure.outcome.message}. The AGM's other changes were saved.`)
+				)
+			);
+			return;
+		}
+
 		toastSuccess.current.show({ severity: 'success', summary: 'Successful', detail: 'AGM Saved' });
 	};
 
 	/**
-	 * Deprecates the AGM as last saved, so the form's unsaved edits are not written with it. They stay on the form,
+	 * Deprecates the AGM as last saved, so the form's unsaved edits, including those to the lists written through
+	 * their own sub-resources, are not written with it. They stay on the form,
 	 * which then shows the AGM as obsolete; a refused deprecation leaves the form as it was.
 	 */
 	const deprecateAgm = async () => {
@@ -131,7 +212,7 @@ export default function AffectedGenomicModelDetailPage() {
 	});
 
 	const pendingFields = getPendingAgmFields(agmState.agm, savedAgm.current);
-	const hasPendingEdits = pendingFields.size > 0;
+	const hasPendingEdits = pendingFields.size > 0 || subResourcesAreDirty;
 
 	const loadedAgm = agmQueryData?.data?.entity;
 
@@ -151,7 +232,8 @@ export default function AffectedGenomicModelDetailPage() {
 		<>
 			<Toast ref={toastError} position="top-left" />
 			<Toast ref={toastSuccess} position="top-right" />
-			<LoadingOverlay isLoading={!!agmPutRequestIsLoading} />
+			<SaveProgressOverlay isOpen={saveProgress.isOpen} steps={saveProgress.steps} />
+			<LoadingOverlay isLoading={!!agmPutRequestIsLoading && !saveProgress.isOpen} />
 			<ErrorBoundary>
 				<StickyHeader>
 					<Splitter className="bg-primary-reverse border-none lg:min-h-5rem" gutterSize={0}>
@@ -176,7 +258,7 @@ export default function AffectedGenomicModelDetailPage() {
 								icon="pi pi-check"
 								severity="success"
 								onClick={handleSubmit}
-								disabled={!hasPendingEdits || agmPutRequestIsLoading}
+								disabled={!hasPendingEdits || agmPutRequestIsLoading || saveProgress.isSaving}
 							/>
 							<NewAGMButton className="p-button-text" />
 							<CopyAGMButton
@@ -193,7 +275,11 @@ export default function AffectedGenomicModelDetailPage() {
 						</SplitterPanel>
 					</Splitter>
 				</StickyHeader>
-				<AGMForm state={agmState} dispatch={agmDispatch} isVisible={isVisible} pendingFields={pendingFields} />
+				<SaveProgressProvider value={saveProgress}>
+					<SubResourcesProvider value={subResources}>
+						<AGMForm state={agmState} dispatch={agmDispatch} isVisible={isVisible} pendingFields={pendingFields} />
+					</SubResourcesProvider>
+				</SaveProgressProvider>
 			</ErrorBoundary>
 			{deleteOrDeprecateDialogs}
 		</>

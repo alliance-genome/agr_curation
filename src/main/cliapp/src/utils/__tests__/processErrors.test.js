@@ -26,19 +26,26 @@ describe('processErrors', () => {
 		expect(() => processErrors(symbolRequired, dispatch, allele)).not.toThrow();
 	});
 
-	it('Dispatches the flat messages before the ones keyed to a row', () => {
+	it('Skips a row index the table does not have, still dispatching the flat messages and the other rows', () => {
 		const dispatch = vi.fn();
-		// a row index the allele's table does not have, which cannot be keyed to a row
+		// index 3 is a row the allele's table does not have, so its errors have nowhere to show
 		const data = {
 			errorMessages: { taxon: 'Required field is empty' },
-			supplementalData: { errorMap: { alleleSynonyms: { 3: { displayText: 'Required' } } } },
+			supplementalData: {
+				errorMap: { alleleSynonyms: { 0: { formatText: 'Required' }, 3: { displayText: 'Required' } } },
+			},
 		};
 
-		expect(() => processErrors(data, dispatch, { alleleSynonyms: [] })).toThrow();
+		expect(() => processErrors(data, dispatch, { alleleSynonyms: [{ dataKey: 'row-0' }] })).not.toThrow();
 
 		expect(dispatch).toHaveBeenCalledWith({
 			type: 'UPDATE_ERROR_MESSAGES',
 			errorMessages: { taxon: 'Required field is empty' },
+		});
+		expect(dispatch).toHaveBeenCalledWith({
+			type: 'UPDATE_TABLE_ERROR_MESSAGES',
+			entityType: 'alleleSynonyms',
+			errorMessages: { 'row-0': { formatText: { severity: 'error', message: 'Required' } } },
 		});
 	});
 
