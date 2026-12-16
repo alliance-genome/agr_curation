@@ -3,6 +3,14 @@ on:
   pull_request:
   merge_group:
 
+# Runs what dbelyaev/action-checkstyle runs (Checkstyle 14.5.0 into reviewdog v0.21.3), but on the runner
+# rather than in the action's container: that container is built from a Docker Hub image before any step
+# can run, so a Docker Hub outage fails the job outright (2026-12-16). Both tools come from GitHub releases.
+env:
+  CHECKSTYLE_VERSION: 14.5.0
+  CHECKSTYLE_SHA256: 7c0244e749b5265b0ee0c5af17b9eedfe89cb67224b7b25403953d0fa98f2b01
+  REVIEWDOG_VERSION: v0.21.3
+
 jobs:
   checkstyle_job:
     if: github.event_name == 'pull_request'
@@ -10,17 +18,36 @@ jobs:
     name: Checkstyle Job
     steps:
     - name: Checkout
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+    - name: Set up reviewdog
+      uses: reviewdog/action-setup@v1
+      with:
+        reviewdog_version: ${{ env.REVIEWDOG_VERSION }}
+    - name: Run checkstyle
+      run: |
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/checkstyle.jar" \
+          "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-${CHECKSTYLE_VERSION}/checkstyle-${CHECKSTYLE_VERSION}-all.jar"
+        echo "${CHECKSTYLE_SHA256}  $RUNNER_TEMP/checkstyle.jar" | sha256sum -c -
+        # Checkstyle exits with the number of violations; 254/255 without XML output means it failed to run
+        java -jar "$RUNNER_TEMP/checkstyle.jar" . -c checkstyle.xml -f xml > "$RUNNER_TEMP/checkstyle-result.xml" || cs_exit=$?
+        if { [ "${cs_exit:-0}" -eq 254 ] || [ "${cs_exit:-0}" -eq 255 ]; } && ! head -n 1 "$RUNNER_TEMP/checkstyle-result.xml" | grep -q '<'; then
+          echo "Checkstyle failed with exit code ${cs_exit}" >&2
+          exit "$cs_exit"
+        fi
     - name: Run check style for PR review
-      uses: dbelyaev/action-checkstyle@master
-      with:
-        level: 'error'
-        github_token: ${{ secrets.GH_DEVOPS_PAT }}
-        reporter: github-pr-review
-        checkstyle_config: checkstyle.xml
+      env:
+        REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GH_DEVOPS_PAT }}
+      run: |
+        reviewdog -f=checkstyle -name=checkstyle -reporter=github-pr-review -filter-mode=added -level=error \
+          < "$RUNNER_TEMP/checkstyle-result.xml"
     - name: Run check style for failures
-      uses: dbelyaev/action-checkstyle@master
-      with:
-        level: 'error'
-        fail_level: 'error'
-        checkstyle_config: checkstyle.xml
+      env:
+        REVIEWDOG_GITHUB_API_TOKEN: ${{ github.token }}
+      run: |
+        reviewdog -f=checkstyle -name=checkstyle -reporter=github-pr-check -filter-mode=added -level=error -fail-level=error \
+          < "$RUNNER_TEMP/checkstyle-result.xml"
