@@ -67,9 +67,10 @@ export const AGM_CREATE_TOGGLEABLE_FIELDS = AGM_DETAIL_TOGGLEABLE_FIELDS.filter(
  * @param {Object} props.state - AGM reducer state
  * @param {Function} props.dispatch - AGM reducer dispatch
  * @param {(field: string) => boolean} props.isVisible - whether a named section renders
+ * @param {Set<string>} [props.pendingFields] - the single-value fields and name to mark as having pending edits
  * @param {'detail'|'create'} [props.mode] - 'create' drops the fields the server assigns
  */
-export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
+export const AGMForm = ({ state, dispatch, isVisible, pendingFields, mode = 'detail' }) => {
 	const isCreate = mode === 'create';
 	// An autosuggest hands back the picked term, `{curie}` holding typed text so the field shows it and
 	// the API can reject it, or null once emptied, which is held as no value.
@@ -111,6 +112,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 					entityType="agmFullName"
 					tableName="Name"
 					addLabel="Add Full Name"
+					isPending={pendingFields?.has('agmFullName')}
 				/>
 			</FormSection>
 
@@ -129,6 +131,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 					label="Sub Type"
 					vocabularyLabel="agm_subtype"
 					required={isCreate}
+					isPending={pendingFields?.has('subtype')}
 					onChange={onFieldValueChange('subtype')}
 					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
@@ -139,6 +142,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 				<TaxonDetailPageEditor
 					taxon={state.agm?.taxon}
 					required={isCreate}
+					isPending={pendingFields?.has('taxon')}
 					onChange={onOntologyTermValueChange('taxon')}
 					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
@@ -190,6 +194,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 					value={state.agm?.internal}
 					name={'internal'}
 					label={'Internal'}
+					isPending={pendingFields?.has('internal')}
 					onChange={onFieldValueChange('internal')}
 					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
@@ -201,6 +206,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 					value={state.agm?.obsolete}
 					name={'obsolete'}
 					label={'Obsolete'}
+					isPending={pendingFields?.has('obsolete')}
 					onChange={onFieldValueChange('obsolete')}
 					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}

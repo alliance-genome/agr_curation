@@ -17,6 +17,7 @@ import { useControlledVocabularyService } from '../../../../service/useControlle
  * @param {object} [errorMessages] - errors keyed by field
  * @param {boolean} [showClear=true] - whether the value can be cleared
  * @param {boolean} [required=false] - marks the field as required
+ * @param {boolean} [isPending=false] - marks the field as having pending edits
  * @returns {JSX.Element}
  */
 export const ControlledVocabularyDetailPageEditor = ({
@@ -31,6 +32,7 @@ export const ControlledVocabularyDetailPageEditor = ({
 	errorMessages,
 	showClear = true,
 	required = false,
+	isPending = false,
 }) => {
 	const terms = useControlledVocabularyService(vocabularyLabel);
 
@@ -42,6 +44,7 @@ export const ControlledVocabularyDetailPageEditor = ({
 			onChange={onChange}
 			errors={errorMessages}
 			required={required}
+			isPending={isPending}
 			labelColumnSize={labelColumnSize}
 			widgetColumnSize={widgetColumnSize}
 			fieldDetailsColumnSize={fieldDetailsColumnSize}
