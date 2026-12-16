@@ -39,6 +39,8 @@ import jakarta.transaction.Transactional;
 @RequestScoped
 public class ConstructDTOValidator extends ReagentDTOValidator<Construct, ConstructDTO> {
 
+	static final String NOT_SUPPORTED_YET_MESSAGE = ValidationConstants.UNSUPPORTED_MESSAGE + " - not supported by the construct load yet";
+
 	@Inject
 	ConstructSymbolSlotAnnotationDTOValidator constructSymbolDtoValidator;
 	@Inject
@@ -115,6 +117,8 @@ public class ConstructDTOValidator extends ReagentDTOValidator<Construct, Constr
 			construct.getConstructComponents().addAll(components);
 		}
 
+		rejectUnsupportedSlots(dto);
+
 		response.convertWarningMessagesToMap();
 		response.convertErrorMessagesToMap();
 
@@ -134,6 +138,19 @@ public class ConstructDTOValidator extends ReagentDTOValidator<Construct, Constr
 		response.setEntity(construct);
 		
 		return response;
+	}
+
+	/**
+	 * Fails a record that fills a LinkML 2.21.0 construct slot the curation database cannot store yet, so its
+	 * sequences or progenitor clones are not lost on a load that would otherwise succeed.
+	 */
+	private void rejectUnsupportedSlots(ConstructDTO dto) {
+		if (CollectionUtils.isNotEmpty(dto.getConstructSequenceDtos())) {
+			response.addErrorMessage("construct_sequence_dtos", NOT_SUPPORTED_YET_MESSAGE);
+		}
+		if (CollectionUtils.isNotEmpty(dto.getConstructProgenitorCloneIdentifiers())) {
+			response.addErrorMessage("construct_progenitor_clone_identifiers", NOT_SUPPORTED_YET_MESSAGE);
+		}
 	}
 
 	private ConstructSymbolSlotAnnotation validateConstructSymbol(Construct construct, ConstructDTO dto) {
