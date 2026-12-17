@@ -139,10 +139,8 @@ public class PrimerPair extends SubmittedObject {
 		name = "primerpair_crossreference",
 		joinColumns = @JoinColumn(name = "primerpair_id"),
 		inverseJoinColumns = @JoinColumn(name = "crossreferences_id"),
-		indexes = {
-			@Index(name = "primerpair_crossreference_primerpair_index", columnList = "primerpair_id"),
-			@Index(name = "primerpair_crossreference_crossreferences_index", columnList = "crossreferences_id")
-		}
+		indexes = @Index(name = "primerpair_crossreference_primerpair_index", columnList = "primerpair_id"),
+		uniqueConstraints = @UniqueConstraint(name = "primerpair_crossreference_crossreferences_id_uk", columnNames = "crossreferences_id")
 	)
 	private List<CrossReference> crossReferences;
 }

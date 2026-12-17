@@ -2,7 +2,8 @@
 -- a row held by two owners would be deleted when either one dropped it. Existing data is made to fit first:
 --   * a row listed twice for the same owner keeps one join row;
 --   * a row shared by several owners stays with the lowest owner id, and every other owner gets its own copy.
--- Then a unique constraint on crossreferences_id keeps it that way.
+-- Then a unique constraint on crossreferences_id keeps it that way. Its index replaces the plain index on that
+-- column, which is dropped (as v0.56.0.6 did for the other unique constraints).
 DO $$
 DECLARE
 	join_table record;
@@ -13,13 +14,13 @@ DECLARE
 BEGIN
 	FOR join_table IN
 		SELECT * FROM (VALUES
-			('antibody_crossreference', 'antibody_id'),
-			('transgenictool_crossreference', 'transgenictool_id'),
-			('nucleicacidreagent_crossreference', 'nucleicacidreagent_id'),
-			('primerpair_crossreference', 'primerpair_id'),
-			('nucleicacidsequencerecord_crossreference', 'nucleicacidsequencerecord_id'),
-			('nucleicacidlibrary_crossreference', 'nucleicacidlibrary_id')
-		) AS t(table_name, owner_column)
+			('antibody_crossreference', 'antibody_id', 'antibody_crossreference'),
+			('transgenictool_crossreference', 'transgenictool_id', 'transgenictool_crossreference'),
+			('nucleicacidreagent_crossreference', 'nucleicacidreagent_id', 'nucleicacidreagent_crossreference'),
+			('primerpair_crossreference', 'primerpair_id', 'primerpair_crossreference'),
+			('nucleicacidsequencerecord_crossreference', 'nucleicacidsequencerecord_id', 'nasequencerecord_crossreference'),
+			('nucleicacidlibrary_crossreference', 'nucleicacidlibrary_id', 'nucleicacidlibrary_crossreference')
+		) AS t(table_name, owner_column, name_prefix)
 	LOOP
 		EXECUTE format(
 			'DELETE FROM %1$I a USING %1$I b WHERE a.ctid > b.ctid AND a.%2$I = b.%2$I AND a.crossreferences_id = b.crossreferences_id',
@@ -45,7 +46,8 @@ BEGIN
 		END LOOP;
 
 		EXECUTE format('ALTER TABLE %1$I ADD CONSTRAINT %2$I UNIQUE (crossreferences_id)',
-			join_table.table_name, join_table.table_name || '_crossreferences_id_uk');
+			join_table.table_name, join_table.name_prefix || '_crossreferences_id_uk');
+		EXECUTE format('DROP INDEX %I', join_table.name_prefix || '_crossreferences_index');
 
 		RAISE NOTICE 'SCRUM-6823: %: removed % duplicate join rows, copied % shared cross references',
 			join_table.table_name, removed, copied;

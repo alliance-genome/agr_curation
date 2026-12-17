@@ -33,6 +33,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -96,10 +97,10 @@ public class TransgenicTool extends Reagent {
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToMany(orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.TransgenicToolView.class })
-	@JoinTable(indexes = {
-		@Index(name = "transgenictool_crossreference_transgenictool_index", columnList = "transgenictool_id"),
-		@Index(name = "transgenictool_crossreference_crossreferences_index", columnList = "crossreferences_id")
-	})
+	@JoinTable(
+		indexes = @Index(name = "transgenictool_crossreference_transgenictool_index", columnList = "transgenictool_id"),
+		uniqueConstraints = @UniqueConstraint(name = "transgenictool_crossreference_crossreferences_id_uk", columnNames = "crossreferences_id")
+	)
 	private List<CrossReference> crossReferences;
 
 	/**
