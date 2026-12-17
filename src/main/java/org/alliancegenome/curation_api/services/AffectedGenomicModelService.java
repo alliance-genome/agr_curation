@@ -184,7 +184,7 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 		List<String> deprecationReasons = new ArrayList<>();
 		if (agm != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (agmDAO.hasReferencingDiseaseAnnotations(id)) {
 				deprecationReasons.add("AGM is referenced by disease annotation(s)");

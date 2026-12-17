@@ -1,15 +1,14 @@
 package org.alliancegenome.curation_api.services;
 
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.NucleicAcidLibraryDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.model.entities.NucleicAcidLibrary;
-import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.ingest.dto.NucleicAcidLibraryDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
@@ -32,8 +31,6 @@ public class NucleicAcidLibraryService extends SubmittedObjectCrudService<Nuclei
 
 	@Inject NucleicAcidLibraryDAO nucleicAcidLibraryDAO;
 	@Inject NucleicAcidLibraryDTOValidator nucleicAcidLibraryDtoValidator;
-	@Inject PersonService personService;
-	@Inject NoteService noteService;
 
 	@Override
 	@PostConstruct
@@ -72,7 +69,7 @@ public class NucleicAcidLibraryService extends SubmittedObjectCrudService<Nuclei
 
 		List<String> deprecationReasons = new ArrayList<>();
 		if (forceDeprecate) {
-			deprecationReasons.add("Deprecation instead of deletion rule applied");
+			deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 		}
 		if (nucleicAcidLibraryDAO.countSourcesReferencing(id) > 0) {
 			deprecationReasons.add("Library is referenced by nucleic acid source(s)");
@@ -82,18 +79,6 @@ public class NucleicAcidLibraryService extends SubmittedObjectCrudService<Nuclei
 			nucleicAcidLibraryDAO.remove(id);
 			return null;
 		}
-		if (library.getObsolete()) {
-			return library;
-		}
-
-		library.setUpdatedBy(personService.fetchByUniqueIdOrCreate(requestSource));
-		library.setDateUpdated(OffsetDateTime.now());
-		library.setObsolete(true);
-		Note deprecationNote = noteService.createDeprecationNote(library.getIdentifier(), requestSource, deprecationReasons);
-		if (library.getRelatedNotes() == null) {
-			library.setRelatedNotes(new ArrayList<>());
-		}
-		library.getRelatedNotes().add(deprecationNote);
-		return nucleicAcidLibraryDAO.persist(library);
+		return deprecateWithNote(library, requestSource, deprecationReasons);
 	}
 }

@@ -378,10 +378,10 @@ public class LoadFileExecutor {
 		Map<String, List<Long>> idsByModInternalId = new HashMap<>();
 		for (SubmittedObjectIds record : existing) {
 			if (StringUtils.isNotBlank(record.primaryExternalId())) {
-				idsByPrimaryExternalId.computeIfAbsent(record.primaryExternalId(), k -> new ArrayList<>()).add(record.id());
+				idsByPrimaryExternalId.computeIfAbsent(record.primaryExternalId(), identifier -> new ArrayList<>()).add(record.id());
 			}
 			if (StringUtils.isNotBlank(record.modInternalId())) {
-				idsByModInternalId.computeIfAbsent(record.modInternalId(), k -> new ArrayList<>()).add(record.id());
+				idsByModInternalId.computeIfAbsent(record.modInternalId(), identifier -> new ArrayList<>()).add(record.id());
 			}
 		}
 

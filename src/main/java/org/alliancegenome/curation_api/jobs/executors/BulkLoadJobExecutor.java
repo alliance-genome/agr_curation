@@ -27,13 +27,13 @@ import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR_GENE_ASSOCIATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.VARIANT;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.alliancegenome.curation_api.config.RestDefaultObjectMapper;
 import org.alliancegenome.curation_api.enums.BackendBulkLoadType;
 import org.alliancegenome.curation_api.enums.JobStatus;
 import org.alliancegenome.curation_api.jobs.executors.associations.AgmAgmAssociationExecutor;
@@ -55,7 +55,9 @@ import org.alliancegenome.curation_api.jobs.executors.gff.Gff3TranscriptExecutor
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHistory;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -64,6 +66,13 @@ import lombok.extern.jbosslog.JBossLog;
 @JBossLog
 @ApplicationScoped
 public class BulkLoadJobExecutor {
+
+	/**
+	 * SCRUM-7009: load types whose file must carry their own ingest set and nothing else. The later reagent loads
+	 * (DNA clones, PCR products, oligos, sequence records) join this map.
+	 */
+	private static final Map<BackendBulkLoadType, String> SINGLE_INGEST_SET_LOAD_TYPES = Map.of(
+		NUCLEIC_ACID_LIBRARY, "nucleic_acid_library_ingest_set");
 
 	@Inject IngestFileReader ingestFileReader;
 
@@ -311,13 +320,6 @@ public class BulkLoadJobExecutor {
 		"transgenic_tool_transgenic_tool_association_ingest_set");
 
 	/**
-	 * SCRUM-7009: load types whose file must carry their own ingest set and nothing else. The later reagent loads
-	 * (DNA clones, PCR products, oligos, sequence records) join this map.
-	 */
-	private static final Map<BackendBulkLoadType, String> SINGLE_INGEST_SET_LOAD_TYPES = Map.of(
-		NUCLEIC_ACID_LIBRARY, "nucleic_acid_library_ingest_set");
-
-	/**
 	 * The non-empty ingest sets of {@code ingestDto} that a single ingest set load type doesn't own, by their
 	 * LinkML names. Empty for every other load type, and for an absent or empty set.
 	 */
@@ -327,19 +329,16 @@ public class BulkLoadJobExecutor {
 		if (ownIngestSet == null) {
 			return unexpected;
 		}
-		for (Field field : IngestDTO.class.getDeclaredFields()) {
-			JsonProperty property = field.getAnnotation(JsonProperty.class);
-			if (property == null || property.value().equals(ownIngestSet) || !Collection.class.isAssignableFrom(field.getType())) {
+		// The ingest sets as the file names them: the properties the JSON mapper reads IngestDTO with
+		ObjectMapper mapper = new RestDefaultObjectMapper().getMapper();
+		BeanDescription ingestDescription = mapper.getSerializationConfig().introspect(mapper.constructType(IngestDTO.class));
+		for (BeanPropertyDefinition property : ingestDescription.findProperties()) {
+			if (property.getName().equals(ownIngestSet) || !property.hasGetter() || !Collection.class.isAssignableFrom(property.getRawPrimaryType())) {
 				continue;
 			}
-			try {
-				field.setAccessible(true);
-				Collection<?> ingestSet = (Collection<?>) field.get(ingestDto);
-				if (ingestSet != null && !ingestSet.isEmpty()) {
-					unexpected.add(property.value());
-				}
-			} catch (IllegalAccessException e) {
-				throw new IllegalStateException("Cannot read IngestDTO." + field.getName(), e);
+			Collection<?> ingestSet = (Collection<?>) property.getGetter().getValue(ingestDto);
+			if (ingestSet != null && !ingestSet.isEmpty()) {
+				unexpected.add(property.getName());
 			}
 		}
 		return unexpected;

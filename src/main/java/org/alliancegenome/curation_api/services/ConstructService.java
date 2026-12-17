@@ -177,7 +177,7 @@ public class ConstructService extends SubmittedObjectCrudService<Construct, Cons
 		List<String> deprecationReasons = new ArrayList<>();
 		if (construct != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (CollectionUtils.isNotEmpty(construct.getConstructGenomicEntityAssociations())) {
 				deprecationReasons.add("Construct has genomic entity association(s)");

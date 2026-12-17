@@ -3,6 +3,7 @@ package org.alliancegenome.curation_api.services;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.CodingSequenceDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
@@ -68,7 +69,7 @@ public class CodingSequenceService extends BaseEntityCrudService<CodingSequence,
 		List<String> deprecationReasons = new ArrayList<>();
 		if (cds != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (CollectionUtils.isNotEmpty(cds.getCodingSequenceGenomicLocationAssociations())) {
 				deprecationReasons.add("CDS has genomic location association(s)");
