@@ -52,7 +52,7 @@ public class NucleicAcidLibraryExecutor extends LoadFileExecutor {
 		BackendBulkDataProvider dataProvider = manual.getDataProvider();
 		Log.info("Running with: " + dataProvider.name());
 
-		List<NucleicAcidLibraryDTO> libraries = ingestDto.getNucleicAcidLibraryIngestSet();
+		List<NucleicAcidLibraryDTO> libraryDTOs = ingestDto.getNucleicAcidLibraryIngestSet();
 
 		List<Long> idsLoaded = new ArrayList<>();
 		List<Long> idsBefore = new ArrayList<>();
@@ -60,22 +60,22 @@ public class NucleicAcidLibraryExecutor extends LoadFileExecutor {
 		if (cleanUp) {
 			List<SubmittedObjectIds> existing = nucleicAcidLibraryService.getSubmittedObjectIdsByDataProvider(dataProvider.sourceOrganization);
 			existing.forEach(record -> idsBefore.add(record.id()));
-			idsInFile.addAll(idsOfSubmittedRecords(libraries, existing));
+			idsInFile.addAll(idsOfSubmittedRecords(libraryDTOs, existing));
 			Log.debug("runLoad: Before: total " + idsBefore.size());
 		}
 
-		bulkLoadFileHistory.getBulkLoadFile().setRecordCount(libraries.size() + bulkLoadFileHistory.getBulkLoadFile().getRecordCount());
+		bulkLoadFileHistory.getBulkLoadFile().setRecordCount(libraryDTOs.size() + bulkLoadFileHistory.getBulkLoadFile().getRecordCount());
 		bulkLoadFileDAO.merge(bulkLoadFileHistory.getBulkLoadFile());
 
 		updateHistory(bulkLoadFileHistory);
 
-		Set<String> refList = libraries.stream()
+		Set<String> refList = libraryDTOs.stream()
 			.flatMap(obj -> Stream.ofNullable(obj.getReferenceCuries()).flatMap(List::stream))
 			.collect(Collectors.toSet());
 
 		referenceService.preLoadReferences(refList);
 
-		boolean success = runLoad(nucleicAcidLibraryService, bulkLoadFileHistory, dataProvider, libraries, idsLoaded, COUNT_LABEL);
+		boolean success = runLoad(nucleicAcidLibraryService, bulkLoadFileHistory, dataProvider, libraryDTOs, idsLoaded, COUNT_LABEL);
 		if (success && cleanUp) {
 			idsLoaded.addAll(idsInFile);
 			runCleanup(nucleicAcidLibraryService, bulkLoadFileHistory, dataProvider.name(), idsBefore, idsLoaded, COUNT_LABEL);
