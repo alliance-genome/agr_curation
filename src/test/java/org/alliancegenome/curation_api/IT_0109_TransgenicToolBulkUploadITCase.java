@@ -1,7 +1,10 @@
 package org.alliancegenome.curation_api;
 
+import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 
 import java.time.OffsetDateTime;
 
@@ -56,6 +59,8 @@ public class IT_0109_TransgenicToolBulkUploadITCase extends BaseITCase {
 	private final String getEndpoint = "/api/transgenic-tool/";
 	private final String testFilePath = "src/test/resources/bulk/09_transgenic_tool/";
 
+	private Long toolXrefId;
+
 	private void loadRequiredEntities() throws Exception {
 		Vocabulary noteTypeVocabulary = getVocabulary(VocabularyConstants.NOTE_TYPE_VOCABULARY);
 		addVocabularyTermToSet(VocabularyConstants.CASSETTE_AND_TRANSGENIC_TOOL_NOTE_TYPES_VOCABULARY_TERM_SET, "test_transgenic_tool_note", noteTypeVocabulary, false);
@@ -108,6 +113,13 @@ public class IT_0109_TransgenicToolBulkUploadITCase extends BaseITCase {
 			body("entity.crossReferences[0].referencedCurie", is("TTTEST:xref0001")).
 			body("entity.dataProvider.abbreviation", is(dataProvider)).
 			body("entity.secondaryIdentifiers", hasSize(1));
+
+		toolXrefId = RestAssured.given().
+			when().
+			get(getEndpoint + "WB:TransgenicTool0001").
+			then().
+			statusCode(200).
+			extract().jsonPath().getLong("entity.crossReferences[0].id");
 	}
 
 	@Test
@@ -136,7 +148,16 @@ public class IT_0109_TransgenicToolBulkUploadITCase extends BaseITCase {
 			body("entity.transgenicToolSynonyms[0].displayText", is("Test transgenic tool synonym 1a")).
 			body("entity.transgenicToolUses", hasSize(1)).
 			body("entity.transgenicToolUses[0].uses[0].curie", is("FBcv:0003011")).
-			body("entity.dataProvider.abbreviation", is(dataProvider2));
+			body("entity.dataProvider.abbreviation", is(dataProvider2)).
+			body("entity", not(hasKey("crossReferences")));
+
+		// SCRUM-6823: UD_01 has no cross references, so AF_01's is deleted rather than left orphaned
+		RestAssured.given().
+			when().
+			get("/api/cross-reference/" + toolXrefId).
+			then().
+			statusCode(200).
+			body("entity", nullValue());
 	}
 
 	@Test

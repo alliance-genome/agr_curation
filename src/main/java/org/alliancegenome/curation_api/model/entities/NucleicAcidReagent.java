@@ -32,6 +32,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -121,16 +122,14 @@ public abstract class NucleicAcidReagent extends Reagent {
 	// The same paths as GenomicEntity.crossReferences, so the shared Cross References filter works.
 	@IndexedEmbedded(includePaths = { "referencedCurie", "displayName", "resourceDescriptorPage.name", "referencedCurie_keyword", "displayName_keyword", "resourceDescriptorPage.name_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
-	@ManyToMany
+	@OneToMany(orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.NucleicAcidReagentView.class })
 	@JoinTable(
 		name = "nucleicacidreagent_crossreference",
 		joinColumns = @JoinColumn(name = "nucleicacidreagent_id"),
 		inverseJoinColumns = @JoinColumn(name = "crossreferences_id"),
-		indexes = {
-			@Index(name = "nucleicacidreagent_crossreference_nucleicacidreagent_index", columnList = "nucleicacidreagent_id"),
-			@Index(name = "nucleicacidreagent_crossreference_crossreferences_index", columnList = "crossreferences_id")
-		}
+		indexes = @Index(name = "nucleicacidreagent_crossreference_nucleicacidreagent_index", columnList = "nucleicacidreagent_id"),
+		uniqueConstraints = @UniqueConstraint(name = "nucleicacidreagent_crossreference_crossreferences_id_uk", columnNames = "crossreferences_id")
 	)
 	private List<CrossReference> crossReferences;
 

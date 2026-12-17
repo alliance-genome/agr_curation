@@ -109,7 +109,7 @@ public class AntibodyDTOValidator extends ReagentDTOValidator<Antibody, Antibody
 			antibody.setOriginalReference(null);
 		}
 
-		antibody.setCrossReferences(validateCrossReferences(dto, antibody));
+		antibody.setCrossReferences(crossReferenceService.replaceInPlace(antibody.getCrossReferences(), validateCrossReferences(dto, antibody)));
 
 		response.convertWarningMessagesToMap();
 		response.convertErrorMessagesToMap();

@@ -1,8 +1,17 @@
 package org.alliancegenome.curation_api;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
+
+import java.util.List;
+import java.util.Map;
 
 import org.alliancegenome.curation_api.base.BaseITCase;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
+import org.alliancegenome.curation_api.model.entities.ResourceDescriptor;
 import org.alliancegenome.curation_api.resources.TestContainerResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +26,7 @@ import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.RestAssured;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.path.json.JsonPath;
 
 @QuarkusIntegrationTest
 @QuarkusTestResource(TestContainerResource.Initializer.class)
@@ -87,5 +97,76 @@ public class IT_0107_AntibodyBulkUploadITCase extends BaseITCase {
 	@Order(4)
 	public void antibodyBulkUploadInvalidReferenceWarning() throws Exception {
 		checkWarningBulkLoad(antibodyBulkPostEndpoint, antibodyTestFilePath + "IV_02_invalid_reference.json");
+	}
+
+	@Test
+	@Order(5)
+	public void antibodyBulkUploadDroppedCrossReferenceIsDeleted() throws Exception {
+		// SCRUM-6823: a cross reference a reload drops is deleted; the one it keeps keeps its row
+		ResourceDescriptor descriptor = createResourceDescriptor("ABXR");
+		createResourceDescriptorPage("default", "http://test.org/abxr/[%s]", descriptor);
+
+		checkBulkLoadRecordCounts(antibodyBulkPostEndpoint, antibodyTestFilePath + "XR_01_cross_references.json", "Records", 2, 0, 2, 0, 0);
+		JsonPath loaded = RestAssured.given().
+			when().
+			get(antibodyGetEndpoint + "WB:AntibodyTest0002").
+			then().
+			statusCode(200).
+			body("entity.crossReferences.referencedCurie", containsInAnyOrder("ABXR:0002a", "ABXR:0002b")).
+			extract().jsonPath();
+		int keptId = loaded.getInt("entity.crossReferences.find { it.referencedCurie == 'ABXR:0002a' }.id");
+		int droppedId = loaded.getInt("entity.crossReferences.find { it.referencedCurie == 'ABXR:0002b' }.id");
+
+		checkSuccessfulBulkLoad(antibodyBulkPostEndpoint, antibodyTestFilePath + "XR_02_dropped_cross_reference.json");
+		RestAssured.given().
+			when().
+			get(antibodyGetEndpoint + "WB:AntibodyTest0002").
+			then().
+			statusCode(200).
+			body("entity.crossReferences", hasSize(1)).
+			body("entity.crossReferences[0].id", is(keptId));
+		RestAssured.given().
+			when().
+			get("/api/cross-reference/" + droppedId).
+			then().
+			statusCode(200).
+			body("entity", nullValue());
+	}
+
+	@Test
+	@Order(6)
+	public void antibodyUpdateRefusesAnotherAntibodysOrARepeatedCrossReference() {
+		// SCRUM-6823: an update may only name this antibody's own cross references, each once. Another
+		// antibody's row would otherwise be shared, and deleted when either antibody dropped it.
+		Map<String, Object> other = RestAssured.given().when().get(antibodyGetEndpoint + "WB:AntibodyTest0003").
+			then().statusCode(200).extract().path("entity");
+		Map<String, Object> foreignXref = firstCrossReference(other);
+
+		Map<String, Object> antibody = RestAssured.given().when().get(antibodyGetEndpoint + "WB:AntibodyTest0002").
+			then().statusCode(200).extract().path("entity");
+		Map<String, Object> ownXref = firstCrossReference(antibody);
+
+		antibody.put("crossReferences", List.of(ownXref, foreignXref));
+		RestAssured.given().contentType("application/json").body(antibody).when().put("/api/antibody").
+			then().
+			statusCode(400).
+			body("supplementalData.errorMap.crossReferences.'1'.id", is(ValidationConstants.INVALID_MESSAGE));
+
+		antibody.put("crossReferences", List.of(ownXref, ownXref));
+		RestAssured.given().contentType("application/json").body(antibody).when().put("/api/antibody").
+			then().
+			statusCode(400).
+			body("supplementalData.errorMap.crossReferences.'1'.id", is(ValidationConstants.DUPLICATE_MESSAGE));
+
+		// Neither antibody's cross references changed
+		RestAssured.given().when().get(antibodyGetEndpoint + "WB:AntibodyTest0002").
+			then().statusCode(200).body("entity.crossReferences.id", contains(ownXref.get("id")));
+		RestAssured.given().when().get(antibodyGetEndpoint + "WB:AntibodyTest0003").
+			then().statusCode(200).body("entity.crossReferences.id", contains(foreignXref.get("id")));
+	}
+
+	@SuppressWarnings("unchecked")
+	private Map<String, Object> firstCrossReference(Map<String, Object> entity) {
+		return ((List<Map<String, Object>>) entity.get("crossReferences")).get(0);
 	}
 }
