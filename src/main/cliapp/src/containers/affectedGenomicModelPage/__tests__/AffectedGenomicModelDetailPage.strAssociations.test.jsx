@@ -2,7 +2,12 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
-import { getCellByHeader, selectInColumn, typeInColumn } from '../../allelesPage/__tests__/alleleFormTestUtils';
+import {
+	getCellByHeader,
+	pickSuggestionInColumn,
+	selectInColumn,
+	typeInColumn,
+} from '../../allelesPage/__tests__/alleleFormTestUtils';
 
 const { getAGM, saveAGMDetail, getRows, replaceRows } = vi.hoisted(() => ({
 	getAGM: vi.fn(),
@@ -23,9 +28,15 @@ vi.mock('../../../service/AffectedGenomicModelService', () => ({
 vi.mock('../../../service/AgmSubResourceService', async () =>
 	(await import('./agmServiceMocks')).mockAgmSubResourceService({ getRows, replaceRows })
 );
+// The STR autosuggest finds the first stored association's STR for any query.
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
-		search = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
+		search = vi.fn(() =>
+			Promise.resolve({
+				results: [{ id: 21, name: 'MO1-bmpr1ab', primaryExternalId: 'ZFIN:ZDB-MRPHLNO-1' }],
+				totalResults: 1,
+			})
+		);
 		find = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
 	},
 }));
@@ -88,6 +99,29 @@ const renderLoaded = async () => {
 	await act(async () => {
 		await new Promise((resolve) => setTimeout(resolve, 0));
 	});
+};
+
+// Six associations, one more than the table's first page holds, each changed by `change(index)`.
+const manyAssociations = (change = () => ({})) =>
+	Array.from({ length: 6 }, (_, index) => ({
+		...storedAssociations[0],
+		id: 100 + index,
+		[STR_FIELD]: { id: 200 + index, name: `MO${index}-many`, primaryExternalId: `ZFIN:ZDB-MRPHLNO-10${index}` },
+		...change(index),
+	}));
+
+const renderManyLoaded = async (associations) => {
+	getRows.mockImplementation((path) =>
+		Promise.resolve({ data: { entities: path === 'strassociations' ? associations : [] } })
+	);
+	renderWithClient(
+		<MemoryRouter initialEntries={[`/agm/${IDENTIFIER}`]}>
+			<Routes>
+				<Route path="/agm/:identifier" element={<AffectedGenomicModelDetailPage />} />
+			</Routes>
+		</MemoryRouter>
+	);
+	await waitFor(() => expect(bodyRows()).toHaveLength(5), PAGE_LOAD_WAIT);
 };
 
 describe('<AffectedGenomicModelDetailPage /> AGM STR Associations', () => {
@@ -174,74 +208,71 @@ describe('<AffectedGenomicModelDetailPage /> AGM STR Associations', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Add STR Association' }));
 		await waitFor(() => expect(bodyRows()).toHaveLength(3));
-		// The new row goes below the stored ones, so the API's duplicate error would fall on it.
-		expect(strInputValue(0)).toBe('MO1-bmpr1ab (ZFIN:ZDB-MRPHLNO-1)');
-		expect(strInputValue(2)).toBe('');
-		typeInColumn(section(), 'STR', 'typed-str', 2);
+		expect(strInputValue(0)).toBe('');
+		expect(strInputValue(1)).toBe('MO1-bmpr1ab (ZFIN:ZDB-MRPHLNO-1)');
+		typeInColumn(section(), 'STR', 'typed-str', 0);
 		await user.click(sectionSaveButton());
 
 		await waitFor(() =>
-			expect(getCellByHeader(section(), 'STR', 2).textContent).toContain('Select from the autosuggest')
+			expect(getCellByHeader(section(), 'STR', 0).textContent).toContain('Select from the autosuggest')
 		);
 		expect(replaceRows).not.toHaveBeenCalled();
 	});
 
-	it('shows a row added on an AGM with a full page of associations, clearing the filters', async () => {
+	it('refuses to save a new row that repeats a stored one, marking the new row', async () => {
 		const user = userEvent.setup();
-		const manyAssociations = Array.from({ length: 6 }, (_, index) => ({
-			...storedAssociations[0],
-			id: 100 + index,
-			[STR_FIELD]: { id: 200 + index, name: `MO${index}-many`, primaryExternalId: `ZFIN:ZDB-MRPHLNO-10${index}` },
-		}));
-		getRows.mockImplementation((path) =>
-			Promise.resolve({ data: { entities: path === 'strassociations' ? manyAssociations : [] } })
-		);
-		renderWithClient(
-			<MemoryRouter initialEntries={[`/agm/${IDENTIFIER}`]}>
-				<Routes>
-					<Route path="/agm/:identifier" element={<AffectedGenomicModelDetailPage />} />
-				</Routes>
-			</MemoryRouter>
-		);
-		await waitFor(() => expect(bodyRows()).toHaveLength(5), PAGE_LOAD_WAIT);
-		const strFilter = section().querySelectorAll('thead tr')[1].querySelectorAll('th')[2].querySelector('input');
-		fireEvent.input(strFilter, { target: { value: 'MO0' } });
+		await renderLoaded();
+
+		await user.click(screen.getByRole('button', { name: 'Add STR Association' }));
+		await waitFor(() => expect(bodyRows()).toHaveLength(3));
+		selectInColumn(section(), 'Relation', 'contains', 0);
+		await pickSuggestionInColumn(section(), 'STR', 'MO1', 'MO1-bmpr1ab (ZFIN:ZDB-MRPHLNO-1)', 0);
+		await user.click(sectionSaveButton());
+
+		await waitFor(() => expect(getCellByHeader(section(), 'STR', 0).textContent).toContain('Duplicate entries found'));
+		expect(getCellByHeader(section(), 'STR', 1).textContent).not.toContain('Duplicate entries found');
+		expect(await screen.findByText(/Some rows are marked/)).toBeInTheDocument();
+		expect(replaceRows).not.toHaveBeenCalled();
+	});
+
+	it('shows a row added while the STR column is filtered, clearing the filter', async () => {
+		const user = userEvent.setup();
+		await renderManyLoaded(manyAssociations());
+		const strFilter = () => section().querySelectorAll('thead tr')[1].querySelectorAll('th')[2].querySelector('input');
+		fireEvent.input(strFilter(), { target: { value: 'MO0' } });
 		await waitFor(() => expect(bodyRows()).toHaveLength(1));
 
 		await user.click(screen.getByRole('button', { name: 'Add STR Association' }));
 
-		await waitFor(() => expect(bodyRows()).toHaveLength(2));
-		expect(strInputValue(1)).toBe('');
+		await waitFor(() => expect(bodyRows()).toHaveLength(5));
+		expect(strInputValue(0)).toBe('');
+		expect(strFilter().value).toBe('');
+	});
+
+	it('shows the new row on the first page when it is added from a later page', async () => {
+		const user = userEvent.setup();
+		await renderManyLoaded(manyAssociations());
+		await user.click(section().querySelector('.p-paginator-next'));
+		await waitFor(() => expect(strInputValue(0)).toBe('MO5-many (ZFIN:ZDB-MRPHLNO-105)'));
+
+		await user.click(screen.getByRole('button', { name: 'Add STR Association' }));
+
+		await waitFor(() => expect(strInputValue(0)).toBe(''));
+		expect(bodyRows()).toHaveLength(5);
 	});
 
 	it('shows a row added while a column is sorted, clearing the sort', async () => {
 		const user = userEvent.setup();
-		// The first three are obsolete, so sorting Obsolete ascending puts the new row's false before them.
-		const manyAssociations = Array.from({ length: 6 }, (_, index) => ({
-			...storedAssociations[0],
-			id: 100 + index,
-			obsolete: index < 3,
-			[STR_FIELD]: { id: 200 + index, name: `MO${index}-many`, primaryExternalId: `ZFIN:ZDB-MRPHLNO-10${index}` },
-		}));
-		getRows.mockImplementation((path) =>
-			Promise.resolve({ data: { entities: path === 'strassociations' ? manyAssociations : [] } })
-		);
-		renderWithClient(
-			<MemoryRouter initialEntries={[`/agm/${IDENTIFIER}`]}>
-				<Routes>
-					<Route path="/agm/:identifier" element={<AffectedGenomicModelDetailPage />} />
-				</Routes>
-			</MemoryRouter>
-		);
-		await waitFor(() => expect(bodyRows()).toHaveLength(5), PAGE_LOAD_WAIT);
+		// The first three are obsolete, so sorting Obsolete descending puts the new row's false after them.
+		await renderManyLoaded(manyAssociations((index) => ({ obsolete: index < 3 })));
 		const obsoleteHeader = within(section()).getByRole('columnheader', { name: /^Obsolete/ });
 		await user.click(obsoleteHeader);
-		expect(obsoleteHeader).toHaveAttribute('aria-sort', 'ascending');
+		await user.click(obsoleteHeader);
+		expect(obsoleteHeader).toHaveAttribute('aria-sort', 'descending');
 
 		await user.click(screen.getByRole('button', { name: 'Add STR Association' }));
 
-		await waitFor(() => expect(bodyRows()).toHaveLength(2));
-		expect(strInputValue(1)).toBe('');
+		await waitFor(() => expect(strInputValue(0)).toBe(''));
 		expect(obsoleteHeader).toHaveAttribute('aria-sort', 'none');
 	});
 

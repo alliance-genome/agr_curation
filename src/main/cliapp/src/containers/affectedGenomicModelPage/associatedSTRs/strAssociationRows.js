@@ -103,22 +103,27 @@ export const findDuplicateStrAssociations = (associations) => {
 };
 
 /**
- * Marks the rows whose STR was typed but not picked from the autosuggest, which the API cannot match to an STR.
+ * Marks the rows the section refuses to save: a row whose STR was typed but not picked from the autosuggest, which the
+ * API cannot match to an STR, and a row that repeats another row's relation and STR, as `findDuplicateStrAssociations`
+ * finds them. The API marks the later of two such rows, so the section marks them itself to keep the mark on a new
+ * row added above a stored one.
  *
  * @param {Object[]} associations the section's rows
  * @param {Object} errorMessages the rows' errors, keyed by `dataKey`
  * @returns {Object|null} the errors with those rows marked, or null when there are none
  */
-export const markTypedStrs = (associations, errorMessages) => {
-	const typed = associations.filter((association) => association[OBJECT_FIELD] && !association[OBJECT_FIELD].id);
-	if (typed.length === 0) return null;
+export const markUnsavableStrAssociations = (associations, errorMessages) => {
+	const typedKeys = associations
+		.filter((association) => association[OBJECT_FIELD] && !association[OBJECT_FIELD].id)
+		.map((association) => association.dataKey);
+	const duplicateKeys = findDuplicateStrAssociations(associations);
+	if (typedKeys.length === 0 && duplicateKeys.length === 0) return null;
 
 	const marked = structuredClone(errorMessages);
-	typed.forEach((association) => {
-		marked[association.dataKey] = {
-			...marked[association.dataKey],
-			[OBJECT_FIELD]: { message: 'Select from the autosuggest', severity: 'error' },
-		};
-	});
+	const mark = (dataKey, message) => {
+		marked[dataKey] = { ...marked[dataKey], [OBJECT_FIELD]: { message, severity: 'error' } };
+	};
+	typedKeys.forEach((dataKey) => mark(dataKey, 'Select from the autosuggest'));
+	duplicateKeys.forEach((dataKey) => mark(dataKey, 'Duplicate entries found'));
 	return marked;
 };

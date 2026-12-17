@@ -2,7 +2,7 @@ import { secondaryIdFields, slotAnnotationList, synonymFields } from '../../util
 import {
 	buildStrAssociationCopies,
 	haveSameStrAssociations,
-	markTypedStrs,
+	markUnsavableStrAssociations,
 	prepareStrAssociations,
 	stripStrAssociation,
 } from './associatedSTRs/strAssociationRows';
@@ -46,8 +46,8 @@ export const AGM_SUB_RESOURCES = {
 		strip: stripStrAssociation,
 		isSame: haveSameStrAssociations,
 		buildCopies: buildStrAssociationCopies,
-		markUnsavableRows: markTypedStrs,
-		unsavableRowsMessage: 'Select each STR from the autosuggest',
+		markUnsavableRows: markUnsavableStrAssociations,
+		unsavableRowsMessage: 'Some rows are marked',
 		section: 'AGM STR Associations',
 	},
 };
