@@ -28,6 +28,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -130,9 +131,9 @@ public class Antibody extends Reagent {
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToMany(orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class })
-	@JoinTable(indexes = {
-		@Index(name = "antibody_crossreference_antibody_index", columnList = "antibody_id"),
-		@Index(name = "antibody_crossreference_crossreferences_index", columnList = "crossreferences_id")
-	})
+	@JoinTable(
+		indexes = @Index(name = "antibody_crossreference_antibody_index", columnList = "antibody_id"),
+		uniqueConstraints = @UniqueConstraint(name = "antibody_crossreference_crossreferences_id_uk", columnNames = "crossreferences_id")
+	)
 	private List<CrossReference> crossReferences;
 }

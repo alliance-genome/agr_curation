@@ -182,10 +182,8 @@ public class NucleicAcidLibrary extends SubmittedObject {
 		name = "nucleicacidlibrary_crossreference",
 		joinColumns = @JoinColumn(name = "nucleicacidlibrary_id"),
 		inverseJoinColumns = @JoinColumn(name = "crossreferences_id"),
-		indexes = {
-			@Index(name = "nucleicacidlibrary_crossreference_nucleicacidlibrary_index", columnList = "nucleicacidlibrary_id"),
-			@Index(name = "nucleicacidlibrary_crossreference_crossreferences_index", columnList = "crossreferences_id")
-		}
+		indexes = @Index(name = "nucleicacidlibrary_crossreference_nucleicacidlibrary_index", columnList = "nucleicacidlibrary_id"),
+		uniqueConstraints = @UniqueConstraint(name = "nucleicacidlibrary_crossreference_crossreferences_id_uk", columnNames = "crossreferences_id")
 	)
 	private List<CrossReference> crossReferences;
 }

@@ -113,10 +113,8 @@ public class NucleicAcidSequenceRecord extends SubmittedObject {
 		name = "nucleicacidsequencerecord_crossreference",
 		joinColumns = @JoinColumn(name = "nucleicacidsequencerecord_id"),
 		inverseJoinColumns = @JoinColumn(name = "crossreferences_id"),
-		indexes = {
-			@Index(name = "nasequencerecord_crossreference_nucleicacidsequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
-			@Index(name = "nasequencerecord_crossreference_crossreferences_index", columnList = "crossreferences_id")
-		}
+		indexes = @Index(name = "nasequencerecord_crossreference_nucleicacidsequencerecord_index", columnList = "nucleicacidsequencerecord_id"),
+		uniqueConstraints = @UniqueConstraint(name = "nasequencerecord_crossreference_crossreferences_id_uk", columnNames = "crossreferences_id")
 	)
 	private List<CrossReference> crossReferences;
 
