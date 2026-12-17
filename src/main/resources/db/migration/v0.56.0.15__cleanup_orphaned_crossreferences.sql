@@ -9,6 +9,13 @@
 -- now). So this builds the list when it runs: every column with a foreign key to crossreference,
 -- plus, as a safeguard, any column named like a crossreference id even without a foreign key.
 -- A row is only deleted when none of them reference it.
+--
+-- Affected rows: on alpha, the ticket's query found 1,331 unreferenced rows on 2026-11-05. That is an upper
+-- bound, because its list of referencing tables is incomplete; some of those rows are still in use and are
+-- kept. Beta and production weren't counted. The migration prints the number it deletes.
+-- Run time: one DELETE on crossreference, with a NOT EXISTS check per referencing column. Not
+-- timed on a full-size database.
+-- Afterwards: nothing. Deleted rows were referenced by no entity, so no search index holds them.
 
 DO $$
 DECLARE

@@ -4,6 +4,13 @@
 --   * a row shared by several owners stays with the lowest owner id, and every other owner gets its own copy.
 -- Then a unique constraint on crossreferences_id keeps it that way. Its index replaces the plain index on that
 -- column, which is dropped (as v0.56.0.6 did for the other unique constraints).
+--
+-- Affected rows: the duplicate and shared rows this repairs weren't counted in any environment. Before
+-- SCRUM-6823, only a curation UI edit naming another entity's cross reference id could link one row to two
+-- owners, so few are expected. The migration prints the counts for each table.
+-- Run time: small join tables; adding each constraint briefly locks its table while the index is built.
+-- Afterwards: nothing. A copied row only gets a new id, and these entities' search index holds the cross
+-- reference's curie, display name and page, not its id.
 DO $$
 DECLARE
 	join_table record;
