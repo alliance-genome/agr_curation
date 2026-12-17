@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.PredictedVariantConsequenceDAO;
 import org.alliancegenome.curation_api.dao.VariantDAO;
 import org.alliancegenome.curation_api.dao.associations.AlleleVariantAssociationDAO;
@@ -120,7 +121,7 @@ public class VariantService extends SubmittedObjectCrudService<Variant, VariantD
 		List<String> deprecationReasons = new ArrayList<>();
 		if (variant != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (CollectionUtils.isNotEmpty(variant.getAlleleVariantAssociations())) {
 				deprecationReasons.add("Variant has allele association(s)");

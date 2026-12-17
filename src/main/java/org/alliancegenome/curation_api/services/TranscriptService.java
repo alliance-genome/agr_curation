@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.TranscriptDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
@@ -61,7 +62,7 @@ public class TranscriptService extends BaseEntityCrudService<Transcript, Transcr
 		List<String> deprecationReasons = new ArrayList<>();
 		if (transcript != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (transcriptDAO.hasReferencingPredictedVariantConsequences(id)) {
 				deprecationReasons.add("Transcript has predicted variant consequence(s)");

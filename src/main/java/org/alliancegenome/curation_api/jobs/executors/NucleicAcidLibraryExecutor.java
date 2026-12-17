@@ -69,11 +69,11 @@ public class NucleicAcidLibraryExecutor extends LoadFileExecutor {
 
 		updateHistory(bulkLoadFileHistory);
 
-		Set<String> refList = libraryDTOs.stream()
-			.flatMap(obj -> Stream.ofNullable(obj.getReferenceCuries()).flatMap(List::stream))
+		Set<String> referenceCuries = libraryDTOs.stream()
+			.flatMap(libraryDTO -> Stream.ofNullable(libraryDTO.getReferenceCuries()).flatMap(List::stream))
 			.collect(Collectors.toSet());
 
-		referenceService.preLoadReferences(refList);
+		referenceService.preLoadReferences(referenceCuries);
 
 		boolean success = runLoad(nucleicAcidLibraryService, bulkLoadFileHistory, dataProvider, libraryDTOs, idsLoaded, COUNT_LABEL);
 		if (success && cleanUp) {

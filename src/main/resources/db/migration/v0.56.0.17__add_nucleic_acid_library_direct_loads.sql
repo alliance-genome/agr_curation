@@ -4,6 +4,12 @@
 -- The group is shared with the later nucleic-acid reagent loads (DNA clones, PCR products, oligos, sequence
 -- records), which load after the libraries they name.
 --
+-- Affects every environment (alpha, beta, production): 1 bulkloadgroup row, 3 bulkload rows and 3 bulkmanualload
+-- rows, so it runs instantly.
+--
+-- Nothing has to happen afterwards: the loads start STOPPED and run when a MOD submits a NUCLEIC_ACID_LIBRARY_<MOD>
+-- file. No reindex is needed.
+--
 -- Guarded on NOT EXISTS so it is a no-op wherever a row already exists.
 
 INSERT INTO bulkloadgroup (id, name)

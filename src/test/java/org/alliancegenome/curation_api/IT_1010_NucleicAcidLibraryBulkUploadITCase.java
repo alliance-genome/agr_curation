@@ -173,15 +173,25 @@ public class IT_1010_NucleicAcidLibraryBulkUploadITCase extends BaseITCase {
 
 	@Test
 	@Order(3)
-	public void libraryBulkUploadMissingNonRequiredFields() throws Exception {
-		checkSuccessfulBulkLoad(bulkPostEndpoint, testFilePath + "MN_01_no_non_required_fields.json");
+	public void libraryBulkUploadUpdateMissingNonRequiredFields() throws Exception {
+		checkSuccessfulBulkLoad(bulkPostEndpoint, testFilePath + "UM_01_update_no_non_required_fields.json");
 
+		checkNonRequiredFieldsAbsent(libraryId);
+	}
+
+	/** The library loaded with its identifier and data provider only: every optional field is empty. */
+	private void checkNonRequiredFieldsAbsent(String identifier) {
 		RestAssured.given().
 			when().
-			get(getEndpoint + libraryId).
+			get(getEndpoint + identifier).
 			then().
 			statusCode(200).
-			body("entity.primaryExternalId", is(libraryId)).
+			body("entity.primaryExternalId", is(identifier)).
+			body("entity.dataProvider.abbreviation", is("ZFIN")).
+			body("entity", not(hasKey("createdBy"))).
+			body("entity", not(hasKey("updatedBy"))).
+			body("entity", not(hasKey("dateCreated"))).
+			body("entity", not(hasKey("dateUpdated"))).
 			body("entity", not(hasKey("name"))).
 			body("entity", not(hasKey("taxon"))).
 			body("entity", not(hasKey("sourceLibraryType"))).
@@ -205,7 +215,7 @@ public class IT_1010_NucleicAcidLibraryBulkUploadITCase extends BaseITCase {
 	public void libraryBulkUploadByModInternalIdUpdatesInPlace() throws Exception {
 		Integer id = RestAssured.given().when().get(getEndpoint + modInternalId).then().statusCode(200).extract().path("entity.id");
 
-		checkSuccessfulBulkLoad(bulkPostEndpoint, testFilePath + "MI_01_update_mod_internal_id_record.json");
+		checkSuccessfulBulkLoad(bulkPostEndpoint, testFilePath + "UD_02_update_mod_internal_id_record.json");
 
 		RestAssured.given().
 			when().
@@ -227,8 +237,8 @@ public class IT_1010_NucleicAcidLibraryBulkUploadITCase extends BaseITCase {
 	@Test
 	@Order(6)
 	public void libraryBulkUploadInvalidIdentifiers() throws Exception {
-		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "ER_01_both_identifiers.json");
-		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "ER_02_empty_primary_external_id.json");
+		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "IV_13_both_identifiers.json");
+		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "ER_01_empty_primary_external_id.json");
 	}
 
 	@Test
@@ -246,7 +256,7 @@ public class IT_1010_NucleicAcidLibraryBulkUploadITCase extends BaseITCase {
 		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "IV_10_invalid_cross_reference_page_area.json");
 		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "IV_11_data_provider_not_the_loads.json");
 
-		// None of the failed loads, which all carry every other field, changed the MN_01 state
+		// None of the failed loads, which all carry every other field, changed the UM_01 state
 		RestAssured.given().
 			when().
 			get(getEndpoint + libraryId).
@@ -273,5 +283,29 @@ public class IT_1010_NucleicAcidLibraryBulkUploadITCase extends BaseITCase {
 			body("entity", not(hasKey("references"))).
 			body("entity.name", is("NALTEST cDNA library")).
 			body("entity.relatedNotes", hasSize(1));
+	}
+
+	@Test
+	@Order(9)
+	public void libraryBulkUploadUpdateEmptyNonRequiredFields() throws Exception {
+		checkSuccessfulBulkLoad(bulkPostEndpoint, testFilePath + "UE_01_update_empty_non_required_fields.json");
+
+		checkNonRequiredFieldsAbsent(libraryId);
+	}
+
+	@Test
+	@Order(10)
+	public void libraryBulkUploadNoNonRequiredFields() throws Exception {
+		checkSuccessfulBulkLoad(bulkPostEndpoint, testFilePath + "MN_01_no_non_required_fields.json");
+
+		checkNonRequiredFieldsAbsent("NALTEST:Library0003");
+	}
+
+	@Test
+	@Order(11)
+	public void libraryBulkUploadEmptyNonRequiredFields() throws Exception {
+		checkSuccessfulBulkLoad(bulkPostEndpoint, testFilePath + "EN_01_empty_non_required_fields.json");
+
+		checkNonRequiredFieldsAbsent("NALTEST:Library0004");
 	}
 }

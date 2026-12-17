@@ -1,9 +1,13 @@
 package org.alliancegenome.curation_api.services.validation.dto;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.NucleicAcidLibraryDAO;
@@ -15,6 +19,7 @@ import org.alliancegenome.curation_api.model.entities.NucleicAcidLibrary;
 import org.alliancegenome.curation_api.model.ingest.dto.CrossReferenceDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.NucleicAcidLibraryDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
+import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.AffectedGenomicModelService;
 import org.alliancegenome.curation_api.services.ConstructService;
 import org.alliancegenome.curation_api.services.CrossReferenceService;
@@ -73,7 +78,7 @@ public class NucleicAcidLibraryDTOValidator extends SubmittedObjectDTOValidator<
 
 		NucleicAcidLibrary library = null;
 		if (!response.hasErrors()) {
-			library = nucleicAcidLibraryDAO.findBySubmittedIdentifier(dto.getPrimaryExternalId(), dto.getModInternalId(), loadDataProvider);
+			library = findSubmittedLibrary(dto, loadDataProvider);
 			if (library != null && library.getDataProvider() != null && loadDataProvider != null && !Objects.equals(library.getDataProvider().getAbbreviation(), loadDataProvider)) {
 				response.addErrorMessage("primary_external_id", ValidationConstants.INVALID_MESSAGE + " (" + dto.getPrimaryExternalId() + " is a " + library.getDataProvider().getAbbreviation() + " library)");
 			}
@@ -111,6 +116,28 @@ public class NucleicAcidLibraryDTOValidator extends SubmittedObjectDTOValidator<
 		response.setEntity(nucleicAcidLibraryDAO.persist(library));
 
 		return response;
+	}
+
+	/**
+	 * The library a submission names: by primary external id, which is unique across providers, otherwise by MOD
+	 * internal id within the load's provider. Never by AGRKB curie (SCRUM-7009). With no unique constraint on the
+	 * MOD internal id, the oldest of any duplicates is the one updated.
+	 */
+	private NucleicAcidLibrary findSubmittedLibrary(NucleicAcidLibraryDTO dto, String dataProvider) {
+		Map<String, Object> params = new HashMap<>();
+		if (StringUtils.isNotBlank(dto.getPrimaryExternalId())) {
+			params.put(EntityFieldConstants.PRIMARY_EXTERNAL_ID, dto.getPrimaryExternalId());
+		} else if (StringUtils.isNotBlank(dto.getModInternalId()) && StringUtils.isNotBlank(dataProvider)) {
+			params.put(EntityFieldConstants.MOD_INTERNAL_ID, dto.getModInternalId());
+			params.put(EntityFieldConstants.DATA_PROVIDER, dataProvider);
+		} else {
+			return null;
+		}
+		SearchResponse<NucleicAcidLibrary> libraries = nucleicAcidLibraryDAO.findByParams(params);
+		if (libraries.getResults() == null) {
+			return null;
+		}
+		return libraries.getResults().stream().min(Comparator.comparing(NucleicAcidLibrary::getId)).orElse(null);
 	}
 
 	/** As TransgenicToolDTOValidator.validateCrossReferences: an unchanged xref keeps its row across reloads. */

@@ -292,7 +292,7 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 		List<String> deprecationReasons = new ArrayList<>();
 		if (gene != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			deprecationReasons.addAll(getReferencingReasons(gene));
 			if (CollectionUtils.isNotEmpty(deprecationReasons)) {
