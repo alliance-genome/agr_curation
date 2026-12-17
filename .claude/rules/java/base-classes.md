@@ -29,6 +29,7 @@ Each layer has base classes that already provide create, read, update, delete, f
 ## Interfaces
 
 - The base interfaces define the standard endpoints: `POST /`, `POST /multiple`, `PUT /`, `GET` and `DELETE` by id, curie or identifier, `POST /find`, `POST /findForPublic`, `POST /search` and `GET /reindex`.
+- `POST /multiple` may skip validation that the single create and update do. If a call fails, the caller has to fix it.
 - Add `BaseUpsertControllerInterface` for `POST /upsert` with a DTO.
 - To return a different JSON view, override the method in the entity's interface and repeat its HTTP method, `@Path` and `@JsonView`. Don't change the base interface, because that affects every entity.
 - Give every endpoint method its own `@JsonView`, even when they are all the same, so it's clear what each one returns.
