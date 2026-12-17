@@ -119,6 +119,7 @@ export class DataLoadService extends BaseAuthService {
 				'ANTIBODY',
 				'STR',
 				'STR_GENE_ASSOCIATION',
+				'NUCLEIC_ACID_LIBRARY',
 				'ALLELE_ASSOCIATION',
 				'CONSTRUCT_ASSOCIATION',
 				'AGM_ASSOCIATION',

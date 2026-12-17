@@ -22,14 +22,20 @@ import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.GENE;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.GENE_DISEASE_ANNOTATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.HTP_EXPRESSION_DATASET_ANNOTATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION;
+import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.NUCLEIC_ACID_LIBRARY;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR_GENE_ASSOCIATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.VARIANT;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.alliancegenome.curation_api.enums.BackendBulkLoadType;
+import org.alliancegenome.curation_api.enums.JobStatus;
 import org.alliancegenome.curation_api.jobs.executors.associations.AgmAgmAssociationExecutor;
 import org.alliancegenome.curation_api.jobs.executors.associations.CassetteGenomicEntityAssociationExecutor;
 import org.alliancegenome.curation_api.jobs.executors.associations.CassetteStrAssociationExecutor;
@@ -48,6 +54,8 @@ import org.alliancegenome.curation_api.jobs.executors.gff.Gff3GeneExecutor;
 import org.alliancegenome.curation_api.jobs.executors.gff.Gff3TranscriptExecutor;
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHistory;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -92,6 +100,7 @@ public class BulkLoadJobExecutor {
 	@Inject GeneExpressionExecutor geneExpressionExecutor;
 	@Inject SequenceTargetingReagentExecutor sqtrExecutor;
 	@Inject SequenceTargetingReagentFmsExecutor sqtrFmsExecutor;
+	@Inject NucleicAcidLibraryExecutor nucleicAcidLibraryExecutor;
 	@Inject VariantFmsExecutor variantFmsExecutor;
 	@Inject HTPExpressionDatasetAnnotationExecutor htpExpressionDatasetAnnotationExecutor;
 	@Inject HTPExpressionDatasetSampleAnnotationExecutor htpExpressionDatasetSampleAnnotationExecutor;
@@ -115,7 +124,7 @@ public class BulkLoadJobExecutor {
 
 		BackendBulkLoadType loadType = bulkLoadFileHistory.getBulkLoad().getBackendBulkLoadType();
 
-		List<BackendBulkLoadType> ingestTypes = List.of(AGM_DISEASE_ANNOTATION, ALLELE_DISEASE_ANNOTATION, GENE_DISEASE_ANNOTATION, DISEASE_ANNOTATION, AGM, ALLELE, GENE, VARIANT, CONSTRUCT, ANTIBODY, CASSETTE, TRANSGENIC_TOOL, FULL_INGEST, ALLELE_ASSOCIATION, AGM_ASSOCIATION, AGM_AGM_ASSOCIATION, CONSTRUCT_ASSOCIATION, CONSTRUCT_CASSETTE_ASSOCIATION, CASSETTE_GENOMIC_ENTITY_ASSOCIATION, CASSETTE_TRANSGENIC_TOOL_ASSOCIATION, CASSETTE_STR_ASSOCIATION, STR, STR_GENE_ASSOCIATION, HTP_EXPRESSION_DATASET_ANNOTATION, HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION);
+		List<BackendBulkLoadType> ingestTypes = List.of(AGM_DISEASE_ANNOTATION, ALLELE_DISEASE_ANNOTATION, GENE_DISEASE_ANNOTATION, DISEASE_ANNOTATION, AGM, ALLELE, GENE, VARIANT, CONSTRUCT, ANTIBODY, CASSETTE, TRANSGENIC_TOOL, FULL_INGEST, ALLELE_ASSOCIATION, AGM_ASSOCIATION, AGM_AGM_ASSOCIATION, CONSTRUCT_ASSOCIATION, CONSTRUCT_CASSETTE_ASSOCIATION, CASSETTE_GENOMIC_ENTITY_ASSOCIATION, CASSETTE_TRANSGENIC_TOOL_ASSOCIATION, CASSETTE_STR_ASSOCIATION, STR, STR_GENE_ASSOCIATION, NUCLEIC_ACID_LIBRARY, HTP_EXPRESSION_DATASET_ANNOTATION, HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION);
 
 		if (ingestTypes.contains(loadType)) {
 
@@ -124,6 +133,16 @@ public class BulkLoadJobExecutor {
 			IngestDTO ingestDto = ingestFileReader.read(bulkLoadFileHistory);
 			if (ingestDto == null) {
 				// readIngestFile has already failed the load with the parse error
+				return;
+			}
+
+			// SCRUM-7009: a load type that owns a single ingest set refuses a file that carries any other
+			List<String> unexpectedIngestSets = unexpectedIngestSets(loadType, ingestDto);
+			if (!unexpectedIngestSets.isEmpty()) {
+				String message = "Unexpected ingest set(s) for a " + loadType + " load: " + String.join(", ", unexpectedIngestSets);
+				log.error(message);
+				bulkLoadFileHistory.setErrorMessage(message);
+				bulkLoadFileHistory.setBulkloadStatus(JobStatus.FAILED);
 				return;
 			}
 
@@ -152,6 +171,10 @@ public class BulkLoadJobExecutor {
 			// stays in use until the direct loads also carry the STR-gene associations.
 			if (loadType == STR) {
 				sqtrExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
+			}
+			// SCRUM-6944: after the constructs and AGMs a library names. NUCLEIC_ACID_LIBRARY loads only, as for STR.
+			if (loadType == NUCLEIC_ACID_LIBRARY) {
+				nucleicAcidLibraryExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
 			}
 			if (loadType == ANTIBODY || loadTypeOwnsIngestSet(loadType, "antibody_ingest_set")) {
 				antibodyExecutor.execLoad(bulkLoadFileHistory, ingestDto, cleanUp);
@@ -286,6 +309,41 @@ public class BulkLoadJobExecutor {
 		"cassette_transgenic_tool_association_ingest_set",
 		"cassette_str_association_ingest_set",
 		"transgenic_tool_transgenic_tool_association_ingest_set");
+
+	/**
+	 * SCRUM-7009: load types whose file must carry their own ingest set and nothing else. The later reagent loads
+	 * (DNA clones, PCR products, oligos, sequence records) join this map.
+	 */
+	private static final Map<BackendBulkLoadType, String> SINGLE_INGEST_SET_LOAD_TYPES = Map.of(
+		NUCLEIC_ACID_LIBRARY, "nucleic_acid_library_ingest_set");
+
+	/**
+	 * The non-empty ingest sets of {@code ingestDto} that a single ingest set load type doesn't own, by their
+	 * LinkML names. Empty for every other load type, and for an absent or empty set.
+	 */
+	List<String> unexpectedIngestSets(BackendBulkLoadType loadType, IngestDTO ingestDto) {
+		List<String> unexpected = new ArrayList<>();
+		String ownIngestSet = SINGLE_INGEST_SET_LOAD_TYPES.get(loadType);
+		if (ownIngestSet == null) {
+			return unexpected;
+		}
+		for (Field field : IngestDTO.class.getDeclaredFields()) {
+			JsonProperty property = field.getAnnotation(JsonProperty.class);
+			if (property == null || property.value().equals(ownIngestSet) || !Collection.class.isAssignableFrom(field.getType())) {
+				continue;
+			}
+			try {
+				field.setAccessible(true);
+				Collection<?> ingestSet = (Collection<?>) field.get(ingestDto);
+				if (ingestSet != null && !ingestSet.isEmpty()) {
+					unexpected.add(property.value());
+				}
+			} catch (IllegalAccessException e) {
+				throw new IllegalStateException("Cannot read IngestDTO." + field.getName(), e);
+			}
+		}
+		return unexpected;
+	}
 
 	/** Load types that carry more than one kind of entity and so are dispatched by file content. */
 	boolean fansOut(BackendBulkLoadType loadType) {
