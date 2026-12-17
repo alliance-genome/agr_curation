@@ -79,6 +79,30 @@ export const buildStrAssociationCopies = (associations) =>
 	);
 
 /**
+ * The rows that repeat another row's relation and STR, the pair the API allows once per AGM. Stored rows are taken
+ * ahead of new ones, so when a new row repeats a stored one, the new row is the one returned. Rows without a relation
+ * or a picked STR are left out.
+ *
+ * @param {Object[]} associations rows, each with its own `dataKey`
+ * @returns {string[]} the `dataKey` of each repeating row
+ */
+export const findDuplicateStrAssociations = (associations) => {
+	const complete = associations.filter((association) => association.relation?.name && association[OBJECT_FIELD]?.id);
+	const storedFirst = [
+		...complete.filter((association) => association.id),
+		...complete.filter((association) => !association.id),
+	];
+	const seen = new Set();
+	const duplicates = [];
+	storedFirst.forEach((association) => {
+		const identity = `${association.relation.name}|${association[OBJECT_FIELD].id}`;
+		if (seen.has(identity)) duplicates.push(association.dataKey);
+		seen.add(identity);
+	});
+	return duplicates;
+};
+
+/**
  * Marks the rows whose STR was typed but not picked from the autosuggest, which the API cannot match to an STR.
  *
  * @param {Object[]} associations the section's rows

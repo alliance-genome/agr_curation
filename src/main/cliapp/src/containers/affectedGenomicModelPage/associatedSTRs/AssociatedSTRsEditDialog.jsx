@@ -14,6 +14,7 @@ import { Endpoints } from '../../../constants/Endpoints';
 import { markPendingEdits } from '../../../utils/pendingEdits';
 import { STR_ASSOCIATION_COLUMNS } from './strAssociationColumns';
 import { strAssociationEditors } from './strAssociationEditors';
+import { findDuplicateStrAssociations } from './strAssociationRows';
 
 const FIELD = 'agmSequenceTargetingReagentAssociations';
 const OBJECT_FIELD = 'agmSequenceTargetingReagentAssociationObject';
@@ -23,25 +24,6 @@ const INVALID_MESSAGE = 'Not a valid entry';
 
 // The association as validated: its audit fields are set by the API, not sent to it
 const withoutAuditFields = ({ createdBy, updatedBy, dateCreated, dateUpdated, ...association }) => association;
-
-/**
- * Flags each row that repeats another row's relation and STR. Stored rows are kept ahead of new ones, so when a new
- * row repeats a stored one, the new row is the one flagged.
- *
- * @param {Object[]} rows the rows that passed validation, each with its `dataKey`
- * @param {Object} rowErrors errors keyed by `dataKey`, to which the duplicate errors are added
- */
-const flagDuplicates = (rows, rowErrors) => {
-	const seen = new Set();
-	const storedFirst = [...rows.filter((row) => row.id), ...rows.filter((row) => !row.id)];
-	for (const row of storedFirst) {
-		const identity = `${row.relation?.id}|${row[OBJECT_FIELD]?.id}`;
-		if (seen.has(identity)) {
-			rowErrors[row.dataKey] = { [OBJECT_FIELD]: { severity: 'error', message: DUPLICATE_MESSAGE } };
-		}
-		seen.add(identity);
-	}
-};
 
 /**
  * The AGMs table's Associated STRs pop-up in row edit mode. Every row's relation, STR, internal and obsolete can be
@@ -149,7 +131,9 @@ export const AssociatedSTRsEditDialog = ({
 			}
 			validRows.push(row);
 		}
-		flagDuplicates(validRows, rowErrors);
+		findDuplicateStrAssociations(validRows).forEach((dataKey) => {
+			rowErrors[dataKey] = { [OBJECT_FIELD]: { severity: 'error', message: DUPLICATE_MESSAGE } };
+		});
 		return rowErrors;
 	};
 
