@@ -22,6 +22,13 @@ paths:
 - Put the opening brace at the end of the line, and `else`, `catch` and `finally` on the same line as the closing brace.
 - Don't leave a block empty. If a `catch` is empty on purpose, put a comment in it saying why.
 
+## Comments
+
+- Wrap block comments (`/** ... */` and `/* ... */`) at 120 columns, counting the indentation.
+- Keep a `//` comment on one line. If it doesn't fit in 120 columns, make it a block comment instead of wrapping it.
+- Use `/** ... */` above a class, method or field, and `/* ... */` inside a method.
+- In a list, keep one item per line.
+
 ## Statements and declarations
 
 - One statement per line, and one variable per declaration.
