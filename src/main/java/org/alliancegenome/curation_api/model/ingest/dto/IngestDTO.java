@@ -71,6 +71,11 @@ public class IngestDTO {
 	@JsonProperty("str_ingest_set")
 	private List<SequenceTargetingReagentDTO> strIngestSet;
 
+	// SCRUM-6944: loaded by the NUCLEIC_ACID_LIBRARY load type only
+	@JsonView({CurationView.FieldsAndLists.class})
+	@JsonProperty("nucleic_acid_library_ingest_set")
+	private List<NucleicAcidLibraryDTO> nucleicAcidLibraryIngestSet;
+
 	@JsonView({CurationView.FieldsAndLists.class})
 	@JsonProperty("str_gene_association_ingest_set")
 	private List<StrGeneAssociationDTO> strGeneAssociationIngestSet;

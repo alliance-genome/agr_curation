@@ -130,6 +130,9 @@ public final class VocabularyConstants {
 	public static final String ANTIBODY_NOTE_TYPES_VOCABULARY_TERM_SET = "antibody_note_type";
 	public static final String VARIANT_NOTE_TYPES_VOCABULARY_TERM_SET = "variant_note_type";
 	public static final String STR_NOTE_TYPES_VOCABULARY_TERM_SET = "str_note_type";
+	public static final String NUCLEIC_ACID_REAGENT_NOTE_TYPES_VOCABULARY_TERM_SET = "nucleic_acid_reagent_note_type";
+	public static final String LIBRARY_TYPE_VOCABULARY = "library_type";
+	public static final String CLONE_VECTOR_TYPE_VOCABULARY = "clone_vector_type";
 	public static final String ALLELE_GENOMIC_ENTITY_ASSOCIATION_NOTE_TYPES_VOCABULARY_TERM_SET = "allele_genomic_entity_association_note_type";
 
 	public static final String VARIANT_STATUS_VOCABULARY = "variant_status";

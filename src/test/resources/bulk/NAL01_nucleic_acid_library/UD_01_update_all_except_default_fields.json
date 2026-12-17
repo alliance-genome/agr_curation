@@ -1,0 +1,56 @@
+[
+  {
+    "primary_external_id": "NALTEST:Library0001",
+    "internal": false,
+    "obsolete": false,
+    "created_by_curie": "NALTEST:Person0002",
+    "updated_by_curie": "NALTEST:Person0001",
+    "date_created": "2022-03-19T22:10:12+00:00",
+    "date_updated": "2022-03-20T22:10:12+00:00",
+    "name": "NALTEST cDNA library update",
+    "taxon_curie": "NCBITaxon:6239",
+    "source_library_type_name": "assay dataset",
+    "source_vector_identifier": "NALTEST:Construct0002",
+    "source_vector_name": "pCMV-SPORT6",
+    "source_vector_type_name": "phagemid",
+    "source_tissue_curie": "NALTEST:Anatomy0002",
+    "source_stage_curie": "NALTEST:Stage0002",
+    "source_tissue_free_text": "adult fin",
+    "source_stage_free_text": "adult",
+    "source_age": "3 months",
+    "source_genetic_background_identifier": "NALTEST:AGM0002",
+    "source_cloning_sites": [
+      "NotI"
+    ],
+    "reference_curies": [
+      "PMID:25920551"
+    ],
+    "cross_reference_dtos": [
+      {
+        "referenced_curie": "NALTEST:xref0002",
+        "page_area": "homepage",
+        "display_name": "NALTEST:xref0002",
+        "prefix": "TEST"
+      }
+    ],
+    "data_provider_dto": {
+      "internal": false,
+      "obsolete": false,
+      "source_organization_abbreviation": "ZFIN",
+      "cross_reference_dto": {
+        "referenced_curie": "NALTEST:Library0001",
+        "page_area": "homepage",
+        "display_name": "NALTEST library 1",
+        "prefix": "TEST"
+      }
+    },
+    "note_dtos": [
+      {
+        "free_text": "Test library note update",
+        "note_type_name": "reagent_source_metadata",
+        "internal": true,
+        "obsolete": false
+      }
+    ]
+  }
+]
