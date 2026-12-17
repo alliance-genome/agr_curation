@@ -114,6 +114,7 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 	}
 
 	@Override
+	@Transactional
 	public ObjectResponse<AffectedGenomicModel> upsert(AffectedGenomicModelDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		return agmDtoValidator.validateAffectedGenomicModelDTO(dto, dataProvider);
 	}

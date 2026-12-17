@@ -526,11 +526,7 @@ export const FIELD_SETS = Object.freeze({
 	},
 	crossReferenceFieldSet: {
 		filterName: 'crossReferenceFilter',
-		fields: [
-			'crossReference.displayName',
-			'crossReferences.resourceDescriptorPage.name',
-			'crossReferences.referencedCurie',
-		],
+		fields: ['crossReference.displayName'],
 	},
 	crossReferencesFieldSet: {
 		filterName: 'crossReferencesFilter',

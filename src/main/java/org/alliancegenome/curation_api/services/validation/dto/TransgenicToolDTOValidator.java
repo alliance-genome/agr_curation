@@ -37,7 +37,6 @@ import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 /**
  * SCRUM-6535: mirrors CassetteDTOValidator, minus the components a transgenic tool does not have.
@@ -59,7 +58,6 @@ public class TransgenicToolDTOValidator extends ReagentDTOValidator<TransgenicTo
 	@Inject CrossReferenceDTOValidator crossReferenceDtoValidator;
 	@Inject CrossReferenceService crossReferenceService;
 
-	@Transactional
 	public ObjectResponse<TransgenicTool> validateTransgenicToolDTO(TransgenicToolDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 
 		response = new ObjectResponse<TransgenicTool>();

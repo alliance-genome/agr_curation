@@ -329,6 +329,34 @@ public class LoadFileExecutor {
 			updateHistory(history);
 			updateExceptions(history);
 			ph.finishProcess();
+			return terminateFailing || isSafeToCleanUp(history, countType);
+		}
+		Log.warn("No records to load, skipping cleanup");
+		return false;
+	}
+
+	/**
+	 * Whether a load that counts its own records went well enough to run the cleanup. Failed records are
+	 * not in the list of loaded ids, so the cleanup would delete what they were meant to update.
+	 */
+	protected boolean isSafeToCleanUp(BulkLoadFileHistory history) {
+		return isSafeToCleanUp(history, "Records");
+	}
+
+	/** The same check for a load that counts its records under other names. Every one of them has to pass. */
+	protected boolean isSafeToCleanUp(BulkLoadFileHistory history, String... countTypes) {
+		for (String countType : countTypes) {
+			long failed = history.getCount(countType).getFailed();
+			long attempted = failed + history.getCount(countType).getCompleted();
+			if (attempted == 0) {
+				Log.warn("No " + countType + " were loaded, skipping cleanup");
+				return false;
+			}
+			if ((double) failed / attempted > 0.25) {
+				Log.error(countType + " failure rate > 25% skipping cleanup");
+				failLoadAboveErrorRateCutoff(history);
+				return false;
+			}
 		}
 		return true;
 	}
@@ -480,7 +508,7 @@ public class LoadFileExecutor {
 	 * Also extracts ObjectUpdateException data messages (which live in the payload, not the
 	 * Throwable) at every level of the chain. Mirrors the unwrapping already done in failLoad().
 	 */
-	protected String unwrapExceptionMessage(Throwable e) {
+	public static String unwrapExceptionMessage(Throwable e) {
 		Set<String> messages = new LinkedHashSet<>();
 		Throwable cause = e;
 		while (cause != null) {

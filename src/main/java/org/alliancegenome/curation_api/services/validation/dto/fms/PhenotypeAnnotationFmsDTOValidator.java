@@ -44,7 +44,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class PhenotypeAnnotationFmsDTOValidator {
@@ -178,7 +177,6 @@ public class PhenotypeAnnotationFmsDTOValidator {
 
 	}
 
-	@Transactional
 	public ObjectResponse<Reference> validateReference(PhenotypeFmsDTO dto) {
 		ObjectResponse<Reference> refResponse = new ObjectResponse<>();
 		Reference reference = null;

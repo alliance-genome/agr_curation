@@ -16,10 +16,12 @@ import org.alliancegenome.curation_api.services.AlleleService;
 import org.alliancegenome.curation_api.services.ResourceDescriptorPageService;
 import org.alliancegenome.curation_api.services.associations.AlleleConstructAssociationService;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import lombok.extern.jbosslog.JBossLog;
 
 @JBossLog
+@RequestScoped
 public class AlleleDocumentController implements AlleleDocumentInterface {
 
 	@Inject

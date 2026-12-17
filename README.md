@@ -14,6 +14,7 @@ These instructions will get you a copy of the project and the API up and running
    *  [Docker Setup](#docker-setup)
    *  [Postgres](#postgres)
    *  [OpenSearch](#opensearch-elastic-search-alternative)
+   *  [Claude Code database access](#claude-code-database-access)
    *  [Cerebro](#cerebro)
 -  [Code Style](#codestyle)
    *  [Running Checkstyle](#running-checkstyle)
@@ -58,17 +59,17 @@ The three permanent branches in this repository represent the code to be deploye
 
 *  To create code that must solely go on the alpha environment (most day-to-day development):
 
-   -  Create a feature branch to work on that starts off alpha and have the name contain the ticket number and a short description of it.
+   -  Create a branch to work on that starts off alpha and is named after the ticket number only, for example `SCRUM-1234`.
       ```bash
       > git checkout alpha
       > git pull
-      > git checkout -b feature/${JIRA-TICKET-NR}_short-description
+      > git checkout -b SCRUM-1234
       ```
 
    -  Do your coding and testing, and push the branch to github
       ```bash
       #Coding and testing here
-      > git push origin feature/${JIRA-TICKET-NR}_short-description
+      > git push origin SCRUM-1234
       ```
 
    -  Once coding and testing completed, submit a pull request in github to merge back to alpha.  
@@ -93,8 +94,8 @@ The three permanent branches in this repository represent the code to be deploye
       (such as certain github actions changes to fix broken workflows). Use these only when creating a new release is not an option.
 
    -  If one or a few specific things need fixing then work directly on this release branch,
-      otherwise create feature branches starting from this release branch as approriate
-      (including the ticket number in the branch name) and create PRs to merge those back
+      otherwise create ticket branches starting from this release branch as appropriate
+      (named after the ticket number, for example `SCRUM-1234`) and create PRs to merge those back
       into the release branch.
 
    -  Once coding and testing completed, ensure you've pushed the latest changes
@@ -120,8 +121,8 @@ The three permanent branches in this repository represent the code to be deploye
       (such as certain github actions changes to fix broken workflows). Use these only when creating a new release is not an option.
 
    -  If one or a few specific things need fixing then work directly on this release branch,
-      otherwise create feature branches starting from this release branch as approriate
-      (including the ticket number in the branch name) and create PRs to merge those back
+      otherwise create ticket branches starting from this release branch as appropriate
+      (named after the ticket number, for example `SCRUM-1234`) and create PRs to merge those back
       into the release branch.
 
    -  Once coding and testing completed, ensure you've pushed the latest changes
@@ -132,15 +133,18 @@ The three permanent branches in this repository represent the code to be deploye
       Then merge, submitting a short description of the changes as commit message body, to trigger release creation and deployment.
 
 ### Data structure changes
-When making code changes which change any of the data structures, the supporting database schema needs to reflect these changes
-to successfully be able to deploy and run this new code. [Hibernate](https://hibernate.org/) takes care of creating new tables and columns,
-but changing existing columns, removing columns and moving or transforming data is not handled by hibernate, as this usually requires human judgment to correctly assess the required steps to maintain data integrity.
-To automate and correctly replicate the deployment of these sort of data migrations accross environments, we use [flyway](https://flywaydb.org/).
+When code changes affect any of the data structures, the database schema has to change with them, or the new code will not start.
+[Hibernate](https://hibernate.org/) only creates or updates tables and columns in dev mode. In the deployed environments it just validates the schema,
+so every new or changed table, column, index and constraint needs a database migration, as does any change to existing data. We use [flyway](https://flywaydb.org/) to run these migrations when the application starts.
 
-Flyway works by manually defining and storing SQL files to handle the data migrations in [`src/main/resources/db/migration/`](src/main/resources/db/migration/), with a filename formatted as `v${VERSION}__${DESCRIPTION}.sql`.
- * `${DESCRIPTION}` can be a small free-form description of the changes made and is optional (along with the `__` separator)
- * `${VERSION}` must be defined. The agreed format for version is `x.y.z.a`, where `x.y.z` represents the curation application version on which this migration file will be applied (excluding any release-candidate portion of it), and the `.a` part represents an incremental number for all migrations applied to this release.
-As an example, the first migration to be applied on top of `v0.4.0` (so while developing what could become `v0.5.0`) could be named `v0.4.0.1__updated-da-foreign-keys.sql`, the second one `v0.4.0.2__renamed-reference-field.sql` etc.
+Migrations are SQL files in [`src/main/resources/db/migration/`](src/main/resources/db/migration/), named `v0.X.0.N__short_description.sql`:
+ * For a migration going into alpha, `X` is one higher than the highest `v0.X` migration on the `production` branch.
+ * `N` is higher than every existing `v0.X.0.*` migration on `alpha` and in all open pull requests. Don't fill gaps, as those numbers can be reserved.
+ * For a hotfix going into production, use the next number after the latest migration on the `production` branch.
+
+As an example, if the latest migration on production is `v0.4.0.6`, the first migration going into alpha is `v0.5.0.1__update_da_foreign_keys.sql`, the second one `v0.5.0.2__rename_reference_field.sql` etc.
+
+Never change a migration that has already been merged. Flyway does not run it again, so create a new migration instead.
 
 
 ## Installing
@@ -224,6 +228,34 @@ If you point a browser over to `http://localhost:9200` you should see something 
 	
 ```
 
+### Claude Code database access
+
+Claude Code can query the local, alpha, beta, production and stage databases through the [agr_postgres_mcp](https://github.com/alliance-genome/agr_postgres_mcp) server. This is optional, and needs `psql` and Node.
+
+1. Clone `agr_postgres_mcp`, then run `npm install` and `npm run build` in it.
+2. Copy the `env` block from `.claude/settings.local.json.example` into your own `.claude/settings.local.json`, and fill in the values:
+
+| Variable | Value |
+|---|---|
+| `AGR_POSTGRES_MCP` | Full path to your `agr_postgres_mcp` clone |
+| `PG_LOCAL_HOST`, `PG_LOCAL_USER`, `PG_LOCAL_PASSWORD`, `PG_LOCAL_DATABASE` | Local database |
+| `PG_ALPHA_HOST`, `PG_ALPHA_USER`, `PG_ALPHA_PASSWORD` | Alpha database |
+| `PG_BETA_HOST`, `PG_BETA_USER`, `PG_BETA_PASSWORD` | Beta database |
+| `PG_PRODUCTION_HOST`, `PG_PRODUCTION_USER`, `PG_PRODUCTION_PASSWORD` | Production database |
+| `PG_STAGE_CURATION_HOST`, `PG_STAGE_CURATION_USER`, `PG_STAGE_CURATION_PASSWORD` | Stage curation database |
+
+3. Start Claude Code in this repository and approve the servers you need when asked. Run `/mcp` to check that they are connected.
+
+Use your personal database credentials, not the admin ones. `.mcp.json` opens every connection as read-only to prevent accidental changes, but a query can turn that off, so it doesn't replace a user with limited permissions.
+
+`.mcp.json` is committed and holds only variable names. Never put a real host or password in it.
+
+### Claude Code OpenSearch access
+
+Claude Code reads the OpenSearch clusters with `curl`, using the `OS_LOCAL_URL`, `OS_ALPHA_URL`, `OS_BETA_URL` and `OS_PRODUCTION_URL` environment variables. This is optional. To set them, copy the `env` block from `.claude/settings.local.json.example` into your own `.claude/settings.local.json`, replace the placeholders with the real hosts, and restart Claude Code.
+
+`.claude/settings.local.json` is ignored by git. Never commit it, and never put a real host or password in `.claude/settings.local.json.example`.
+
 ### Cerebro
 
 [Run Cerebro Script](docker/run_cerebro) which will launch cerebro, an ES control plane, from the appropriate docker image.
@@ -302,25 +334,13 @@ Checkstyle can be configured via the checkstyle.xml file in the root of the proj
 
 ### Running Prettier
 
-To validate formatting on JavaScript files locally with Prettier: 
-
-```bash
-> npx prettier --check **/*.js
-```
-
-Or the make target:
+To validate formatting on the UI code (`.js` and `.jsx`) locally with Prettier:
 
 ```bash
 > make prettier-check
 ```
 
-To update formatting on JavaScript files locally with Prettier: 
-
-```bash
-> npx prettier --write **/*.js
-```
-
-Or the make target:
+To update formatting on the UI code (`.js` and `.jsx`) locally with Prettier:
 
 ```bash
 > make prettier-write

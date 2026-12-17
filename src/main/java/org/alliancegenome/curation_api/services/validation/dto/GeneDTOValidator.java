@@ -38,7 +38,6 @@ import org.apache.commons.collections.CollectionUtils;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class GeneDTOValidator extends GenomicEntityDTOValidator<Gene, GeneDTO> {
@@ -55,7 +54,6 @@ public class GeneDTOValidator extends GenomicEntityDTOValidator<Gene, GeneDTO> {
 	@Inject SlotAnnotationIdentityHelper identityHelper;
 	@Inject SoTermService soTermService;
 
-	@Transactional
 	public ObjectResponse<Gene> validateGeneDTO(GeneDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		response = new ObjectResponse<Gene>();
 		

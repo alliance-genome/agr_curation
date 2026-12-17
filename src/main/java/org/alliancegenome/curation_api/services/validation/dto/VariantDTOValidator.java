@@ -19,7 +19,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class VariantDTOValidator extends GenomicEntityDTOValidator<Variant, VariantDTO> {
@@ -28,7 +27,6 @@ public class VariantDTOValidator extends GenomicEntityDTOValidator<Variant, Vari
 	@Inject CurieMintService curieMintService;
 	@Inject SoTermService soTermService;
 
-	@Transactional
 	public ObjectResponse<Variant> validateVariantDTO(VariantDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		response = new ObjectResponse<Variant>();
 		

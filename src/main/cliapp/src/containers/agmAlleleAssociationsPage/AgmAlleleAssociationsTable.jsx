@@ -1,4 +1,5 @@
 import React, { useRef, useState, useMemo } from 'react';
+import { Toast } from 'primereact/toast';
 
 import { GenericDataTable } from '../../components/GenericDataTable/GenericDataTable';
 import { GenomicEntityTemplate } from '../../components/Templates/genomicEntity/GenomicEntityTemplate';
@@ -154,6 +155,8 @@ export const AgmAlleleAssociationsTable = () => {
 
 	return (
 		<div className="card">
+			<Toast ref={toast_topleft} position="top-left" />
+			<Toast ref={toast_topright} position="top-right" />
 			<GenericDataTable
 				endpoint={SEARCH_ENDPOINT}
 				tableName="AGM Allele Associations"

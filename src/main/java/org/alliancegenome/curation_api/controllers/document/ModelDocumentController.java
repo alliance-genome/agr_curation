@@ -7,8 +7,10 @@ import org.alliancegenome.curation_api.model.document.es.ModelSearchResultDocume
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.AffectedGenomicModelService;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class ModelDocumentController implements ModelDocumentInterface {
 
 	@Inject

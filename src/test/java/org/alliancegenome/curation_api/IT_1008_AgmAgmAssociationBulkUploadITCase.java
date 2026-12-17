@@ -30,10 +30,10 @@ import io.restassured.config.RestAssuredConfig;
 @QuarkusTestResource(TestContainerResource.Initializer.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DisplayName("1001 - AffectedGenomicModel AffectedGenomicModel Associations bulk upload")
-@Order(1001)
+@DisplayName("1008 - AffectedGenomicModel AffectedGenomicModel Associations bulk upload")
+@Order(1008)
 @SuppressWarnings("checkstyle:TypeNameCheck")
-public class IT_1001_AgmAgmAssociationBulkUploadITCase extends BaseITCase {
+public class IT_1008_AgmAgmAssociationBulkUploadITCase extends BaseITCase {
 	
 	private AffectedGenomicModel agmSubject;
 	private AffectedGenomicModel agmObject;
