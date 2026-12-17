@@ -16,9 +16,9 @@ const OBJECT_FIELD = 'agmSequenceTargetingReagentAssociationObject';
 
 /**
  * The AGM detail and create pages' STR associations section: one row per AGM - STR association, always in edit mode,
- * whose trash icon removes the association and leaves the STR itself alone. A new row is added below the others, so
- * the save reports a duplicate on it rather than on the row already held. Its rows are saved by the page's Save along
- * with the AGM, and on the detail page also by this section's own button, which saves them alone.
+ * whose trash icon removes the association and leaves the STR itself alone. A new row is added above the others. Its
+ * rows are saved by the page's Save along with the AGM, and on the detail page also by this section's own button,
+ * which saves them alone.
  *
  * @param {Object} props
  * @param {'detail'|'create'} [props.mode]
@@ -26,7 +26,7 @@ const OBJECT_FIELD = 'agmSequenceTargetingReagentAssociationObject';
 export const StrAssociationsForm = ({ mode = 'detail' }) => {
 	const subResource = useSubResource(TYPE);
 	const { rows: associations, errorMessages, isDirty, isLoading, loadError } = subResource;
-	const { editingRows, addRow, updateRow, deletionHandler } = useSubResourceRows(subResource);
+	const { editingRows, addRow, updateRow, deletionHandler } = useSubResourceRows(subResource, { prepend: true });
 	const relationTerms = useVocabularyTermSetService('agm_str_relation');
 	const isDetail = mode === 'detail';
 

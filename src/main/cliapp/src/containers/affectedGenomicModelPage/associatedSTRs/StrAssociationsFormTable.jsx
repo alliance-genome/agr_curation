@@ -29,7 +29,7 @@ const initialFilters = () =>
 /**
  * The AGM STR Associations section's table: every row always in edit mode, paged, sortable and filterable, with the
  * table pop-up's columns and editors and a delete action per row. When a row is added, the filters and sort are
- * cleared and the last page shown, where the new row is. Its editors read and write rows through the table strategy
+ * cleared and the first page shown, where the new row is. Its editors read and write rows through the table strategy
  * its parent provides.
  *
  * @param {Object} props
@@ -52,16 +52,16 @@ export const StrAssociationsFormTable = ({
 	const [sort, setSort] = useState({ sortField: null, sortOrder: null });
 	const columnEditors = strAssociationEditors(relationTerms);
 
-	// A row added below the others lands on the last page, and an active filter or sort would move or hide it.
+	// A row added above the others lands on the first page; another page, a filter or a sort would hide or move it.
 	const rowCount = useRef(associations.length);
 	useEffect(() => {
 		if (associations.length > rowCount.current) {
 			setFilters(initialFilters());
 			setSort({ sortField: null, sortOrder: null });
-			setFirst(Math.floor((associations.length - 1) / rows) * rows);
+			setFirst(0);
 		}
 		rowCount.current = associations.length;
-	}, [associations.length, rows]);
+	}, [associations.length]);
 
 	const relationNames = [...new Set(associations.map((association) => association.relation?.name).filter(Boolean))];
 
