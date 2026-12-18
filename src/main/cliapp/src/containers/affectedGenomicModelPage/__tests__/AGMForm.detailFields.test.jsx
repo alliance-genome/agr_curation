@@ -11,6 +11,9 @@ import { vocabularyTermsFor } from '../../../service/__mocks__/useControlledVoca
 
 const PICKED_TERM = { id: 7, curie: 'NCBITaxon:7955', name: 'Danio rerio' };
 
+vi.mock('../../../service/AgmSubResourceService', async () =>
+	(await import('./agmServiceMocks')).mockAgmSubResourceService()
+);
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [PICKED_TERM], totalResults: 1 }));

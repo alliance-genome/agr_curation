@@ -16,6 +16,7 @@ import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.model.entities.Reference;
+import org.alliancegenome.curation_api.model.entities.Vocabulary;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSecondaryIdSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
@@ -37,15 +38,16 @@ import io.restassured.response.Response;
 @QuarkusTestResource(TestContainerResource.Initializer.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DisplayName("1008 - AGM synonyms and secondary IDs as list endpoints")
-@Order(1008)
+@DisplayName("0324 - AGM synonyms and secondary IDs as list endpoints")
+@Order(324)
 @SuppressWarnings("checkstyle:TypeNameCheck")
-public class IT_1008_AgmSubResourceITCase extends BaseITCase {
+public class IT_0324_AgmSubResourceITCase extends BaseITCase {
 
 	private static final String AGM_ID = "AGMSUBTEST:Agm0001";
 	private static final String OTHER_AGM_ID = "AGMSUBTEST:Agm0002";
 	private static final String EVIDENCE = "AGRKB:7114000001";
 	private static final String EVIDENCE_XREF = "PMID:7114000001";
+	private static final String OBSOLETE_EVIDENCE = "AGRKB:7114000002";
 
 	/**
 	 * One of the AGM's slot annotation lists.
@@ -64,13 +66,19 @@ public class IT_1008_AgmSubResourceITCase extends BaseITCase {
 	private Long agmId;
 	private Long otherAgmId;
 	private Reference evidence;
+	private Reference obsoleteEvidence;
+	private VocabularyTerm systematicNameType;
+	private VocabularyTerm obsoleteNameType;
 	private List<SlotList> slotLists;
 	private final Map<String, Long> firstIds = new HashMap<>();
 	private final Map<String, Long> secondIds = new HashMap<>();
 
 	private void loadRequiredEntities() {
-		VocabularyTerm systematicNameType = getVocabularyTerm(getVocabulary(VocabularyConstants.NAME_TYPE_VOCABULARY), "systematic_name");
+		Vocabulary nameTypes = getVocabulary(VocabularyConstants.NAME_TYPE_VOCABULARY);
+		systematicNameType = getVocabularyTerm(nameTypes, "systematic_name");
+		obsoleteNameType = getVocabularyTerm(nameTypes, "obsolete_name");
 		evidence = createReference(EVIDENCE, EVIDENCE_XREF, false);
+		obsoleteEvidence = createReference(OBSOLETE_EVIDENCE, true);
 		agmId = createAffectedGenomicModel(AGM_ID, "NCBITaxon:7955", "fish", false, getOrganization("ZFIN")).getId();
 		otherAgmId = createAffectedGenomicModel(OTHER_AGM_ID, "NCBITaxon:7955", "fish", false, getOrganization("ZFIN")).getId();
 
@@ -275,6 +283,58 @@ public class IT_1008_AgmSubResourceITCase extends BaseITCase {
 				statusCode(400).
 				body("errorMessages.id", is(ValidationConstants.INVALID_MESSAGE));
 		}
+	}
+
+	@Test
+	@Order(13)
+	public void invalidAndObsoleteSynonymValuesAreRejectedByIndex() {
+		SlotList synonyms = slotLists.get(0);
+		VocabularyTerm unknownNameType = new VocabularyTerm();
+		unknownNameType.setName("AGMSUBTEST invalid name type");
+		Reference unknownEvidence = new Reference();
+		unknownEvidence.setCurie("AGRKB:7114Invalid");
+
+		AgmSynonymSlotAnnotation invalid = (AgmSynonymSlotAnnotation) synonyms.build().apply(0);
+		invalid.setNameType(unknownNameType);
+		invalid.setEvidence(List.of(unknownEvidence));
+		AgmSynonymSlotAnnotation obsolete = (AgmSynonymSlotAnnotation) synonyms.build().apply(1);
+		obsolete.setNameType(obsoleteNameType);
+		obsolete.setEvidence(List.of(obsoleteEvidence));
+
+		String errors = "supplementalData.errorMap.agmSynonyms";
+		put(agmId, synonyms, invalid, obsolete).then().
+			statusCode(400).
+			body(errors + ".'0'.nameType", is(ValidationConstants.INVALID_MESSAGE)).
+			body(errors + ".'0'.evidence", is(ValidationConstants.INVALID_MESSAGE)).
+			body(errors + ".'1'.nameType", is(ValidationConstants.OBSOLETE_MESSAGE)).
+			body(errors + ".'1'.evidence", is(ValidationConstants.OBSOLETE_MESSAGE));
+
+		getList(agmId, synonyms).then().
+			statusCode(200).
+			body("entities", nullValue());
+	}
+
+	@Test
+	@Order(14)
+	public void invalidAndObsoleteSecondaryIdEvidenceIsRejectedByIndex() {
+		SlotList secondaryIds = slotLists.get(1);
+		Reference unknownEvidence = new Reference();
+		unknownEvidence.setCurie("AGRKB:7114Invalid");
+
+		SlotAnnotation invalid = secondaryIds.build().apply(0);
+		invalid.setEvidence(List.of(unknownEvidence));
+		SlotAnnotation obsolete = secondaryIds.build().apply(1);
+		obsolete.setEvidence(List.of(obsoleteEvidence));
+
+		String errors = "supplementalData.errorMap.agmSecondaryIds";
+		put(agmId, secondaryIds, invalid, obsolete).then().
+			statusCode(400).
+			body(errors + ".'0'.evidence", is(ValidationConstants.INVALID_MESSAGE)).
+			body(errors + ".'1'.evidence", is(ValidationConstants.OBSOLETE_MESSAGE));
+
+		getList(agmId, secondaryIds).then().
+			statusCode(200).
+			body("entities", nullValue());
 	}
 
 	private String endpoint(Long id, SlotList slotList) {

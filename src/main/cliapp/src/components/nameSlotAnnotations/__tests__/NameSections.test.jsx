@@ -14,6 +14,9 @@ import { processErrors } from '../../../utils/processErrors';
 const EVIDENCE = { id: 1, curie: 'AGRKB:101' };
 const NEW_EVIDENCE = { id: 3, curie: 'AGRKB:103' };
 
+vi.mock('../../../service/AgmSubResourceService', async () =>
+	(await import('../../../containers/affectedGenomicModelPage/__tests__/agmServiceMocks')).mockAgmSubResourceService()
+);
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [NEW_EVIDENCE], totalResults: 1 }));
