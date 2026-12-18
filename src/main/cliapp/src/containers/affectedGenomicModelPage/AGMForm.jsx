@@ -8,9 +8,9 @@ import { UserDetailPageTemplate } from '../../components/Templates/UserDetailPag
 import { CrossReferencesTemplate } from '../../components/Templates/CrossReferencesTemplate';
 import { DetailPageFieldWrapper } from '../../components/DetailPageFieldWrapper';
 import { NameSlotAnnotationForm } from '../../components/nameSlotAnnotations/NameSlotAnnotationForm';
-import { SynonymsForm } from './synonyms/SynonymsForm';
-import { SecondaryIdsForm } from './secondaryIds/SecondaryIdsForm';
-import { AssociatedSTRsTemplate } from './associatedSTRs/AssociatedSTRsTemplate';
+import { SynonymsForm } from '../../components/synonyms/SynonymsForm';
+import { SecondaryIdsForm } from '../../components/secondaryIds/SecondaryIdsForm';
+import { StrAssociationsForm } from './associatedSTRs/StrAssociationsForm';
 import { FormSection } from '../../components/FormFieldVisibility';
 import { DETAIL_FIELD_LAYOUT } from '../../components/Editors/fields/fieldLayouts';
 
@@ -26,7 +26,7 @@ export const AGM_DETAIL_TOGGLEABLE_FIELDS = [
 	'Taxon',
 	'Data Provider',
 	'Cross References',
-	'Associated STRs',
+	'AGM STR Associations',
 	'Updated By',
 	'Date Updated',
 	'Created By',
@@ -35,17 +35,15 @@ export const AGM_DETAIL_TOGGLEABLE_FIELDS = [
 	'Obsolete',
 ];
 
-// The sections create mode does not render, so its menu does not offer them. Cross References and
-// Associated STRs have no editor here or on the table, so a brand new AGM - which can't yet have
-// either - has nothing to show there. A curator-created AGM has no MOD of record, so it has
-// neither a Primary External ID nor a MOD Internal ID - AffectedGenomicModelValidator opts out of
-// requiring either (same as Allele), and the AGRKB curie minted on create is its identifier instead.
+// The sections create mode does not render, so its menu does not offer them. A brand new AGM has no
+// cross references, which nothing edits. A curator-created AGM has no MOD of record, so it has neither
+// a Primary External ID nor a MOD Internal ID - AffectedGenomicModelValidator opts out of requiring
+// either (same as Allele), and the AGRKB curie minted on create is its identifier instead.
 const FIELDS_OMITTED_ON_CREATE = [
 	'Curie',
 	'Primary External ID',
 	'MOD Internal ID',
 	'Cross References',
-	'Associated STRs',
 	'Updated By',
 	'Date Updated',
 	'Created By',
@@ -61,15 +59,17 @@ export const AGM_CREATE_TOGGLEABLE_FIELDS = AGM_DETAIL_TOGGLEABLE_FIELDS.filter(
 );
 
 /**
- * The AGM field sections, in display order.
+ * The AGM field sections, in display order. The Synonyms, Secondary IDs and AGM STR Associations sections read their
+ * rows from the page's SubResourcesProvider.
  *
  * @param {Object} props
  * @param {Object} props.state - AGM reducer state
  * @param {Function} props.dispatch - AGM reducer dispatch
  * @param {(field: string) => boolean} props.isVisible - whether a named section renders
+ * @param {Set<string>} [props.pendingFields] - the single-value fields and name to mark as having pending edits
  * @param {'detail'|'create'} [props.mode] - 'create' drops the fields the server assigns
  */
-export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
+export const AGMForm = ({ state, dispatch, isVisible, pendingFields, mode = 'detail' }) => {
 	const isCreate = mode === 'create';
 	// An autosuggest hands back the picked term, `{curie}` holding typed text so the field shows it and
 	// the API can reject it, or null once emptied, which is held as no value.
@@ -111,15 +111,16 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 					entityType="agmFullName"
 					tableName="Name"
 					addLabel="Add Full Name"
+					isPending={pendingFields?.has('agmFullName')}
 				/>
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Synonyms')}>
-				<SynonymsForm labelColumnSize={DETAIL_FIELD_LAYOUT.labelColumnSize} state={state} dispatch={dispatch} />
+				<SynonymsForm type="agmSynonyms" labelColumnSize={DETAIL_FIELD_LAYOUT.labelColumnSize} mode={mode} />
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Secondary IDs')}>
-				<SecondaryIdsForm state={state} dispatch={dispatch} />
+				<SecondaryIdsForm type="agmSecondaryIds" mode={mode} />
 			</FormSection>
 
 			<FormSection isVisible={isVisible('Sub Type')}>
@@ -129,6 +130,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 					label="Sub Type"
 					vocabularyLabel="agm_subtype"
 					required={isCreate}
+					isPending={pendingFields?.has('subtype')}
 					onChange={onFieldValueChange('subtype')}
 					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
@@ -139,6 +141,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 				<TaxonDetailPageEditor
 					taxon={state.agm?.taxon}
 					required={isCreate}
+					isPending={pendingFields?.has('taxon')}
 					onChange={onOntologyTermValueChange('taxon')}
 					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
@@ -159,14 +162,8 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 				/>
 			</FormSection>
 
-			{/* Read only: STR associations are system-managed, with no editor here or on the table. */}
-			<FormSection isVisible={!isCreate && isVisible('Associated STRs')}>
-				<DetailPageFieldWrapper
-					{...DETAIL_FIELD_LAYOUT}
-					fieldName="Associated STRs"
-					formField={<AssociatedSTRsTemplate list={state.agm?.agmSequenceTargetingReagentAssociations} />}
-					showAdditionalData={false}
-				/>
+			<FormSection isVisible={isVisible('AGM STR Associations')}>
+				<StrAssociationsForm mode={mode} />
 			</FormSection>
 
 			<FormSection isVisible={!isCreate && isVisible('Updated By')}>
@@ -190,6 +187,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 					value={state.agm?.internal}
 					name={'internal'}
 					label={'Internal'}
+					isPending={pendingFields?.has('internal')}
 					onChange={onFieldValueChange('internal')}
 					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}
@@ -201,6 +199,7 @@ export const AGMForm = ({ state, dispatch, isVisible, mode = 'detail' }) => {
 					value={state.agm?.obsolete}
 					name={'obsolete'}
 					label={'Obsolete'}
+					isPending={pendingFields?.has('obsolete')}
 					onChange={onFieldValueChange('obsolete')}
 					{...DETAIL_FIELD_LAYOUT}
 					errorMessages={state.errorMessages}

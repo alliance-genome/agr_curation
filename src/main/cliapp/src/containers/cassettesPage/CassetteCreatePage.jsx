@@ -13,7 +13,7 @@ import { SaveProgressOverlay } from '../../components/SaveProgressOverlay';
 import { useSaveProgress } from '../../hooks/useSaveProgress';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { encodeIdentifier, errorMessageOf, getDetailIdentifier, getIdentifier } from '../../utils/utils';
-import { processErrors } from '../affectedGenomicModelPage/utils';
+import { processErrors } from '../../utils/processErrors';
 import {
 	FREE_TEXT_COMPONENTS,
 	GENOMIC_ENTITY_COMPONENTS,

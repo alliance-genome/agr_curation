@@ -9,7 +9,7 @@ export class AffectedGenomicModelService extends BaseAuthService {
 	}
 
 	/**
-	 * Saves an AGM from its detail page, leaving its STR associations as they are stored.
+	 * Saves an AGM from its detail page, leaving its synonyms, secondary IDs and STR associations as they are stored.
 	 *
 	 * @param {Object} updatedAGM the AGM
 	 * @returns {Promise} the API's response, holding the saved AGM

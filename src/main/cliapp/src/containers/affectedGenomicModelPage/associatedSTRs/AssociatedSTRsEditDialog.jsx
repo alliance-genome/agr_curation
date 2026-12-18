@@ -10,13 +10,11 @@ import { useVocabularyTermSetService } from '../../../service/useVocabularyTermS
 import { KEEP_ROWS_IN_EDIT_MODE, addDataKey } from '../../../utils/rows';
 import { TableEditorProvider } from '../../../components/Editors/fields/TableEditorContext';
 import { useLocalRowsStrategy } from '../../../components/Editors/fields/strategies/useLocalRowsStrategy';
-import { ControlledVocabularyTableEditor } from '../../../components/Editors/dropdown/vocabulary/ControlledVocabularyTableEditor';
-import { AutocompleteSingleTableEditor } from '../../../components/Editors/autocomplete/base/AutocompleteSingleTableEditor';
-import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
-import { strSearchConfig, strLabel } from '../../../components/Editors/autocomplete/sequenceTargetingReagent/utils';
 import { Endpoints } from '../../../constants/Endpoints';
 import { markPendingEdits } from '../../../utils/pendingEdits';
 import { STR_ASSOCIATION_COLUMNS } from './strAssociationColumns';
+import { strAssociationEditors } from './strAssociationEditors';
+import { findDuplicateStrAssociations } from './strAssociationRows';
 
 const FIELD = 'agmSequenceTargetingReagentAssociations';
 const OBJECT_FIELD = 'agmSequenceTargetingReagentAssociationObject';
@@ -26,49 +24,6 @@ const INVALID_MESSAGE = 'Not a valid entry';
 
 // The association as validated: its audit fields are set by the API, not sent to it
 const withoutAuditFields = ({ createdBy, updatedBy, dateCreated, dateUpdated, ...association }) => association;
-
-/**
- * Flags each row that repeats another row's relation and STR. Stored rows are kept ahead of new ones, so when a new
- * row repeats a stored one, the new row is the one flagged.
- *
- * @param {Object[]} rows the rows that passed validation, each with its `dataKey`
- * @param {Object} rowErrors errors keyed by `dataKey`, to which the duplicate errors are added
- */
-const flagDuplicates = (rows, rowErrors) => {
-	const seen = new Set();
-	const storedFirst = [...rows.filter((row) => row.id), ...rows.filter((row) => !row.id)];
-	for (const row of storedFirst) {
-		const identity = `${row.relation?.id}|${row[OBJECT_FIELD]?.id}`;
-		if (seen.has(identity)) {
-			rowErrors[row.dataKey] = { [OBJECT_FIELD]: { severity: 'error', message: DUPLICATE_MESSAGE } };
-		}
-		seen.add(identity);
-	}
-};
-
-const editors = (relationTerms) => ({
-	relation: (editorOptions) => (
-		<ControlledVocabularyTableEditor
-			editorOptions={editorOptions}
-			field="relation"
-			options={relationTerms}
-			dataKey="id"
-			showClear={false}
-		/>
-	),
-	[OBJECT_FIELD]: (editorOptions) => (
-		<AutocompleteSingleTableEditor
-			editorOptions={editorOptions}
-			field={OBJECT_FIELD}
-			subField="primaryExternalId"
-			// A typed STR has no id, and shows what was typed
-			toDisplay={(str) => (str?.id ? strLabel(str) : str?.primaryExternalId ?? '')}
-			{...strSearchConfig}
-		/>
-	),
-	internal: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="internal" />,
-	obsolete: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="obsolete" />,
-});
 
 /**
  * The AGMs table's Associated STRs pop-up in row edit mode. Every row's relation, STR, internal and obsolete can be
@@ -98,7 +53,7 @@ export const AssociatedSTRsEditDialog = ({
 	const toast_topright = useRef(null);
 
 	const relationTerms = useVocabularyTermSetService('agm_str_relation');
-	const columnEditors = editors(relationTerms);
+	const columnEditors = strAssociationEditors(relationTerms);
 
 	const strategy = useLocalRowsStrategy({
 		rows: localAssociations,
@@ -176,7 +131,9 @@ export const AssociatedSTRsEditDialog = ({
 			}
 			validRows.push(row);
 		}
-		flagDuplicates(validRows, rowErrors);
+		findDuplicateStrAssociations(validRows).forEach((dataKey) => {
+			rowErrors[dataKey] = { [OBJECT_FIELD]: { severity: 'error', message: DUPLICATE_MESSAGE } };
+		});
 		return rowErrors;
 	};
 

@@ -14,6 +14,9 @@ import { processErrors } from '../../../utils/processErrors';
 const EVIDENCE = { id: 1, curie: 'AGRKB:101' };
 const NEW_EVIDENCE = { id: 3, curie: 'AGRKB:103' };
 
+vi.mock('../../../service/AgmSubResourceService', async () =>
+	(await import('../../../containers/affectedGenomicModelPage/__tests__/agmServiceMocks')).mockAgmSubResourceService()
+);
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [NEW_EVIDENCE], totalResults: 1 }));
@@ -31,6 +34,7 @@ const { useAlleleReducer } = await import('../../../containers/allelesPage/useAl
 const { useAlleleSubResources } = await import('../../../containers/allelesPage/useAlleleSubResources');
 const { AGMForm } = await import('../../../containers/affectedGenomicModelPage/AGMForm');
 const { useAGMReducer } = await import('../../../containers/affectedGenomicModelPage/useAGMReducer');
+const { useAgmSubResources } = await import('../../../containers/affectedGenomicModelPage/useAgmSubResources');
 const { SubResourcesProvider } = await import('../../SubResourcesContext');
 
 const name = (displayText, nameTypeSet) => ({
@@ -80,7 +84,10 @@ const AlleleSubResources = ({ children }) => {
 	return <SubResourcesProvider value={subResources}>{children}</SubResourcesProvider>;
 };
 
-const NoProvider = ({ children }) => children;
+const AgmSubResources = ({ children }) => {
+	const { subResources } = useAgmSubResources();
+	return <SubResourcesProvider value={subResources}>{children}</SubResourcesProvider>;
+};
 
 const ENTITIES = {
 	gene: {
@@ -104,7 +111,7 @@ const ENTITIES = {
 	AGM: {
 		Form: AGMForm,
 		stateKey: 'agm',
-		Provider: NoProvider,
+		Provider: AgmSubResources,
 		useReducer: () => {
 			const { agmState, agmDispatch } = useAGMReducer();
 			return { state: agmState, dispatch: agmDispatch };

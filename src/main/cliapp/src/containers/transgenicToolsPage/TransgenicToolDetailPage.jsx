@@ -12,7 +12,7 @@ import { DetailPageHeading } from '../../components/DetailPageHeading';
 import { LoadingOverlay } from '../../components/LoadingOverlay';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { seedResourceDescriptors } from '../../components/crossReferences/utils';
-import { processErrors } from '../affectedGenomicModelPage/utils';
+import { processErrors } from '../../utils/processErrors';
 import { useTransgenicToolReducer } from './detail/useTransgenicToolReducer';
 import { useTransgenicToolAssociations } from './detail/useTransgenicToolAssociations';
 import { buildTransgenicToolPayload } from './detail/utils';
