@@ -44,6 +44,26 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 	private String errorMessage;
 
 	/**
+	 * The AGM's lists that a save writes along with the AGM.
+	 */
+	private enum ListWrites {
+		/** Synonyms and secondary IDs, as on create, where STR associations are written through their own endpoint. */
+		SLOT_ANNOTATION_LISTS,
+		/** Synonyms, secondary IDs and, when submitted, STR associations, as on an update from the AGMs table. */
+		ALL,
+		/** None, as on an update from the detail page, where each list is written through its own endpoint. */
+		NONE;
+
+		boolean writesSlotAnnotationLists() {
+			return this != NONE;
+		}
+
+		boolean writesStrAssociations() {
+			return this == ALL;
+		}
+	}
+
+	/**
 	 * Validates an update of an AGM.
 	 *
 	 * @param uiEntity the submitted AGM
@@ -71,7 +91,7 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		dbEntity = (AffectedGenomicModel) validateAuditedObjectFields(uiEntity, dbEntity, false);
 
-		return validateAffectedGenomicModel(uiEntity, dbEntity, manageSubResourceFields, manageSubResourceFields);
+		return validateAffectedGenomicModel(uiEntity, dbEntity, manageSubResourceFields ? ListWrites.ALL : ListWrites.NONE);
 	}
 
 	public AffectedGenomicModel validateAffectedGenomicModelCreate(AffectedGenomicModel uiEntity) {
@@ -82,10 +102,12 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 
 		dbEntity = (AffectedGenomicModel) validateAuditedObjectFields(uiEntity, dbEntity, true);
 
-		return validateAffectedGenomicModel(uiEntity, dbEntity, true, false);
+		return validateAffectedGenomicModel(uiEntity, dbEntity, ListWrites.SLOT_ANNOTATION_LISTS);
 	}
 
-	private AffectedGenomicModel validateAffectedGenomicModel(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity, Boolean manageSlotAnnotationLists, Boolean manageStrAssociations) {
+	private AffectedGenomicModel validateAffectedGenomicModel(AffectedGenomicModel uiEntity, AffectedGenomicModel dbEntity, ListWrites listWrites) {
+		boolean manageSlotAnnotationLists = listWrites.writesSlotAnnotationLists();
+		boolean manageStrAssociations = listWrites.writesStrAssociations();
 
 		// A curator-created AGM has no MOD of record to supply a primaryExternalId/modInternalId - the
 		// AGRKB curie minted below is its identifier. Same opt-out Allele uses, and for the same reason.

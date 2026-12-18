@@ -15,6 +15,9 @@ vi.mock('../../../service/AffectedGenomicModelService', () => ({
 	},
 }));
 
+vi.mock('../../../service/AgmSubResourceService', async () =>
+	(await import('./agmServiceMocks')).mockAgmSubResourceService()
+);
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
