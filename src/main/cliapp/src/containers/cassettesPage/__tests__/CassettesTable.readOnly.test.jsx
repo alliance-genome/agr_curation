@@ -55,7 +55,7 @@ describe('<CassettesTable /> read-only', () => {
 		renderTable({ tableName: 'Construct Cassettes', isEditable: false });
 		await screen.findByText('croc[JF02416]', {}, { timeout: 5000 });
 
-		expect(document.querySelector('.p-row-editor-init')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Edit row' })).toBeNull();
 		// of the row actions only the link to the cassette's detail page is left; no hidden delete or duplicate cell
 		const actionCells = document.querySelectorAll('.p-datatable-tbody > tr:first-child > td.action-column');
 		expect(actionCells).toHaveLength(1);
@@ -66,7 +66,7 @@ describe('<CassettesTable /> read-only', () => {
 		renderTable();
 		await screen.findByText('croc[JF02416]', {}, { timeout: 5000 });
 
-		expect(document.querySelector('.p-row-editor-init')).not.toBeNull();
+		expect(screen.getAllByRole('button', { name: 'Edit row' }).length).toBeGreaterThan(0);
 		expectAlignedColumns();
 	});
 });

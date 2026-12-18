@@ -65,6 +65,7 @@ describe('<RowEditorAction />', () => {
 		const button = screen.getByRole('button', { name: 'Edit row' });
 		expect(button).toHaveClass('p-button-text', 'p-button-warning');
 		expect(button.querySelector('.pi-pencil')).not.toBeNull();
+		expect(button).toHaveAttribute('data-p-row-editor-init', 'true');
 		expect(screen.queryByRole('button', { name: 'Save row' })).toBeNull();
 
 		await user.click(button);
@@ -82,6 +83,7 @@ describe('<RowEditorAction />', () => {
 		const cancelButton = screen.getByRole('button', { name: 'Cancel row edit' });
 		expect(saveButton).toHaveClass('p-button-text', 'p-button-success');
 		expect(saveButton.querySelector('.pi-check')).not.toBeNull();
+		expect(saveButton).toHaveAttribute('data-p-row-editor-save', 'true');
 		expect(cancelButton).toHaveClass('p-button-text', 'p-button-danger');
 		expect(cancelButton.querySelector('.pi-times')).not.toBeNull();
 		expect(screen.queryByRole('button', { name: 'Edit row' })).toBeNull();

@@ -91,7 +91,7 @@ describe('<AffectedGenomicModelTable /> Associated STRs', { timeout: 30000 }, ()
 		renderTable();
 		await screen.findByText(CELL_TEXT, {}, { timeout: 5000 });
 
-		await user.click(document.querySelector('.p-row-editor-init'));
+		await user.click(screen.getAllByRole('button', { name: 'Edit row' })[0]);
 		const trigger = await screen.findByRole('button', { name: 'Associated STRs(1)' });
 		const cell = trigger.closest('td');
 		await user.click(trigger);
@@ -103,7 +103,7 @@ describe('<AffectedGenomicModelTable /> Associated STRs', { timeout: 30000 }, ()
 		await waitFor(() => expect(dialog).not.toBeInTheDocument());
 		await waitFor(() => expect(cell.textContent).toContain('Pending Edits!'));
 
-		await user.click(document.querySelector('.p-row-editor-save'));
+		await user.click(within(cell.closest('tr')).getByRole('button', { name: 'Save row' }));
 
 		await waitFor(() => expect(saveAGM).toHaveBeenCalled());
 		const savedAgm = saveAGM.mock.calls[0][0];
