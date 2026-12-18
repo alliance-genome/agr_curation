@@ -7,7 +7,6 @@ import { AffiliationProvider } from './contexts/AffiliationContext';
 
 import AppRoutes from './routes';
 import './App.scss';
-import './button-style-overrides.css';
 
 Amplify.configure(cognitoConfig);
 
