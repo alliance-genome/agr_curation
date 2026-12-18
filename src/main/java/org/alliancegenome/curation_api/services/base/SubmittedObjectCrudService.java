@@ -1,17 +1,44 @@
 package org.alliancegenome.curation_api.services.base;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.alliancegenome.curation_api.dao.base.BaseEntityDAO;
 import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterface;
+import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.base.SubmittedObject;
 import org.alliancegenome.curation_api.model.ingest.dto.base.BaseDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
+import org.alliancegenome.curation_api.services.NoteService;
+import org.alliancegenome.curation_api.services.PersonService;
 
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 public abstract class SubmittedObjectCrudService<E extends SubmittedObject, T extends BaseDTO, D extends BaseEntityDAO<E>> extends BaseEntityCrudService<E, D> implements BaseUpsertServiceInterface<E, T> {
+
+	@Inject PersonService personService;
+	@Inject NoteService noteService;
+
+	/**
+	 * Makes the record obsolete instead of deleting it, and adds a deprecation note giving the reasons. A record that
+	 * is already obsolete is returned unchanged. For deprecateOrDelete overrides.
+	 */
+	protected E deprecateWithNote(E entity, String requestSource, List<String> deprecationReasons) {
+		if (entity.getObsolete()) {
+			return entity;
+		}
+		entity.setUpdatedBy(personService.fetchByUniqueIdOrCreate(requestSource));
+		entity.setDateUpdated(OffsetDateTime.now());
+		entity.setObsolete(true);
+		Note deprecationNote = noteService.createDeprecationNote(entity.getIdentifier(), requestSource, deprecationReasons);
+		if (entity.getRelatedNotes() == null) {
+			entity.setRelatedNotes(new ArrayList<>());
+		}
+		entity.getRelatedNotes().add(deprecationNote);
+		return dao.persist(entity);
+	}
 
 	public ObjectResponse<E> getByIdentifier(String identifier) {
 		E object = findByIdentifierString(identifier);

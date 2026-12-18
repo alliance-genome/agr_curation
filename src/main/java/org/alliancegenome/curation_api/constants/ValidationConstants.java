@@ -22,5 +22,7 @@ public final class ValidationConstants {
 	public static final String CURIE_MINT_FAILED_MESSAGE = "Could not mint an AGRKB curie, please try again";
 	public static final String WARNING_MISSING_MESSAGE = "WARNING: Skipped missing";
 	public static final String CURIE_PATTERN_MISMATCH_MESSAGE = "Does not match the resource descriptor's pattern";
+	public static final String DEPRECATION_INSTEAD_OF_DELETION_REASON = "Deprecation instead of deletion rule applied";
+	public static final String ONE_IDENTIFIER_MESSAGE = "Only one of primary_external_id or mod_internal_id may be given";
 
 }

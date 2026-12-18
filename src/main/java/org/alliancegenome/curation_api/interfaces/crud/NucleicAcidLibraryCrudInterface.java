@@ -1,12 +1,16 @@
 package org.alliancegenome.curation_api.interfaces.crud;
 
 import java.util.HashMap;
+import java.util.List;
 
 import org.alliancegenome.curation_api.interfaces.base.BaseSubmittedObjectCrudInterface;
 import org.alliancegenome.curation_api.model.entities.NucleicAcidLibrary;
+import org.alliancegenome.curation_api.model.ingest.dto.NucleicAcidLibraryDTO;
+import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.view.CurationView;
+import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import com.fasterxml.jackson.annotation.JsonView;
@@ -22,12 +26,18 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 
-/** SCRUM-6942. No /upsert endpoint until the load ticket adds the DTO validator. */
+/** SCRUM-6942. SCRUM-6944: /bulk/{dataProvider}/libraries loads a direct (LinkML) submission. */
 @Path("/nucleic-acid-library")
 @Tag(name = "CRUD - Nucleic Acid Libraries")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public interface NucleicAcidLibraryCrudInterface extends BaseSubmittedObjectCrudInterface<NucleicAcidLibrary> {
+
+	@Operation(summary = "Bulk load nucleic acid libraries", description = "Bulk load nucleic acid library records from a data provider's direct (LinkML) submission, without cleanup")
+	@POST
+	@Path("/bulk/{dataProvider}/libraries")
+	@JsonView(CurationView.FieldsAndLists.class)
+	APIResponse updateNucleicAcidLibraries(@PathParam("dataProvider") String dataProvider, List<NucleicAcidLibraryDTO> data);
 
 	@Override
 	@POST

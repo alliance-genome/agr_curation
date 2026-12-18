@@ -39,6 +39,7 @@ export const loadTypeClasses = new Map([
 	['ANTIBODY', ['AntibodyDTO']],
 	['STR', ['SequenceTargetingReagentDTO']],
 	['STR_GENE_ASSOCIATION', ['StrGeneAssociationDTO']],
+	['NUCLEIC_ACID_LIBRARY', ['NucleicAcidLibraryDTO']],
 	['AGM_AGM_ASSOCIATION', ['AgmAgmAssociationDTO']],
 	['AGM_ASSOCIATION', ['AgmAgmAssociationDTO', 'AgmAlleleAssociationDTO', 'AgmSequenceTargetingReagentAssociationDTO']],
 	['ALLELE_ASSOCIATION', ['AlleleGeneAssociationDTO']],

@@ -3,8 +3,10 @@ package org.alliancegenome.curation_api.jobs.executors;
 import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,11 +30,13 @@ import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileExce
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHistory;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.base.BaseDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.base.SubmittedObjectDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.LoadHistoryResponce;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.APIVersionInfoService;
 import org.alliancegenome.curation_api.services.base.BaseEntityCrudService;
+import org.alliancegenome.curation_api.services.helpers.SubmittedObjectIds;
 import org.alliancegenome.curation_api.services.processing.LoadProcessDisplayService;
 import org.alliancegenome.curation_api.util.ProcessDisplayHelper;
 import org.apache.commons.collections.CollectionUtils;
@@ -359,6 +363,38 @@ public class LoadFileExecutor {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * SCRUM-7009 (safe cleanup): the ids of the existing records that a file names, whether or not they load.
+	 *
+	 * runLoad adds only the records that loaded to its ids, so a record that is still in the file but now fails
+	 * validation would otherwise be deleted by runCleanup. Adding these ids to the loaded ones keeps it. Records
+	 * are matched against {@code existing}, the provider's records as they were before the load, by primary
+	 * external id and by MOD internal id. A record that gives both fails validation, but is kept under either.
+	 */
+	protected static List<Long> idsOfSubmittedRecords(List<? extends SubmittedObjectDTO> dtos, List<SubmittedObjectIds> existing) {
+		Map<String, List<Long>> idsByPrimaryExternalId = new HashMap<>();
+		Map<String, List<Long>> idsByModInternalId = new HashMap<>();
+		for (SubmittedObjectIds record : existing) {
+			if (StringUtils.isNotBlank(record.primaryExternalId())) {
+				idsByPrimaryExternalId.computeIfAbsent(record.primaryExternalId(), identifier -> new ArrayList<>()).add(record.id());
+			}
+			if (StringUtils.isNotBlank(record.modInternalId())) {
+				idsByModInternalId.computeIfAbsent(record.modInternalId(), identifier -> new ArrayList<>()).add(record.id());
+			}
+		}
+
+		List<Long> ids = new ArrayList<>();
+		for (SubmittedObjectDTO dto : dtos) {
+			if (StringUtils.isNotBlank(dto.getPrimaryExternalId())) {
+				ids.addAll(idsByPrimaryExternalId.getOrDefault(dto.getPrimaryExternalId(), List.of()));
+			}
+			if (StringUtils.isNotBlank(dto.getModInternalId())) {
+				ids.addAll(idsByModInternalId.getOrDefault(dto.getModInternalId(), List.of()));
+			}
+		}
+		return ids;
 	}
 
 	protected <S extends BaseEntityCrudService<?, ?>> void runCleanup(S service, BulkLoadFileHistory history, String dataProviderName, List<Long> annotationIdsBefore, List<Long> annotationIdsAfter, String loadTypeString) {

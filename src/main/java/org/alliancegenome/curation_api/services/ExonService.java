@@ -3,6 +3,7 @@ package org.alliancegenome.curation_api.services;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.ExonDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
@@ -40,7 +41,7 @@ public class ExonService extends BaseEntityCrudService<Exon, ExonDAO> {
 		List<String> deprecationReasons = new ArrayList<>();
 		if (exon != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (CollectionUtils.isNotEmpty(exon.getExonGenomicLocationAssociations())) {
 				deprecationReasons.add("Exon has genomic location association(s)");

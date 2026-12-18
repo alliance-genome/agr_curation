@@ -6,6 +6,7 @@ const classVersions = {
 	GeneDiseaseAnnotationDTO: '2.0.0 - 2.21.0',
 	AlleleDiseaseAnnotationDTO: '2.0.0 - 2.21.0',
 	CassetteDTO: '2.12.0 - 2.21.0',
+	NucleicAcidLibraryDTO: '2.21.0 - 2.22.0',
 };
 
 describe('canRerunFile', () => {
@@ -71,5 +72,12 @@ describe('canRerunFile', () => {
 			'CASSETTE_STR_ASSOCIATION',
 			'AGM_AGM_ASSOCIATION',
 		].forEach((loadType) => expect(loadTypeClasses.has(loadType)).toBe(true));
+	});
+
+	it('checks the nucleic acid library load against NucleicAcidLibraryDTO', () => {
+		expect(loadTypeClasses.get('NUCLEIC_ACID_LIBRARY')).toEqual(['NucleicAcidLibraryDTO']);
+		expect(canRerunFile('2.22.0', 'NUCLEIC_ACID_LIBRARY', classVersions).status).toBe(true);
+		expect(canRerunFile('2.20.0', 'NUCLEIC_ACID_LIBRARY', classVersions).status).toBe(false);
+		expect(canRerunFile(undefined, 'NUCLEIC_ACID_LIBRARY', classVersions).status).toBe(false);
 	});
 });

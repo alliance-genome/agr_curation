@@ -1,0 +1,28 @@
+[
+  {
+    "primary_external_id": "NALTEST:Library0004",
+    "created_by_curie": "",
+    "updated_by_curie": "",
+    "date_created": "",
+    "date_updated": "",
+    "name": "",
+    "taxon_curie": "",
+    "source_library_type_name": "",
+    "source_vector_identifier": "",
+    "source_vector_name": "",
+    "source_vector_type_name": "",
+    "source_tissue_curie": "",
+    "source_stage_curie": "",
+    "source_tissue_free_text": "",
+    "source_stage_free_text": "",
+    "source_age": "",
+    "source_genetic_background_identifier": "",
+    "source_cloning_sites": [],
+    "reference_curies": [],
+    "cross_reference_dtos": [],
+    "data_provider_dto": {
+      "source_organization_abbreviation": "ZFIN"
+    },
+    "note_dtos": []
+  }
+]

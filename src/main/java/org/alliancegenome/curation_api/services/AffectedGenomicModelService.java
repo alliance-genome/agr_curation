@@ -10,6 +10,7 @@ import java.util.Objects;
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.AffectedGenomicModelDAO;
+import org.alliancegenome.curation_api.dao.NucleicAcidLibraryDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
@@ -41,6 +42,7 @@ import jakarta.transaction.Transactional;
 public class AffectedGenomicModelService extends SubmittedObjectCrudService<AffectedGenomicModel, AffectedGenomicModelDTO, AffectedGenomicModelDAO> {
 
 	@Inject AffectedGenomicModelDAO agmDAO;
+	@Inject NucleicAcidLibraryDAO nucleicAcidLibraryDAO;
 	@Inject AffectedGenomicModelValidator agmValidator;
 	@Inject AffectedGenomicModelDTOValidator agmDtoValidator;
 	@Inject DiseaseAnnotationService diseaseAnnotationService;
@@ -184,7 +186,7 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 		List<String> deprecationReasons = new ArrayList<>();
 		if (agm != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (agmDAO.hasReferencingDiseaseAnnotations(id)) {
 				deprecationReasons.add("AGM is referenced by disease annotation(s)");
@@ -206,6 +208,9 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 			}
 			if (CollectionUtils.isNotEmpty(agm.getParentalPopulations())) {
 				deprecationReasons.add("AGM has AGM association(s)");
+			}
+			if (isLibraryGeneticBackground(id)) {
+				deprecationReasons.add("AGM is the genetic background of nucleic acid library(ies)");
 			}
 			if (CollectionUtils.isNotEmpty(deprecationReasons)) {
 				if (!agm.getObsolete()) {
@@ -236,6 +241,13 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 			Log.error(errorMessage);
 		}
 		return null;
+	}
+
+	/** SCRUM-6944: NucleicAcidLibrary.sourceGeneticBackground. */
+	private boolean isLibraryGeneticBackground(Long agmId) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("sourceGeneticBackground.id", agmId);
+		return CollectionUtils.isNotEmpty(nucleicAcidLibraryDAO.findIdsByParams(params));
 	}
 
 	@Override
@@ -269,6 +281,9 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 		}
 		if (CollectionUtils.isNotEmpty(agm.getParentalPopulations())) {
 			referencingReasons.add("AGM has AGM association(s)");
+		}
+		if (isLibraryGeneticBackground(agm.getId())) {
+			referencingReasons.add("AGM is the genetic background of nucleic acid library(ies)");
 		}
 		if (CollectionUtils.isNotEmpty(referencingReasons)) {
 			ObjectResponse<AffectedGenomicModel> response = new ObjectResponse<>();

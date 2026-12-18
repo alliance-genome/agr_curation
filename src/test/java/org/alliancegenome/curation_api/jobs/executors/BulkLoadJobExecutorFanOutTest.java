@@ -6,8 +6,10 @@ import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.CONSTRUC
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.CONSTRUCT_ASSOCIATION;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.FULL_INGEST;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.GENE;
+import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.NUCLEIC_ACID_LIBRARY;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR;
 import static org.alliancegenome.curation_api.enums.BackendBulkLoadType.STR_GENE_ASSOCIATION;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,7 +23,10 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.alliancegenome.curation_api.model.ingest.dto.ConstructDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.NucleicAcidLibraryDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.SequenceTargetingReagentDTO;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -148,5 +153,44 @@ class BulkLoadJobExecutorFanOutTest {
 			checked++;
 		}
 		assertTrue(checked > 20, "expected the dispatcher's ingest set names, found " + checked);
+	}
+
+	/** SCRUM-6944: libraries load under NUCLEIC_ACID_LIBRARY only, never as part of a content dispatched load. */
+	@Test
+	void nucleicAcidLibrariesAreASingleTypeLoad() {
+		assertFalse(executor.fansOut(NUCLEIC_ACID_LIBRARY));
+		assertFalse(executor.loadTypeOwnsIngestSet(CONSTRUCT, "nucleic_acid_library_ingest_set"));
+		assertFalse(executor.loadTypeOwnsIngestSet(NUCLEIC_ACID_LIBRARY, "nucleic_acid_library_ingest_set"), "NUCLEIC_ACID_LIBRARY has its own explicit check");
+	}
+
+	/** SCRUM-7009: a NUCLEIC_ACID_LIBRARY file carries libraries and nothing else. */
+	@Test
+	void aLibraryLoadRefusesAnyOtherIngestSet() {
+		IngestDTO ingest = new IngestDTO();
+		ingest.setNucleicAcidLibraryIngestSet(List.of(new NucleicAcidLibraryDTO()));
+		assertTrue(executor.unexpectedIngestSets(NUCLEIC_ACID_LIBRARY, ingest).isEmpty());
+
+		ingest.setConstructIngestSet(List.of(new ConstructDTO()));
+		ingest.setStrIngestSet(List.of(new SequenceTargetingReagentDTO()));
+		assertEquals(Set.of("construct_ingest_set", "str_ingest_set"), new HashSet<>(executor.unexpectedIngestSets(NUCLEIC_ACID_LIBRARY, ingest)));
+	}
+
+	/** Absent and empty sets are not unexpected, and nor is a file without any libraries. */
+	@Test
+	void emptyIngestSetsAreNotUnexpected() {
+		IngestDTO ingest = new IngestDTO();
+		ingest.setConstructIngestSet(List.of());
+		assertTrue(executor.unexpectedIngestSets(NUCLEIC_ACID_LIBRARY, ingest).isEmpty());
+	}
+
+	/** Every other load type keeps accepting what it did, including files carrying several sets. */
+	@Test
+	void otherLoadTypesAreNotChecked() {
+		IngestDTO ingest = new IngestDTO();
+		ingest.setConstructIngestSet(List.of(new ConstructDTO()));
+		ingest.setNucleicAcidLibraryIngestSet(List.of(new NucleicAcidLibraryDTO()));
+		assertTrue(executor.unexpectedIngestSets(FULL_INGEST, ingest).isEmpty());
+		assertTrue(executor.unexpectedIngestSets(CONSTRUCT, ingest).isEmpty());
+		assertTrue(executor.unexpectedIngestSets(STR, ingest).isEmpty());
 	}
 }

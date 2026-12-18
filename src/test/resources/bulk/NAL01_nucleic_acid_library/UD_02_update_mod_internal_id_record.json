@@ -1,0 +1,12 @@
+[
+  {
+    "mod_internal_id": "nal-0002",
+    "data_provider_dto": {
+      "internal": false,
+      "obsolete": false,
+      "source_organization_abbreviation": "ZFIN"
+    },
+    "name": "NALTEST library by MOD internal id",
+    "source_library_type_name": "assay dataset"
+  }
+]

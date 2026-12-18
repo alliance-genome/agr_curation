@@ -16,11 +16,11 @@ import lombok.EqualsAndHashCode;
 /**
  * SCRUM-6942: ingest form of a reusable NucleicAcidLibrary.
  *
- * Not marked submitted: nothing loads it yet (the DNA Clone, PCR Product and Oligo tickets).
+ * SCRUM-6944: loaded from nucleic_acid_library_ingest_set by the NUCLEIC_ACID_LIBRARY load type.
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { SubmittedObjectDTO.class })
+@AGRCurationSchemaVersion(min = "2.21.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { SubmittedObjectDTO.class }, submitted = true)
 public class NucleicAcidLibraryDTO extends SubmittedObjectDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
