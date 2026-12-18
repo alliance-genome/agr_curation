@@ -19,6 +19,7 @@ import { InputTextAreaTableEditor } from '../../../components/Editors/text/Input
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's inheritance modes. Edits stay local until Keep Edits
@@ -193,7 +194,7 @@ export const InheritanceModesEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Inheritance Mode" icon="pi pi-plus" onClick={createNewInheritanceModeHandler} />
+				<NewButton label="New Inheritance Mode" onClick={createNewInheritanceModeHandler} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

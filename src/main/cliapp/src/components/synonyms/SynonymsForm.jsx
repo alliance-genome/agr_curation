@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { AddButton } from '../Actions/AddButton';
 import { useRef } from 'react';
 import { FormTableWrapper } from '../FormTableWrapper';
 import { useSubResource } from '../SubResourcesContext';
@@ -72,7 +72,7 @@ export const SynonymsForm = ({ type, labelColumnSize, mode = 'detail' }) => {
 			titleAction={isDetail && <SubResourceSaveButton type={type} />}
 			button={
 				<>
-					<Button label="Add Synonym" onClick={createNewRowHandler} className="w-4 p-button-text" />
+					<AddButton label="Add Synonym" onClick={createNewRowHandler} className="w-4" />
 					<SubResourceLoadError type={type} />
 				</>
 			}

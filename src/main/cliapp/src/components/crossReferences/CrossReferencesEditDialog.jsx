@@ -15,6 +15,7 @@ import {
 } from './utils';
 import { addDataKey } from '../../utils/rows';
 import { markPendingEdits } from '../../utils/pendingEdits';
+import { NewButton } from '../Actions/NewButton';
 
 /**
  * Stages a row's cross references into its table row. Nothing is written here - the row's own
@@ -157,9 +158,8 @@ export const CrossReferencesEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button
+				<NewButton
 					label="New Cross Reference"
-					icon="pi pi-plus"
 					onClick={createNewCrossReferenceHandler}
 					disabled={single && localCrossReferences.length > 0}
 				/>

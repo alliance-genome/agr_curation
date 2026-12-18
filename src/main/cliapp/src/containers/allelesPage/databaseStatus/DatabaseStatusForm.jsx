@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { DatabaseStatusFormTable } from './DatabaseStatusFormTable';
 import { useRef } from 'react';
@@ -72,11 +72,11 @@ export const DatabaseStatusForm = ({ labelColumnSize, state, dispatch, isPending
 			isPending={isPending}
 			showTable={state.entityStates[entityType].show}
 			button={
-				<Button
+				<AddButton
 					label="Add Database Status"
 					onClick={createNewDatabaseStatusHandler}
 					disabled={state.allele?.[entityType]}
-					className="w-4  p-button-text"
+					className="w-4"
 				/>
 			}
 		/>

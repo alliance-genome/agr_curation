@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button } from 'primereact/button';
+import { AddButton } from '../Actions/AddButton';
 import { FormTableWrapper } from '../FormTableWrapper';
 import { useSubResource } from '../SubResourcesContext';
 import { useSubResourceRows } from '../../hooks/useSubResourceRows';
@@ -55,7 +55,7 @@ export const CrossReferencesForm = ({ type, mode = 'detail' }) => {
 			titleAction={isDetail && <SubResourceSaveButton type={type} />}
 			button={
 				<div className="flex gap-2">
-					<Button label="Add Cross Reference" onClick={createNewCrossReferenceHandler} className="p-button-text" />
+					<AddButton label="Add Cross Reference" onClick={createNewCrossReferenceHandler} />
 					<SubResourceLoadError type={type} />
 				</div>
 			}

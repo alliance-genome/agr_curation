@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { Message } from 'primereact/message';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { ComponentsTable } from '../components/ComponentsTable';
@@ -39,12 +39,11 @@ export const CassetteComponentsForm = ({ components, config, showPending = true 
 			isPending={showPending && isDirty}
 			button={
 				<div className="flex gap-2">
-					<Button
+					<AddButton
 						label="Add Row"
 						onClick={createNewRowHandler}
 						// Saving replaces the stored list, so rows can only be added once it has been read
 						disabled={isLoading || Boolean(loadError)}
-						className="p-button-text"
 					/>
 					{loadError && (
 						<Message

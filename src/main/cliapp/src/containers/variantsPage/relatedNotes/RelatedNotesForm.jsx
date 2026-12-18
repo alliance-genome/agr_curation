@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { RelatedNotesFormTable } from '../../../components/relatedNotes/RelatedNotesFormTable';
 import { TableEditorProvider } from '../../../components/Editors/fields/TableEditorContext';
@@ -64,7 +64,7 @@ export const RelatedNotesForm = ({ state, dispatch }) => {
 			}
 			tableName="Related Notes"
 			showTable={entityState.show}
-			button={<Button label="Add Related Note" onClick={createNewRelatedNoteHandler} className="w-4 p-button-text" />}
+			button={<AddButton label="Add Related Note" onClick={createNewRelatedNoteHandler} className="w-4" />}
 		/>
 	);
 };

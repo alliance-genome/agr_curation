@@ -17,6 +17,7 @@ import { ControlledVocabularyTableEditor } from '../../../components/Editors/dro
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's synonyms, shared by the Alleles, Genes and Affected
@@ -205,7 +206,7 @@ export const SynonymsEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Synonym" icon="pi pi-plus" onClick={createNewSynonymHandler} />
+				<NewButton label="New Synonym" onClick={createNewSynonymHandler} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

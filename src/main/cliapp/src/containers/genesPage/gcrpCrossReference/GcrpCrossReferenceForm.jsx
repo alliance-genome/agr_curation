@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { FieldErrors } from '../../../components/Editors/fields/FieldErrors';
 import { normalizeError } from '../../../components/Editors/fields/normalizeError';
@@ -62,11 +62,11 @@ export const GcrpCrossReferenceForm = ({ state, dispatch, isPending = false }) =
 			isPending={isPending}
 			button={
 				<>
-					<Button
+					<AddButton
 						label="Add GCRP Cross Reference"
 						onClick={addHandler}
 						disabled={!!gcrpCrossReference}
-						className="w-4 p-button-text"
+						className="w-4"
 					/>
 					<FieldErrors messages={[normalizeError(state.errorMessages?.[ENTITY_TYPE])]} layout="text" />
 				</>

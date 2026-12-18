@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { useSubResource } from '../../../components/SubResourcesContext';
 import { useSubResourceRows } from '../../../hooks/useSubResourceRows';
@@ -80,11 +80,7 @@ export const AlleleGeneAssociationsForm = ({ labelColumnSize, mode = 'detail' })
 			titleAction={isDetail && <SubResourceSaveButton type="alleleGeneAssociations" />}
 			button={
 				<>
-					<Button
-						label="Add Gene Association"
-						onClick={createNewGeneAssociationHandler}
-						className="p-button-text -mt-3"
-					/>
+					<AddButton label="Add Gene Association" onClick={createNewGeneAssociationHandler} className="-mt-3" />
 					<SubResourceLoadError type="alleleGeneAssociations" />
 				</>
 			}

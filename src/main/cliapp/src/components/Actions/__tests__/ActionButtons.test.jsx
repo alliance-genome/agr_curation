@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { AddButton } from '../AddButton';
 import { DeleteAction } from '../DeletionAction';
 import { DuplicationAction } from '../DuplicationAction';
 import { NewButton } from '../NewButton';
@@ -122,5 +123,26 @@ describe('<NewButton />', () => {
 		render(<NewButton label="New Gene" onClick={vi.fn()} disabled={true} />);
 
 		expect(screen.getByRole('button', { name: 'New Gene' })).toBeDisabled();
+	});
+});
+
+describe('<AddButton />', () => {
+	it('Is a green text button with no icon and the given label', async () => {
+		const user = userEvent.setup();
+		const onClick = vi.fn();
+		render(<AddButton label="Add Synonym" onClick={onClick} className="w-4" />);
+
+		const button = screen.getByRole('button', { name: 'Add Synonym' });
+		expect(button).toHaveClass('p-button-text', 'p-button-success', 'w-4');
+		expect(button.querySelector('.p-button-icon')).toBeNull();
+
+		await user.click(button);
+		expect(onClick).toHaveBeenCalledTimes(1);
+	});
+
+	it('Stays disabled when asked', () => {
+		render(<AddButton label="Add Synonym" onClick={vi.fn()} disabled={true} />);
+
+		expect(screen.getByRole('button', { name: 'Add Synonym' })).toBeDisabled();
 	});
 });

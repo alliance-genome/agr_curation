@@ -18,6 +18,7 @@ import { ControlledVocabularyTableEditor } from '../../../components/Editors/dro
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's full name, or, given a title and term set, another name held the same
@@ -208,12 +209,7 @@ export const FullNameEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button
-					label="New Name"
-					icon="pi pi-plus"
-					onClick={createNewFullNameHandler}
-					disabled={localFullNames?.length > 0}
-				/>
+				<NewButton label="New Name" onClick={createNewFullNameHandler} disabled={localFullNames?.length > 0} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}
