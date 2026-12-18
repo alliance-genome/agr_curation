@@ -213,7 +213,7 @@ export default function ConstructDetailPage() {
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || saveProgress.isSaving}
 							/>
-							<NewConstructButton className="p-button-text" />
+							<NewConstructButton />
 						</SplitterPanel>
 					</Splitter>
 				</StickyHeader>

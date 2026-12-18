@@ -1,5 +1,5 @@
-import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { CloneButton } from '../../components/Actions/CloneButton';
 import { NewButton } from '../../components/Actions/NewButton';
 
 /**
@@ -26,14 +26,11 @@ export const useOpenVariantCreatePage = () => {
  *
  * @param {Object} props
  * @param {boolean} [props.disabled] - true while the table it sits above is in edit mode
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const NewVariantButton = ({ disabled = false, className }) => {
+export const NewVariantButton = ({ disabled = false }) => {
 	const openVariantCreatePage = useOpenVariantCreatePage();
 
-	return (
-		<NewButton label="New Variant" className={className} disabled={disabled} onClick={() => openVariantCreatePage()} />
-	);
+	return <NewButton label="New Variant" disabled={disabled} onClick={() => openVariantCreatePage()} />;
 };
 
 /**
@@ -42,18 +39,11 @@ export const NewVariantButton = ({ disabled = false, className }) => {
  * @param {Object} props
  * @param {string} props.sourceIdentifier - identifier of the variant to copy
  * @param {boolean} [props.disabled] - true while there is no variant to copy
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const CopyVariantButton = ({ sourceIdentifier, disabled = false, className }) => {
+export const CopyVariantButton = ({ sourceIdentifier, disabled = false }) => {
 	const openVariantCreatePage = useOpenVariantCreatePage();
 
 	return (
-		<Button
-			label="Clone"
-			icon="pi pi-copy"
-			className={className}
-			disabled={disabled || !sourceIdentifier}
-			onClick={() => openVariantCreatePage(sourceIdentifier)}
-		/>
+		<CloneButton disabled={disabled || !sourceIdentifier} onClick={() => openVariantCreatePage(sourceIdentifier)} />
 	);
 };

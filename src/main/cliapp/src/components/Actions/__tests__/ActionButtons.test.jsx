@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AddButton } from '../AddButton';
+import { CloneButton } from '../CloneButton';
+import { DeleteButton } from '../DeleteButton';
 import { DeleteAction } from '../DeletionAction';
 import { DuplicationAction } from '../DuplicationAction';
 import { NewButton } from '../NewButton';
@@ -144,5 +146,50 @@ describe('<AddButton />', () => {
 		render(<AddButton label="Add Synonym" onClick={vi.fn()} disabled={true} />);
 
 		expect(screen.getByRole('button', { name: 'Add Synonym' })).toBeDisabled();
+	});
+});
+
+describe('<CloneButton />', () => {
+	it('Is a green text Clone button with the copy-plus icon and the tooltip Clone', async () => {
+		const user = userEvent.setup();
+		const onClick = vi.fn();
+		render(<CloneButton onClick={onClick} />);
+
+		const button = screen.getByRole('button', { name: 'Clone' });
+		expect(button).toHaveClass('p-button-text', 'p-button-success');
+		expect(button.querySelector('.p-button-icon .pi-copy')).not.toBeNull();
+		expect(button.querySelector('.p-button-icon .pi-plus')).not.toBeNull();
+
+		await user.click(button);
+		expect(onClick).toHaveBeenCalledTimes(1);
+		await hoverShowsTooltip(user, button, 'Clone');
+	});
+
+	it('Stays disabled when asked', () => {
+		render(<CloneButton onClick={vi.fn()} disabled={true} />);
+
+		expect(screen.getByRole('button', { name: 'Clone' })).toBeDisabled();
+	});
+});
+
+describe('<DeleteButton />', () => {
+	it('Is a red text Delete button with a trash can and the tooltip Delete', async () => {
+		const user = userEvent.setup();
+		const onClick = vi.fn();
+		render(<DeleteButton onClick={onClick} />);
+
+		const button = screen.getByRole('button', { name: 'Delete' });
+		expect(button).toHaveClass('p-button-text', 'p-button-danger');
+		expect(button.querySelector('.pi-trash')).not.toBeNull();
+
+		await user.click(button);
+		expect(onClick).toHaveBeenCalledTimes(1);
+		await hoverShowsTooltip(user, button, 'Delete');
+	});
+
+	it('Stays disabled when asked', () => {
+		render(<DeleteButton onClick={vi.fn()} disabled={true} />);
+
+		expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
 	});
 });

@@ -23,6 +23,7 @@ import { buildGeneDetailPayload, getPendingGeneFields, processGeneErrors, withSe
 import { GeneForm, GENE_DETAIL_TOGGLEABLE_FIELDS } from './GeneForm';
 import { CopyGeneButton, NewGeneButton } from './NewGeneButton';
 import { useDeleteOrDeprecateDialogs } from '../../components/DeleteOrDeprecateDialogs';
+import { DeleteButton } from '../../components/Actions/DeleteButton';
 
 export default function GeneDetailPage() {
 	const identifier = useDetailIdentifier();
@@ -267,15 +268,9 @@ export default function GeneDetailPage() {
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || saveProgress.isSaving}
 							/>
-							<NewGeneButton className="p-button-text" />
-							<CopyGeneButton
-								className="p-button-text"
-								sourceIdentifier={geneState.gene?.curie || getIdentifier(geneState.gene) || identifier}
-							/>
-							<Button
-								label="Delete"
-								icon="pi pi-trash"
-								className="p-button-text"
+							<NewGeneButton />
+							<CopyGeneButton sourceIdentifier={geneState.gene?.curie || getIdentifier(geneState.gene) || identifier} />
+							<DeleteButton
 								disabled={!geneState.gene?.id}
 								onClick={() => openDeleteOrDeprecateDialog(geneState.gene.id, geneState.gene)}
 							/>

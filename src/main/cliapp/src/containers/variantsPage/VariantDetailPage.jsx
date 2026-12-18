@@ -18,6 +18,7 @@ import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../component
 import { VariantForm, VARIANT_DETAIL_TOGGLEABLE_FIELDS } from './VariantForm';
 import { CopyVariantButton, NewVariantButton } from './NewVariantButton';
 import { useDeleteOrDeprecateDialogs } from '../../components/DeleteOrDeprecateDialogs';
+import { DeleteButton } from '../../components/Actions/DeleteButton';
 
 export default function VariantDetailPage() {
 	const identifier = useDetailIdentifier();
@@ -169,15 +170,11 @@ export default function VariantDetailPage() {
 						</SplitterPanel>
 						<SplitterPanel size={30} className="flex align-items-center justify-content-start gap-2 pl-2 py-3">
 							<Button label="Save" icon="pi pi-check" className="p-button-text" size="large" onClick={handleSubmit} />
-							<NewVariantButton className="p-button-text" />
+							<NewVariantButton />
 							<CopyVariantButton
-								className="p-button-text"
 								sourceIdentifier={variantState.variant?.curie || getIdentifier(variantState.variant) || identifier}
 							/>
-							<Button
-								label="Delete"
-								icon="pi pi-trash"
-								className="p-button-text"
+							<DeleteButton
 								disabled={!variantState.variant?.id}
 								onClick={() => openDeleteOrDeprecateDialog(variantState.variant.id, variantState.variant)}
 							/>
