@@ -143,7 +143,7 @@ export default function TransgenicToolDetailPage() {
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || isSavingTool || associations.isSaving}
 							/>
-							<NewTransgenicToolButton className="p-button-text" />
+							<NewTransgenicToolButton />
 						</SplitterPanel>
 					</Splitter>
 				</StickyHeader>

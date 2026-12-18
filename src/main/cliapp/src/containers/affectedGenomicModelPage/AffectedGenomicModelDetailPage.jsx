@@ -24,6 +24,7 @@ import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../component
 import { AGMForm, AGM_DETAIL_TOGGLEABLE_FIELDS } from './AGMForm';
 import { CopyAGMButton, NewAGMButton } from './NewAGMButton';
 import { useDeleteOrDeprecateDialogs } from '../../components/DeleteOrDeprecateDialogs';
+import { DeleteButton } from '../../components/Actions/DeleteButton';
 
 export default function AffectedGenomicModelDetailPage() {
 	const identifier = useDetailIdentifier();
@@ -260,15 +261,9 @@ export default function AffectedGenomicModelDetailPage() {
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || agmPutRequestIsLoading || saveProgress.isSaving}
 							/>
-							<NewAGMButton className="p-button-text" />
-							<CopyAGMButton
-								className="p-button-text"
-								sourceIdentifier={agmState.agm?.curie || getIdentifier(agmState.agm) || identifier}
-							/>
-							<Button
-								label="Delete"
-								icon="pi pi-trash"
-								className="p-button-text"
+							<NewAGMButton />
+							<CopyAGMButton sourceIdentifier={agmState.agm?.curie || getIdentifier(agmState.agm) || identifier} />
+							<DeleteButton
 								disabled={!agmState.agm?.id}
 								onClick={() => openDeleteOrDeprecateDialog(agmState.agm.id, agmState.agm)}
 							/>

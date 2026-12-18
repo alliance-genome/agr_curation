@@ -1,5 +1,5 @@
-import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { CloneButton } from '../../components/Actions/CloneButton';
 import { NewButton } from '../../components/Actions/NewButton';
 
 /**
@@ -26,14 +26,11 @@ export const useOpenAlleleCreatePage = () => {
  *
  * @param {Object} props
  * @param {boolean} [props.disabled] - true while the table it sits above is in edit mode
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const NewAlleleButton = ({ disabled = false, className }) => {
+export const NewAlleleButton = ({ disabled = false }) => {
 	const openAlleleCreatePage = useOpenAlleleCreatePage();
 
-	return (
-		<NewButton label="New Allele" className={className} disabled={disabled} onClick={() => openAlleleCreatePage()} />
-	);
+	return <NewButton label="New Allele" disabled={disabled} onClick={() => openAlleleCreatePage()} />;
 };
 
 /**
@@ -42,18 +39,11 @@ export const NewAlleleButton = ({ disabled = false, className }) => {
  * @param {Object} props
  * @param {string} props.sourceIdentifier - identifier of the allele to copy
  * @param {boolean} [props.disabled] - true while there is no allele to copy
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const CopyAlleleButton = ({ sourceIdentifier, disabled = false, className }) => {
+export const CopyAlleleButton = ({ sourceIdentifier, disabled = false }) => {
 	const openAlleleCreatePage = useOpenAlleleCreatePage();
 
 	return (
-		<Button
-			label="Clone"
-			icon="pi pi-copy"
-			className={className}
-			disabled={disabled || !sourceIdentifier}
-			onClick={() => openAlleleCreatePage(sourceIdentifier)}
-		/>
+		<CloneButton disabled={disabled || !sourceIdentifier} onClick={() => openAlleleCreatePage(sourceIdentifier)} />
 	);
 };
