@@ -24,12 +24,4 @@ public class NucleicAcidLibraryDAO extends BaseCurieSQLDAO<NucleicAcidLibrary> {
 			.setParameter("dataProvider", dataProviderAbbreviation)
 			.getResultList();
 	}
-
-	/** SCRUM-6944: how many nucleic-acid sources point at the library (NucleicAcidSource.sourceLibrary). */
-	public long countSourcesReferencing(Long libraryId) {
-		return entityManager.createQuery(
-				"SELECT COUNT(s) FROM NucleicAcidSource s WHERE s.sourceLibrary.id = :id", Long.class)
-			.setParameter("id", libraryId)
-			.getSingleResult();
-	}
 }

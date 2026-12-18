@@ -20,11 +20,13 @@ import org.alliancegenome.curation_api.model.entities.base.SubmittedObject;
 import org.alliancegenome.curation_api.model.entities.ontology.MITerm;
 import org.alliancegenome.curation_api.model.entities.ontology.NCBITaxonTerm;
 import org.alliancegenome.curation_api.model.entities.ontology.OntologyTerm;
+import org.alliancegenome.curation_api.model.ingest.dto.CrossReferenceDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.DataProviderDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.NoteDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.base.SubmittedObjectDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
+import org.alliancegenome.curation_api.services.CrossReferenceService;
 import org.alliancegenome.curation_api.services.OrganizationService;
 import org.alliancegenome.curation_api.services.ReferenceService;
 import org.alliancegenome.curation_api.services.VocabularyTermService;
@@ -48,6 +50,8 @@ public class BaseDTOValidator<E extends Object> {
 	OrganizationService organizationService;
 	@Inject
 	CrossReferenceDTOValidator crossReferenceDtoValidator;
+	@Inject
+	CrossReferenceService crossReferenceService;
 	@Inject
 	MiTermService miTermService;
 	@Inject
@@ -513,6 +517,35 @@ public class BaseDTOValidator<E extends Object> {
 		response.convertMapToWarningMessages("note_dtos");
 
 		return validatedNotes;
+	}
+
+	/**
+	 * Validates the submitted cross references and makes the owner's orphanRemoval list hold exactly them. An
+	 * unchanged cross reference keeps its row across reloads, and one dropped from the file is deleted. When any of
+	 * them is invalid, every error is added to the response and the existing list is returned unchanged.
+	 *
+	 * @return the list to set back on the entity
+	 */
+	protected List<CrossReference> validateCrossReferences(String field, List<CrossReferenceDTO> xrefDtos, List<CrossReference> existingXrefs) {
+		List<CrossReference> validatedXrefs = new ArrayList<>();
+		List<String> xrefErrors = new ArrayList<>();
+		if (CollectionUtils.isNotEmpty(xrefDtos)) {
+			for (CrossReferenceDTO xrefDto : xrefDtos) {
+				ObjectResponse<CrossReference> xrefResponse = crossReferenceDtoValidator.validateCrossReferenceDTO(xrefDto, null);
+				if (xrefResponse.hasErrors()) {
+					xrefErrors.add(xrefResponse.errorMessagesString());
+				} else {
+					validatedXrefs.add(xrefResponse.getEntity());
+				}
+			}
+		}
+		if (!xrefErrors.isEmpty()) {
+			response.addErrorMessage(field, String.join(" | ", xrefErrors));
+			return existingXrefs;
+		}
+
+		List<CrossReference> updatedXrefs = crossReferenceService.getUpdatedXrefList(validatedXrefs, existingXrefs);
+		return crossReferenceService.replaceInPlace(existingXrefs, updatedXrefs);
 	}
 
 	protected NCBITaxonTerm validateTaxon(String field, String curie) {

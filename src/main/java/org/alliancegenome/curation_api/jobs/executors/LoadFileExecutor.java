@@ -370,8 +370,8 @@ public class LoadFileExecutor {
 	 *
 	 * runLoad adds only the records that loaded to its ids, so a record that is still in the file but now fails
 	 * validation would otherwise be deleted by runCleanup. Adding these ids to the loaded ones keeps it. Records
-	 * are matched as the direct loads identify them: by primary external id, otherwise by MOD internal id,
-	 * against {@code existing}, the provider's records as they were before the load.
+	 * are matched against {@code existing}, the provider's records as they were before the load, by primary
+	 * external id and by MOD internal id. A record that gives both fails validation, but is kept under either.
 	 */
 	protected static List<Long> idsOfSubmittedRecords(List<? extends SubmittedObjectDTO> dtos, List<SubmittedObjectIds> existing) {
 		Map<String, List<Long>> idsByPrimaryExternalId = new HashMap<>();
@@ -387,14 +387,11 @@ public class LoadFileExecutor {
 
 		List<Long> ids = new ArrayList<>();
 		for (SubmittedObjectDTO dto : dtos) {
-			List<Long> matches = null;
 			if (StringUtils.isNotBlank(dto.getPrimaryExternalId())) {
-				matches = idsByPrimaryExternalId.get(dto.getPrimaryExternalId());
-			} else if (StringUtils.isNotBlank(dto.getModInternalId())) {
-				matches = idsByModInternalId.get(dto.getModInternalId());
+				ids.addAll(idsByPrimaryExternalId.getOrDefault(dto.getPrimaryExternalId(), List.of()));
 			}
-			if (matches != null) {
-				ids.addAll(matches);
+			if (StringUtils.isNotBlank(dto.getModInternalId())) {
+				ids.addAll(idsByModInternalId.getOrDefault(dto.getModInternalId(), List.of()));
 			}
 		}
 		return ids;
