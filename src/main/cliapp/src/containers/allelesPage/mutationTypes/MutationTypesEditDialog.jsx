@@ -18,6 +18,7 @@ import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { mutationTypeLabel, mutationTypesSearch } from '../../../components/Editors/autocomplete/ontology/utils';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's mutation types. Edits stay local until Keep Edits
@@ -191,7 +192,7 @@ export const MutationTypesEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Mutation Type" icon="pi pi-plus" onClick={createNewMutationTypeHandler} />
+				<NewButton label="New Mutation Type" onClick={createNewMutationTypeHandler} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

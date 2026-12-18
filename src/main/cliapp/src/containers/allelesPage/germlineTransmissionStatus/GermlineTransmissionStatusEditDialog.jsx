@@ -17,6 +17,7 @@ import { ControlledVocabularyTableEditor } from '../../../components/Editors/dro
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's germline transmission status. Edits stay local until Keep Edits validates the
@@ -197,9 +198,8 @@ export const GermlineTransmissionStatusEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button
+				<NewButton
 					label="New Germline Transmission Status"
-					icon="pi pi-plus"
 					onClick={createNewGermlineTransmissionStatusHandler}
 					disabled={localGermlineTransmissionStatuses?.length > 0}
 				/>

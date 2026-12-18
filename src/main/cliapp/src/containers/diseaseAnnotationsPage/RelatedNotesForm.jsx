@@ -9,6 +9,7 @@ import { ControlledVocabularyTableEditor } from '../../components/Editors/dropdo
 import { BooleanTableEditor } from '../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { InputTextAreaTableEditor } from '../../components/Editors/text/InputTextAreaTableEditor';
 import { KEEP_ROWS_IN_EDIT_MODE } from '../../utils/rows';
+import { AddButton } from '../../components/Actions/AddButton';
 
 /**
  * The new disease annotation dialog's related notes table, every row always in edit mode. Rows live
@@ -111,7 +112,7 @@ export const RelatedNotesForm = ({ dispatch, relatedNotes, showRelatedNotes, err
 				</TableEditorProvider>
 			)}
 			<div className={`w-2 ${showRelatedNotes ? 'pt-3' : ''} p-field p-col`}>
-				<Button label="Add Note" onClick={createNewNoteHandler} />
+				<AddButton label="Add Note" onClick={createNewNoteHandler} />
 			</div>
 		</div>
 	);

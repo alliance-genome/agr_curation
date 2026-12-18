@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { AddButton } from '../Actions/AddButton';
 import { useRef } from 'react';
 import { FormTableWrapper } from '../FormTableWrapper';
 import { useSubResource } from '../SubResourcesContext';
@@ -59,7 +59,7 @@ export const SecondaryIdsForm = ({ type, mode = 'detail', plainIds = false }) =>
 			titleAction={isDetail && <SubResourceSaveButton type={type} />}
 			button={
 				<>
-					<Button label="Add Secondary ID" onClick={createNewRowHandler} className="w-4 p-button-text" />
+					<AddButton label="Add Secondary ID" onClick={createNewRowHandler} className="w-4" />
 					<SubResourceLoadError type={type} />
 				</>
 			}

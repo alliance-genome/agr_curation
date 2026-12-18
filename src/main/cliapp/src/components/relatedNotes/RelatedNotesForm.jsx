@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { AddButton } from '../Actions/AddButton';
 import { FormTableWrapper } from '../FormTableWrapper';
 import { useSubResource } from '../SubResourcesContext';
 import { useSubResourceRows } from '../../hooks/useSubResourceRows';
@@ -75,7 +75,7 @@ export const RelatedNotesForm = ({ type, noteTypeVocabType, mode = 'detail' }) =
 			titleAction={isDetail && <SubResourceSaveButton type={type} />}
 			button={
 				<>
-					<Button label="Add Related Note" onClick={createNewRelatedNoteHandler} className="w-4 p-button-text" />
+					<AddButton label="Add Related Note" onClick={createNewRelatedNoteHandler} className="w-4" />
 					<SubResourceLoadError type={type} />
 				</>
 			}

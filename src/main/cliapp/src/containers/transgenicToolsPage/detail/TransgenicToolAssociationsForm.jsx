@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { Message } from 'primereact/message';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { TableEditorProvider } from '../../../components/Editors/fields/TableEditorContext';
@@ -68,12 +68,7 @@ export const TransgenicToolAssociationsForm = ({ associations }) => {
 			isPending={isDirty}
 			button={
 				<div className="flex gap-2">
-					<Button
-						label="Add Association"
-						onClick={createNewAssociationHandler}
-						disabled={Boolean(loadError)}
-						className="p-button-text"
-					/>
+					<AddButton label="Add Association" onClick={createNewAssociationHandler} disabled={Boolean(loadError)} />
 					{loadError && (
 						<Message
 							severity="error"

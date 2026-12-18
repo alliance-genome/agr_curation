@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { addDataKey, KEEP_ROWS_IN_EDIT_MODE } from '../../../utils/rows';
 import { TableEditorProvider } from '../../../components/Editors/fields/TableEditorContext';
@@ -57,7 +57,7 @@ export const UsesForm = ({
 			}
 			tableName={tableName}
 			showTable={state.entityStates[ENTITY_TYPE].show}
-			button={<Button label="Add Use" onClick={createNewUseHandler} className="w-4 p-button-text" />}
+			button={<AddButton label="Add Use" onClick={createNewUseHandler} className="w-4" />}
 		/>
 	);
 };

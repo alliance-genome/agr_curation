@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { GermlineTransmissionStatusFormTable } from './GermlineTransmissionStatusFormTable';
 import { useRef } from 'react';
@@ -70,11 +70,11 @@ export const GermlineTransmissionStatusForm = ({ labelColumnSize, state, dispatc
 			isPending={isPending}
 			showTable={state.entityStates[entityType].show}
 			button={
-				<Button
+				<AddButton
 					label="Add Germline Transmission Status"
 					onClick={createNewGermlineTransmissionStatusHandler}
 					disabled={state.allele?.[entityType]}
-					className="w-4  p-button-text"
+					className="w-4"
 				/>
 			}
 		/>

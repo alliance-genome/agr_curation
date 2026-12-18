@@ -15,6 +15,7 @@ import { markPendingEdits } from '../../../utils/pendingEdits';
 import { STR_ASSOCIATION_COLUMNS } from './strAssociationColumns';
 import { strAssociationEditors } from './strAssociationEditors';
 import { findDuplicateStrAssociations } from './strAssociationRows';
+import { AddButton } from '../../../components/Actions/AddButton';
 
 const FIELD = 'agmSequenceTargetingReagentAssociations';
 const OBJECT_FIELD = 'agmSequenceTargetingReagentAssociationObject';
@@ -163,7 +164,7 @@ export const AssociatedSTRsEditDialog = ({
 	const footerTemplate = () => (
 		<div>
 			<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-			<Button label="Add STR" icon="pi pi-plus" onClick={createNewAssociationHandler} />
+			<AddButton label="Add STR" onClick={createNewAssociationHandler} />
 			<Button
 				label="Keep Edits"
 				icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

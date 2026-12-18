@@ -16,6 +16,7 @@ import { Endpoints } from '../../constants/Endpoints';
 import { AUTOCOMPLETE_CONFIGS, getAutocompleteFields } from '../../constants/FilterFields';
 import { cassetteDisplayValue } from './utils';
 import { markPendingEdits } from '../../utils/pendingEdits';
+import { AddButton } from '../../components/Actions/AddButton';
 
 const OBJECT_FIELD = 'constructCassetteAssociationObject';
 
@@ -150,7 +151,7 @@ export const CassettesEditDialog = ({
 	const footerTemplate = () => (
 		<div>
 			<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-			<Button label="Add Cassette" icon="pi pi-plus" onClick={createNewCassetteHandler} />
+			<AddButton label="Add Cassette" onClick={createNewCassetteHandler} />
 			<Button
 				label="Keep Edits"
 				icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

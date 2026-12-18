@@ -18,6 +18,7 @@ import { ConditionsTableEditor } from './Editors/autocomplete/experimentalCondit
 import { conditionsDetailedSearchConfig } from './Editors/autocomplete/experimentalCondition/utils';
 import { BooleanTableEditor } from './Editors/dropdown/boolean/BooleanTableEditor';
 import { markPendingEdits } from '../utils/pendingEdits';
+import { NewButton } from './Actions/NewButton';
 
 /**
  * Dialog for editing a disease annotation row's condition relations. Edits stay local until Keep Edits validates
@@ -186,7 +187,7 @@ export const ConditionRelationsEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Condition" icon="pi pi-plus" onClick={createNewRelationHandler} />
+				<NewButton label="New Condition" onClick={createNewRelationHandler} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

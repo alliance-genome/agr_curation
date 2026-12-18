@@ -10,6 +10,7 @@ import { addDataKey } from '../../utils/rows';
 import { useTransgenicToolAssociations } from './detail/useTransgenicToolAssociations';
 import { TransgenicToolAssociationsFormTable } from './detail/TransgenicToolAssociationsFormTable';
 import { toAssociatedTransgenicTools } from './utils';
+import { AddButton } from '../../components/Actions/AddButton';
 
 const TITLE = 'Transgenic Tool Associations';
 
@@ -73,7 +74,7 @@ const AssociationsEditor = ({ transgenicToolId, mainRowProps, hideDialog, toast 
 	const footer = (
 		<div>
 			<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" disabled={isSaving} />
-			<Button label="Add Association" icon="pi pi-plus" onClick={addRow} disabled={isLoading || Boolean(loadError)} />
+			<AddButton label="Add Association" onClick={addRow} disabled={isLoading || Boolean(loadError)} />
 			<Button
 				label="Save"
 				icon={isSaving ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

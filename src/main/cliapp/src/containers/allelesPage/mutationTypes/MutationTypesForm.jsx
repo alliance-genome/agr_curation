@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { useRef } from 'react';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { useSubResource } from '../../../components/SubResourcesContext';
@@ -57,7 +57,7 @@ export const MutationTypesForm = ({ mode = 'detail' }) => {
 			titleAction={isDetail && <SubResourceSaveButton type="alleleMutationTypes" />}
 			button={
 				<>
-					<Button label="Add Mutation Type" onClick={createNewRowHandler} className="w-4  p-button-text" />
+					<AddButton label="Add Mutation Type" onClick={createNewRowHandler} className="w-4" />
 					<SubResourceLoadError type="alleleMutationTypes" />
 				</>
 			}

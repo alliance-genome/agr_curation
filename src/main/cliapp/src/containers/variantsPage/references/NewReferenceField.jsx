@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { isPickedReference } from '../../../components/Editors/autocomplete/references/utils';
 import { addDataKey, generateCrossRefSearchField } from '../utils';
 import { SingleReferenceDetailPageEditor } from '../../../components/Editors/autocomplete/references/SingleReferenceDetailPageEditor';
@@ -59,7 +59,7 @@ export const NewReferenceField = ({ state, dispatch }) => {
 				/>
 			</SplitterPanel>
 			<SplitterPanel size={20}>
-				<Button label="Add Reference" onClick={createNewReferenceHandler} className="w-6 p-button-text" />
+				<AddButton label="Add Reference" onClick={createNewReferenceHandler} className="w-6" />
 			</SplitterPanel>
 			<SplitterPanel size={60}>
 				<SingleReferenceAdditionalFieldData fieldData={reference} />

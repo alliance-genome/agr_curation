@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { useSubResource } from '../../../components/SubResourcesContext';
 import { SubResourceSaveButton } from '../../../components/SubResourceSaveButton';
@@ -67,11 +67,11 @@ export const StrAssociationsForm = ({ mode = 'detail' }) => {
 			titleAction={isDetail && <SubResourceSaveButton type={TYPE} />}
 			button={
 				<>
-					<Button
+					<AddButton
 						label="Add STR Association"
 						onClick={createNewRowHandler}
 						disabled={isLoading || Boolean(loadError)}
-						className="w-4 p-button-text"
+						className="w-4"
 					/>
 					<SubResourceLoadError type={TYPE} />
 				</>

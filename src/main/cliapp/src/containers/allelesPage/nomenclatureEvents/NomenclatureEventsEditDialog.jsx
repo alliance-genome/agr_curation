@@ -17,6 +17,7 @@ import { ControlledVocabularyTableEditor } from '../../../components/Editors/dro
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's nomenclature events. Edits stay local until Keep Edits
@@ -192,7 +193,7 @@ export const NomenclatureEventsEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Nomenclature Event" icon="pi pi-plus" onClick={createNewNomenclatureEventHandler} />
+				<NewButton label="New Nomenclature Event" onClick={createNewNomenclatureEventHandler} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

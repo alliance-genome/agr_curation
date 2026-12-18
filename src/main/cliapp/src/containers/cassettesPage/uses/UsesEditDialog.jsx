@@ -16,6 +16,7 @@ import { UsesTableEditor } from '../../../components/Editors/autocomplete/ontolo
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing the uses of a main-table row's cassette or transgenic tool: FBcv terms from the
@@ -195,7 +196,7 @@ export const UsesEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Use" icon="pi pi-plus" onClick={createNewUseHandler} />
+				<NewButton label="New Use" onClick={createNewUseHandler} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}
