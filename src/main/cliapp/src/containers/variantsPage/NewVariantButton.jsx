@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { NewButton } from '../../components/Actions/NewButton';
 
 /**
  * A function that opens the variant create form in a new tab.
@@ -31,13 +32,7 @@ export const NewVariantButton = ({ disabled = false, className }) => {
 	const openVariantCreatePage = useOpenVariantCreatePage();
 
 	return (
-		<Button
-			label="New Variant"
-			icon="pi pi-plus"
-			className={className}
-			disabled={disabled}
-			onClick={() => openVariantCreatePage()}
-		/>
+		<NewButton label="New Variant" className={className} disabled={disabled} onClick={() => openVariantCreatePage()} />
 	);
 };
 

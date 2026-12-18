@@ -5,7 +5,7 @@ import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 import { Messages } from 'primereact/messages';
 import { useControlledVocabularyService } from '../../service/useControlledVocabularyService';
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { ConditionRelationService } from '../../service/ConditionRelationService';
 import { NewRelationForm } from './NewRelationForm';
 import { useNewRelationReducer } from './useNewRelationReducer';
@@ -135,7 +135,7 @@ export const ConditionRelationTable = () => {
 	const headerButtons = (disabled = false) => {
 		return (
 			<>
-				<Button label="New Condition Relation" icon="pi pi-plus" onClick={handleNewRelationOpen} disabled={disabled} />
+				<NewButton label="New Condition Relation" onClick={handleNewRelationOpen} disabled={disabled} />
 				&nbsp;&nbsp;
 			</>
 		);

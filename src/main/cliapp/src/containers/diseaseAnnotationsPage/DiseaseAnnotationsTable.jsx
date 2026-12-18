@@ -45,7 +45,7 @@ import { ControlledVocabularyMultiSelectTableEditor } from '../../components/Edi
 import { useControlledVocabularyService } from '../../service/useControlledVocabularyService';
 import { useVocabularyTermSetService } from '../../service/useVocabularyTermSetService';
 import { TableField } from '../../components/Editors/fields/TableField';
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { setNewEntity } from '../../utils/utils';
 import { diseaseQualifiersSort, evidenceCodesSort } from '../../components/Templates/utils/sortMethods';
 import { useNewAnnotationReducer } from './useNewAnnotationReducer';
@@ -630,7 +630,7 @@ export const DiseaseAnnotationsTable = () => {
 	const headerButtons = (disabled = false) => {
 		return (
 			<>
-				<Button label="New Annotation" icon="pi pi-plus" onClick={handleNewAnnotationOpen} disabled={disabled} />
+				<NewButton label="New Annotation" onClick={handleNewAnnotationOpen} disabled={disabled} />
 				&nbsp;&nbsp;
 			</>
 		);
