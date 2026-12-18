@@ -10,6 +10,7 @@ import java.util.Objects;
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.ConstructDAO;
+import org.alliancegenome.curation_api.dao.NucleicAcidLibraryDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
@@ -40,6 +41,7 @@ import jakarta.transaction.Transactional;
 public class ConstructService extends SubmittedObjectCrudService<Construct, ConstructDTO, ConstructDAO> {
 
 	@Inject ConstructDAO constructDAO;
+	@Inject NucleicAcidLibraryDAO nucleicAcidLibraryDAO;
 	@Inject ConstructValidator constructValidator;
 	@Inject ConstructDTOValidator constructDtoValidator;
 	@Inject ConstructService constructService;
@@ -182,6 +184,9 @@ public class ConstructService extends SubmittedObjectCrudService<Construct, Cons
 			if (CollectionUtils.isNotEmpty(construct.getConstructGenomicEntityAssociations())) {
 				deprecationReasons.add("Construct has genomic entity association(s)");
 			}
+			if (isLibraryVector(id)) {
+				deprecationReasons.add("Construct is the vector of nucleic acid library(ies)");
+			}
 			if (CollectionUtils.isNotEmpty(deprecationReasons)) {
 				if (!construct.getObsolete()) {
 					construct.setUpdatedBy(personService.fetchByUniqueIdOrCreate(requestSource));
@@ -211,6 +216,13 @@ public class ConstructService extends SubmittedObjectCrudService<Construct, Cons
 			Log.error(errorMessage);
 		}
 		return null;
+	}
+
+	/** SCRUM-6944: NucleicAcidLibrary.sourceVector. */
+	private boolean isLibraryVector(Long constructId) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("sourceVector.id", constructId);
+		return CollectionUtils.isNotEmpty(nucleicAcidLibraryDAO.findIdsByParams(params));
 	}
 
 	public List<Long> getConstructIdsByDataProvider(BackendBulkDataProvider dataProvider) {

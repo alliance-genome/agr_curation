@@ -1,10 +1,13 @@
 package org.alliancegenome.curation_api.services;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.NucleicAcidLibraryDAO;
+import org.alliancegenome.curation_api.dao.NucleicAcidSourceDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
@@ -14,6 +17,7 @@ import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
 import org.alliancegenome.curation_api.services.helpers.SubmittedObjectIds;
 import org.alliancegenome.curation_api.services.validation.dto.NucleicAcidLibraryDTOValidator;
+import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
@@ -30,6 +34,7 @@ import jakarta.transaction.Transactional;
 public class NucleicAcidLibraryService extends SubmittedObjectCrudService<NucleicAcidLibrary, NucleicAcidLibraryDTO, NucleicAcidLibraryDAO> {
 
 	@Inject NucleicAcidLibraryDAO nucleicAcidLibraryDAO;
+	@Inject NucleicAcidSourceDAO nucleicAcidSourceDAO;
 	@Inject NucleicAcidLibraryDTOValidator nucleicAcidLibraryDtoValidator;
 
 	@Override
@@ -71,7 +76,9 @@ public class NucleicAcidLibraryService extends SubmittedObjectCrudService<Nuclei
 		if (forceDeprecate) {
 			deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 		}
-		if (nucleicAcidLibraryDAO.countSourcesReferencing(id) > 0) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("sourceLibrary.id", id);
+		if (CollectionUtils.isNotEmpty(nucleicAcidSourceDAO.findIdsByParams(params))) {
 			deprecationReasons.add("Library is referenced by nucleic acid source(s)");
 		}
 

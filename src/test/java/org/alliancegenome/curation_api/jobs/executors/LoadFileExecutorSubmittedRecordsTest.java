@@ -35,12 +35,12 @@ class LoadFileExecutorSubmittedRecordsTest {
 		assertTrue(LoadFileExecutor.idsOfSubmittedRecords(dtos, existing).isEmpty());
 	}
 
-	/** The primary external id identifies the record, as in the validator: a MOD internal id beside it is not looked up. */
+	/** A record that gives both identifiers fails validation, so the record stored under either one is kept. */
 	@Test
-	void matchesByPrimaryExternalIdFirst() {
+	void keepsTheRecordsNamedByBothIdentifiers() {
 		List<NucleicAcidLibraryDTO> dtos = List.of(library("ZFIN:LIB-3", "lib-4"));
 
-		assertEquals(List.of(3L), LoadFileExecutor.idsOfSubmittedRecords(dtos, existing));
+		assertEquals(List.of(3L, 4L), LoadFileExecutor.idsOfSubmittedRecords(dtos, existing));
 	}
 
 	/** The identifiers are matched exactly: a primary external id is not looked up among the MOD internal ids. */

@@ -1,9 +1,7 @@
 package org.alliancegenome.curation_api.services.validation.dto;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -14,20 +12,16 @@ import org.alliancegenome.curation_api.dao.NucleicAcidLibraryDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ObjectValidationException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
-import org.alliancegenome.curation_api.model.entities.CrossReference;
 import org.alliancegenome.curation_api.model.entities.NucleicAcidLibrary;
-import org.alliancegenome.curation_api.model.ingest.dto.CrossReferenceDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.NucleicAcidLibraryDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.AffectedGenomicModelService;
 import org.alliancegenome.curation_api.services.ConstructService;
-import org.alliancegenome.curation_api.services.CrossReferenceService;
 import org.alliancegenome.curation_api.services.ReferenceService;
 import org.alliancegenome.curation_api.services.ontology.AnatomicalTermService;
 import org.alliancegenome.curation_api.services.ontology.StageTermService;
 import org.alliancegenome.curation_api.services.validation.dto.base.SubmittedObjectDTOValidator;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
@@ -46,15 +40,11 @@ import jakarta.inject.Inject;
 @RequestScoped
 public class NucleicAcidLibraryDTOValidator extends SubmittedObjectDTOValidator<NucleicAcidLibrary, NucleicAcidLibraryDTO> {
 
-	public static final String ONE_IDENTIFIER_MESSAGE = "Only one of primary_external_id or mod_internal_id may be given";
-
 	@Inject NucleicAcidLibraryDAO nucleicAcidLibraryDAO;
 	@Inject ConstructService constructService;
 	@Inject AffectedGenomicModelService affectedGenomicModelService;
 	@Inject AnatomicalTermService anatomicalTermService;
 	@Inject StageTermService stageTermService;
-	@Inject CrossReferenceService crossReferenceService;
-	@Inject CrossReferenceDTOValidator crossReferenceDtoValidator;
 	@Inject ReferenceService referenceService;
 
 	public ObjectResponse<NucleicAcidLibrary> validateNucleicAcidLibraryDTO(NucleicAcidLibraryDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
@@ -66,7 +56,7 @@ public class NucleicAcidLibraryDTOValidator extends SubmittedObjectDTOValidator<
 			response.addErrorMessage("primary_external_id", ValidationConstants.REQUIRED_UNLESS_OTHER_FIELD_POPULATED_MESSAGE + " mod_internal_id");
 		} else if (hasPrimaryExternalId && hasModInternalId) {
 			// setSubmittedObjectIdentifiers would otherwise keep the primary external id and drop the other silently
-			response.addErrorMessage("mod_internal_id", ONE_IDENTIFIER_MESSAGE);
+			response.addErrorMessage("mod_internal_id", ValidationConstants.ONE_IDENTIFIER_MESSAGE);
 		}
 
 		String submittedDataProvider = dto.getDataProviderDto() == null ? null : dto.getDataProviderDto().getSourceOrganizationAbbreviation();
@@ -104,7 +94,7 @@ public class NucleicAcidLibraryDTOValidator extends SubmittedObjectDTOValidator<
 		library.setSourceGeneticBackground(validateIdentifier(affectedGenomicModelService, "source_genetic_background_identifier", dto.getSourceGeneticBackgroundIdentifier()));
 		library.setSourceCloningSites(handleStringListField(dto.getSourceCloningSites()));
 		library.setReferences(validateOptionalEntities("reference_curies", dto.getReferenceCuries(), referenceService::retrieveFromDbOrLiteratureService));
-		library.setCrossReferences(validateCrossReferences(dto, library));
+		library.setCrossReferences(validateCrossReferences("cross_reference_dtos", dto.getCrossReferenceDtos(), library.getCrossReferences()));
 
 		response.convertWarningMessagesToMap();
 		response.convertErrorMessagesToMap();
@@ -140,20 +130,4 @@ public class NucleicAcidLibraryDTOValidator extends SubmittedObjectDTOValidator<
 		return libraries.getResults().stream().min(Comparator.comparing(NucleicAcidLibrary::getId)).orElse(null);
 	}
 
-	/** As TransgenicToolDTOValidator.validateCrossReferences: an unchanged xref keeps its row across reloads. */
-	private List<CrossReference> validateCrossReferences(NucleicAcidLibraryDTO dto, NucleicAcidLibrary library) {
-		List<CrossReference> validatedXrefs = new ArrayList<>();
-		if (CollectionUtils.isNotEmpty(dto.getCrossReferenceDtos())) {
-			for (CrossReferenceDTO xrefDto : dto.getCrossReferenceDtos()) {
-				ObjectResponse<CrossReference> xrefResponse = crossReferenceDtoValidator.validateCrossReferenceDTO(xrefDto, null);
-				if (xrefResponse.hasErrors()) {
-					response.addErrorMessage("cross_reference_dtos", xrefResponse.errorMessagesString());
-					return library.getCrossReferences();
-				}
-				validatedXrefs.add(xrefResponse.getEntity());
-			}
-		}
-
-		return crossReferenceService.getUpdatedXrefList(validatedXrefs, library.getCrossReferences());
-	}
 }

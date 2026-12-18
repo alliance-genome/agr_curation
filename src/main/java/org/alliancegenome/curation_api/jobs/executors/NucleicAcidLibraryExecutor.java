@@ -76,7 +76,8 @@ public class NucleicAcidLibraryExecutor extends LoadFileExecutor {
 		referenceService.preLoadReferences(referenceCuries);
 
 		boolean success = runLoad(nucleicAcidLibraryService, bulkLoadFileHistory, dataProvider, libraryDTOs, idsLoaded, COUNT_LABEL);
-		if (success && cleanUp) {
+		// runLoad stops a failing load only after 250 records, so a small file of failing records is checked here
+		if (success && cleanUp && isSafeToCleanUp(bulkLoadFileHistory, COUNT_LABEL)) {
 			idsLoaded.addAll(idsInFile);
 			runCleanup(nucleicAcidLibraryService, bulkLoadFileHistory, dataProvider.name(), idsBefore, idsLoaded, COUNT_LABEL);
 		}

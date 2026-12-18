@@ -56,6 +56,7 @@ public class IT_1010_NucleicAcidLibraryBulkUploadITCase extends BaseITCase {
 	private final String reference2 = "AGRKB:000000021";
 
 	private final String bulkPostEndpoint = "/api/nucleic-acid-library/bulk/ZFIN/libraries";
+	private final String fbBulkPostEndpoint = "/api/nucleic-acid-library/bulk/FB/libraries";
 	private final String getEndpoint = "/api/nucleic-acid-library/";
 	private final String testFilePath = "src/test/resources/bulk/NAL01_nucleic_acid_library/";
 
@@ -232,6 +233,7 @@ public class IT_1010_NucleicAcidLibraryBulkUploadITCase extends BaseITCase {
 	public void libraryBulkUploadMissingRequiredFields() throws Exception {
 		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "MR_01_no_identifier.json");
 		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "MR_02_no_data_provider_dto.json");
+		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "ER_02_empty_source_organization_abbreviation.json");
 	}
 
 	@Test
@@ -307,5 +309,23 @@ public class IT_1010_NucleicAcidLibraryBulkUploadITCase extends BaseITCase {
 		checkSuccessfulBulkLoad(bulkPostEndpoint, testFilePath + "EN_01_empty_non_required_fields.json");
 
 		checkNonRequiredFieldsAbsent("NALTEST:Library0004");
+	}
+
+	@Test
+	@Order(12)
+	public void libraryBulkUploadLibraryOfAnotherProvider() throws Exception {
+		checkSuccessfulBulkLoad(fbBulkPostEndpoint, testFilePath + "VS_01_library_of_another_provider.json");
+		checkFailedBulkLoad(bulkPostEndpoint, testFilePath + "VS_02_library_of_another_provider_as_zfin.json");
+
+		// ZFIN can't take over or change the FB library
+		RestAssured.given().
+			when().
+			get(getEndpoint + "NALTEST:Library0005").
+			then().
+			statusCode(200).
+			body("entity.dataProvider.abbreviation", is("FB")).
+			body("entity", not(hasKey("name"))).
+			body("entity", not(hasKey("crossReferences"))).
+			body("entity", not(hasKey("relatedNotes")));
 	}
 }
