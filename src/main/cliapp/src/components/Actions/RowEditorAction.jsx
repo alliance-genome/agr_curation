@@ -2,7 +2,8 @@ import { Button } from 'primereact/button';
 
 /**
  * The buttons of a row editor column, for a PrimeReact `Column` with `rowEditor` set, given as its `body`:
- * a yellow Edit button, or a green Save and a red Cancel button while the row is being edited.
+ * a yellow Edit button, or a green Save and a red Cancel button while the row is being edited. The Edit and Save
+ * buttons carry the data attributes PrimeReact looks for to move keyboard focus between them.
  *
  * @param {Object} props
  * @param {Object} props.rowEditor - the `rowEditor` options PrimeReact passes to the column body
@@ -20,6 +21,7 @@ export const RowEditorAction = ({ rowEditor, disabled }) => {
 					icon="pi pi-check"
 					className="p-button-text p-button-success p-0 text-base"
 					aria-label="Save row"
+					data-p-row-editor-save="true"
 					tooltip="Save"
 					disabled={disabled}
 					onClick={rowEditor.onSaveClick}
@@ -41,6 +43,7 @@ export const RowEditorAction = ({ rowEditor, disabled }) => {
 			icon="pi pi-pencil"
 			className="p-button-text p-button-warning p-0 text-base"
 			aria-label="Edit row"
+			data-p-row-editor-init="true"
 			tooltip="Edit"
 			disabled={disabled}
 			onClick={rowEditor.onInitClick}

@@ -43,7 +43,7 @@ const renderTable = () =>
 // Puts the first construct's row in edit mode, as the pencil in its row does
 const editRow = async (user) => {
 	await screen.findAllByText('KP273', {}, { timeout: 5000 });
-	await user.click(document.querySelector('.p-row-editor-init'));
+	await user.click(screen.getAllByRole('button', { name: 'Edit row' })[0]);
 	return (await screen.findByRole('button', { name: 'Synonyms(1)' })).closest('tr');
 };
 

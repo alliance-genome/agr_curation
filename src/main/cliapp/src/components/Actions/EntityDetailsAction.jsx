@@ -16,6 +16,14 @@ import { encodeIdentifier } from '../../utils/utils';
  */
 const toTooltipClass = (identifier) => `entity-details-${identifier.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
+/**
+ * A blue info icon, with the tooltip "Open Details", that opens an entity's detail page in a new tab.
+ *
+ * @param {Object} props
+ * @param {string} props.endpoint - the detail page's route, such as `allele`
+ * @param {string} [props.identifier] - the entity's identifier; nothing is shown without one
+ * @param {boolean} [props.disabled] - shows the icon muted and ignores clicks
+ */
 export const EntityDetailsAction = ({ endpoint, identifier, disabled }) => {
 	const disabledClasses = disabled ? 'pointer-events-none opacity-50' : '';
 
@@ -28,7 +36,8 @@ export const EntityDetailsAction = ({ endpoint, identifier, disabled }) => {
 			<Link
 				to={`/${endpoint}/${encodeIdentifier(identifier)}`}
 				target="_blank"
-				className={`${tooltipClass} ${disabledClasses}`}
+				className={`${tooltipClass} p-button p-button-text p-button-info p-0 text-base ${disabledClasses}`}
+				aria-label="Open details"
 			>
 				<i className="pi pi-info-circle"></i>
 			</Link>

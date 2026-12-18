@@ -45,7 +45,7 @@ const renderTable = () =>
 // Puts the tool's row in edit mode, as the pencil in its row does
 const editRow = async (user) => {
 	await screen.findByText('superfolder GFP', {}, { timeout: 5000 });
-	await user.click(document.querySelector('.p-row-editor-init'));
+	await user.click(screen.getAllByRole('button', { name: 'Edit row' })[0]);
 	return screen.getByRole('button', { name: 'Uses(1)' }).closest('tr');
 };
 
@@ -80,7 +80,7 @@ describe('<TransgenicToolsTable />', () => {
 		renderTable();
 		const row = await editRow(user);
 
-		await user.click(row.querySelector('.p-row-editor-save'));
+		await user.click(within(row).getByRole('button', { name: 'Save row' }));
 
 		await waitFor(() => expect(saveTransgenicTool).toHaveBeenCalledTimes(1));
 		const [payload] = saveTransgenicTool.mock.calls[0];
