@@ -26,6 +26,8 @@ Manual submissions are multipart forms keyed `{BackendBulkLoadType}_{BackendBulk
 4. `StartLoadProcessor` syncs the file with S3 and calls `BulkLoadJobExecutor`.
 5. `BulkLoadJobExecutor` routes by `BackendBulkLoadType` to the type-specific executors, which validate and persist the records.
 
+An FMS load asks the FMS for the latest file of its data type and subtype. It fails unless it gets exactly one, so "Issue pulling files from the FMS" usually means the FMS has no such file, or the type or subtype is wrong.
+
 A file whose MD5 is already known is not loaded again unless the load is forced.
 
 ## Status

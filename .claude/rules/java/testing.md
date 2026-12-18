@@ -43,7 +43,20 @@ Every new load, and every new validation rule, needs fixture files covering each
 | `MN` | Non-required fields are missing |
 | `EN` | Non-required fields are empty |
 | `UD`, `UM`, `UE` | Updating a record: changed fields, missing fields, empty fields |
+| `MD`, `ED` | One of several fields that depend on each other is missing or empty, such as a relation without its reference. Include the case where all of them are, which is valid |
+| `MM` | Two fields are valid alone but don't match each other |
+| `US` | A valid value that the load doesn't support |
+| `NS` | A field the load doesn't store yet, so the record loads with a warning |
+| `UR` | The record refers to something that isn't in the database, and is skipped |
+| `KI` | A known issue, skipped on purpose |
+| `VT`, `VS` | A taxon or subject that is valid for one data provider. Load it as that provider, and as another one to check that it fails |
+| `DN`, `DX`, `DR`, `DE` | Duplicates in the file: notes, cross references, relations or references, whole entries |
+| `SI`, `NT`, `XR` | Handling of secondary ids, notes, or cross references |
+| `DL` | A record that the test deletes |
+| `AS`, `IF` | Phenotype annotations only: adding a secondary annotation to a primary one, and inferring a primary one |
+| `GFF` | GFF loads only: one file for each feature type |
 
+- Use the first prefix that fits. If none does, tell the user which one you suggest, because adding it to this table needs its own pull request.
 - Copy the formatting and structure of the existing fixtures in that folder, or of a similar load if the folder is new.
 - Check results with `checkSuccessfulBulkLoad`, `checkFailedBulkLoad`, `checkSkippedBulkLoad`, `checkWarningBulkLoad` or `checkBulkLoadRecordCounts`.
 - After a successful load, read the record back through the API and check its fields. Don't stop at the record counts.

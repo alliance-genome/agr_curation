@@ -36,6 +36,17 @@ Formatting is covered in `style.md`. These are the rules that checkstyle doesn't
 - Use `new RestDefaultObjectMapper().getMapper()` for JSON. Never create another `ObjectMapper`, `JsonMapper` or `YAMLMapper`.
 - Don't invent annotations or marker interfaces to switch behavior on or off.
 
+## Symbols and names
+
+Symbols and names of genes, alleles and other entities come in two forms:
+
+| Field | Example | Use for |
+|---|---|---|
+| `formatText` | `Prrc2b<Gt(E174G09)Wrst>` | Matching, comparing and building keys |
+| `displayText` | `Prrc2b<sup>Gt(E174G09)Wrst</sup>` | Showing on a page |
+
+A `<sup>` tag in `formatText` is a mistake in the submitted data. Report it, and don't correct the stored value.
+
 ## Naming
 
 - Names say what the code does. Don't use abbreviations or single-letter variables.

@@ -254,6 +254,8 @@ Use your personal database credentials, not the admin ones. `.mcp.json` opens ev
 
 Claude Code reads the OpenSearch clusters with `curl`, using the `OS_LOCAL_URL`, `OS_ALPHA_URL`, `OS_BETA_URL` and `OS_PRODUCTION_URL` environment variables. This is optional. To set them, copy the `env` block from `.claude/settings.local.json.example` into your own `.claude/settings.local.json`, replace the placeholders with the real hosts, and restart Claude Code.
 
+Then ask Claude about an index, or run `/opensearch` with your question. It only reads from the clusters.
+
 `.claude/settings.local.json` is ignored by git. Never commit it, and never put a real host or password in `.claude/settings.local.json.example`.
 
 ### Cerebro

@@ -38,7 +38,7 @@ Follow the path through the Java entities, starting from the entity the endpoint
 2. If that `@IndexedEmbedded` has `includePaths`, the rest of the path must be listed there, and `<path>_keyword` must be listed separately if it is needed. If it has `includeDepth`, the path must not go deeper than that.
 3. The last step has `@FullTextField`, `@KeywordField` or `@GenericField` on the embedded class, or is declared by a bridge such as `BiologicalEntityTypeBridge`.
 
-To confirm against a real index, compare with its mapping: `curl -s "$OS_ALPHA_URL/<index>/_mapping"`. The index is named after the entity class in lower case, such as `genediseaseannotation`. An environment's index only shows what has been deployed and reindexed there.
+To confirm against a real index, compare with its mapping: `curl -s "$OS_ALPHA_URL/<index>-read/_mapping"`. The index is named after the entity class in lower case, such as `genediseaseannotation-read`. An environment's index only shows what has been deployed and reindexed there. The `opensearch` skill has more on querying these clusters.
 
 `OS_LOCAL_URL`, `OS_ALPHA_URL`, `OS_BETA_URL` and `OS_PRODUCTION_URL` come from the developer's `.claude/settings.local.json` (see `.claude/settings.local.json.example`). If the variable is empty, ask the user to set it up, and never write a real hostname into a committed file. Only read from these clusters: `GET` requests and `POST` to `_search` or `_count`.
 

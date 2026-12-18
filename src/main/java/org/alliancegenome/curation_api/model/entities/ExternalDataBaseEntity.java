@@ -45,15 +45,19 @@ public class ExternalDataBaseEntity extends CurieObject {
 	@JoinTable(indexes = @Index(name = "externaldbentity_secondaryidentifiers_externaldbentity_index", columnList = "externaldatabaseentity_id"))
 	private List<String> secondaryIdentifiers;
 
+	// SCRUM-6823: cross references are deleted with the entity (REMOVE), e.g. when a sample annotation is
+	// deleted or dropped by load cleanup. Not orphanRemoval: the preferred cross reference can be the same
+	// row as one in crossReferences, and dropping it from one field would delete it while the other still
+	// holds it. ExternalDataBaseEntityDTOValidator deletes the rows a load drops.
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
-	@OneToOne(cascade = CascadeType.MERGE)
+	@OneToOne(cascade = { CascadeType.MERGE, CascadeType.REMOVE })
 	@JsonView({ CurationView.FieldsOnly.class })
 	private CrossReference preferredCrossReference;
 
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
-	@OneToMany(cascade = CascadeType.MERGE)
+	@OneToMany(cascade = { CascadeType.MERGE, CascadeType.REMOVE })
 	@JoinTable(indexes = {
 		@Index(columnList = "externaldatabaseentity_id", name = "externaldbentity_crossreference_externaldbentity_index"),
 		@Index(columnList = "crossreferences_id", name = "externaldbentity_crossreference_crossreferences_index")

@@ -27,7 +27,11 @@ paths:
 
 ## Relationships
 
-- Use `@ManyToMany` for a join table.
+- Choose the mapping for a join table by who owns the rows on the other end:
+	- **Shared rows**, such as references or ontology terms: `@ManyToMany`. Removing one from the list deletes only the link.
+	- **Rows that belong to one entity**, such as cross references: `@OneToMany(orphanRemoval = true)`, with a unique constraint on the join table's column for the other end. Removing one from the list deletes the row too. `@ManyToMany` would leave it orphaned.
+	- **Exception:** leave out `orphanRemoval` when another field of the same entity can hold the same row, as `preferredCrossReference` does in `ExternalDataBaseEntity`. Removing it from the list would delete a row that is still in use. Cascade `REMOVE` instead, and have the validator delete the rows that neither field holds any more.
+- Change an `orphanRemoval` list in place, with `clear()` and `addAll()`. Never set a new list on a loaded entity, because Hibernate throws an error. For cross references, use `CrossReferenceService.replaceInPlace`.
 - Put cascade or `@OnDelete` on one side of a relationship only.
 - Keep collections lazy. Don't use `FetchType.EAGER`.
 - To force a lazy collection to load, call `.size()` on it in the service, not `Hibernate.initialize()`.

@@ -1,0 +1,40 @@
+[
+  {
+    "primary_external_id": "WB:AntibodyTest0002",
+    "name": "cross reference test AntibodyTest0002",
+    "clonality_name": "monoclonal",
+    "data_provider_dto": {
+      "source_organization_abbreviation": "WB"
+    },
+    "cross_reference_dtos": [
+      {
+        "referenced_curie": "ABXR:0002a",
+        "display_name": "ABXR:0002a",
+        "prefix": "ABXR",
+        "page_area": "default"
+      },
+      {
+        "referenced_curie": "ABXR:0002b",
+        "display_name": "ABXR:0002b",
+        "prefix": "ABXR",
+        "page_area": "default"
+      }
+    ]
+  },
+  {
+    "primary_external_id": "WB:AntibodyTest0003",
+    "name": "cross reference test AntibodyTest0003",
+    "clonality_name": "monoclonal",
+    "data_provider_dto": {
+      "source_organization_abbreviation": "WB"
+    },
+    "cross_reference_dtos": [
+      {
+        "referenced_curie": "ABXR:0003a",
+        "display_name": "ABXR:0003a",
+        "prefix": "ABXR",
+        "page_area": "default"
+      }
+    ]
+  }
+]

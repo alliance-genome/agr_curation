@@ -1,7 +1,9 @@
 package org.alliancegenome.curation_api.services.validation.dto;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.CrossReferenceDAO;
@@ -10,6 +12,7 @@ import org.alliancegenome.curation_api.model.entities.CrossReference;
 import org.alliancegenome.curation_api.model.entities.ExternalDataBaseEntity;
 import org.alliancegenome.curation_api.model.ingest.dto.ExternalDataBaseEntityDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
+import org.alliancegenome.curation_api.services.CrossReferenceService;
 import org.alliancegenome.curation_api.services.ExternalDataBaseEntityService;
 import org.alliancegenome.curation_api.services.validation.dto.base.AuditedObjectDTOValidator;
 import org.apache.commons.collections.CollectionUtils;
@@ -20,7 +23,8 @@ import jakarta.inject.Inject;
 
 /**
  * SCRUM-6714: direct-submission validator for ExternalDataBaseEntity. Cross references are
- * revalidated fresh each time via the shared CrossReferenceDTOValidator.
+ * revalidated each time via the shared CrossReferenceDTOValidator, reusing the rows an unchanged
+ * cross reference already has.
  */
 @RequestScoped
 public class ExternalDataBaseEntityDTOValidator extends AuditedObjectDTOValidator<ExternalDataBaseEntity, ExternalDataBaseEntityDTO> {
@@ -29,6 +33,7 @@ public class ExternalDataBaseEntityDTOValidator extends AuditedObjectDTOValidato
 	@Inject ExternalDataBaseEntityService externalDataBaseEntityService;
 	@Inject CrossReferenceDTOValidator crossReferenceDtoValidator;
 	@Inject CrossReferenceDAO crossReferenceDAO;
+	@Inject CrossReferenceService crossReferenceService;
 
 	public ObjectResponse<ExternalDataBaseEntity> validateExternalDataBaseEntityDTO(ExternalDataBaseEntityDTO dto) {
 		response = new ObjectResponse<>();
@@ -48,6 +53,14 @@ public class ExternalDataBaseEntityDTOValidator extends AuditedObjectDTOValidato
 
 		entity.setSecondaryIdentifiers(handleStringListField(dto.getSecondaryIdentifiers()));
 
+		// SCRUM-6823: cross references this entity holds now but the submission no longer has are deleted
+		// once the entity is saved. Neither field is orphanRemoval (they can share a row), so otherwise
+		// they'd be left orphaned.
+		Set<Long> staleXrefIds = new HashSet<>();
+		if (entity.getCrossReferences() != null) {
+			entity.getCrossReferences().forEach(xref -> staleXrefIds.add(xref.getId()));
+		}
+
 		if (dto.getPreferredCrossReferenceDto() != null) {
 			ObjectResponse<CrossReference> xrefResponse = crossReferenceDtoValidator.validateCrossReferenceDTO(dto.getPreferredCrossReferenceDto(), entity.getPreferredCrossReference());
 			if (xrefResponse.hasErrors()) {
@@ -59,29 +72,40 @@ public class ExternalDataBaseEntityDTOValidator extends AuditedObjectDTOValidato
 				entity.setPreferredCrossReference(crossReferenceDAO.persist(xrefResponse.getEntity()));
 			}
 		} else {
+			if (entity.getPreferredCrossReference() != null) {
+				staleXrefIds.add(entity.getPreferredCrossReference().getId());
+			}
 			entity.setPreferredCrossReference(null);
 		}
 
+		List<CrossReference> validatedXrefs = new ArrayList<>();
 		if (CollectionUtils.isNotEmpty(dto.getCrossReferenceDtos())) {
-			List<CrossReference> crossReferences = new ArrayList<>();
 			for (int ix = 0; ix < dto.getCrossReferenceDtos().size(); ix++) {
 				ObjectResponse<CrossReference> xrefResponse = crossReferenceDtoValidator.validateCrossReferenceDTO(dto.getCrossReferenceDtos().get(ix), null);
 				if (xrefResponse.hasErrors()) {
 					response.addErrorMessage("cross_reference_dtos", xrefResponse.errorMessagesString());
 				} else {
-					crossReferences.add(crossReferenceDAO.persist(xrefResponse.getEntity()));
+					validatedXrefs.add(xrefResponse.getEntity());
 				}
 			}
-			entity.setCrossReferences(crossReferences);
-		} else {
-			entity.setCrossReferences(null);
 		}
+		// Reuses the row an existing cross reference with the same curie and page already has, and persists
+		// only the new ones, so reloading an unchanged entity doesn't replace its cross references.
+		List<CrossReference> crossReferences = crossReferenceService.getUpdatedXrefList(validatedXrefs, entity.getCrossReferences());
+		entity.setCrossReferences(crossReferences.isEmpty() ? null : crossReferences);
 
 		if (response.hasErrors()) {
 			return response;
 		}
 
 		response.setEntity(externalDataBaseEntityDAO.persist(entity));
+
+		crossReferences.forEach(xref -> staleXrefIds.remove(xref.getId()));
+		if (entity.getPreferredCrossReference() != null) {
+			staleXrefIds.remove(entity.getPreferredCrossReference().getId());
+		}
+		crossReferenceDAO.removeByIds(staleXrefIds);
+
 		return response;
 	}
 
