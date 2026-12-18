@@ -20,9 +20,11 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-a, button {
-    text-decoration: none;
-    color: var(--primary-color);
+@layer layout {
+    a, button {
+        text-decoration: none;
+        color: var(--primary-color);
+    }
 }
 
 .layout-theme-light {
