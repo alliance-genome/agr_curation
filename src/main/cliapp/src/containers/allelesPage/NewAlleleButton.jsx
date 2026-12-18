@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { NewButton } from '../../components/Actions/NewButton';
 
 /**
  * A function that opens the allele create form in a new tab.
@@ -31,13 +32,7 @@ export const NewAlleleButton = ({ disabled = false, className }) => {
 	const openAlleleCreatePage = useOpenAlleleCreatePage();
 
 	return (
-		<Button
-			label="New Allele"
-			icon="pi pi-plus"
-			className={className}
-			disabled={disabled}
-			onClick={() => openAlleleCreatePage()}
-		/>
+		<NewButton label="New Allele" className={className} disabled={disabled} onClick={() => openAlleleCreatePage()} />
 	);
 };
 

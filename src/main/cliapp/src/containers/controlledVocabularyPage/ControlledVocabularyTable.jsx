@@ -9,7 +9,7 @@ import { ControlledVocabularyTableEditor } from '../../components/Editors/dropdo
 import { BooleanTableEditor } from '../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { NewTermForm } from '../../containers/controlledVocabularyPage/NewTermForm';
 import { NewVocabularyForm } from '../../containers/controlledVocabularyPage/NewVocabularyForm';
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { getDefaultTableState } from '../../service/TableStateService';
 import { FILTER_CONFIGS } from '../../constants/FilterFields';
 import { useGetTableData } from '../../service/useGetTableData';
@@ -104,9 +104,9 @@ export const ControlledVocabularyTable = () => {
 	const createButtons = (disabled = false) => {
 		return (
 			<>
-				<Button label="New Term" icon="pi pi-plus" onClick={handleNewTerm} disabled={disabled} />
+				<NewButton label="New Term" onClick={handleNewTerm} disabled={disabled} />
 				&nbsp;&nbsp;
-				<Button label="New Vocabulary" icon="pi pi-plus" onClick={handleNewVocabulary} disabled={disabled} />
+				<NewButton label="New Vocabulary" onClick={handleNewVocabulary} disabled={disabled} />
 			</>
 		);
 	};

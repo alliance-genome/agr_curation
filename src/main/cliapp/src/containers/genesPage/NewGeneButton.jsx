@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { NewButton } from '../../components/Actions/NewButton';
 
 /**
  * A function that opens the gene create form in a new tab.
@@ -27,15 +28,7 @@ export const useOpenGeneCreatePage = () => {
 export const NewGeneButton = ({ disabled = false, className }) => {
 	const openGeneCreatePage = useOpenGeneCreatePage();
 
-	return (
-		<Button
-			label="New Gene"
-			icon="pi pi-plus"
-			className={className}
-			disabled={disabled}
-			onClick={() => openGeneCreatePage()}
-		/>
-	);
+	return <NewButton label="New Gene" className={className} disabled={disabled} onClick={() => openGeneCreatePage()} />;
 };
 
 /**

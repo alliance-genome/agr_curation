@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { useHref } from 'react-router-dom';
 
 /**
@@ -14,9 +14,8 @@ export const NewConstructButton = ({ disabled = false, className }) => {
 	const createConstructHref = useHref('/construct/create');
 
 	return (
-		<Button
+		<NewButton
 			label="New Construct"
-			icon="pi pi-plus"
 			className={className}
 			disabled={disabled}
 			onClick={() => window.open(createConstructHref, '_blank')}

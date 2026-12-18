@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { NewButton } from '../../components/Actions/NewButton';
 
 /**
  * A function that opens the AGM create form in a new tab.
@@ -28,15 +29,7 @@ export const useOpenAGMCreatePage = () => {
 export const NewAGMButton = ({ disabled = false, className }) => {
 	const openAGMCreatePage = useOpenAGMCreatePage();
 
-	return (
-		<Button
-			label="New AGM"
-			icon="pi pi-plus"
-			className={className}
-			disabled={disabled}
-			onClick={() => openAGMCreatePage()}
-		/>
-	);
+	return <NewButton label="New AGM" className={className} disabled={disabled} onClick={() => openAGMCreatePage()} />;
 };
 
 /**

@@ -1,7 +1,7 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Toast } from 'primereact/toast';
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { VocabularyService } from '../../service/VocabularyService';
 import { GenericDataTable } from '../../components/GenericDataTable/GenericDataTable';
 import { NewVocabularyForm } from '../../containers/controlledVocabularyPage/NewVocabularyForm';
@@ -110,7 +110,7 @@ export const VocabulariesTable = () => {
 	const headerButtons = (disabled = false) => {
 		return (
 			<>
-				<Button label="New Vocabulary" icon="pi pi-plus" onClick={handleOpenNewVocabulary} disabled={disabled} />
+				<NewButton label="New Vocabulary" onClick={handleOpenNewVocabulary} disabled={disabled} />
 				&nbsp;&nbsp;
 			</>
 		);

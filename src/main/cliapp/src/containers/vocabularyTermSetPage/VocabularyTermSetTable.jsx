@@ -4,7 +4,7 @@ import { Toast } from 'primereact/toast';
 import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 import { Messages } from 'primereact/messages';
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { VocabularyTermSetService } from '../../service/VocabularyTermSetService';
 import { NewVocabularyTermSetForm } from './NewVocabularyTermSetForm';
 import { useNewVocabularyTermSetReducer } from './useNewVocabularyTermSetReducer';
@@ -124,12 +124,7 @@ export const VocabularyTermSetTable = () => {
 	const headerButtons = (disabled = false) => {
 		return (
 			<>
-				<Button
-					label="New Vocabulary Term Set"
-					icon="pi pi-plus"
-					onClick={handleNewVocabularyTermSetOpen}
-					disabled={disabled}
-				/>
+				<NewButton label="New Vocabulary Term Set" onClick={handleNewVocabularyTermSetOpen} disabled={disabled} />
 				&nbsp;&nbsp;
 			</>
 		);

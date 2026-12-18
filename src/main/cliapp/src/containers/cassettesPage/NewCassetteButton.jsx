@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { NewButton } from '../../components/Actions/NewButton';
 
 /**
  * A function that opens the cassette create form in a new tab (SCRUM-6748).
@@ -31,9 +32,8 @@ export const NewCassetteButton = ({ disabled = false, className }) => {
 	const openCassetteCreatePage = useOpenCassetteCreatePage();
 
 	return (
-		<Button
+		<NewButton
 			label="New Cassette"
-			icon="pi pi-plus"
 			className={className}
 			disabled={disabled}
 			onClick={() => openCassetteCreatePage()}
