@@ -19,7 +19,7 @@ public class NucleicAcidLibraryDAO extends BaseCurieSQLDAO<NucleicAcidLibrary> {
 	/** SCRUM-6944: a provider's libraries with their identifiers, for the load's cleanup. */
 	public List<SubmittedObjectIds> findSubmittedObjectIdsByDataProvider(String dataProviderAbbreviation) {
 		return entityManager.createQuery(
-				"SELECT new org.alliancegenome.curation_api.services.helpers.SubmittedObjectIds(l.id, l.primaryExternalId, l.modInternalId)"
+				"SELECT l.id, l.primaryExternalId, l.modInternalId"
 				+ " FROM NucleicAcidLibrary l WHERE l.dataProvider.abbreviation = :dataProvider", SubmittedObjectIds.class)
 			.setParameter("dataProvider", dataProviderAbbreviation)
 			.getResultList();
