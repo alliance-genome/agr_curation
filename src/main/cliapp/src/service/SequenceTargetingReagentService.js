@@ -1,0 +1,27 @@
+import { BaseAuthService } from './BaseAuthService';
+import { Endpoints } from '../constants/Endpoints';
+import { encodeIdentifier } from '../utils/utils';
+
+const STR_PATH = Endpoints.Entity.SEQUENCE_TARGETING_REAGENT;
+
+/**
+ * A sequence targeting reagent's own fields, read and saved through `/sqtr`. Its lists are read and saved through
+ * {@link SequenceTargetingReagentSubResourceService}.
+ */
+export class SequenceTargetingReagentService extends BaseAuthService {
+	/**
+	 * @param {string} identifier the STR's curie, primary external ID or MOD internal ID
+	 */
+	async getSequenceTargetingReagent(identifier) {
+		return this.api.get(`/${STR_PATH}/${encodeIdentifier(identifier)}`);
+	}
+
+	/**
+	 * Saves an STR's name, taxon, internal and obsolete, and leaves its lists as stored.
+	 *
+	 * @param {Object} sequenceTargetingReagent
+	 */
+	async saveSequenceTargetingReagentDetail(sequenceTargetingReagent) {
+		return this.api.put(`/${STR_PATH}/updateDetail`, sequenceTargetingReagent);
+	}
+}

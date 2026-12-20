@@ -39,7 +39,10 @@ import {
 	HTPExpressionDatasetSampleAnnotationsPage,
 	HTPExpressionDatasetSampleAnnotationDetailPage,
 } from './containers/htpExpressionDatasetSampleAnnotationsPage';
-import { SequenceTargetingReagentsPage } from './containers/sequenceTargetingReagentsPage';
+import {
+	SequenceTargetingReagentsPage,
+	SequenceTargetingReagentDetailPage,
+} from './containers/sequenceTargetingReagentsPage';
 import { ProfilePage } from './containers/profilePage';
 import { MoleculesPage } from './containers/moleculesPage';
 import { SpeciesPage } from './containers/speciesPage';
@@ -291,6 +294,14 @@ export default function AppRoutes() {
 						element={
 							<ErrorBoundary>
 								<SequenceTargetingReagentsPage />
+							</ErrorBoundary>
+						}
+					/>
+					<Route
+						path="/str/:identifier"
+						element={
+							<ErrorBoundary>
+								<SequenceTargetingReagentDetailPage />
 							</ErrorBoundary>
 						}
 					/>

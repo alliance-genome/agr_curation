@@ -30,6 +30,7 @@ import { DiseaseGeneticModifierAgmsTableEditor } from '../agm/DiseaseGeneticModi
 import { ConditionsTableEditor } from '../experimentalCondition/ConditionsTableEditor';
 import { AssertedGenesTableEditor } from '../gene/AssertedGenesTableEditor';
 import { AssertedAllelesTableEditor } from '../allele/AssertedAllelesTableEditor';
+import { TargetedGeneTableEditor } from '../gene/TargetedGeneTableEditor';
 import '../../../../tools/jest/setupTests';
 
 vi.mock('../../../../service/SearchService');
@@ -293,6 +294,12 @@ const CASES = [
 			speciesFilter: SPECIES_FILTER,
 			obsoleteFilter: OBSOLETE,
 		},
+	},
+	{
+		name: 'Targeted gene',
+		Editor: TargetedGeneTableEditor,
+		endpoint: 'gene',
+		groups: { targetedGeneFilter: fieldGroup('geneAutocompleteConfig'), obsoleteFilter: OBSOLETE },
 	},
 ];
 

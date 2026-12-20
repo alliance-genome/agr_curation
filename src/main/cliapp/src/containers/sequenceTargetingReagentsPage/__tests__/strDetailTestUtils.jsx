@@ -1,0 +1,70 @@
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { screen } from '@testing-library/react';
+import { renderWithClient } from '../../../tools/jest/utils';
+
+// Each wait follows a stubbed call through a full render of the page, which can outlast the default under load.
+export const PAGE_LOAD_WAIT = { timeout: 5000 };
+
+export const IDENTIFIER = 'ZFIN:ZDB-MRPHLNO-041217-5';
+
+export const storedStr = {
+	type: 'SequenceTargetingReagent',
+	id: 7,
+	curie: 'AGRKB:105000000000007',
+	primaryExternalId: IDENTIFIER,
+	name: 'MO1-pax6a',
+	taxon: { curie: 'NCBITaxon:7955', name: 'Danio rerio' },
+	dataProvider: { abbreviation: 'ZFIN' },
+	createdBy: { uniqueId: 'ZFIN:CURATOR' },
+	internal: false,
+	obsolete: false,
+};
+
+/**
+ * Module factories for the services the STR detail page builds, for `vi.mock`. Each test file makes its own hoisted
+ * `vi.mock` call that loads these inside the factory.
+ *
+ * @param {Object} functions
+ * @param {Function} functions.getSequenceTargetingReagent
+ * @param {Function} functions.saveSequenceTargetingReagentDetail
+ */
+export const mockStrService = ({ getSequenceTargetingReagent, saveSequenceTargetingReagentDetail }) => ({
+	SequenceTargetingReagentService: class {
+		getSequenceTargetingReagent = getSequenceTargetingReagent;
+		saveSequenceTargetingReagentDetail = saveSequenceTargetingReagentDetail;
+	},
+});
+
+/**
+ * Routes each list's reads and writes to `getRows(path, strId)` and `replaceRows(path, strId, rows)`.
+ *
+ * @param {Object} functions
+ * @param {Function} functions.getRows
+ * @param {Function} functions.replaceRows
+ */
+export const mockStrSubResourceService = ({ getRows, replaceRows }) => ({
+	SequenceTargetingReagentSubResourceService: class {
+		getList = (strId, path) => getRows(path, strId);
+		replaceList = (strId, path, rows) => replaceRows(path, strId, rows);
+	},
+});
+
+/**
+ * Renders the detail page at the stored STR's route, so it reads the identifier from the path.
+ *
+ * @param {React.ReactElement} page
+ */
+export const renderAtStrRoute = (page) =>
+	renderWithClient(
+		<MemoryRouter initialEntries={[`/str/${IDENTIFIER}`]}>
+			<Routes>
+				<Route path="/str/:identifier" element={page} />
+			</Routes>
+		</MemoryRouter>
+	);
+
+/**
+ * @param {string} name a section's heading
+ * @returns {HTMLElement} the section under it
+ */
+export const section = (name) => screen.getByRole('heading', { name }).closest('.grid').parentElement;

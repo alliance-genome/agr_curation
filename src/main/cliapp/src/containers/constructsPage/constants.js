@@ -1,5 +1,6 @@
 import { slotAnnotationList, synonymFields } from '../../utils/slotAnnotations';
-import { addDataKey, sameRowsBy } from '../../utils/rows';
+import { addDataKey } from '../../utils/rows';
+import { plainStringList } from '../../utils/plainStringLists';
 import { copyRow } from '../../utils/copyRows';
 import {
 	buildRelatedNoteCopies,
@@ -8,20 +9,6 @@ import {
 	stripRelatedNote,
 } from '../../components/relatedNotes/utils';
 import { haveSameReferences, prepareReferences, stripReference } from '../allelesPage/referencesTable/utils';
-
-/**
- * A construct's secondary IDs as table rows: they are plain strings on the construct, so each gets a row of its own
- * holding it as `secondaryId`.
- *
- * @param {string[]} [secondaryIds] secondary IDs as the API returns them
- * @returns {Object[]} rows ready for the table
- */
-export const prepareSecondaryIdentifiers = (secondaryIds) =>
-	(secondaryIds ?? []).map((secondaryId) => {
-		const row = { secondaryId };
-		addDataKey(row);
-		return row;
-	});
 
 /**
  * A construct's cassette associations, each with its own `dataKey`.
@@ -103,15 +90,13 @@ export const CONSTRUCT_SUB_RESOURCES = {
 		section: 'Synonyms',
 	},
 	secondaryIdentifiers: {
-		path: 'secondaryids',
-		label: 'secondary IDs',
-		errorField: 'secondaryIdentifiers',
+		...plainStringList({
+			path: 'secondaryids',
+			label: 'secondary IDs',
+			errorField: 'secondaryIdentifiers',
+			rowField: 'secondaryId',
+		}),
 		section: 'Secondary IDs',
-		prepare: prepareSecondaryIdentifiers,
-		strip: (row) => row.secondaryId,
-		isSame: sameRowsBy((row) => row.secondaryId || ''),
-		buildCopies: (rows) =>
-			prepareSecondaryIdentifiers((rows ?? []).map((row) => (typeof row === 'string' ? row : row.secondaryId))),
 	},
 	constructCassetteAssociations: {
 		path: 'cassetteassociations',
