@@ -10,6 +10,7 @@ import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.AffectedGenomicModelDAO;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
+import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmFullNameSlotAnnotation;
@@ -17,7 +18,7 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSeconda
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.CurieMintService;
-import org.alliancegenome.curation_api.services.helpers.AgmStrAssociationListHelper;
+import org.alliancegenome.curation_api.services.helpers.AssociationListHelper;
 import org.alliancegenome.curation_api.services.validation.associations.AgmStrAssociationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.AgmFullNameSlotAnnotationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.AgmSecondaryIdSlotAnnotationValidator;
@@ -178,7 +179,8 @@ public class AffectedGenomicModelValidator extends GenomicEntityValidator<Affect
 		}
 
 		if (replaceStrAssociations) {
-			AgmStrAssociationListHelper.replace(dbEntity, strAssociations);
+			AssociationListHelper.replace(dbEntity, strAssociations, AffectedGenomicModel::getAgmSequenceTargetingReagentAssociations, AffectedGenomicModel::setAgmSequenceTargetingReagentAssociations,
+				AgmSequenceTargetingReagentAssociation::getAgmSequenceTargetingReagentAssociationObject, SequenceTargetingReagent::getAgmSequenceTargetingReagentAssociations);
 		}
 		
 		return dbEntity;

@@ -299,6 +299,74 @@ public class SubmittedObjectValidator<E extends SubmittedObject> extends Audited
 	}
 
 	/**
+	 * Validates the strings one of an entity's plain string list sub-resources is to hold, such as a construct's
+	 * secondary IDs, as {@link #validateStringListRows} does, starting a fresh response.
+	 *
+	 * @param ownerId the id of the entity the list belongs to, for the error title
+	 * @param incomingValues the submitted strings; a missing list is rejected
+	 * @param field the field each entry's errors are recorded under, keyed by its index
+	 * @param entryField the field an entry's error is reported on
+	 * @param label the list's name, for the error title
+	 * @return the strings, trimmed, one per submitted entry
+	 * @throws ApiErrorException when the list is missing or any entry is rejected, with each entry's errors keyed
+	 *         by its index
+	 */
+	public List<String> validateStringListReplacement(Long ownerId, List<String> incomingValues, String field, String entryField, String label) {
+		response = new ObjectResponse<>();
+		String errorTitle = "Could not update " + label + " for: [" + ownerId + "]";
+
+		if (incomingValues == null) {
+			addMessageResponse(field, ValidationConstants.REQUIRED_MESSAGE);
+			response.setErrorMessage(errorTitle);
+			throw new ApiErrorException(response);
+		}
+
+		List<String> validatedValues = validateStringListRows(incomingValues, field, entryField);
+		if (validatedValues == null) {
+			response.setErrorMessage(errorTitle);
+			throw new ApiErrorException(response);
+		}
+
+		return validatedValues;
+	}
+
+	/**
+	 * Validates the strings of a plain string list, in submitted order. Each must be present and not blank, and no
+	 * two alike. Errors are added to the current response.
+	 *
+	 * @param incomingValues the submitted strings; must not be null
+	 * @param field the field each entry's errors are recorded under, keyed by its index
+	 * @param entryField the field an entry's error is reported on
+	 * @return the strings, trimmed, one per submitted entry, or null when any entry is rejected
+	 */
+	protected List<String> validateStringListRows(List<String> incomingValues, String field, String entryField) {
+		List<String> validatedValues = new ArrayList<>();
+		boolean allValid = true;
+		Set<String> seenValues = new HashSet<>();
+		for (int ix = 0; ix < incomingValues.size(); ix++) {
+			String value = StringUtils.trimToNull(incomingValues.get(ix));
+			if (value == null) {
+				allValid = false;
+				response.addErrorMessages(field, ix, Map.of(entryField, ValidationConstants.REQUIRED_MESSAGE));
+				continue;
+			}
+			if (!seenValues.add(value)) {
+				allValid = false;
+				response.addErrorMessages(field, ix, Map.of(entryField, ValidationConstants.DUPLICATE_MESSAGE));
+				continue;
+			}
+			validatedValues.add(value);
+		}
+
+		if (!allValid) {
+			convertMapToErrorMessages(field);
+			return null;
+		}
+
+		return validatedValues;
+	}
+
+	/**
 	 * Resolves each submitted reference to the stored one it names, by its curie or one of its cross reference
 	 * curies. An entry must name a reference that exists, and a reference the entity does not already hold must
 	 * not be obsolete. A cross reference curie does not resolve to an obsolete reference, so an obsolete reference
