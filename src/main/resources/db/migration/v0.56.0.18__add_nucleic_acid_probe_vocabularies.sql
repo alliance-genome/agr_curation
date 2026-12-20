@@ -25,6 +25,9 @@
 --
 -- Affects every environment (alpha, beta, production): 4 vocabularies, 40 terms and 9 synonyms, so it runs
 -- instantly. Guarded on NOT EXISTS throughout, so it adds nothing where a row already exists.
+--
+-- Afterwards: reindex VocabularyTerm, because rows inserted by SQL are not indexed and the curation UI's
+-- vocabulary term table reads the index. Loads look terms up in the database and need nothing.
 
 -- ---------------------------------------------------------------------------------------------
 -- Vocabularies
