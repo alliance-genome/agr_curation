@@ -119,13 +119,13 @@ public interface SequenceTargetingReagentCrudInterface extends BaseSubmittedObje
 	@Operation(summary = "Get targeted genes for sequence targeting reagent", description = "Retrieve this sequence targeting reagent's gene associations, without the sequence targeting reagent on each")
 	@GET
 	@Path("/{id}/geneassociations")
-	@JsonView(CurationView.SequenceTargetingReagentDetailView.class)
+	@JsonView(CurationView.SequenceTargetingReagentGeneAssociationListView.class)
 	ObjectListResponse<SequenceTargetingReagentGeneAssociation> getGeneAssociations(@PathParam("id") Long id);
 
 	@Operation(summary = "Replace targeted genes for sequence targeting reagent", description = "Replace this sequence targeting reagent's gene associations with the submitted list: an entry with an id updates that association, one without creates one, and omitted ones are deleted")
 	@PUT
 	@Path("/{id}/geneassociations")
-	@JsonView(CurationView.SequenceTargetingReagentDetailView.class)
+	@JsonView(CurationView.SequenceTargetingReagentGeneAssociationListView.class)
 	ObjectListResponse<SequenceTargetingReagentGeneAssociation> updateGeneAssociations(@PathParam("id") Long id, List<SequenceTargetingReagentGeneAssociation> geneAssociations);
 
 	@Operation(summary = "Bulk load sequence targeting reagent data (FMS)", description = "Bulk load sequence targeting reagent records from a data provider's FMS submission")

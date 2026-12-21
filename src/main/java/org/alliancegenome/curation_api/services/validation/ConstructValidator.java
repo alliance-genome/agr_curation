@@ -254,7 +254,7 @@ public class ConstructValidator extends ReagentValidator {
 	 *         its index
 	 */
 	public List<String> validateSecondaryIdReplacement(Construct dbEntity, List<String> incomingSecondaryIds) {
-		return validateStringListReplacement(dbEntity.getId(), incomingSecondaryIds, "secondaryIdentifiers", "secondaryId", "Secondary IDs");
+		return validateSecondaryIdListReplacement(dbEntity.getId(), incomingSecondaryIds);
 	}
 
 	/**

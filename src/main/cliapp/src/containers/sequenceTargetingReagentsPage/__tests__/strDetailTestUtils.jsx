@@ -27,6 +27,7 @@ export const storedStr = {
  * @param {Object} functions
  * @param {Function} functions.getSequenceTargetingReagent
  * @param {Function} functions.saveSequenceTargetingReagentDetail
+ * @returns {Object} the mocked `SequenceTargetingReagentService` module
  */
 export const mockStrService = ({ getSequenceTargetingReagent, saveSequenceTargetingReagentDetail }) => ({
 	SequenceTargetingReagentService: class {
@@ -41,6 +42,7 @@ export const mockStrService = ({ getSequenceTargetingReagent, saveSequenceTarget
  * @param {Object} functions
  * @param {Function} functions.getRows
  * @param {Function} functions.replaceRows
+ * @returns {Object} the mocked `SequenceTargetingReagentSubResourceService` module
  */
 export const mockStrSubResourceService = ({ getRows, replaceRows }) => ({
 	SequenceTargetingReagentSubResourceService: class {
@@ -53,6 +55,7 @@ export const mockStrSubResourceService = ({ getRows, replaceRows }) => ({
  * Renders the detail page at the stored STR's route, so it reads the identifier from the path.
  *
  * @param {React.ReactElement} page
+ * @returns {Object} the render result
  */
 export const renderAtStrRoute = (page) =>
 	renderWithClient(
@@ -64,6 +67,8 @@ export const renderAtStrRoute = (page) =>
 	);
 
 /**
+ * Finds a section of the page by its heading.
+ *
  * @param {string} name a section's heading
  * @returns {HTMLElement} the section under it
  */

@@ -14,6 +14,7 @@ import { CrossReferencesForm } from '../../components/crossReferences/CrossRefer
 import { GcrpCrossReferenceForm } from './gcrpCrossReference/GcrpCrossReferenceForm';
 import { getEffectiveModAbbreviation } from '../../utils/affiliation';
 import { DETAIL_FIELD_LAYOUT } from '../../components/Editors/fields/fieldLayouts';
+import { termFrom } from '../../utils/utils';
 
 // The sections create mode does not render, so its menu does not offer them.
 const FIELDS_OMITTED_ON_CREATE = [
@@ -57,10 +58,6 @@ const FIELDS_REQUIRED_ON_CREATE = ['Symbol', 'Gene Type', 'Taxon'];
 export const GENE_CREATE_TOGGLEABLE_FIELDS = GENE_DETAIL_TOGGLEABLE_FIELDS.filter(
 	(field) => !FIELDS_OMITTED_ON_CREATE.includes(field) && !FIELDS_REQUIRED_ON_CREATE.includes(field)
 );
-
-// An autosuggest hands back the picked term, `{curie}` holding typed text so the field shows it and the API can
-// reject it, or null once emptied, which is held as a term with a blank curie.
-const termFrom = (value) => value ?? { curie: '' };
 
 /**
  * The gene form's sections, in display order.

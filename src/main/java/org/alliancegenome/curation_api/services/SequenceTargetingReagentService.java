@@ -10,6 +10,7 @@ import java.util.Objects;
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.SequenceTargetingReagentDAO;
+import org.alliancegenome.curation_api.dao.associations.SequenceTargetingReagentGeneAssociationDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
@@ -45,6 +46,7 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	@Inject SequenceTargetingReagentDTOValidator strDtoValidator;
 	@Inject SequenceTargetingReagentFmsDTOValidator strFmsDtoValidator;
 	@Inject SequenceTargetingReagentDAO strDAO;
+	@Inject SequenceTargetingReagentGeneAssociationDAO strGeneAssociationDAO;
 	@Inject PersonService personService;
 	@Inject NoteService noteService;
 	@Inject SequenceTargetingReagentValidator strValidator;
@@ -62,7 +64,7 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		return new ObjectResponse<>(strValidator.validateStrCreate(uiEntity));
 	}
 
-	/** SequenceTargetingReagentView carries the related notes, synonyms, secondary IDs and references, so this path manages them. */
+	/** SequenceTargetingReagentView carries the related notes, synonyms, secondary IDs, references and cross references, so this path manages them. */
 	@Override
 	@Transactional
 	public ObjectResponse<SequenceTargetingReagent> update(SequenceTargetingReagent uiEntity) {
@@ -76,52 +78,52 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	}
 
 	public ObjectListResponse<String> getSynonyms(Long id) {
-		return SubResourceListHelper.listResponse(findStrOrThrow(id).getSynonyms());
+		return SubResourceListHelper.listResponse(findByIdOrThrow(id).getSynonyms());
 	}
 
 	@Transactional
 	public ObjectListResponse<String> updateSynonyms(Long id, List<String> synonyms) {
-		SequenceTargetingReagent str = findStrOrThrow(id);
+		SequenceTargetingReagent str = findByIdOrThrow(id);
 		return SubResourceListHelper.replaceList(str, strValidator.validateSynonymReplacement(str, synonyms), SequenceTargetingReagent::getSynonyms, SequenceTargetingReagent::setSynonyms);
 	}
 
 	public ObjectListResponse<String> getSecondaryIds(Long id) {
-		return SubResourceListHelper.listResponse(findStrOrThrow(id).getSecondaryIdentifiers());
+		return SubResourceListHelper.listResponse(findByIdOrThrow(id).getSecondaryIdentifiers());
 	}
 
 	@Transactional
 	public ObjectListResponse<String> updateSecondaryIds(Long id, List<String> secondaryIds) {
-		SequenceTargetingReagent str = findStrOrThrow(id);
+		SequenceTargetingReagent str = findByIdOrThrow(id);
 		return SubResourceListHelper.replaceList(str, strValidator.validateSecondaryIdReplacement(str, secondaryIds), SequenceTargetingReagent::getSecondaryIdentifiers,
 			SequenceTargetingReagent::setSecondaryIdentifiers);
 	}
 
 	public ObjectListResponse<CrossReference> getCrossReferences(Long id) {
-		return SubResourceListHelper.listResponse(findStrOrThrow(id).getCrossReferences());
+		return SubResourceListHelper.listResponse(findByIdOrThrow(id).getCrossReferences());
 	}
 
 	@Transactional
 	public ObjectListResponse<CrossReference> updateCrossReferences(Long id, List<CrossReference> crossReferences) {
-		return crossReferenceService.replaceForOwner(findStrOrThrow(id), crossReferences);
+		return crossReferenceService.replaceForOwner(findByIdOrThrow(id), crossReferences);
 	}
 
 	public ObjectListResponse<Note> getRelatedNotes(Long id) {
-		return SubResourceListHelper.listResponse(findStrOrThrow(id).getRelatedNotes());
+		return SubResourceListHelper.listResponse(findByIdOrThrow(id).getRelatedNotes());
 	}
 
 	@Transactional
 	public ObjectListResponse<Note> updateRelatedNotes(Long id, List<Note> relatedNotes) {
-		SequenceTargetingReagent str = findStrOrThrow(id);
+		SequenceTargetingReagent str = findByIdOrThrow(id);
 		return SubResourceListHelper.replaceRelatedNotes(str, strValidator.validateRelatedNoteReplacement(str, relatedNotes));
 	}
 
 	public ObjectListResponse<Reference> getReferences(Long id) {
-		return SubResourceListHelper.listResponse(findStrOrThrow(id).getReferences());
+		return SubResourceListHelper.listResponse(findByIdOrThrow(id).getReferences());
 	}
 
 	@Transactional
 	public ObjectListResponse<Reference> updateReferences(Long id, List<Reference> references) {
-		SequenceTargetingReagent str = findStrOrThrow(id);
+		SequenceTargetingReagent str = findByIdOrThrow(id);
 		List<Reference> resolvedReferences = strValidator.validateReferenceReplacement(str, references);
 		ObjectListResponse<Reference> response = SubResourceListHelper.replaceList(str, resolvedReferences, SequenceTargetingReagent::getReferences, SequenceTargetingReagent::setReferences);
 
@@ -131,8 +133,17 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		return response;
 	}
 
+	/**
+	 * The STR's gene associations, read in one query with each one's relation, evidence and gene, as an STR can
+	 * target several hundred genes.
+	 *
+	 * @param id the STR
+	 * @return the STR's gene associations
+	 * @throws ApiErrorException when no STR has the id
+	 */
 	public ObjectListResponse<SequenceTargetingReagentGeneAssociation> getGeneAssociations(Long id) {
-		return SubResourceListHelper.listResponse(findStrOrThrow(id).getSequenceTargetingReagentGeneAssociations());
+		findByIdOrThrow(id);
+		return SubResourceListHelper.listResponse(strGeneAssociationDAO.findByStrWithGeneAndEvidence(id));
 	}
 
 	/**
@@ -144,20 +155,10 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	 */
 	@Transactional
 	public void replaceGeneAssociations(Long id, List<SequenceTargetingReagentGeneAssociation> associations) {
-		SequenceTargetingReagent str = findStrOrThrow(id);
+		SequenceTargetingReagent str = findByIdOrThrow(id);
 		List<SequenceTargetingReagentGeneAssociation> validated = strValidator.validateGeneAssociationReplacement(str, associations);
 		AssociationListHelper.replace(str, validated, SequenceTargetingReagent::getSequenceTargetingReagentGeneAssociations, SequenceTargetingReagent::setSequenceTargetingReagentGeneAssociations,
 			SequenceTargetingReagentGeneAssociation::getSequenceTargetingReagentGeneAssociationObject, Gene::getSequenceTargetingReagentGeneAssociations);
-	}
-
-	private SequenceTargetingReagent findStrOrThrow(Long id) {
-		SequenceTargetingReagent str = strDAO.find(id);
-		if (str == null) {
-			ObjectResponse<SequenceTargetingReagent> response = new ObjectResponse<>();
-			response.addErrorMessage("id", ValidationConstants.INVALID_MESSAGE);
-			throw new ApiErrorException(response);
-		}
-		return str;
 	}
 
 	/** SCRUM-6713: the direct (LinkML) submission. */

@@ -113,6 +113,30 @@ describe('<SequenceTargetingReagentDetailPage />', { timeout: 30000 }, () => {
 		expect(saveButton()).toBeEnabled();
 	});
 
+	it('sends a cleared taxon as unset and shows the API reporting it required', async () => {
+		const user = userEvent.setup();
+		saveSequenceTargetingReagentDetail.mockRejectedValue({
+			response: {
+				status: 400,
+				data: {
+					errorMessage: `Could not update SequenceTargetingReagent: [${IDENTIFIER}]`,
+					errorMessages: { taxon: 'Required field is empty' },
+				},
+			},
+		});
+		await renderLoaded();
+
+		await user.clear(fieldInput('Taxon'));
+		await user.click(saveButton());
+
+		await waitFor(() => expect(saveSequenceTargetingReagentDetail).toHaveBeenCalledTimes(1));
+		const sent = saveSequenceTargetingReagentDetail.mock.calls[0][0];
+		expect(sent.taxon).toBeUndefined();
+		expect(sent.name).toEqual('MO1-pax6a');
+		expect(await within(fieldRow('Taxon')).findByText('Required field is empty')).toBeInTheDocument();
+		expect(saveButton()).toBeEnabled();
+	});
+
 	it('says no STR has an identifier the API does not know', async () => {
 		getSequenceTargetingReagent.mockResolvedValue({ data: {} });
 		renderAtStrRoute(<SequenceTargetingReagentDetailPage />);

@@ -41,7 +41,7 @@ public class SequenceTargetingReagentCrudController extends SubmittedObjectCrudC
 		setService(sqtrService);
 	}
 
-	/*
+	/**
 	 * Create, update and updateDetail answer with a fresh read made after the save's transaction, as the STR views
 	 * carry related notes whose references are loaded lazily.
 	 */
@@ -115,7 +115,7 @@ public class SequenceTargetingReagentCrudController extends SubmittedObjectCrudC
 		return sqtrService.getGeneAssociations(id);
 	}
 
-	/* The response is a fresh read made after the replacement's transaction. */
+	/** The response is a fresh read made after the replacement's transaction. */
 	@Override
 	public ObjectListResponse<SequenceTargetingReagentGeneAssociation> updateGeneAssociations(Long id, List<SequenceTargetingReagentGeneAssociation> geneAssociations) {
 		sqtrService.replaceGeneAssociations(id, geneAssociations);

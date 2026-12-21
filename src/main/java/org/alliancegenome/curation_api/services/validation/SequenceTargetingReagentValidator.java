@@ -27,7 +27,6 @@ import jakarta.inject.Inject;
 public class SequenceTargetingReagentValidator extends GenomicEntityValidator<SequenceTargetingReagent> {
 
 	private static final String SYNONYMS_FIELD = "synonyms";
-	private static final String SECONDARY_IDS_FIELD = "secondaryIdentifiers";
 	private static final String REFERENCES_FIELD = "references";
 	private static final String GENE_ASSOCIATIONS_FIELD = "sequenceTargetingReagentGeneAssociations";
 	private static final Function<SequenceTargetingReagentGeneAssociation, String> GENE_ASSOCIATION_IDENTITY = SequenceTargetingReagentGeneAssociationValidator::identity;
@@ -42,10 +41,11 @@ public class SequenceTargetingReagentValidator extends GenomicEntityValidator<Se
 	 * Validates an update of a stored STR.
 	 *
 	 * @param uiEntity the submitted STR
-	 * @param manageSubResourceFields whether the calling endpoint's JSON view carries the related notes, synonyms,
-	 *        secondary IDs and references. An endpoint whose view omits them leaves the stored ones as they are; they
-	 *        are written through the STR's sub-resources instead. Cross references and gene associations are never
-	 *        managed here: the views that update an STR leave them out.
+	 * @param manageSubResourceFields whether the endpoint replaces the STR's related notes, synonyms, secondary IDs,
+	 *        references and cross references with the submitted ones, so that a missing or empty list clears them.
+	 *        The detail page's save passes false and leaves them as stored, as it writes them through the STR's
+	 *        sub-resources. Gene associations are never managed here: they are only written through their
+	 *        sub-resource.
 	 * @return the updated STR
 	 * @throws ApiErrorException when the STR is unknown or any field is rejected
 	 */
@@ -69,7 +69,8 @@ public class SequenceTargetingReagentValidator extends GenomicEntityValidator<Se
 	}
 
 	/**
-	 * Validates a new STR, with its related notes, synonyms, secondary IDs and references, and mints its AGRKB curie.
+	 * Validates a new STR, with its related notes, synonyms, secondary IDs, references and cross references, and mints
+	 * its AGRKB curie.
 	 *
 	 * @param uiEntity the submitted STR
 	 * @return the created STR
@@ -87,7 +88,7 @@ public class SequenceTargetingReagentValidator extends GenomicEntityValidator<Se
 	}
 
 	public List<String> validateSecondaryIdReplacement(SequenceTargetingReagent dbEntity, List<String> incomingSecondaryIds) {
-		return validateStringListReplacement(dbEntity.getId(), incomingSecondaryIds, SECONDARY_IDS_FIELD, "secondaryId", "Secondary IDs");
+		return validateSecondaryIdListReplacement(dbEntity.getId(), incomingSecondaryIds);
 	}
 
 	public List<Note> validateRelatedNoteReplacement(SequenceTargetingReagent dbEntity, List<Note> incomingNotes) {
@@ -116,11 +117,8 @@ public class SequenceTargetingReagentValidator extends GenomicEntityValidator<Se
 	}
 
 	private SequenceTargetingReagent validateStr(SequenceTargetingReagent uiEntity, SequenceTargetingReagent dbEntity, boolean manageSubResourceFields) {
-		/*
-		 * An STR created by a curator is identified by its AGRKB curie, so no MOD identifier is required. No STR view
-		 * carries cross references, so they are left as stored.
-		 */
-		dbEntity = validateGenomicEntityFields(uiEntity, dbEntity, VocabularyConstants.STR_NOTE_TYPES_VOCABULARY_TERM_SET, false, false, manageSubResourceFields);
+		/* An STR created by a curator is identified by its AGRKB curie, so no MOD identifier is required. */
+		dbEntity = validateGenomicEntityFields(uiEntity, dbEntity, VocabularyConstants.STR_NOTE_TYPES_VOCABULARY_TERM_SET, false, manageSubResourceFields, manageSubResourceFields);
 
 		String name = validateName(uiEntity);
 		dbEntity.setName(name);
@@ -130,7 +128,7 @@ public class SequenceTargetingReagentValidator extends GenomicEntityValidator<Se
 		List<Reference> references = null;
 		if (manageSubResourceFields) {
 			synonyms = validateStringList(uiEntity.getSynonyms(), SYNONYMS_FIELD, "synonym");
-			secondaryIds = validateStringList(uiEntity.getSecondaryIdentifiers(), SECONDARY_IDS_FIELD, "secondaryId");
+			secondaryIds = validateStringList(uiEntity.getSecondaryIdentifiers(), SECONDARY_IDS_FIELD, SECONDARY_ID_ENTRY_FIELD);
 			references = validateReferences(uiEntity, dbEntity);
 		}
 

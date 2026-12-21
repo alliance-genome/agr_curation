@@ -13,6 +13,7 @@ import { CrossReferencesForm } from '../../components/crossReferences/CrossRefer
 import { RelatedNotesForm } from '../../components/relatedNotes/RelatedNotesForm';
 import { ReferencesForm } from '../allelesPage/referencesTable/ReferencesForm';
 import { DETAIL_FIELD_LAYOUT } from '../../components/Editors/fields/fieldLayouts';
+import { termFrom } from '../../utils/utils';
 import { TargetedGenesForm } from './targetedGenes/TargetedGenesForm';
 
 // Every section on the detail page, in display order.
@@ -36,10 +37,6 @@ export const STR_DETAIL_TOGGLEABLE_FIELDS = [
 	'Internal',
 	'Obsolete',
 ];
-
-// An autosuggest hands back the picked term, `{curie}` holding typed text so the field shows it and the API can
-// reject it, or null once emptied, which is held as a term with a blank curie.
-const termFrom = (value) => value ?? { curie: '' };
 
 /**
  * The STR form's sections, in display order. Name, taxon, internal and obsolete are saved with the STR; each list is

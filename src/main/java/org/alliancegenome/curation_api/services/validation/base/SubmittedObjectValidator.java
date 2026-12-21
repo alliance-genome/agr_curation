@@ -25,6 +25,12 @@ import jakarta.inject.Inject;
 
 public class SubmittedObjectValidator<E extends SubmittedObject> extends AuditedObjectValidator<SubmittedObject> {
 
+	/** The field an entity's secondary IDs are held in, and their errors are keyed under. */
+	protected static final String SECONDARY_IDS_FIELD = "secondaryIdentifiers";
+
+	/** The field a secondary ID's own error is reported on. */
+	protected static final String SECONDARY_ID_ENTRY_FIELD = "secondaryId";
+
 	@Inject ReferenceValidator referenceValidator;
 
 	public E validateSubmittedObjectFields(E uiEntity, E dbEntity, String noteTypeVocabularyTermSet) {
@@ -328,6 +334,20 @@ public class SubmittedObjectValidator<E extends SubmittedObject> extends Audited
 		}
 
 		return validatedValues;
+	}
+
+	/**
+	 * Validates the secondary IDs an entity's secondary IDs sub-resource is to hold, as
+	 * {@link #validateStringListReplacement} does.
+	 *
+	 * @param ownerId the id of the entity the secondary IDs belong to, for the error title
+	 * @param incomingSecondaryIds the submitted secondary IDs; a missing list is rejected
+	 * @return the secondary IDs, trimmed, one per submitted entry
+	 * @throws ApiErrorException when the list is missing or any entry is rejected, with each entry's errors keyed
+	 *         by its index
+	 */
+	protected List<String> validateSecondaryIdListReplacement(Long ownerId, List<String> incomingSecondaryIds) {
+		return validateStringListReplacement(ownerId, incomingSecondaryIds, SECONDARY_IDS_FIELD, SECONDARY_ID_ENTRY_FIELD, "Secondary IDs");
 	}
 
 	/**

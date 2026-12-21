@@ -22,6 +22,7 @@ import org.alliancegenome.curation_api.model.entities.ResourceDescriptorPage;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
+import org.alliancegenome.curation_api.model.entities.ontology.NCBITaxonTerm;
 import org.alliancegenome.curation_api.resources.TestContainerResource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
@@ -35,6 +36,10 @@ import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 
+/**
+ * Runs after IT_0609, which puts the targets relation into the str_gene_relation set of the test database: v0.56.0.13
+ * builds the set over a term that the tests only create later.
+ */
 @QuarkusIntegrationTest
 @QuarkusTestResource(TestContainerResource.Initializer.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -42,10 +47,6 @@ import io.restassured.response.Response;
 @DisplayName("1011 - Sequence targeting reagent detail update and list endpoints")
 @Order(1011)
 @SuppressWarnings("checkstyle:TypeNameCheck")
-/*
- * Runs after IT_0609, which puts the targets relation into the str_gene_relation set of the test database: v0.56.0.13
- * builds the set over a term that the tests only create later.
- */
 public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCase {
 
 	private static final String STR_ID = "STRSUBTEST:Str0001";
@@ -56,6 +57,8 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	private static final String EVIDENCE = "AGRKB:6704000001";
 	private static final String OBSOLETE_EVIDENCE = "AGRKB:6704000002";
 	private static final String TAXON = "NCBITaxon:7955";
+	private static final String INVALID_TAXON = "NCBITaxon:Invalid";
+	private static final String OBSOLETE_TAXON = "NCBITaxon:0000";
 	private static final String GENE_ASSOCIATIONS = "sequenceTargetingReagentGeneAssociations";
 	private static final String GENE_FIELD = "sequenceTargetingReagentGeneAssociationObject";
 
@@ -111,6 +114,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		str.setSynonyms(List.of("strsubtest created synonym"));
 		str.setSecondaryIdentifiers(List.of("STRSUBTEST:Created2"));
 		str.setReferences(List.of(evidence));
+		str.setCrossReferences(List.of(crossReference("STRSUB:0002")));
 
 		RestAssured.given().contentType("application/json").body(str).when().post("/api/sqtr").then().
 			statusCode(200).
@@ -119,7 +123,8 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			body("entity.taxon.curie", is(TAXON)).
 			body("entity.synonyms", containsInAnyOrder("strsubtest created synonym")).
 			body("entity.secondaryIdentifiers", containsInAnyOrder("STRSUBTEST:Created2")).
-			body("entity.references[0].curie", is(EVIDENCE));
+			body("entity.references[0].curie", is(EVIDENCE)).
+			body("entity.crossReferences[0].referencedCurie", is("STRSUB:0002"));
 	}
 
 	@Test
@@ -136,6 +141,27 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	@Test
 	@Order(3)
+	public void createRejectsInvalidAndObsoleteValues() {
+		SequenceTargetingReagent str = new SequenceTargetingReagent();
+		str.setName("strsubtest-rejected");
+		str.setTaxon(taxon(INVALID_TAXON));
+		str.setReferences(List.of(obsoleteEvidence));
+
+		RestAssured.given().contentType("application/json").body(str).when().post("/api/sqtr").then().
+			statusCode(400).
+			body("errorMessages.taxon", is(ValidationConstants.INVALID_MESSAGE)).
+			body("supplementalData.errorMap.references.'0'.curie", is(ValidationConstants.OBSOLETE_MESSAGE));
+
+		str.setTaxon(taxon(OBSOLETE_TAXON));
+		str.setReferences(null);
+
+		RestAssured.given().contentType("application/json").body(str).when().post("/api/sqtr").then().
+			statusCode(400).
+			body("errorMessages.taxon", is(ValidationConstants.OBSOLETE_MESSAGE));
+	}
+
+	@Test
+	@Order(4)
 	public void stringListsReplaceAndClear() {
 		for (StringList list : STRING_LISTS) {
 			putStrings(strId, list, " STRSUBTEST value 1 ", "STRSUBTEST value 2").then().
@@ -149,7 +175,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(4)
+	@Order(5)
 	public void blankAndDuplicateStringsAreRejectedByIndex() {
 		for (StringList list : STRING_LISTS) {
 			String errors = "supplementalData.errorMap." + list.field();
@@ -165,7 +191,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(5)
+	@Order(6)
 	public void referencesReplaceAndRejectObsolete() {
 		putList(strId, "references", new Reference[] {evidence}).then().
 			statusCode(200).
@@ -182,7 +208,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(6)
+	@Order(7)
 	public void relatedNotesReplace() {
 		Note note = new Note();
 		note.setNoteType(commentNoteType);
@@ -196,23 +222,16 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(7)
+	@Order(8)
 	public void crossReferencesReplace() {
-		CrossReference xref = new CrossReference();
-		xref.setReferencedCurie("STRSUB:0001");
-		xref.setDisplayName("STRSUB:0001");
-		xref.setResourceDescriptorPage(xrefPage);
-		xref.setInternal(false);
-		xref.setObsolete(false);
-
-		putList(strId, "crossreferences", List.of(xref)).then().
+		putList(strId, "crossreferences", List.of(crossReference("STRSUB:0001"))).then().
 			statusCode(200).
 			body("entities", hasSize(1)).
 			body("entities[0].referencedCurie", is("STRSUB:0001"));
 	}
 
 	@Test
-	@Order(8)
+	@Order(9)
 	public void geneAssociationsAreCreated() {
 		Response response = putList(strId, "geneassociations", List.of(association(null, gene, List.of(evidence)), association(null, otherGene, null))).then().
 			statusCode(200).
@@ -227,7 +246,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(9)
+	@Order(10)
 	public void geneAssociationIsUpdatedInPlaceAndOmittedOneDeleted() {
 		putList(strId, "geneassociations", List.of(association(firstAssociationId, gene, null))).then().
 			statusCode(200).
@@ -237,11 +256,13 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(10)
+	@Order(11)
 	public void invalidGeneAssociationsAreRejectedByIndex() {
 		VocabularyTerm unknownRelation = new VocabularyTerm();
 		unknownRelation.setName("STRSUBTEST invalid relation");
 		SequenceTargetingReagentGeneAssociation withUnknownRelation = association(null, otherGene, null);
+		Gene unknownGene = new Gene();
+		unknownGene.setCurie("AGRKB:6704999999");
 		withUnknownRelation.setRelation(unknownRelation);
 
 		List<SequenceTargetingReagentGeneAssociation> rows = new ArrayList<>();
@@ -250,6 +271,8 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		rows.add(association(null, obsoleteGene, null));
 		rows.add(withUnknownRelation);
 		rows.add(association(null, gene, null));
+		rows.add(association(null, unknownGene, null));
+		rows.add(association(null, otherGene, List.of(obsoleteEvidence)));
 
 		String errors = "supplementalData.errorMap." + GENE_ASSOCIATIONS;
 		putList(strId, "geneassociations", rows).then().
@@ -257,7 +280,9 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			body(errors + ".'1'." + GENE_FIELD, is(ValidationConstants.REQUIRED_MESSAGE)).
 			body(errors + ".'2'." + GENE_FIELD, is(ValidationConstants.OBSOLETE_MESSAGE)).
 			body(errors + ".'3'.relation", is(ValidationConstants.INVALID_MESSAGE)).
-			body(errors + ".'4'." + GENE_FIELD, is(ValidationConstants.DUPLICATE_MESSAGE));
+			body(errors + ".'4'." + GENE_FIELD, is(ValidationConstants.DUPLICATE_MESSAGE)).
+			body(errors + ".'5'." + GENE_FIELD, is(ValidationConstants.INVALID_MESSAGE)).
+			body(errors + ".'6'.evidence", is(ValidationConstants.OBSOLETE_MESSAGE));
 
 		getList(strId, "geneassociations").then().
 			statusCode(200).
@@ -265,7 +290,20 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(11)
+	@Order(12)
+	public void unknownGeneAssociationIdIsRejected() {
+		putList(strId, "geneassociations", List.of(association(-1L, gene, null))).then().
+			statusCode(400).
+			body("supplementalData.errorMap." + GENE_ASSOCIATIONS + ".'0'.id", is(ValidationConstants.INVALID_MESSAGE));
+
+		getList(strId, "geneassociations").then().
+			statusCode(200).
+			body("entities", hasSize(1)).
+			body("entities[0].id", is(firstAssociationId.intValue()));
+	}
+
+	@Test
+	@Order(13)
 	public void searchFindsTheStrByItsTargetedGene() {
 		Map<String, Object> searchFilters = Map.of(
 			"targetedGenesFilter", Map.of(
@@ -278,7 +316,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(12)
+	@Order(14)
 	public void detailUpdateChangesFieldsAndLeavesTheLists() {
 		Map<String, Object> detail = storedStr();
 		detail.put("name", "strsubtest-renamed");
@@ -305,7 +343,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(13)
+	@Order(15)
 	public void detailUpdateRequiresNameAndTaxon() {
 		Map<String, Object> detail = storedStr();
 		detail.put("name", null);
@@ -318,7 +356,24 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(14)
+	@Order(16)
+	public void updateRejectsInvalidAndObsoleteTaxons() {
+		for (String curie : List.of(INVALID_TAXON, OBSOLETE_TAXON)) {
+			Map<String, Object> row = storedStr();
+			@SuppressWarnings("unchecked")
+			Map<String, Object> taxon = new HashMap<>((Map<String, Object>) row.get("taxon"));
+			taxon.remove("id");
+			taxon.put("curie", curie);
+			row.put("taxon", taxon);
+
+			RestAssured.given().contentType("application/json").body(row).when().put("/api/sqtr").then().
+				statusCode(400).
+				body("errorMessages.taxon", is(curie.equals(INVALID_TAXON) ? ValidationConstants.INVALID_MESSAGE : ValidationConstants.OBSOLETE_MESSAGE));
+		}
+	}
+
+	@Test
+	@Order(17)
 	public void updateReplacesTheListsItsViewCarries() {
 		Map<String, Object> row = storedStr();
 		for (StringList list : STRING_LISTS) {
@@ -326,6 +381,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		}
 		row.put("references", List.of());
 		row.put("relatedNotes", List.of());
+		row.put("crossReferences", List.of());
 
 		RestAssured.given().contentType("application/json").body(row).when().put("/api/sqtr").then().
 			statusCode(200);
@@ -335,12 +391,12 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		}
 		getList(strId, "references").then().statusCode(200).body("entities", nullValue());
 		getList(strId, "relatednotes").then().statusCode(200).body("entities", nullValue());
-		getList(strId, "crossreferences").then().statusCode(200).body("entities", hasSize(1));
+		getList(strId, "crossreferences").then().statusCode(200).body("entities", nullValue());
 		getList(strId, "geneassociations").then().statusCode(200).body("entities", hasSize(1));
 	}
 
 	@Test
-	@Order(15)
+	@Order(18)
 	public void emptyListClearsGeneAssociations() {
 		putList(strId, "geneassociations", List.of()).then().
 			statusCode(200).
@@ -348,7 +404,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(16)
+	@Order(19)
 	public void missingBodyIsRejected() {
 		for (StringList list : STRING_LISTS) {
 			RestAssured.given().contentType("application/json").body("null").when().put(endpoint(strId, list.path())).then().
@@ -361,7 +417,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(17)
+	@Order(20)
 	public void unknownStrIsRejected() {
 		for (String path : List.of("synonyms", "secondaryids", "crossreferences", "relatednotes", "references", "geneassociations")) {
 			getList(-1L, path).then().
@@ -373,9 +429,9 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			body("errorMessages.id", is(ValidationConstants.INVALID_MESSAGE));
 	}
 
-	/* Later tests, such as IT_0605, expect to be the only ones with STRs in the database. */
+	/** Deletes the STRs this test made, so later tests that count STRs don't find them. */
 	@Test
-	@Order(18)
+	@Order(21)
 	public void deleteTheStrs() {
 		for (String identifier : List.of(STR_ID, CREATED_STR_ID)) {
 			RestAssured.given().when().delete("/api/sqtr/" + identifier).then().
@@ -395,6 +451,22 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		return row;
 	}
 
+	private CrossReference crossReference(String referencedCurie) {
+		CrossReference xref = new CrossReference();
+		xref.setReferencedCurie(referencedCurie);
+		xref.setDisplayName(referencedCurie);
+		xref.setResourceDescriptorPage(xrefPage);
+		xref.setInternal(false);
+		xref.setObsolete(false);
+		return xref;
+	}
+
+	private NCBITaxonTerm taxon(String curie) {
+		NCBITaxonTerm taxon = new NCBITaxonTerm();
+		taxon.setCurie(curie);
+		return taxon;
+	}
+
 	private String geneRow(String geneId) {
 		return "entities.find { it." + GENE_FIELD + ".primaryExternalId == '" + geneId + "' }";
 	}
@@ -407,7 +479,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		return RestAssured.given().when().get(endpoint(id, path));
 	}
 
-	/* Polymorphic entities, such as references, are sent as arrays: the elements of a list would lose their type. */
+	/** Polymorphic entities, such as references, are sent as arrays: the elements of a list would lose their type. */
 	private Response putList(Long id, String path, Object rows) {
 		return RestAssured.given().contentType("application/json").body(rows).when().put(endpoint(id, path));
 	}
