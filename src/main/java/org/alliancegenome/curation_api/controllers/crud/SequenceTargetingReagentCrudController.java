@@ -41,23 +41,9 @@ public class SequenceTargetingReagentCrudController extends SubmittedObjectCrudC
 		setService(sqtrService);
 	}
 
-	/**
-	 * Create, update and updateDetail answer with a fresh read made after the save's transaction, as the STR views
-	 * carry related notes whose references are loaded lazily.
-	 */
-	@Override
-	public ObjectResponse<SequenceTargetingReagent> create(SequenceTargetingReagent entity) {
-		return sqtrService.getById(sqtrService.create(entity).getEntity().getId());
-	}
-
-	@Override
-	public ObjectResponse<SequenceTargetingReagent> update(SequenceTargetingReagent entity) {
-		return sqtrService.getById(sqtrService.update(entity).getEntity().getId());
-	}
-
 	@Override
 	public ObjectResponse<SequenceTargetingReagent> updateDetail(SequenceTargetingReagent entity) {
-		return sqtrService.getById(sqtrService.updateDetail(entity).getEntity().getId());
+		return sqtrService.updateDetail(entity);
 	}
 
 	@Override

@@ -176,6 +176,6 @@ public class SequenceTargetingReagentValidator extends GenomicEntityValidator<Se
 		if (uiEntity.getReferences() == null) {
 			return new ArrayList<>();
 		}
-		return resolveReferences(uiEntity.getReferences(), dbEntity.getReferences(), REFERENCES_FIELD);
+		return resolveUniqueReferences(uiEntity.getReferences(), dbEntity.getReferences(), REFERENCES_FIELD);
 	}
 }

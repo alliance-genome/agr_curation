@@ -283,6 +283,27 @@ public class SubmittedObjectValidator<E extends SubmittedObject> extends Audited
 			throw new ApiErrorException(response);
 		}
 
+		List<Reference> resolvedReferences = resolveUniqueReferences(incomingReferences, heldReferences, field);
+		if (resolvedReferences == null) {
+			response.setErrorMessage(errorTitle);
+			throw new ApiErrorException(response);
+		}
+
+		return resolvedReferences;
+	}
+
+	/**
+	 * Resolves the submitted references as {@link #resolveReferences} does, and rejects a reference named twice. Two
+	 * curies can name the same reference, so duplicates are found by the reference they resolve to, once every entry
+	 * resolves. Each rejected entry's errors are added to the current response, keyed by its index, and the field gets
+	 * an error message summing them up.
+	 *
+	 * @param incomingReferences the submitted references; must not be null
+	 * @param heldReferences the references the entity holds now
+	 * @param field the field each entry's errors are recorded under
+	 * @return the resolved references in submitted order, or null when any entry is rejected
+	 */
+	protected List<Reference> resolveUniqueReferences(List<Reference> incomingReferences, List<Reference> heldReferences, String field) {
 		List<Reference> resolvedReferences = resolveReferences(incomingReferences, heldReferences, field);
 		boolean allValid = resolvedReferences != null;
 		if (allValid) {
@@ -297,8 +318,7 @@ public class SubmittedObjectValidator<E extends SubmittedObject> extends Audited
 
 		if (!allValid) {
 			convertMapToErrorMessages(field);
-			response.setErrorMessage(errorTitle);
-			throw new ApiErrorException(response);
+			return null;
 		}
 
 		return resolvedReferences;

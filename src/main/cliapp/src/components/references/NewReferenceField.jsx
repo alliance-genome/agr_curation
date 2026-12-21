@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Button } from 'primereact/button';
-import { isPickedReference } from '../../../components/Editors/autocomplete/references/utils';
-import { SingleReferenceDetailPageEditor } from '../../../components/Editors/autocomplete/references/SingleReferenceDetailPageEditor';
+import { isPickedReference } from '../Editors/autocomplete/references/utils';
+import { SingleReferenceDetailPageEditor } from '../Editors/autocomplete/references/SingleReferenceDetailPageEditor';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
-import { SingleReferenceAdditionalFieldData } from '../../../components/FieldData/SingleReferenceAdditionalFieldData';
-import { useSubResource } from '../../../components/SubResourcesContext';
+import { SingleReferenceAdditionalFieldData } from '../FieldData/SingleReferenceAdditionalFieldData';
+import { useSubResource } from '../SubResourcesContext';
 import { prepareReferences } from './utils';
 
 /**

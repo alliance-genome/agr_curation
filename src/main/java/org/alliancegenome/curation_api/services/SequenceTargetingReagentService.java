@@ -2,6 +2,7 @@ package org.alliancegenome.curation_api.services;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,6 @@ import org.alliancegenome.curation_api.services.validation.SequenceTargetingReag
 import org.alliancegenome.curation_api.services.validation.dto.SequenceTargetingReagentDTOValidator;
 import org.alliancegenome.curation_api.services.validation.dto.fms.SequenceTargetingReagentFmsDTOValidator;
 import org.apache.commons.collections.CollectionUtils;
-import org.hibernate.Hibernate;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
@@ -61,20 +61,52 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	@Override
 	@Transactional
 	public ObjectResponse<SequenceTargetingReagent> create(SequenceTargetingReagent uiEntity) {
-		return new ObjectResponse<>(strValidator.validateStrCreate(uiEntity));
+		return new ObjectResponse<>(loadViewLists(strValidator.validateStrCreate(uiEntity)));
 	}
 
 	/** SequenceTargetingReagentView carries the related notes, synonyms, secondary IDs, references and cross references, so this path manages them. */
 	@Override
 	@Transactional
 	public ObjectResponse<SequenceTargetingReagent> update(SequenceTargetingReagent uiEntity) {
-		return new ObjectResponse<>(strValidator.validateStrUpdate(uiEntity, true));
+		return new ObjectResponse<>(loadViewLists(strValidator.validateStrUpdate(uiEntity, true)));
 	}
 
 	/** SCRUM-6704: the detail page's save, which leaves every list as stored; the page saves those through the sub-resources. */
 	@Transactional
 	public ObjectResponse<SequenceTargetingReagent> updateDetail(SequenceTargetingReagent uiEntity) {
-		return new ObjectResponse<>(strValidator.validateStrUpdate(uiEntity, false));
+		return new ObjectResponse<>(loadViewLists(strValidator.validateStrUpdate(uiEntity, false)));
+	}
+
+	/**
+	 * Loads the lists SequenceTargetingReagentView writes, while the transaction is open, as the response is written
+	 * after it closes: the related notes and references, each with its references' cross references, the synonyms,
+	 * the secondary IDs, and the gene associations the targeted genes preview reads.
+	 *
+	 * @param str the saved STR
+	 * @return the same STR
+	 */
+	private SequenceTargetingReagent loadViewLists(SequenceTargetingReagent str) {
+		if (str.getRelatedNotes() != null) {
+			str.getRelatedNotes().forEach(note -> loadReferences(note.getReferences()));
+		}
+		loadReferences(str.getReferences());
+		loadList(str.getSynonyms());
+		loadList(str.getSecondaryIdentifiers());
+		loadList(str.getSequenceTargetingReagentGeneAssociations());
+		return str;
+	}
+
+	/** Loads the references, each with its cross references, which ReferenceView writes. */
+	private static void loadReferences(List<Reference> references) {
+		if (references != null) {
+			references.forEach(reference -> loadList(reference.getCrossReferences()));
+		}
+	}
+
+	private static void loadList(Collection<?> list) {
+		if (list != null) {
+			list.size();
+		}
 	}
 
 	public ObjectListResponse<String> getSynonyms(Long id) {
@@ -128,21 +160,21 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		ObjectListResponse<Reference> response = SubResourceListHelper.replaceList(str, resolvedReferences, SequenceTargetingReagent::getReferences, SequenceTargetingReagent::setReferences);
 
 		/* The response is serialized after this transaction closes, so each reference's cross references are loaded while it is open. */
-		resolvedReferences.forEach(reference -> Hibernate.initialize(reference.getCrossReferences()));
+		loadReferences(resolvedReferences);
 
 		return response;
 	}
 
 	/**
 	 * The STR's gene associations, read in one query with each one's relation, evidence and gene, as an STR can
-	 * target several hundred genes.
+	 * target several hundred genes. The STR itself is not loaded.
 	 *
 	 * @param id the STR
 	 * @return the STR's gene associations
 	 * @throws ApiErrorException when no STR has the id
 	 */
 	public ObjectListResponse<SequenceTargetingReagentGeneAssociation> getGeneAssociations(Long id) {
-		findByIdOrThrow(id);
+		checkIdExists(id);
 		return SubResourceListHelper.listResponse(strGeneAssociationDAO.findByStrWithGeneAndEvidence(id));
 	}
 

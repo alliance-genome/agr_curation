@@ -8,7 +8,7 @@ import {
 	prepareRelatedNotes,
 	stripRelatedNote,
 } from '../../components/relatedNotes/utils';
-import { haveSameReferences, prepareReferences, stripReference } from '../allelesPage/referencesTable/utils';
+import { haveSameReferences, prepareReferences, stripReference } from '../../components/references/utils';
 
 /**
  * A construct's cassette associations, each with its own `dataKey`.

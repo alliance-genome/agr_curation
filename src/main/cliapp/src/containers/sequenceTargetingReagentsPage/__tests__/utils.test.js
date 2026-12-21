@@ -37,6 +37,17 @@ describe('STR detail save helpers', () => {
 		expect(str.taxon).toBe(taxon);
 	});
 
+	it('leaves the association lists out', () => {
+		const str = {
+			...savedStr,
+			sequenceTargetingReagentGeneAssociations: [{ id: 1 }],
+			agmSequenceTargetingReagentAssociations: [{ id: 2 }],
+		};
+
+		expect(buildStrDetailPayload(str)).toEqual(savedStr);
+		expect(str.sequenceTargetingReagentGeneAssociations).toEqual([{ id: 1 }]);
+	});
+
 	it('sends a taxon cleared to a blank curie as unset', () => {
 		const str = { ...savedStr, taxon: { curie: '' } };
 

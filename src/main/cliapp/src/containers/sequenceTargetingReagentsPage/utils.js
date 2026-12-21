@@ -37,9 +37,14 @@ export const getPendingStrFields = (str, savedStr) => getPendingFields(str, save
 
 /**
  * The STR as the detail save sends it. A cleared taxon is held as a term with a blank curie, which the API would read
- * as none without reporting it missing, so it is sent as unset and reported as required.
+ * as none without reporting it missing, so it is sent as unset and reported as required. The association lists are
+ * left out: the detail save ignores them, and the page reads and saves them through their own endpoints.
  *
  * @param {Object} str the STR as the form holds it
  * @returns {Object} a copy to send; the argument is not modified
  */
-export const buildStrDetailPayload = (str) => ({ ...str, taxon: str.taxon?.curie ? str.taxon : undefined });
+export const buildStrDetailPayload = (str) => {
+	/* eslint-disable-next-line no-unused-vars */
+	const { sequenceTargetingReagentGeneAssociations, agmSequenceTargetingReagentAssociations, ...fields } = str;
+	return { ...fields, taxon: str.taxon?.curie ? str.taxon : undefined };
+};

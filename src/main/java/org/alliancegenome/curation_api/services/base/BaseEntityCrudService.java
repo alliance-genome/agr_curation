@@ -2,6 +2,7 @@ package org.alliancegenome.curation_api.services.base;
 
 import java.time.OffsetDateTime;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -71,11 +72,30 @@ public abstract class BaseEntityCrudService<E extends AuditedObject, D extends B
 	public E findByIdOrThrow(Long id) {
 		E object = dao.find(id);
 		if (object == null) {
-			ObjectResponse<E> response = new ObjectResponse<>();
-			response.addErrorMessage("id", ValidationConstants.INVALID_MESSAGE);
-			throw new ApiErrorException(response);
+			throw unknownIdException();
 		}
 		return object;
+	}
+
+	/**
+	 * Checks that an entity has the database id, without loading it, for an endpoint that reads one of the entity's
+	 * lists with a query of its own.
+	 *
+	 * @param id the entity's database id
+	 * @throws ApiErrorException when no entity has the id, with the error under {@code id}
+	 */
+	public void checkIdExists(Long id) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("id", id);
+		if (dao.findIdsByParams(params).isEmpty()) {
+			throw unknownIdException();
+		}
+	}
+
+	private ApiErrorException unknownIdException() {
+		ObjectResponse<E> response = new ObjectResponse<>();
+		response.addErrorMessage("id", ValidationConstants.INVALID_MESSAGE);
+		return new ApiErrorException(response);
 	}
 
 	public ObjectResponse<E> getByCurie(String curie) {

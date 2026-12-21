@@ -50,10 +50,10 @@ public interface SequenceTargetingReagentCrudInterface extends BaseSubmittedObje
 	@JsonView(CurationView.SequenceTargetingReagentView.class)
 	ObjectResponse<SequenceTargetingReagent> update(SequenceTargetingReagent entity);
 
-	@Operation(summary = "Update sequence targeting reagent from its detail page", description = "Update a sequence targeting reagent's own fields, leaving its lists as stored, and return the detailed view")
+	@Operation(summary = "Update sequence targeting reagent from its detail page", description = "Update a sequence targeting reagent's own fields, leaving its lists as stored. The lists are read and saved through their own endpoints")
 	@PUT
 	@Path("/updateDetail")
-	@JsonView(CurationView.SequenceTargetingReagentDetailView.class)
+	@JsonView(CurationView.SequenceTargetingReagentView.class)
 	ObjectResponse<SequenceTargetingReagent> updateDetail(SequenceTargetingReagent entity);
 
 	@Operation(summary = "Get synonyms for sequence targeting reagent", description = "Retrieve all synonyms of this sequence targeting reagent")

@@ -115,6 +115,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		str.setSecondaryIdentifiers(List.of("STRSUBTEST:Created2"));
 		str.setReferences(List.of(evidence));
 		str.setCrossReferences(List.of(crossReference("STRSUB:0002")));
+		str.setRelatedNotes(List.of(note("STRSUBTEST created note", evidence)));
 
 		RestAssured.given().contentType("application/json").body(str).when().post("/api/sqtr").then().
 			statusCode(200).
@@ -124,6 +125,8 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			body("entity.synonyms", containsInAnyOrder("strsubtest created synonym")).
 			body("entity.secondaryIdentifiers", containsInAnyOrder("STRSUBTEST:Created2")).
 			body("entity.references[0].curie", is(EVIDENCE)).
+			body("entity.references[0].crossReferences", hasSize(1)).
+			body("entity.relatedNotes[0].references[0].curie", is(EVIDENCE)).
 			body("entity.crossReferences[0].referencedCurie", is("STRSUB:0002"));
 	}
 
@@ -162,6 +165,27 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	@Test
 	@Order(4)
+	public void createRejectsAnObsoleteOrRepeatedReferenceOnItsOwn() {
+		SequenceTargetingReagent str = new SequenceTargetingReagent();
+		str.setName("strsubtest-rejected");
+		str.setTaxon(getNCBITaxonTerm(TAXON));
+		str.setReferences(List.of(obsoleteEvidence));
+
+		RestAssured.given().contentType("application/json").body(str).when().post("/api/sqtr").then().
+			statusCode(400).
+			body("errorMessages.references", notNullValue()).
+			body("supplementalData.errorMap.references.'0'.curie", is(ValidationConstants.OBSOLETE_MESSAGE));
+
+		str.setReferences(List.of(evidence, evidence));
+
+		RestAssured.given().contentType("application/json").body(str).when().post("/api/sqtr").then().
+			statusCode(400).
+			body("errorMessages.references", notNullValue()).
+			body("supplementalData.errorMap.references.'1'.curie", is(ValidationConstants.DUPLICATE_MESSAGE));
+	}
+
+	@Test
+	@Order(5)
 	public void stringListsReplaceAndClear() {
 		for (StringList list : STRING_LISTS) {
 			putStrings(strId, list, " STRSUBTEST value 1 ", "STRSUBTEST value 2").then().
@@ -175,7 +199,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(5)
+	@Order(6)
 	public void blankAndDuplicateStringsAreRejectedByIndex() {
 		for (StringList list : STRING_LISTS) {
 			String errors = "supplementalData.errorMap." + list.field();
@@ -191,7 +215,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(6)
+	@Order(7)
 	public void referencesReplaceAndRejectObsolete() {
 		putList(strId, "references", new Reference[] {evidence}).then().
 			statusCode(200).
@@ -208,7 +232,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(7)
+	@Order(8)
 	public void relatedNotesReplace() {
 		Note note = new Note();
 		note.setNoteType(commentNoteType);
@@ -222,7 +246,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(8)
+	@Order(9)
 	public void crossReferencesReplace() {
 		putList(strId, "crossreferences", List.of(crossReference("STRSUB:0001"))).then().
 			statusCode(200).
@@ -231,7 +255,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(9)
+	@Order(10)
 	public void geneAssociationsAreCreated() {
 		Response response = putList(strId, "geneassociations", List.of(association(null, gene, List.of(evidence)), association(null, otherGene, null))).then().
 			statusCode(200).
@@ -246,7 +270,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(10)
+	@Order(11)
 	public void geneAssociationIsUpdatedInPlaceAndOmittedOneDeleted() {
 		putList(strId, "geneassociations", List.of(association(firstAssociationId, gene, null))).then().
 			statusCode(200).
@@ -256,7 +280,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(11)
+	@Order(12)
 	public void invalidGeneAssociationsAreRejectedByIndex() {
 		VocabularyTerm unknownRelation = new VocabularyTerm();
 		unknownRelation.setName("STRSUBTEST invalid relation");
@@ -290,7 +314,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(12)
+	@Order(13)
 	public void unknownGeneAssociationIdIsRejected() {
 		putList(strId, "geneassociations", List.of(association(-1L, gene, null))).then().
 			statusCode(400).
@@ -303,20 +327,32 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(13)
+	@Order(14)
 	public void searchFindsTheStrByItsTargetedGene() {
-		Map<String, Object> searchFilters = Map.of(
-			"targetedGenesFilter", Map.of(
-				GENE_ASSOCIATIONS + "." + GENE_FIELD + ".primaryExternalId", Map.of("queryString", GENE_ID, "tokenOperator", "AND")));
-		RestAssured.given().contentType("application/json").body(Map.of("searchFilters", searchFilters)).
-			when().post("/api/sqtr/search?limit=10&page=0").then().
+		searchByTargetedGene(GENE_ID).then().
 			statusCode(200).
 			body("totalResults", is(1)).
 			body("results[0].primaryExternalId", is(STR_ID));
 	}
 
 	@Test
-	@Order(14)
+	@Order(15)
+	public void searchFollowsAnEditedGeneAssociation() {
+		putList(strId, "geneassociations", List.of(association(firstAssociationId, otherGene, null))).then().
+			statusCode(200).
+			body("entities[0].id", is(firstAssociationId.intValue()));
+
+		searchByTargetedGene(OTHER_GENE_ID).then().
+			statusCode(200).
+			body("totalResults", is(1)).
+			body("results[0].primaryExternalId", is(STR_ID));
+		searchByTargetedGene(GENE_ID).then().
+			statusCode(200).
+			body("totalResults", is(0));
+	}
+
+	@Test
+	@Order(16)
 	public void detailUpdateChangesFieldsAndLeavesTheLists() {
 		Map<String, Object> detail = storedStr();
 		detail.put("name", "strsubtest-renamed");
@@ -331,7 +367,11 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		RestAssured.given().contentType("application/json").body(detail).when().put("/api/sqtr/updateDetail").then().
 			statusCode(200).
 			body("entity.name", is("strsubtest-renamed")).
-			body("entity.internal", is(true));
+			body("entity.internal", is(true)).
+			body("entity.relatedNotes", hasSize(1)).
+			body("entity.targetedGenesPreview", hasSize(1)).
+			body("entity." + GENE_ASSOCIATIONS, nullValue()).
+			body("entity.agmSequenceTargetingReagentAssociations", nullValue());
 
 		for (StringList list : STRING_LISTS) {
 			getList(strId, list.path()).then().statusCode(200).body("entities", hasSize(2));
@@ -343,7 +383,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(15)
+	@Order(17)
 	public void detailUpdateRequiresNameAndTaxon() {
 		Map<String, Object> detail = storedStr();
 		detail.put("name", null);
@@ -356,7 +396,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(16)
+	@Order(18)
 	public void updateRejectsInvalidAndObsoleteTaxons() {
 		for (String curie : List.of(INVALID_TAXON, OBSOLETE_TAXON)) {
 			Map<String, Object> row = storedStr();
@@ -373,7 +413,19 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(17)
+	@Order(19)
+	public void updateRejectsAnObsoleteReferenceOnItsOwn() {
+		Map<String, Object> row = storedStr();
+		row.put("references", new Reference[] {obsoleteEvidence});
+
+		RestAssured.given().contentType("application/json").body(row).when().put("/api/sqtr").then().
+			statusCode(400).
+			body("errorMessages.references", notNullValue()).
+			body("supplementalData.errorMap.references.'0'.curie", is(ValidationConstants.OBSOLETE_MESSAGE));
+	}
+
+	@Test
+	@Order(20)
 	public void updateReplacesTheListsItsViewCarries() {
 		Map<String, Object> row = storedStr();
 		for (StringList list : STRING_LISTS) {
@@ -396,7 +448,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(18)
+	@Order(21)
 	public void emptyListClearsGeneAssociations() {
 		putList(strId, "geneassociations", List.of()).then().
 			statusCode(200).
@@ -404,7 +456,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(19)
+	@Order(22)
 	public void missingBodyIsRejected() {
 		for (StringList list : STRING_LISTS) {
 			RestAssured.given().contentType("application/json").body("null").when().put(endpoint(strId, list.path())).then().
@@ -417,7 +469,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(20)
+	@Order(23)
 	public void unknownStrIsRejected() {
 		for (String path : List.of("synonyms", "secondaryids", "crossreferences", "relatednotes", "references", "geneassociations")) {
 			getList(-1L, path).then().
@@ -431,7 +483,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	/** Deletes the STRs this test made, so later tests that count STRs don't find them. */
 	@Test
-	@Order(21)
+	@Order(24)
 	public void deleteTheStrs() {
 		for (String identifier : List.of(STR_ID, CREATED_STR_ID)) {
 			RestAssured.given().when().delete("/api/sqtr/" + identifier).then().
@@ -449,6 +501,23 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		row.setSequenceTargetingReagentGeneAssociationObject(associationGene);
 		row.setEvidence(associationEvidence);
 		return row;
+	}
+
+	private Note note(String freeText, Reference noteReference) {
+		Note note = new Note();
+		note.setNoteType(commentNoteType);
+		note.setFreeText(freeText);
+		note.setInternal(false);
+		note.setReferences(List.of(noteReference));
+		return note;
+	}
+
+	private Response searchByTargetedGene(String geneId) {
+		Map<String, Object> searchFilters = Map.of(
+			"targetedGenesFilter", Map.of(
+				GENE_ASSOCIATIONS + "." + GENE_FIELD + ".primaryExternalId", Map.of("queryString", geneId, "tokenOperator", "AND")));
+		return RestAssured.given().contentType("application/json").body(Map.of("searchFilters", searchFilters)).
+			when().post("/api/sqtr/search?limit=10&page=0");
 	}
 
 	private CrossReference crossReference(String referencedCurie) {

@@ -5,7 +5,7 @@ import {
 	seedResourceDescriptors,
 	stripUiFields,
 } from '../../components/crossReferences/utils';
-import { haveSameReferences, prepareReferences, stripReference } from './referencesTable/utils';
+import { haveSameReferences, prepareReferences, stripReference } from '../../components/references/utils';
 import {
 	buildGeneAssociationCopies,
 	haveSameGeneAssociations,
