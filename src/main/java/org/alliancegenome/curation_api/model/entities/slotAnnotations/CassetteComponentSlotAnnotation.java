@@ -9,6 +9,7 @@ import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.entities.ontology.NCBITaxonTerm;
 import org.alliancegenome.curation_api.view.CurationView;
+import org.alliancegenome.curation_api.view.FilterPrivateData;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -23,6 +24,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.KeywordFie
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -57,7 +59,7 @@ public class CassetteComponentSlotAnnotation extends SlotAnnotation {
 
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "componentSymbol_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@JsonView({CurationView.FieldsOnly.class})
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@EqualsAndHashCode.Include
 	protected String componentSymbol;
 
@@ -69,19 +71,18 @@ public class CassetteComponentSlotAnnotation extends SlotAnnotation {
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class})
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	private VocabularyTerm relation;
 
-	@IndexedEmbedded(includePaths = {"name", "curie", "name_keyword", "curie_keyword"})
+	@IndexedEmbedded(includePaths = {"name", "name_keyword", "curie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class})
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@Fetch(FetchMode.JOIN)
 	private NCBITaxonTerm taxon;
 
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "taxonText_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@JsonView({CurationView.FieldsOnly.class})
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	@EqualsAndHashCode.Include
 	protected String taxonText;
 
@@ -91,7 +92,8 @@ public class CassetteComponentSlotAnnotation extends SlotAnnotation {
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({CurationView.FieldsAndLists.class, CurationView.CassetteView.class})
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	@JoinTable(
 			name = "cassettecomponentslotannotation_note",
 			joinColumns = @JoinColumn(name = "slotannotation_id"),

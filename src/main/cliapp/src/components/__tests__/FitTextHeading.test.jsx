@@ -31,6 +31,14 @@ describe('FitTextHeading', () => {
 		expect(heading).toHaveClass('white-space-nowrap');
 	});
 
+	it('Shows markup other than formatting tags as text', () => {
+		render(<FitTextHeading html="Allele: Foo<img src=x>" />);
+
+		const heading = screen.getByRole('heading');
+		expect(heading.querySelector('img')).toBeNull();
+		expect(heading).toHaveTextContent('Allele: Foo<img src=x>');
+	});
+
 	it('Keeps its styled size when the text fits', () => {
 		mockLayout(10);
 		render(<FitTextHeading html="Allele: Pax6" />);

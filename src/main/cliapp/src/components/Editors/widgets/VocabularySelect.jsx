@@ -24,6 +24,7 @@ const EMPTY_OPTIONS = [];
  *   renders it only once `options` is non-empty.
  * @param {string} [placeholder] - text shown when nothing is selected
  * @param {() => void} [onShow] - called when the panel opens, for loading options on demand
+ * @param {string} [emptyMessage] - text shown in the open panel when there are no options, in place of PrimeReact's default
  * @param {string} [name] - accessible name for the control
  * @param {boolean} [invalid] - applies invalid styling
  * @param {boolean} [disabled]
@@ -40,6 +41,7 @@ export function VocabularySelect({
 	showClear = false,
 	placeholder,
 	onShow,
+	emptyMessage,
 	name,
 	invalid,
 	disabled,
@@ -55,6 +57,7 @@ export function VocabularySelect({
 			dataKey={dataKey}
 			onChange={(event) => onChange(event.value ?? null)}
 			onShow={onShow}
+			emptyMessage={emptyMessage}
 			showClear={showClear}
 			placeholder={placeholder}
 			disabled={disabled}

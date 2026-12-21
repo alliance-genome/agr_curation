@@ -6,7 +6,9 @@ import { Tooltip } from 'primereact/tooltip';
 import { ColumnGroup } from 'primereact/columngroup';
 import { Row } from 'primereact/row';
 import { EllipsisTableCell } from '../../components/EllipsisTableCell';
-import { evidenceTemplate } from '../../components/EvidenceComponent';
+import { StringListTemplate } from '../../components/Templates/StringListTemplate';
+import { getRefStrings } from '../../utils/utils';
+import { FormattingHtml } from '../../components/FormattingHtml';
 import { Button } from 'primereact/button';
 import { RelatedNotesReadOnlyDialog } from '../../components/RelatedNotesReadOnlyDialog';
 
@@ -89,12 +91,12 @@ export const ComponentsDialog = ({
 	const componentSymbolTemplate = (rowData) => {
 		return (
 			<>
-				<div
+				<FormattingHtml
 					className={`overflow-hidden text-overflow-ellipsis componentSymbol_${rowData.id}`}
-					dangerouslySetInnerHTML={{ __html: rowData.componentSymbol }}
+					html={rowData.componentSymbol}
 				/>
 				<Tooltip target={`.componentSymbol_${rowData.id}`}>
-					<div dangerouslySetInnerHTML={{ __html: rowData.componentSymbol }} />
+					<FormattingHtml html={rowData.componentSymbol} />
 				</Tooltip>
 			</>
 		);
@@ -103,12 +105,12 @@ export const ComponentsDialog = ({
 	const taxonTextTemplate = (rowData) => {
 		return (
 			<>
-				<div
+				<FormattingHtml
 					className={`overflow-hidden text-overflow-ellipsis taxonText_${rowData.id}`}
-					dangerouslySetInnerHTML={{ __html: rowData.taxonText }}
+					html={rowData.taxonText}
 				/>
 				<Tooltip target={`.taxonText_${rowData.id}`}>
-					<div dangerouslySetInnerHTML={{ __html: rowData.taxonText }} />
+					<FormattingHtml html={rowData.taxonText} />
 				</Tooltip>
 			</>
 		);
@@ -177,7 +179,7 @@ export const ComponentsDialog = ({
 							field="evidence.curie"
 							header="Evidence"
 							headerClassName="surface-0"
-							body={(rowData) => evidenceTemplate(rowData)}
+							body={(rowData) => <StringListTemplate list={getRefStrings(rowData.evidence)} />}
 						/>
 						<Column field="internal" header="Internal" body={internalTemplate} headerClassName="surface-0" />
 					</DataTable>

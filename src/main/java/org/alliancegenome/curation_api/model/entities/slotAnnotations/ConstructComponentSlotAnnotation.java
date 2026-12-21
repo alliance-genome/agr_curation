@@ -16,7 +16,6 @@ import org.hibernate.search.engine.backend.types.Aggregable;
 import org.hibernate.search.engine.backend.types.Searchable;
 import org.hibernate.search.engine.backend.types.Sortable;
 import org.hibernate.search.mapper.pojo.automaticindexing.ReindexOnUpdate;
-import org.hibernate.search.mapper.pojo.mapping.definition.annotation.FullTextField;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexedEmbedded;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexingDependency;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.KeywordField;
@@ -48,26 +47,24 @@ public class ConstructComponentSlotAnnotation extends SlotAnnotation {
 	@Fetch(FetchMode.JOIN)
 	private Construct singleConstruct;
 
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "componentSymbol_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
-	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})
+	@JsonView({CurationView.FieldsOnly.class})
 	@EqualsAndHashCode.Include
 	protected String componentSymbol;
 
 	@IndexedEmbedded(includeDepth = 1)
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})
+	@JsonView({CurationView.FieldsOnly.class})
 	private VocabularyTerm relation;
 
-	@IndexedEmbedded(includePaths = {"name", "curie", "name_keyword", "curie_keyword"})
+	@IndexedEmbedded(includePaths = {"name", "name_keyword", "curie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class})
+	@JsonView({CurationView.FieldsOnly.class})
 	@Fetch(FetchMode.JOIN)
 	private NCBITaxonTerm taxon;
 
-	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "taxonText_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
 	@JsonView({CurationView.FieldsOnly.class})
 	@EqualsAndHashCode.Include

@@ -1,11 +1,11 @@
 import { BaseAuthService } from './BaseAuthService';
 import { DeletionService } from './DeletionService';
 import { Endpoints } from '../constants/Endpoints';
-import { getIdentifier } from '../utils/utils';
+import { encodeIdentifier, getIdentifier } from '../utils/utils';
 
 export class CassetteService extends BaseAuthService {
 	getCassette(identifier) {
-		return this.api.get(`/cassette/${identifier}`);
+		return this.api.get(`/cassette/${encodeIdentifier(identifier)}`);
 	}
 
 	saveCassette(updatedCassette) {

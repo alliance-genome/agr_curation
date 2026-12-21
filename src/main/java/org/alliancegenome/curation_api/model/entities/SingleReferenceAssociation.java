@@ -25,9 +25,9 @@ public class SingleReferenceAssociation extends Association {
 	@IndexedEmbedded(includePaths = {
 		"id", "curie", "curie_keyword",
 		"primaryCrossReferenceCurie", "primaryCrossReferenceCurie_keyword", "crossReferenceCuries", "crossReferenceCuries_keyword",
-		"createdBy.uniqueId", "createdBy.uniqueId_keyword", "updatedBy.uniqueId", "updatedBy.uniqueId_keyword",
-		"dateCreated", "dateCreated_keyword", "dateUpdated", "dateUpdated_keyword", "dbDateCreated", "dbDateCreated_keyword",
-		"dbDateUpdated", "dbDateUpdated_keyword", "internal", "internal_keyword", "obsolete", "obsolete_keyword"
+		"createdBy.uniqueId_keyword", "updatedBy.uniqueId_keyword",
+		"dateCreated_keyword", "dateUpdated_keyword", "dbDateCreated_keyword",
+		"dbDateUpdated_keyword", "internal_keyword", "obsolete_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne

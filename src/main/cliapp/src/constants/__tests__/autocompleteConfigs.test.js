@@ -25,7 +25,8 @@ describe('AUTOCOMPLETE_CONFIGS index validity (SCRUM-6220)', () => {
 
 	it('geneAutocompleteConfig keeps geneSystematicName (Gene-only; used only against /gene)', () => {
 		const fields = getAutocompleteFields(AUTOCOMPLETE_CONFIGS.geneAutocompleteConfig);
-		expect(fields).toContain('geneSystematicName.displayText');
+		expect(fields).toContain('geneSystematicName.formatText');
+		expect(fields).not.toContain('geneSystematicName.displayText');
 	});
 
 	// Ontology-term indexes embed crossReferences at includeDepth=1, so the depth-2

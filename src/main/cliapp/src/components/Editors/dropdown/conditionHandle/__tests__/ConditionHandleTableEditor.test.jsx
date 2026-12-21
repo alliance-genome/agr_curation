@@ -74,6 +74,27 @@ describe('ConditionHandleTableEditor', () => {
 		expect(SearchService.prototype.find).not.toHaveBeenCalled();
 	});
 
+	it('should say so in the panel when the handles fail to load', async () => {
+		SearchService.prototype.find = vi.fn(() => Promise.reject(new Error('network')));
+		const result = renderEditor(rowWith([RELATION]));
+
+		fireEvent.click(result.container.querySelector('.p-dropdown'));
+
+		await waitFor(() =>
+			expect(document.querySelector('.p-dropdown-empty-message')).toHaveTextContent('Failed to load experiments')
+		);
+	});
+
+	it('should keep the default empty message when the reference has no handles', async () => {
+		SearchService.prototype.find = vi.fn(() => Promise.resolve({ results: [] }));
+		const result = renderEditor(rowWith([RELATION]));
+
+		fireEvent.click(result.container.querySelector('.p-dropdown'));
+
+		await waitFor(() => expect(SearchService.prototype.find).toHaveBeenCalled());
+		expect(document.querySelector('.p-dropdown-empty-message')).not.toHaveTextContent('Failed to load experiments');
+	});
+
 	it('should store the whole rebuilt conditionRelations array when a handle is picked', async () => {
 		const result = renderEditor(rowWith([RELATION, { id: 3, handle: 'kept' }]));
 

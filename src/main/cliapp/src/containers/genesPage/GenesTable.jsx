@@ -274,7 +274,7 @@ export const GenesTable = () => {
 			},
 			{
 				field: 'geneFullName',
-				columnKey: 'geneFullName.displayText',
+				columnKey: 'geneFullName.formatText',
 				header: 'Name',
 				sortable: true,
 				filter: true,
@@ -300,7 +300,7 @@ export const GenesTable = () => {
 			},
 			{
 				field: 'geneSymbol',
-				columnKey: 'geneSymbol.displayText',
+				columnKey: 'geneSymbol.formatText',
 				header: 'Symbol',
 				sortable: true,
 				body: (rowData) => (
@@ -326,7 +326,7 @@ export const GenesTable = () => {
 			},
 			{
 				field: 'geneSynonyms',
-				columnKey: 'geneSynonyms.displayText',
+				columnKey: 'geneSynonyms.formatText',
 				header: 'Synonyms',
 				sortable: true,
 				body: (rowData) => (
@@ -382,7 +382,7 @@ export const GenesTable = () => {
 			},
 			{
 				field: 'geneSystematicName',
-				columnKey: 'geneSystematicName.displayText',
+				columnKey: 'geneSystematicName.formatText',
 				header: 'Systematic Name',
 				sortable: true,
 				body: (rowData) => (

@@ -137,6 +137,41 @@ describe('GenomicEntityTemplate', () => {
 		expect(result.getByText('CURIE').closest('a')).toHaveAttribute('href', '/allele/CURIE');
 	});
 
+	it('should encode an identifier carrying URL-reserved characters into the link', () => {
+		const genomicEntity = {
+			primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2',
+		};
+
+		const result = render(
+			<MemoryRouter>
+				<GenomicEntityTemplate genomicEntity={genomicEntity} detailPage="gene" />
+			</MemoryRouter>
+		);
+
+		expect(result.getByText('WB:WBsf#Cjap.Contig6#376#+#SL2').closest('a')).toHaveAttribute(
+			'href',
+			'/gene/WB:WBsf%23Cjap.Contig6%23376%23%2B%23SL2'
+		);
+	});
+
+	it('should link to the curie while showing the primary external ID', () => {
+		const genomicEntity = {
+			curie: 'AGRKB:105000001495029',
+			primaryExternalId: 'WB:WBsf#Cjap.Contig6#376#+#SL2',
+		};
+
+		const result = render(
+			<MemoryRouter>
+				<GenomicEntityTemplate genomicEntity={genomicEntity} detailPage="gene" />
+			</MemoryRouter>
+		);
+
+		expect(result.getByText('WB:WBsf#Cjap.Contig6#376#+#SL2').closest('a')).toHaveAttribute(
+			'href',
+			'/gene/AGRKB:105000001495029'
+		);
+	});
+
 	it('should not link when detailPage is not provided', () => {
 		const genomicEntity = {
 			alleleSymbol: {
@@ -148,5 +183,27 @@ describe('GenomicEntityTemplate', () => {
 		const { container } = render(<GenomicEntityTemplate genomicEntity={genomicEntity} />);
 
 		expect(container.querySelector('a')).toBeNull();
+	});
+
+	it('should show a "<" that is not part of a formatting tag, and the identifier after it', () => {
+		const genomicEntity = {
+			alleleSymbol: { displayText: 'Gramd1b<tm1.1Pton' },
+			primaryExternalId: 'MGI:7626289',
+		};
+
+		const result = render(<GenomicEntityTemplate genomicEntity={genomicEntity} />);
+
+		expect(result.getByText('Gramd1b<tm1.1Pton (MGI:7626289)')).toBeInTheDocument();
+	});
+
+	it('should keep the identifier out of a formatting tag the symbol leaves open', () => {
+		const genomicEntity = {
+			alleleSymbol: { displayText: 'Pax6<sup>Sey' },
+			primaryExternalId: 'MGI:1',
+		};
+
+		const { container } = render(<GenomicEntityTemplate genomicEntity={genomicEntity} />);
+
+		expect(container.querySelector('sup')).toHaveTextContent(/^Sey$/);
 	});
 });

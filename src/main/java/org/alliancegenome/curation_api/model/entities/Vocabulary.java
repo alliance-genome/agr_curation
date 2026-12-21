@@ -39,9 +39,7 @@ import lombok.ToString;
 @Table(
 	indexes = {
 		@Index(name = "vocabulary_createdby_index", columnList = "createdBy_id"),
-		@Index(name = "vocabulary_updatedby_index", columnList = "updatedBy_id"),
-		@Index(name = "vocabulary_name_index", columnList = "name"),
-		@Index(name = "vocabulary_vocabularylabel_index", columnList = "vocabularylabel")
+		@Index(name = "vocabulary_updatedby_index", columnList = "updatedBy_id")
 	},
 	uniqueConstraints = {
 		@UniqueConstraint(name = "vocabulary_name_uk", columnNames = "name"),

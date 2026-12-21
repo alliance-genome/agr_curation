@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.aMapWithSize;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -551,6 +552,31 @@ public class IT_0303_AffectedGenomicModelITCase extends BaseITCase {
 	
 	@Test
 	@Order(14)
+	public void editAGMWithBlankTaxonCurie() {
+		for (String blankCurie : List.of("", " ")) {
+			NCBITaxonTerm blankTaxon = new NCBITaxonTerm();
+			blankTaxon.setCurie(blankCurie);
+
+			AffectedGenomicModel agm = getAffectedGenomicModel(AGM);
+			String savedTaxonCurie = agm.getTaxon().getCurie();
+			agm.setTaxon(blankTaxon);
+
+			RestAssured.given().
+				contentType("application/json").
+				body(agm).
+				when().
+				put("/api/agm").
+				then().
+				statusCode(400).
+				body("errorMessages", is(aMapWithSize(1))).
+				body("errorMessages.taxon", is(ValidationConstants.REQUIRED_MESSAGE));
+
+			assertEquals(savedTaxonCurie, getAffectedGenomicModel(AGM).getTaxon().getCurie());
+		}
+	}
+	
+	@Test
+	@Order(15)
 	public void deleteAGM() {
 
 		RestAssured.given().
@@ -561,7 +587,7 @@ public class IT_0303_AffectedGenomicModelITCase extends BaseITCase {
 	}
 	
 	@Test
-	@Order(15)
+	@Order(16)
 	public void savingTheFoundAGMKeepsRelatedNoteEvidence() {
 		Vocabulary noteTypeVocabulary = getVocabulary(VocabularyConstants.NOTE_TYPE_VOCABULARY);
 		VocabularyTerm commentType = getVocabularyTerm(noteTypeVocabulary, "comment");

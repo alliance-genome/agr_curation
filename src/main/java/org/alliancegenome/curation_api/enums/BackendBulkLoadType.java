@@ -45,10 +45,11 @@ public enum BackendBulkLoadType {
 	INTERACTION_GEN("tsv"),
 	BIOGRID_ORCS("tsv"),
 	PARALOGY("json"),
-	SEQUENCE_TARGETING_REAGENT("json"),
+	SEQUENCE_TARGETING_REAGENT("json"), // FMS SQTR, as opposed to direct submission for STR
+	STR("json"),
 	EXPRESSION("json"),
-	HTPDATASET("json"),
-	HTPDATASAMPLE("json"),
+	HTP_EXPRESSION_DATASET_ANNOTATION("json"),
+	HTP_EXPRESSION_DATASET_SAMPLE_ANNOTATION("json"),
 	GOOGLE_ANALYTICS("data"),
 	;
 

@@ -93,11 +93,14 @@ public final class VocabularyConstants {
 	public static final String ANTIBODY_ANTIGEN_TAXON_VOCABULARY_TERM_SET = "antibody_antigen_taxon";
 
 	public static final String NOTE_TYPE_VOCABULARY = "note_type";
+	// Notes of this type are private: left out of public documents even when they are not flagged internal
+	public static final String INTERNAL_NOTE_TYPE = "internal_note";
 	public static final String AGM_NOTE_TYPES_VOCABULARY_TERM_SET = "agm_note_type";
 	public static final String ALLELE_NOTE_TYPES_VOCABULARY_TERM_SET = "allele_note_type";
 	public static final String DISEASE_ANNOTATION_NOTE_TYPES_VOCABULARY_TERM_SET = "da_note_type";
 	public static final String GENE_NOTE_TYPES_VOCABULARY_TERM_SET = "gene_note_type";
 	public static final String CONSTRUCT_COMPONENT_NOTE_TYPES_VOCABULARY_TERM_SET = "construct_component_note_type";
+	public static final String CONSTRUCT_NOTE_TYPES_VOCABULARY_TERM_SET = "construct_note_type";
 	/**
 	 * SCRUM-6535: note type sets for the new Constructs model. The labels are the ones curators
 	 * already created on alpha through the UI, not names invented here, so that v0.54.0.7 adds only
@@ -122,6 +125,7 @@ public final class VocabularyConstants {
 	public static final String CONSTRUCT_CASSETTE_ASSOCIATION_NOTE_TYPES_VOCABULARY_TERM_SET = "construct_cassette_association_note_type";
 	public static final String ANTIBODY_NOTE_TYPES_VOCABULARY_TERM_SET = "antibody_note_type";
 	public static final String VARIANT_NOTE_TYPES_VOCABULARY_TERM_SET = "variant_note_type";
+	public static final String STR_NOTE_TYPES_VOCABULARY_TERM_SET = "str_note_type";
 	public static final String ALLELE_GENOMIC_ENTITY_ASSOCIATION_NOTE_TYPES_VOCABULARY_TERM_SET = "allele_genomic_entity_association_note_type";
 
 	public static final String VARIANT_STATUS_VOCABULARY = "variant_status";

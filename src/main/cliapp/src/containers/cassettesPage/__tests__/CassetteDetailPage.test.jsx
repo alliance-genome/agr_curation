@@ -146,7 +146,7 @@ describe('<CassetteDetailPage />', { timeout: 30000 }, () => {
 		replaceComponentList.mockResolvedValue({ data: { entities: [] } });
 	});
 
-	it('loads the cassette by the identifier in the URL and shows its fields for editing', async () => {
+	it('loads the cassette by the identifier in the URL and shows its fields and component lists for editing', async () => {
 		renderPage();
 
 		expect(await screen.findByDisplayValue('UAS green fluorescent protein', {}, PAGE_LOAD_WAIT)).toBeInTheDocument();
@@ -156,25 +156,13 @@ describe('<CassetteDetailPage />', { timeout: 30000 }, () => {
 		expect(screen.getByText('driver (FBcv:0005012)')).toBeInTheDocument();
 		expect(screen.getByText('AGRKB:101000000001')).toBeInTheDocument();
 		expect(screen.getByText('AGRKB:123000000000001')).toBeInTheDocument();
-	});
+		expect(screen.getByRole('button', { name: 'Show all fields' })).toBeInTheDocument();
 
-	it('reads each component list through its own endpoint', async () => {
-		renderPage();
 		await waitForComponentsToLoad();
-
 		COMPONENT_LISTS.forEach((list) => expect(getComponentList).toHaveBeenCalledWith(11, list));
 		expect(await screen.findByDisplayValue('Aequorea victoria', {}, PAGE_LOAD_WAIT)).toBeInTheDocument();
 		['Free Text Components', 'Genomic Entity Components', 'Transgenic Tool Components'].forEach((title) =>
 			expect(screen.getAllByText(title).length).toBeGreaterThan(0)
-		);
-	});
-
-	it('offers the field menu and Show all fields', async () => {
-		renderPage();
-
-		await waitFor(
-			() => expect(screen.getByRole('button', { name: 'Show all fields' })).toBeInTheDocument(),
-			PAGE_LOAD_WAIT
 		);
 	});
 

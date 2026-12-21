@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { alleleRejection, FORM_LOAD_WAIT, markAlleleExtinct, renderInRouter, storedAllele } from './alleleTestUtils';
+import { alleleRejection, FORM_LOAD_WAIT, renderInRouter, storedAllele } from './alleleTestUtils';
 import { SUCCESS_HOLD_MS } from '../../../hooks/useSaveProgress';
 
 const { getAllele, saveAlleleDetail, getRows, replaceRows } = vi.hoisted(() => ({
@@ -69,7 +69,7 @@ const deleteFirstSynonym = async (user) => {
 	await user.click(rows[0].querySelector('.pi-trash').closest('button'));
 };
 
-describe('<AlleleDetailPage /> save progress', { timeout: 60000 }, () => {
+describe('<AlleleDetailPage /> save progress', () => {
 	beforeEach(() => {
 		window.localStorage.removeItem('AlleleDetailFormSettings');
 		getAllele.mockReset();
@@ -88,7 +88,6 @@ describe('<AlleleDetailPage /> save progress', { timeout: 60000 }, () => {
 		await renderInRouter(<AlleleDetailPage />);
 
 		await deleteFirstSynonym(user);
-		await markAlleleExtinct(user);
 		fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 		const progress = openedProgress();
 

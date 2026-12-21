@@ -68,8 +68,8 @@ public class Annotation extends SingleReferenceAssociation implements CurieInter
 	@EqualsAndHashCode.Include
 	private String modInternalId;
 
-	@IndexedEmbedded(includePaths = {"handle", "uniqueId", "conditionRelationType.name", "singleReference.curie",
-			"singleReference.crossReferences.referencedCurie", "conditions.conditionSummary", "conditions.uniqueId",
+	@IndexedEmbedded(includePaths = {"handle", "uniqueId", "conditionRelationType.name",
+			"conditions.conditionSummary",
 			"handle_keyword", "uniqueId_keyword", "conditionRelationType.name_keyword", "singleReference.curie_keyword",
 			"singleReference.crossReferences.referencedCurie_keyword", "conditions.conditionSummary_keyword", "conditions.uniqueId_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
@@ -85,8 +85,8 @@ public class Annotation extends SingleReferenceAssociation implements CurieInter
 	)
 	private List<ConditionRelation> conditionRelations;
 
-	@IndexedEmbedded(includePaths = {"freeText", "noteType.name", "references.curie",
-			"references.primaryCrossReferenceCurie", "freeText_keyword", "noteType.name_keyword", "references.curie_keyword",
+	@IndexedEmbedded(includePaths = {"freeText",
+			"freeText_keyword", "noteType.name_keyword", "references.curie_keyword",
 			"references.primaryCrossReferenceCurie_keyword"
 	})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
@@ -112,7 +112,7 @@ public class Annotation extends SingleReferenceAssociation implements CurieInter
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class, CurationView.GeneExpressionDocument.class })
 	protected Organization dataProvider;
 
-	@IndexedEmbedded(includePaths = {"displayName", "referencedCurie", "displayName_keyword", "referencedCurie_keyword"})
+	@IndexedEmbedded(includePaths = {"displayName_keyword", "referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
 	@Fetch(FetchMode.SELECT)

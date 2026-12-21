@@ -1,17 +1,20 @@
 import React from 'react';
-import { screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { renderWithClient } from '../../../tools/jest/utils';
 import { AlleleForm, ALLELE_CREATE_TOGGLEABLE_FIELDS, ALLELE_DETAIL_TOGGLEABLE_FIELDS } from '../AlleleForm';
 import { useAlleleReducer } from '../useAlleleReducer';
 import { useAlleleSubResources } from '../useAlleleSubResources';
 import { SubResourcesProvider } from '../../../components/SubResourcesContext';
+import { ALLELE_SUB_RESOURCES } from '../constants';
 
 const alwaysVisible = () => true;
 
-// AlleleForm reads reducer state, so drive it through the real reducer rather than a literal.
-const AlleleFormHarness = ({ mode }) => {
+// AlleleForm reads reducer state, so drive it through the real reducer rather than a literal. A test that passes
+// `handle` gets the lists the form shows on `handle.subResources`.
+const AlleleFormHarness = ({ mode, handle }) => {
 	const { alleleState, alleleDispatch } = useAlleleReducer();
 	const { subResources } = useAlleleSubResources();
+	if (handle) handle.subResources = subResources;
 	return (
 		<SubResourcesProvider value={subResources}>
 			<AlleleForm state={alleleState} dispatch={alleleDispatch} isVisible={alwaysVisible} mode={mode} />
@@ -39,6 +42,39 @@ describe('<AlleleForm />', () => {
 			expect(heading('Primary External ID')).toBeInTheDocument();
 			expect(screen.queryByLabelText('primaryExternalId')).not.toBeInTheDocument();
 			expect(screen.queryByLabelText('modInternalId')).not.toBeInTheDocument();
+		});
+
+		// Each list gets a different number of rows, so a section showing another list's rows shows the wrong count.
+		it.each([
+			[
+				'Synonyms',
+				'alleleSynonyms',
+				1,
+				{ displayText: 'syn', formatText: 'syn', nameType: { name: 'systematic_name' } },
+			],
+			['Secondary IDs', 'alleleSecondaryIds', 2, { secondaryId: 'WB:WBVar0001' }],
+			[
+				'Nomenclature Events',
+				'alleleNomenclatureEvents',
+				3,
+				{ obsolete: false, nomenclatureEvent: { name: 'data_merged' } },
+			],
+			['Mutation Types', 'alleleMutationTypes', 4, { mutationTypes: [{ curie: 'SO:0001', name: 'point_mutation' }] }],
+			['Functional Impacts', 'alleleFunctionalImpacts', 5, { functionalImpacts: [{ name: 'amorph' }] }],
+			['Inheritance Modes', 'alleleInheritanceModes', 6, { inheritanceMode: { name: 'dominant' } }],
+			['Related Notes', 'relatedNotes', 7, { freeText: 'note', noteType: { name: 'comment' } }],
+		])('Shows the %s section with its own rows and its own save', async (title, type, rowCount, row) => {
+			const handle = {};
+			await renderWithClient(<AlleleFormHarness mode="detail" handle={handle} />);
+
+			const rows = Array.from({ length: rowCount }, (unusedRow, index) => ({ ...row, id: index + 1, internal: false }));
+			await act(async () => {
+				handle.subResources[type].setRows(await ALLELE_SUB_RESOURCES[type].prepare(rows));
+			});
+
+			const section = screen.getByRole('heading', { name: title }).closest('.grid').parentElement;
+			expect(within(section).getAllByRole('row').slice(1)).toHaveLength(rowCount);
+			expect(within(section).getByRole('button', { name: `Save ${title}` })).toBeInTheDocument();
 		});
 
 		it('Defaults to detail mode when no mode is given', async () => {
@@ -159,6 +195,14 @@ describe('<AlleleForm />', () => {
 			expect(ALLELE_DETAIL_TOGGLEABLE_FIELDS).toContain(field);
 			expect(ALLELE_CREATE_TOGGLEABLE_FIELDS).not.toContain(field);
 		}
+	});
+
+	it('Does not submit the form when Enter is pressed in a field', async () => {
+		const { container } = await renderWithClient(<AlleleFormHarness mode="create" />);
+
+		const input = container.querySelector('form input');
+		expect(input).not.toBeNull();
+		expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false);
 	});
 });
 

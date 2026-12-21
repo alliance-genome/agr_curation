@@ -56,7 +56,7 @@ import lombok.ToString;
 @CurieSubdomain(MatiSubdomain.MOLECULAR_INTERACTION)
 public class GeneMolecularInteraction extends GeneInteraction {
 
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name",
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
@@ -64,7 +64,7 @@ public class GeneMolecularInteraction extends GeneInteraction {
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
 	private MITerm aggregationDatabase;
 	
-	@IndexedEmbedded(includePaths = {"curie", "name", "secondaryIdentifiers", "synonyms.name", "namespace",
+	@IndexedEmbedded(includePaths = {"curie", "name",
 			"curie_keyword", "name_keyword", "secondaryIdentifiers_keyword", "synonyms.name_keyword", "namespace_keyword" })
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne

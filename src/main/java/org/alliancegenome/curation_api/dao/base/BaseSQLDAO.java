@@ -31,6 +31,8 @@ import org.hibernate.search.engine.search.query.SearchQuery;
 import org.hibernate.search.engine.search.query.SearchResult;
 import org.hibernate.search.engine.search.query.dsl.SearchQueryOptionsStep;
 import org.hibernate.search.engine.search.sort.dsl.CompositeSortComponentsStep;
+import org.hibernate.search.mapper.orm.entity.SearchIndexedEntity;
+import org.hibernate.search.mapper.orm.mapping.SearchMapping;
 import org.hibernate.search.mapper.orm.massindexing.MassIndexer;
 import org.hibernate.search.mapper.orm.search.loading.dsl.SearchLoadingOptionsStep;
 import org.hibernate.search.mapper.orm.session.SearchSession;
@@ -64,11 +66,18 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 	protected SearchSession searchSession;
 	@Inject
 	protected IndexProcessDisplayService indexProcessDisplayService;
+	@Inject
+	protected SearchMapping searchMapping;
 
 	protected BaseSQLDAO(Class<E> myClass) {
 		super(myClass);
 		Log.debug("EntityManager: " + entityManager);
 		Log.debug("SearchSession: " + searchSession);
+	}
+
+	private boolean isIndexedInAllTargets(String fieldPath) {
+		List<SearchIndexedEntity<?>> targets = searchMapping.allIndexedEntities().stream().filter(entity -> myClass.isAssignableFrom(entity.javaClass())).collect(Collectors.toList());
+		return !targets.isEmpty() && targets.stream().allMatch(entity -> entity.indexManager().descriptor().field(fieldPath).isPresent());
 	}
 
 	@Transactional
@@ -354,7 +363,7 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 		} else {
 			response.setErrorMessage(rootCause.getMessage());
 		}
-		throw new ApiErrorException(response);
+		throw new ApiErrorException(response, e);
 	}
 
 	// DB Count
@@ -510,20 +519,27 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 									Boolean useKeywordFields = (Boolean) searchFilters.get(filterName).get(field).get("useKeywordFields");
 
 									String queryType = (String) searchFilters.get(filterName).get(field).get("queryType");
+									String queryString = searchFilters.get(filterName).get(field).get("queryString").toString();
+									boolean exactMatchKeyword = (useKeywordFields == null || !useKeywordFields) && isIndexedInAllTargets(field + "_keyword");
 									if (queryType != null && queryType.equals("matchQuery")) {
 										BooleanPredicateClausesStep<?, ?> clause = p.bool();
 										if (useKeywordFields != null && useKeywordFields) {
-											clause.should(p.match().field(field + "_keyword").matching(searchFilters.get(filterName).get(field).get("queryString").toString()).boost(boost + 500));
+											clause.should(p.match().field(field + "_keyword").matching(queryString).boost(boost + 500));
 										} else {
-											clause.should(p.match().field(field).matching(searchFilters.get(filterName).get(field).get("queryString").toString()).boost(boost));
+											clause.should(p.match().field(field).matching(queryString).boost(boost));
+											if (exactMatchKeyword) {
+												clause.should(p.match().field(field + "_keyword").matching(queryString, ValueConvert.NO).boost(boost + 500));
+											}
 										}
 										q.should(clause);
 									} else { // assume simple query
 										BooleanPredicateClausesStep<?, ?> clause = p.bool();
 										if (useKeywordFields != null && useKeywordFields) {
-											clause.should(p.simpleQueryString().fields(field + "_keyword").matching(searchFilters.get(filterName).get(field).get("queryString").toString()).defaultOperator(booleanOperator).boost(boost + 500));
+											clause.should(p.simpleQueryString().fields(field + "_keyword").matching(queryString).defaultOperator(booleanOperator).boost(boost + 500));
+										} else if (exactMatchKeyword) {
+											clause.should(p.match().field(field + "_keyword").matching(queryString, ValueConvert.NO).boost(boost + 500));
 										}
-										clause.should(p.simpleQueryString().fields(field).matching(searchFilters.get(filterName).get(field).get("queryString").toString()).defaultOperator(booleanOperator).boost(boost));
+										clause.should(p.simpleQueryString().fields(field).matching(queryString).defaultOperator(booleanOperator).boost(boost));
 										q.should(clause);
 									}
 									innerBoost--;

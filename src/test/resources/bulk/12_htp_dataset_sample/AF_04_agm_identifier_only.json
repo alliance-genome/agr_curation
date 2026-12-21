@@ -1,0 +1,32 @@
+[
+  {
+    "htp_expression_sample_dto": {
+      "curie": "HTPSAMPLETEST:Sample0004"
+    },
+    "htp_expression_sample_type_curie": "HTPSAMPLETEST:Obi0001",
+    "expression_assay_curie": "HTPSAMPLETEST:Mmo0001",
+    "where_expressed_statement": "whole organism",
+    "htp_expression_sample_location_dtos": [
+      {
+        "anatomical_structure_curie": "HTPSAMPLETEST:Anat0001",
+        "anatomical_structure_uberon_term_curies": [
+          "Other"
+        ],
+        "anatomical_substructure_curie": "HTPSAMPLETEST:Anat0002",
+        "anatomical_substructure_uberon_term_curies": [
+          "HTPSAMPLETEST:Uberon0002",
+          "Other"
+        ]
+      }
+    ],
+    "genomic_information_dto": {
+      "agm_identifier": "HTPSAMPLETEST:Agm0001"
+    },
+    "dataset_ids": [
+      "HTPDATASETTEST:SampleTestDataset0001"
+    ],
+    "data_provider_dto": {
+      "source_organization_abbreviation": "FB"
+    }
+  }
+]

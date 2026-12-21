@@ -48,8 +48,6 @@ import lombok.ToString;
 		@Index(name = "reagent_dataprovider_index", columnList = "dataprovider_id"),
 		@Index(name = "reagent_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id"),
 		@Index(name = "reagent_curie_index", columnList = "curie"),
-		@Index(name = "reagent_primaryexternalid_index", columnList = "primaryexternalid"),
-		@Index(name = "reagent_modinternalid_index", columnList = "modinternalid"),
 		@Index(name = "reagent_createdby_index", columnList = "createdby_id"),
 		@Index(name = "reagent_updatedby_index", columnList = "updatedby_id")
 })
@@ -66,7 +64,7 @@ public class Reagent extends SubmittedObject {
 	@FullTextField(analyzer = "autocompleteAnalyzer", searchAnalyzer = "autocompleteSearchAnalyzer")
 	@KeywordField(name = "secondaryIdentifiers_keyword", aggregable = Aggregable.YES, sortable = Sortable.YES, searchable = Searchable.YES, normalizer = "sortNormalizer")
 	@ElementCollection
-	@JsonView({CurationView.FieldsAndLists.class, CurationView.ConstructView.class, CurationView.CassetteView.class, CurationView.TransgenicToolView.class})
+	@JsonView({CurationView.FieldsAndLists.class, CurationView.ConstructView.class, CurationView.CassetteView.class, CurationView.TransgenicToolView.class, CurationView.NucleicAcidReagentView.class })
 	@JoinTable(indexes = @Index(name = "reagent_secondaryidentifiers_reagent_index", columnList = "reagent_id"))
 	private List<String> secondaryIdentifiers;
 

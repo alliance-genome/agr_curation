@@ -1,0 +1,56 @@
+[
+  {
+    "primary_external_id": "ZFIN:ZDB-TALEN-180503-1",
+    "internal": true,
+    "obsolete": true,
+    "created_by_curie": "STRTEST:Person0001",
+    "updated_by_curie": "STRTEST:Person0002",
+    "date_created": "2022-03-09T22:10:12+00:00",
+    "date_updated": "2022-03-10T22:10:12+00:00",
+    "name": "TALEN-inhbaa",
+    "taxon_curie": "NCBITaxon:7955",
+    "reference_curies": [
+      "PMID:25920550"
+    ],
+    "synonyms": [
+      "#4"
+    ],
+    "secondary_identifiers": [
+      "ZFIN:ZDB-MRKRSEQ-100429-7"
+    ],
+    "cross_reference_dtos": [
+      {
+        "referenced_curie": "STRTEST:xref0001",
+        "page_area": "Invalid",
+        "display_name": "STRTEST:xref0001",
+        "prefix": "TEST"
+      }
+    ],
+    "data_provider_dto": {
+      "internal": false,
+      "obsolete": false,
+      "source_organization_abbreviation": "ZFIN",
+      "cross_reference_dto": {
+        "referenced_curie": "ZFIN:ZDB-TALEN-180503-1",
+        "page_area": "homepage",
+        "display_name": "TALEN-inhbaa",
+        "prefix": "TEST"
+      }
+    },
+    "note_dtos": [
+      {
+        "free_text": "Test STR note",
+        "note_type_name": "comment",
+        "internal": false,
+        "obsolete": true,
+        "created_by_curie": "STRTEST:Person0001",
+        "updated_by_curie": "STRTEST:Person0002",
+        "date_created": "2022-03-09T22:10:12+00:00",
+        "date_updated": "2022-03-10T22:10:12+00:00",
+        "evidence_curies": [
+          "PMID:25920550"
+        ]
+      }
+    ]
+  }
+]

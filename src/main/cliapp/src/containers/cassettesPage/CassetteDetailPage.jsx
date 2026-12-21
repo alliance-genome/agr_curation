@@ -3,7 +3,8 @@ import { Toast } from 'primereact/toast';
 import { Button } from 'primereact/button';
 import { Splitter, SplitterPanel } from 'primereact/splitter';
 import { ProgressSpinner } from 'primereact/progressspinner';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useDetailIdentifier } from '../../hooks/useDetailIdentifier';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CassetteService } from '../../service/CassetteService';
 import ErrorBoundary from '../../components/Error/ErrorBoundary';
@@ -37,7 +38,7 @@ const errorDetail = (error) =>
  * through the list's own endpoint. Delete offers to deprecate the cassette, or, once confirmed, deletes it (SCRUM-6749).
  */
 export default function CassetteDetailPage() {
-	const { identifier } = useParams();
+	const identifier = useDetailIdentifier();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const cassetteService = useMemo(() => new CassetteService(), []);

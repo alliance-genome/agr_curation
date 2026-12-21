@@ -1,0 +1,24 @@
+[
+  {
+    "htp_expression_sample_dto": {
+      "curie": "HTPSAMPLETEST:Sample0005"
+    },
+    "htp_expression_sample_type_curie": "HTPSAMPLETEST:Obi0001",
+    "expression_assay_curie": "HTPSAMPLETEST:Mmo0001",
+    "genetic_sex_name": "pooled",
+    "htp_expression_sample_location_dtos": [
+      {
+        "anatomical_structure_curie": "HTPSAMPLETEST:Anat0001"
+      }
+    ],
+    "genomic_information_dto": {
+      "agm_identifier": "HTPSAMPLETEST:Agm0001"
+    },
+    "dataset_ids": [
+      "HTPDATASETTEST:SampleTestDataset0001"
+    ],
+    "data_provider_dto": {
+      "source_organization_abbreviation": "FB"
+    }
+  }
+]

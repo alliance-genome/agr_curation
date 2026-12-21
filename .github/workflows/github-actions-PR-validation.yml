@@ -6,9 +6,11 @@ on:
       - alpha
       - beta
       - production
+  merge_group:
 jobs:
   check-branching-rules:
     name: Check Branching Rules
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository code
@@ -31,6 +33,7 @@ jobs:
         uses: actions/checkout@v3
       - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
       - name: Report files updated in PR
+        if: github.event_name == 'pull_request'
         run: |
           git fetch -q origin ${{ github.base_ref }} ${{ github.head_ref }}
           git diff --name-only origin/${{ github.base_ref }} origin/${{ github.head_ref }}
@@ -39,6 +42,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -62,6 +71,7 @@ jobs:
         uses: actions/checkout@v3
       - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
       - name: Report files updated in PR
+        if: github.event_name == 'pull_request'
         run: |
           git fetch -q origin ${{ github.base_ref }} ${{ github.head_ref }}
           git diff --name-only origin/${{ github.base_ref }} origin/${{ github.head_ref }}
@@ -70,6 +80,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -98,6 +114,7 @@ jobs:
         uses: actions/checkout@v3
       - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
       - name: Report files updated in PR
+        if: github.event_name == 'pull_request'
         run: |
           git fetch -q origin ${{ github.base_ref }} ${{ github.head_ref }}
           git diff --name-only origin/${{ github.base_ref }} origin/${{ github.head_ref }}
@@ -106,6 +123,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -128,6 +151,7 @@ jobs:
         uses: actions/checkout@v3
       - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
       - name: Report files updated in PR
+        if: github.event_name == 'pull_request'
         run: |
           git fetch -q origin ${{ github.base_ref }} ${{ github.head_ref }}
           git diff --name-only origin/${{ github.base_ref }} origin/${{ github.head_ref }}
@@ -136,6 +160,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -159,6 +189,7 @@ jobs:
         uses: actions/checkout@v3
       - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
       - name: Report files updated in PR
+        if: github.event_name == 'pull_request'
         run: |
           git fetch -q origin ${{ github.base_ref }} ${{ github.head_ref }}
           git diff --name-only origin/${{ github.base_ref }} origin/${{ github.head_ref }}
@@ -167,6 +198,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+      - name: Restore Maven repository cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -191,6 +228,7 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v3
       - name: Report files updated in PR
+        if: github.event_name == 'pull_request'
         run: |
           git fetch -q origin ${{ github.base_ref }} ${{ github.head_ref }}
           git diff --name-only origin/${{ github.base_ref }} origin/${{ github.head_ref }}
@@ -214,8 +252,16 @@ jobs:
       steps:
         - name: Check out repository code
           uses: actions/checkout@v3
+        - name: Restore Maven repository cache
+          uses: actions/cache/restore@v6
+          with:
+            path: ~/.m2/repository
+            key: maven-repo-${{ hashFiles('**/pom.xml') }}
+            restore-keys: maven-repo-
         - name: Build docker image
           env:
             ECR_REPOSITORY: agr_curation
             IMAGE_TAG: ${{ github.sha }}
-          run: docker build -t $ECR_REPOSITORY:$IMAGE_TAG .
+          run: |
+            mkdir -p ~/.m2/repository
+            docker build --build-context maven_repository=$HOME/.m2/repository -t $ECR_REPOSITORY:$IMAGE_TAG .

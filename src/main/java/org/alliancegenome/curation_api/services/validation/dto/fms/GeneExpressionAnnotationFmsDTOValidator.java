@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.alliancegenome.curation_api.constants.OntologyConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.GeneExpressionAnnotationDAO;
@@ -329,7 +330,7 @@ public class GeneExpressionAnnotationFmsDTOValidator {
 				List<UberonSlimTermDTO> anatomicalStructureUberonSlimTermIds = whereExpressedDTO.getAnatomicalStructureUberonSlimTermIds();
 				List<UBERONTerm> uberonTerms = new ArrayList<>();
 				for (UberonSlimTermDTO uberonSlimTermDTO: anatomicalStructureUberonSlimTermIds) {
-					if (!uberonSlimTermDTO.getUberonTerm().equals("Other")) {
+					if (!uberonSlimTermDTO.getUberonTerm().equals(OntologyConstants.UBERON_OTHER)) {
 						UBERONTerm uberonTerm = uberonTermService.getByCurie(uberonSlimTermDTO.getUberonTerm()).getEntity();
 						if (uberonTerm == null) {
 							response.addErrorMessage("whereExpressed - anatomicalStructureUberonSlimTermId", ValidationConstants.INVALID_MESSAGE + " (" + uberonSlimTermDTO.getUberonTerm() + ")");
@@ -347,7 +348,7 @@ public class GeneExpressionAnnotationFmsDTOValidator {
 				List<UberonSlimTermDTO> anatomicalSubStructureUberonSlimTermIds = whereExpressedDTO.getAnatomicalSubStructureUberonSlimTermIds();
 				List<UBERONTerm> uberonTerms = new ArrayList<>();
 				for (UberonSlimTermDTO uberonSlimTermDTO : anatomicalSubStructureUberonSlimTermIds) {
-					if (!uberonSlimTermDTO.getUberonTerm().equals("Other")) {
+					if (!uberonSlimTermDTO.getUberonTerm().equals(OntologyConstants.UBERON_OTHER)) {
 						UBERONTerm uberonTerm = uberonTermService.getByCurie(uberonSlimTermDTO.getUberonTerm()).getEntity();
 						if (uberonTerm == null) {
 							response.addErrorMessage("whereExpressed - anatomicalSubStructureUberonSlimTermId", ValidationConstants.INVALID_MESSAGE + " (" + uberonSlimTermDTO.getUberonTerm() + ")");

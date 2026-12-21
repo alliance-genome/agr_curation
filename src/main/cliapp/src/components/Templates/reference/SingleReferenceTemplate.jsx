@@ -1,5 +1,6 @@
 import { getRefString } from '../../../utils/utils';
 import { Tooltip } from 'primereact/tooltip';
+import { FormattingHtml } from '../../FormattingHtml';
 
 export const SingleReferenceTemplate = ({ singleReference }) => {
 	if (!singleReference) return null;
@@ -10,18 +11,9 @@ export const SingleReferenceTemplate = ({ singleReference }) => {
 
 	return (
 		<>
-			<div
-				className={`overflow-hidden text-overflow-ellipsis ${targetClass}`}
-				dangerouslySetInnerHTML={{
-					__html: refString,
-				}}
-			/>
+			<FormattingHtml className={`overflow-hidden text-overflow-ellipsis ${targetClass}`} html={refString} />
 			<Tooltip target={`.${targetClass}`} mouseTrack position="bottom">
-				<div
-					dangerouslySetInnerHTML={{
-						__html: refString,
-					}}
-				/>
+				<FormattingHtml html={refString} />
 			</Tooltip>
 		</>
 	);

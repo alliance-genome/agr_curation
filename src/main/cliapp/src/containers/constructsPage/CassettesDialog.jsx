@@ -1,12 +1,10 @@
 import React from 'react';
 import { Dialog } from 'primereact/dialog';
-import { CassettesTable } from '../cassettesPage/CassettesTable';
-import { constructCassettesFilter } from './utils';
+import { ConstructCassettesTable } from './cassettes/ConstructCassettesTable';
 
-// The Cassettes data table, restricted to the cassettes of one construct.
+// The cassettes of one construct, one row per construct cassette association.
 export const CassettesDialog = ({ originalCassettesData, setOriginalCassettesData }) => {
 	const { originalCassettes, dialog, isInEdit } = originalCassettesData;
-	const fixedFilters = constructCassettesFilter(originalCassettes);
 
 	const hideDialog = () => {
 		setOriginalCassettesData((originalCassettesData) => ({
@@ -17,9 +15,8 @@ export const CassettesDialog = ({ originalCassettesData, setOriginalCassettesDat
 
 	return (
 		<Dialog visible={dialog && !isInEdit} className="w-11" modal onHide={hideDialog} closable={true}>
-			{fixedFilters && (
-				<CassettesTable tableName="Construct Cassettes" fixedFilters={fixedFilters} isEditable={false} />
-			)}
+			<h3>Cassettes</h3>
+			<ConstructCassettesTable associations={originalCassettes} />
 		</Dialog>
 	);
 };

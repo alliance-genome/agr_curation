@@ -52,7 +52,7 @@ public abstract class ExpressionExperiment extends SubmittedObject {
 	@EqualsAndHashCode.Include
 	private String uniqueId;
 
-	@IndexedEmbedded(includePaths = {"geneSymbol.displayText", "geneSymbol.formatText", "geneSymbol.displayText_keyword", "geneSymbol.formatText_keyword", "curie", "curie_keyword", "taxon.curie", "taxon.name", "taxon.curie_keyword", "taxon.name_keyword"})
+	@IndexedEmbedded(includePaths = {"geneSymbol.formatText_keyword", "curie_keyword", "taxon.curie_keyword", "taxon.name_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class })
@@ -80,8 +80,7 @@ public abstract class ExpressionExperiment extends SubmittedObject {
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinTable(indexes = {
-		@Index(columnList = "geneexpressionexperiment_id", name = "gee_crossreference_geneexpressionexperiment_index"),
-		@Index(columnList = "crossreferences_id", name = "gee_crossreference_crossreferences_index")
+		@Index(columnList = "geneexpressionexperiment_id", name = "gee_crossreference_geneexpressionexperiment_index")
 	})
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ForPublic.class, CurationView.GeneExpressionDocument.class, CurationView.GeneExpressionAnnotationView.class })
 	private List<CrossReference> crossReferences;

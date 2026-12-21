@@ -1,0 +1,30 @@
+[
+  {
+    "htp_expression_sample_title": "NOTE RELOAD SAMPLE",
+    "htp_expression_sample_type_curie": "HTPSAMPLETEST:Obi0001",
+    "expression_assay_curie": "HTPSAMPLETEST:Mmo0001",
+    "htp_expression_sample_location_dtos": [
+      {
+        "anatomical_structure_curie": "HTPSAMPLETEST:Anat0001",
+        "anatomical_structure_uberon_term_curies": [
+          "HTPSAMPLETEST:Uberon0001"
+        ]
+      }
+    ],
+    "abundance": "note reload abundance",
+    "note_dtos": [
+      {
+        "free_text": "first note",
+        "note_type_name": "htp_expression_dataset_sample_note",
+        "internal": false,
+        "obsolete": false
+      }
+    ],
+    "dataset_ids": [
+      "HTPDATASETTEST:SampleTestDataset0001"
+    ],
+    "data_provider_dto": {
+      "source_organization_abbreviation": "FB"
+    }
+  }
+]

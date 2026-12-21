@@ -81,7 +81,7 @@ public class ConditionRelationDTOValidator extends AuditedObjectDTOValidator<Con
 				response.addErrorMessage("handle", ValidationConstants.DEPENDENCY_MESSAGE_PREFIX + " reference_curie");
 			}
 		} else {
-			if (relation.getHandle() != null) {
+			if (relation.getHandle() != null || StringUtils.isNotBlank(dto.getReferenceCurie())) {
 				response.addErrorMessage("handle", ValidationConstants.REQUIRED_MESSAGE);
 			}
 			relation.setHandle(null);

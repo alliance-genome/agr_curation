@@ -99,7 +99,7 @@ export const GeneExpressionAnnotationsTable = () => {
 				filterConfig: FILTER_CONFIGS.geaExperimentPrimaryExternalIdFilterConfig,
 			},
 			{
-				field: 'expressionAnnotationSubject.geneSymbol.displayText',
+				field: 'expressionAnnotationSubject.geneSymbol.formatText',
 				header: 'Subject',
 				body: (rowData) => <GenomicEntityTemplate genomicEntity={rowData.expressionAnnotationSubject} />,
 				sortable: true,

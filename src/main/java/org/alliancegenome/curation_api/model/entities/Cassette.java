@@ -16,6 +16,7 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteSy
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteUseSlotAnnotation;
 import org.alliancegenome.curation_api.view.CurationView;
+import org.alliancegenome.curation_api.view.FilterPrivateData;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.hibernate.search.mapper.pojo.automaticindexing.ReindexOnUpdate;
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.Indexed;
@@ -25,6 +26,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.IndexingDe
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonView;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -55,19 +57,19 @@ import lombok.ToString;
 @CurieSubdomain(MatiSubdomain.CASSETTE)
 public class Cassette extends Reagent {
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleCassette", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.TransgenicAllelesDocument.class })
 	private CassetteSymbolSlotAnnotation cassetteSymbol;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToOne(mappedBy = "singleCassette", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsOnly.class })
 	private CassetteFullNameSlotAnnotation cassetteFullName;
 
-	@IndexedEmbedded(includePaths = { "displayText", "formatText", "nameType.name", "synonymScope.name", "evidence.curie", "displayText_keyword", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
+	@IndexedEmbedded(includePaths = { "formatText", "formatText_keyword", "nameType.name_keyword", "synonymScope.name_keyword", "evidence.curie_keyword"})
 	@OneToMany(mappedBy = "singleCassette", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
@@ -75,7 +77,7 @@ public class Cassette extends Reagent {
 
 	@IndexedEmbedded(
 		includePaths = {
-			"primaryCrossReferenceCurie", "crossReferences.referencedCurie", "crossReferences.displayName", "curie", "primaryCrossReferenceCurie_keyword",
+			"crossReferences.referencedCurie", "curie", "primaryCrossReferenceCurie_keyword",
 			"crossReferences.referencedCurie_keyword", "crossReferences.displayName_keyword", "curie_keyword"
 		}
 	)
@@ -88,10 +90,11 @@ public class Cassette extends Reagent {
 	})
 	private List<Reference> references;
 
-	@IndexedEmbedded(includePaths = { "relation.name", "relation.name_keyword", "componentSymbol", "taxon.curie", "taxonText", "componentSymbol_keyword", "taxon.curie_keyword", "taxonText_keyword"})
+	@IndexedEmbedded(includePaths = { "relation.name", "relation.name_keyword", "componentSymbol", "componentSymbol_keyword", "taxon.curie_keyword", "taxonText_keyword"})
 	@OneToMany(mappedBy = "singleCassette", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
+	@JsonView({ CurationView.CassetteView.class, CurationView.CassetteSearchView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	private List<CassetteComponentSlotAnnotation> cassetteComponents;
 
 	@IndexedEmbedded(includePaths = { "uses.curie", "uses.name", "uses.curie_keyword", "uses.name_keyword" })
@@ -107,18 +110,20 @@ public class Cassette extends Reagent {
 		"cassetteGenomicEntityAssociationObject.symbol_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "cassetteAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
+	@JsonView({ CurationView.CassetteView.class, CurationView.CassetteSearchView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	private List<CassetteGenomicEntityAssociation> cassetteGenomicEntityAssociations;
 
 	@IndexedEmbedded(includePaths = {
 		"cassetteTransgenicToolAssociationObject.curie", "cassetteTransgenicToolAssociationObject.primaryExternalId", "cassetteTransgenicToolAssociationObject.modInternalId",
-		"cassetteTransgenicToolAssociationObject.transgenicToolSymbol.displayText", "cassetteTransgenicToolAssociationObject.transgenicToolSymbol.formatText",
+		"cassetteTransgenicToolAssociationObject.transgenicToolSymbol.formatText",
 		"relation.name", "cassetteTransgenicToolAssociationObject.curie_keyword", "cassetteTransgenicToolAssociationObject.primaryExternalId_keyword",
-		"cassetteTransgenicToolAssociationObject.modInternalId_keyword", "cassetteTransgenicToolAssociationObject.transgenicToolSymbol.displayText_keyword",
+		"cassetteTransgenicToolAssociationObject.modInternalId_keyword",
 		"cassetteTransgenicToolAssociationObject.transgenicToolSymbol.formatText_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "cassetteAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
+	@JsonView({ CurationView.CassetteView.class, CurationView.CassetteSearchView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	private List<CassetteTransgenicToolAssociation> cassetteTransgenicToolAssociations;
 
 	@IndexedEmbedded(includePaths = {
@@ -127,7 +132,8 @@ public class Cassette extends Reagent {
 		"cassetteStrAssociationObject.modInternalId_keyword", "cassetteStrAssociationObject.name_keyword", "relation.name_keyword"
 	})
 	@OneToMany(mappedBy = "cassetteAssociationSubject", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonView({ CurationView.FieldsAndLists.class, CurationView.CassetteView.class })
+	@JsonView({ CurationView.CassetteView.class, CurationView.CassetteSearchView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
 	private List<CassetteStrAssociation> cassetteStrAssociations;
 
 	// The constructs using this cassette, which block its deletion (SCRUM-6749). Not cascaded: the associations belong to
@@ -135,4 +141,15 @@ public class Cassette extends Reagent {
 	@OneToMany(mappedBy = "constructCassetteAssociationObject")
 	@JsonIgnore
 	private List<ConstructCassetteAssociation> constructCassetteAssociations;
+
+	// The views a cassette is serialized under (cassette and construct rows, the cassette views) plus the transgenic
+	// allele document (SCRUM-6759: the cassette's description). Declared here, not on SubmittedObject, so the genes,
+	// tools and STRs in that document leave their own notes out. Same pattern as
+	// SequenceTargetingReagent.getCrossReferences(). FilterPrivateData leaves the private notes out of the document.
+	@Override
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.ConstructView.class, CurationView.CassetteView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
+	public List<Note> getRelatedNotes() {
+		return super.getRelatedNotes();
+	}
 }

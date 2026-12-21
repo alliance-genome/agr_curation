@@ -1335,6 +1335,46 @@ public class IT_0301_GeneITCase extends BaseITCase {
 			body("errorMessage", is("Could not find Gene with identifier: GENE:DOESNOTEXIST"));
 	}
 
+	@Test
+	@Order(29)
+	public void createOrEditGeneWithBlankTaxonCurie() {
+		for (String blankCurie : List.of("", " ")) {
+			NCBITaxonTerm blankTaxon = new NCBITaxonTerm();
+			blankTaxon.setCurie(blankCurie);
+
+			Gene newGene = new Gene();
+			newGene.setTaxon(blankTaxon);
+			newGene.setGeneSymbol(createGeneSymbolSlotAnnotation(null, "GT blank taxon", symbolNameType, null, null));
+			newGene.setGeneType(soTerm);
+
+			RestAssured.given().
+				contentType("application/json").
+				body(newGene).
+				when().
+				post("/api/gene").
+				then().
+				statusCode(400).
+				body("errorMessages", is(aMapWithSize(1))).
+				body("errorMessages.taxon", is(ValidationConstants.REQUIRED_MESSAGE));
+
+			Gene existingGene = getGene(DETAIL_GENE);
+			String savedTaxonCurie = existingGene.getTaxon().getCurie();
+			existingGene.setTaxon(blankTaxon);
+
+			RestAssured.given().
+				contentType("application/json").
+				body(existingGene).
+				when().
+				put("/api/gene").
+				then().
+				statusCode(400).
+				body("errorMessages", is(aMapWithSize(1))).
+				body("errorMessages.taxon", is(ValidationConstants.REQUIRED_MESSAGE));
+
+			assertEquals(savedTaxonCurie, getGene(DETAIL_GENE).getTaxon().getCurie());
+		}
+	}
+
 	// Creates a gene carrying every list GeneDetailView omits, through POST /api/gene, which manages them.
 	private void createDetailGene() {
 		ResourceDescriptor resourceDescriptor = createResourceDescriptor("GENEXRTEST");

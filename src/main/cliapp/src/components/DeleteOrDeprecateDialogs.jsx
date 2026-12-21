@@ -140,8 +140,12 @@ export const useDeleteOrDeprecateDialogs = ({ deprecateOption = false, onDelete,
 					<br />
 				</div>
 				<div>
-					<Checkbox onChange={(e) => setAllowDelete(!allowDelete)} checked={allowDelete}></Checkbox>
-					<label>
+					<Checkbox
+						inputId="allowDeleteCheckbox"
+						onChange={(e) => setAllowDelete(!allowDelete)}
+						checked={allowDelete}
+					></Checkbox>
+					<label htmlFor="allowDeleteCheckbox">
 						{' '}
 						This data object has not been made public OR this data object has been made public but fits criteria for
 						deletion from the database

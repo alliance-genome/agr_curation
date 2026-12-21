@@ -51,11 +51,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 @Table(
 	indexes = {
 		@Index(name = "biologicalentity_taxon_index", columnList = "taxon_id"),
-		@Index(name = "biologicalentity_curie_index", columnList = "curie"),
 		@Index(name = "biologicalentity_createdby_index", columnList = "createdBy_id"),
 		@Index(name = "biologicalentity_updatedby_index", columnList = "updatedBy_id"),
-		@Index(name = "biologicalentity_primaryExternalId_index", columnList = "primaryExternalId"),
-		@Index(name = "biologicalentity_modinternalid_index", columnList = "modinternalid"),
 		@Index(name = "biologicalentity_dataprovider_index", columnList = "dataprovider_id"),
 		@Index(name = "biologicalentity_dataprovidercrossreference_index", columnList = "dataprovidercrossreference_id")
 	},
@@ -70,7 +67,7 @@ public class BiologicalEntity extends SubmittedObject {
 	@IndexedEmbedded(includePaths = {"name", "curie", "name_keyword", "curie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
-	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class, CurationView.GeneToGeneOrthologyDocument.class, CurationView.GeneSummaryDocument.class, CurationView.GeneCacheDocument.class, CurationView.AlleleSummaryDocument.class, CurationView.GeneExpressionDocument.class, CurationView.VariantSummaryDocument.class, CurationView.SequenceSummaryDocument.class, CurationView.TransgenicAllelesDocument.class, CurationView.EntityDetailView.class })
+	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class, CurationView.GeneToGeneOrthologyDocument.class, CurationView.GeneSummaryDocument.class, CurationView.GeneCacheDocument.class, CurationView.AlleleSummaryDocument.class, CurationView.GeneExpressionDocument.class, CurationView.VariantSummaryDocument.class, CurationView.TransgenicAllelesDocument.class, CurationView.EntityDetailView.class })
 	private NCBITaxonTerm taxon;
 
 }

@@ -17,7 +17,7 @@ export const FIELD_SETS = Object.freeze({
 	},
 	agmNameFieldSet: {
 		filterName: 'agmNameFilter',
-		fields: ['agmFullName.displayText', 'agmFullName.formatText'],
+		fields: ['agmFullName.formatText'],
 	},
 	agmSecondaryIdsFieldSet: {
 		filterName: 'agmSecondaryIdsFilter',
@@ -32,7 +32,7 @@ export const FIELD_SETS = Object.freeze({
 	},
 	agmSynonymsFieldSet: {
 		filterName: 'agmSynonymsFilter',
-		fields: ['agmSynonyms.displayText', 'agmSynonyms.formatText'],
+		fields: ['agmSynonyms.formatText'],
 	},
 	alleleAggregationFieldSet: {
 		filterName: 'alleleAggregationFilter',
@@ -50,7 +50,7 @@ export const FIELD_SETS = Object.freeze({
 	},
 	alleleNameFieldSet: {
 		filterName: 'alleleNameFilter',
-		fields: ['alleleFullName.displayText', 'alleleFullName.formatText'],
+		fields: ['alleleFullName.formatText'],
 	},
 	alleleSecondaryIdsFieldSet: {
 		filterName: 'alleleSecondaryIdsFilter',
@@ -58,7 +58,7 @@ export const FIELD_SETS = Object.freeze({
 	},
 	alleleSymbolFieldSet: {
 		filterName: 'alleleSymbolFilter',
-		fields: ['alleleSymbol.displayText', 'alleleSymbol.formatText'],
+		fields: ['alleleSymbol.formatText'],
 	},
 	agmAlleleAggregationFieldSet: {
 		filterName: 'agmAlleleAggregationFilter',
@@ -67,7 +67,6 @@ export const FIELD_SETS = Object.freeze({
 	agmAssociationSubjectFieldSet: {
 		filterName: 'agmAssociationSubjectFilter',
 		fields: [
-			'agmAssociationSubject.agmFullName.displayText',
 			'agmAssociationSubject.agmFullName.formatText',
 			'agmAssociationSubject.name',
 			'agmAssociationSubject.curie',
@@ -82,7 +81,6 @@ export const FIELD_SETS = Object.freeze({
 	agmAlleleAssociationObjectFieldSet: {
 		filterName: 'agmAlleleAssociationObjectFilter',
 		fields: [
-			'agmAlleleAssociationObject.alleleSymbol.displayText',
 			'agmAlleleAssociationObject.alleleSymbol.formatText',
 			'agmAlleleAssociationObject.curie',
 			'agmAlleleAssociationObject.primaryExternalId',
@@ -108,7 +106,6 @@ export const FIELD_SETS = Object.freeze({
 	alleleAssociationSubjectFieldSet: {
 		filterName: 'alleleAssociationSubjectFilter',
 		fields: [
-			'alleleAssociationSubject.alleleSymbol.displayText',
 			'alleleAssociationSubject.alleleSymbol.formatText',
 			'alleleAssociationSubject.curie',
 			'alleleAssociationSubject.primaryExternalId',
@@ -122,7 +119,6 @@ export const FIELD_SETS = Object.freeze({
 	alleleGeneAssociationObjectFieldSet: {
 		filterName: 'alleleGeneAssociationObjectFilter',
 		fields: [
-			'alleleGeneAssociationObject.geneSymbol.displayText',
 			'alleleGeneAssociationObject.geneSymbol.formatText',
 			'alleleGeneAssociationObject.curie',
 			'alleleGeneAssociationObject.primaryExternalId',
@@ -147,7 +143,7 @@ export const FIELD_SETS = Object.freeze({
 	},
 	alleleSynonymsFieldSet: {
 		filterName: 'alleleSynonymsFilter',
-		fields: ['alleleSynonyms.displayText', 'alleleSynonyms.formatText'],
+		fields: ['alleleSynonyms.formatText'],
 	},
 	alleleGermlineTransmissionStatusFieldSet: {
 		filterName: 'alleleGermlineTransmissionStatusFilter',
@@ -189,7 +185,6 @@ export const FIELD_SETS = Object.freeze({
 	assertedAllelesFieldSet: {
 		filterName: 'assertedAllelesFilter',
 		fields: [
-			'assertedAlleles.alleleSymbol.displayText',
 			'assertedAlleles.alleleSymbol.formatText',
 			'assertedAlleles.curie',
 			'assertedAlleles.primaryExternalId',
@@ -199,7 +194,6 @@ export const FIELD_SETS = Object.freeze({
 	assertedGenesFieldSet: {
 		filterName: 'assertedGenesFilter',
 		fields: [
-			'assertedGenes.geneSymbol.displayText',
 			'assertedGenes.geneSymbol.formatText',
 			'assertedGenes.curie',
 			'assertedGenes.primaryExternalId',
@@ -219,7 +213,6 @@ export const FIELD_SETS = Object.freeze({
 	antibodyTargetGenesFieldSet: {
 		filterName: 'antibodyTargetGenesFilter',
 		fields: [
-			'antibodyTargetGenes.geneSymbol.displayText',
 			'antibodyTargetGenes.geneSymbol.formatText',
 			'antibodyTargetGenes.curie',
 			'antibodyTargetGenes.primaryExternalId',
@@ -315,15 +308,15 @@ export const FIELD_SETS = Object.freeze({
 	},
 	transgenicToolSymbolFieldSet: {
 		filterName: 'transgenicToolSymbolFilter',
-		fields: ['transgenicToolSymbol.displayText', 'transgenicToolSymbol.formatText'],
+		fields: ['transgenicToolSymbol.formatText'],
 	},
 	transgenicToolFullNameFieldSet: {
 		filterName: 'transgenicToolFullNameFilter',
-		fields: ['transgenicToolFullName.displayText', 'transgenicToolFullName.formatText'],
+		fields: ['transgenicToolFullName.formatText'],
 	},
 	transgenicToolSynonymsFieldSet: {
 		filterName: 'transgenicToolSynonymsFilter',
-		fields: ['transgenicToolSynonyms.displayText', 'transgenicToolSynonyms.formatText'],
+		fields: ['transgenicToolSynonyms.formatText'],
 	},
 	transgenicToolUsesFieldSet: {
 		filterName: 'transgenicToolUsesFilter',
@@ -332,7 +325,6 @@ export const FIELD_SETS = Object.freeze({
 	transgenicToolAssociationsFieldSet: {
 		filterName: 'transgenicToolAssociationsFilter',
 		fields: [
-			'transgenicToolTransgenicToolAssociations.transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.displayText',
 			'transgenicToolTransgenicToolAssociations.transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.formatText',
 			'transgenicToolTransgenicToolAssociations.transgenicToolTransgenicToolAssociationObject.curie',
 			'transgenicToolTransgenicToolAssociations.transgenicToolTransgenicToolAssociationObject.primaryExternalId',
@@ -440,7 +432,6 @@ export const FIELD_SETS = Object.freeze({
 	sequenceTargetingReagentTargetedGenesFieldSet: {
 		filterName: 'sequenceTargetingReagentTargetedGenesFilter',
 		fields: [
-			'sequenceTargetingReagentGeneAssociations.sequenceTargetingReagentGeneAssociationObject.geneSymbol.displayText',
 			'sequenceTargetingReagentGeneAssociations.sequenceTargetingReagentGeneAssociationObject.geneSymbol.formatText',
 			'sequenceTargetingReagentGeneAssociations.sequenceTargetingReagentGeneAssociationObject.curie',
 			'sequenceTargetingReagentGeneAssociations.sequenceTargetingReagentGeneAssociationObject.primaryExternalId',
@@ -454,15 +445,15 @@ export const FIELD_SETS = Object.freeze({
 	},
 	cassetteNameFieldSet: {
 		filterName: 'cassetteNameFilter',
-		fields: ['cassetteFullName.displayText', 'cassetteFullName.formatText'],
+		fields: ['cassetteFullName.formatText'],
 	},
 	cassetteSymbolFieldSet: {
 		filterName: 'cassetteSymbolFilter',
-		fields: ['cassetteSymbol.displayText', 'cassetteSymbol.formatText'],
+		fields: ['cassetteSymbol.formatText'],
 	},
 	cassetteSynonymsFieldSet: {
 		filterName: 'cassetteSynonymsFilter',
-		fields: ['cassetteSynonyms.displayText', 'cassetteSynonyms.formatText'],
+		fields: ['cassetteSynonyms.formatText'],
 	},
 	cassetteAggregationFieldSet: {
 		filterName: 'cassetteAggregationFilter',
@@ -489,7 +480,6 @@ export const FIELD_SETS = Object.freeze({
 			'cassetteTransgenicToolAssociations.cassetteTransgenicToolAssociationObject.curie',
 			'cassetteTransgenicToolAssociations.cassetteTransgenicToolAssociationObject.primaryExternalId',
 			'cassetteTransgenicToolAssociations.cassetteTransgenicToolAssociationObject.modInternalId',
-			'cassetteTransgenicToolAssociations.cassetteTransgenicToolAssociationObject.transgenicToolSymbol.displayText',
 			'cassetteTransgenicToolAssociations.cassetteTransgenicToolAssociationObject.transgenicToolSymbol.formatText',
 			'cassetteTransgenicToolAssociations.relation.name',
 		],
@@ -510,15 +500,15 @@ export const FIELD_SETS = Object.freeze({
 	},
 	constructNameFieldSet: {
 		filterName: 'constructNameFilter',
-		fields: ['constructFullName.displayText', 'constructFullName.formatText'],
+		fields: ['constructFullName.formatText'],
 	},
 	constructSymbolFieldSet: {
 		filterName: 'constructSymbolFilter',
-		fields: ['constructSymbol.displayText', 'constructSymbol.formatText'],
+		fields: ['constructSymbol.formatText'],
 	},
 	constructSynonymsFieldSet: {
 		filterName: 'constructSynonymsFilter',
-		fields: ['constructSynonyms.displayText', 'constructSynonyms.formatText'],
+		fields: ['constructSynonyms.formatText'],
 	},
 	constructAggregationFieldSet: {
 		filterName: 'constructAggregationFilter',
@@ -527,7 +517,6 @@ export const FIELD_SETS = Object.freeze({
 	constructCassettesFieldSet: {
 		filterName: 'constructCassettesFilter',
 		fields: [
-			'constructCassetteAssociations.constructCassetteAssociationObject.cassetteSymbol.displayText',
 			'constructCassetteAssociations.constructCassetteAssociationObject.cassetteSymbol.formatText',
 			'constructCassetteAssociations.constructCassetteAssociationObject.primaryExternalId',
 			'constructCassetteAssociations.constructCassetteAssociationObject.modInternalId',
@@ -670,7 +659,6 @@ export const FIELD_SETS = Object.freeze({
 	geneAssociationSubjectFieldSet: {
 		filterName: 'geneAssociationSubjectFilter',
 		fields: [
-			'geneAssociationSubject.geneSymbol.displayText',
 			'geneAssociationSubject.geneSymbol.formatText',
 			'geneAssociationSubject.curie',
 			'geneAssociationSubject.primaryExternalId',
@@ -680,7 +668,6 @@ export const FIELD_SETS = Object.freeze({
 	geneGeneAssociationObjectFieldSet: {
 		filterName: 'geneGeneAssociationObjectFilter',
 		fields: [
-			'geneGeneAssociationObject.geneSymbol.displayText',
 			'geneGeneAssociationObject.geneSymbol.formatText',
 			'geneGeneAssociationObject.curie',
 			'geneGeneAssociationObject.primaryExternalId',
@@ -689,7 +676,7 @@ export const FIELD_SETS = Object.freeze({
 	},
 	geneNameFieldSet: {
 		filterName: 'geneNameFilter',
-		fields: ['geneFullName.displayText', 'geneFullName.formatText'],
+		fields: ['geneFullName.formatText'],
 	},
 	geneSecondaryIdsFieldSet: {
 		filterName: 'geneSecondaryIdsFilter',
@@ -697,15 +684,15 @@ export const FIELD_SETS = Object.freeze({
 	},
 	geneSymbolFieldSet: {
 		filterName: 'geneSymbolFilter',
-		fields: ['geneSymbol.displayText', 'geneSymbol.formatText'],
+		fields: ['geneSymbol.formatText'],
 	},
 	geneSynonymsFieldSet: {
 		filterName: 'geneSynonymsFilter',
-		fields: ['geneSynonyms.displayText', 'geneSynonyms.formatText'],
+		fields: ['geneSynonyms.formatText'],
 	},
 	geneSystematicNameFieldSet: {
 		filterName: 'geneSystematicNameFilter',
-		fields: ['geneSystematicName.displayText', 'geneSystematicName.formatText'],
+		fields: ['geneSystematicName.formatText'],
 	},
 	geneticModifierAgmsFieldSet: {
 		filterName: 'geneticModifierAgmsFilter',
@@ -719,7 +706,6 @@ export const FIELD_SETS = Object.freeze({
 	geneticModifierAllelesFieldSet: {
 		filterName: 'geneticModifierAllelesFilter',
 		fields: [
-			'diseaseGeneticModifierAlleles.alleleSymbol.displayText',
 			'diseaseGeneticModifierAlleles.alleleSymbol.formatText',
 			'diseaseGeneticModifierAlleles.curie',
 			'diseaseGeneticModifierAlleles.primaryExternalId',
@@ -729,7 +715,6 @@ export const FIELD_SETS = Object.freeze({
 	geneticModifierGenesFieldSet: {
 		filterName: 'geneticModifierGenesFilter',
 		fields: [
-			'diseaseGeneticModifierGenes.geneSymbol.displayText',
 			'diseaseGeneticModifierGenes.geneSymbol.formatText',
 			'diseaseGeneticModifierGenes.curie',
 			'diseaseGeneticModifierGenes.primaryExternalId',
@@ -783,7 +768,6 @@ export const FIELD_SETS = Object.freeze({
 	inferredAlleleFieldSet: {
 		filterName: 'inferredAlleleFilter',
 		fields: [
-			'inferredAllele.alleleSymbol.displayText',
 			'inferredAllele.alleleSymbol.formatText',
 			'inferredAllele.curie',
 			'inferredAllele.primaryExternalId',
@@ -793,7 +777,6 @@ export const FIELD_SETS = Object.freeze({
 	inferredGeneFieldSet: {
 		filterName: 'inferredGeneFilter',
 		fields: [
-			'inferredGene.geneSymbol.displayText',
 			'inferredGene.geneSymbol.formatText',
 			'inferredGene.curie',
 			'inferredGene.primaryExternalId',
@@ -803,7 +786,6 @@ export const FIELD_SETS = Object.freeze({
 	interactorAGeneticPerturbationFieldSet: {
 		filterName: 'interactorAGeneticPerturbationFilter',
 		fields: [
-			'interactorAGeneticPerturbation.alleleSymbol.displayText',
 			'interactorAGeneticPerturbation.alleleSymbol.formatText',
 			'interactorAGeneticPerturbation.curie',
 			'interactorAGeneticPerturbation.primaryExternalId',
@@ -813,7 +795,6 @@ export const FIELD_SETS = Object.freeze({
 	interactorBGeneticPerturbationFieldSet: {
 		filterName: 'interactorBGeneticPerturbationFilter',
 		fields: [
-			'interactorBGeneticPerturbation.alleleSymbol.displayText',
 			'interactorBGeneticPerturbation.alleleSymbol.formatText',
 			'interactorBGeneticPerturbation.curie',
 			'interactorBGeneticPerturbation.primaryExternalId',
@@ -1101,13 +1082,7 @@ export const FIELD_SETS = Object.freeze({
 	},
 	withFieldSet: {
 		filterName: 'withFilter',
-		fields: [
-			'with.geneSymbol.displayText',
-			'with.geneSymbol.formatText',
-			'with.curie',
-			'with.primaryExternalId',
-			'with.modInternalId',
-		],
+		fields: ['with.geneSymbol.formatText', 'with.curie', 'with.primaryExternalId', 'with.modInternalId'],
 	},
 	geaExperimentUniqueidFieldSet: {
 		filterName: 'geaExperimentUniqueidFilter',
@@ -1139,7 +1114,6 @@ export const FIELD_SETS = Object.freeze({
 	geaSubjectFieldSet: {
 		filterName: 'geaSubjectFilter',
 		fields: [
-			'expressionAnnotationSubject.geneSymbol.displayText',
 			'expressionAnnotationSubject.geneSymbol.formatText',
 			'expressionAnnotationSubject.curie',
 			'expressionAnnotationSubject.primaryExternalId',

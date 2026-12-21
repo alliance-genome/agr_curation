@@ -46,7 +46,7 @@ public class AgmSequenceTargetingReagentAssociation extends Association {
 
 	@IndexedEmbedded(includePaths = {
 		"curie", "name", "curie_keyword", "name_keyword",
-		"primaryExternalId", "perimaryExternalId_keyword", "modInternalId", "modInternalId_keyword" })
+		"primaryExternalId", "primaryExternalId_keyword", "modInternalId", "modInternalId_keyword" })
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class })
 	@JsonIgnoreProperties({"agmSequenceTargetingReagentAssociations", "constructGenomicEntityAssociations", "components"})
@@ -59,7 +59,7 @@ public class AgmSequenceTargetingReagentAssociation extends Association {
 	@JsonView({ CurationView.FieldsOnly.class })
 	private VocabularyTerm relation;
 
-	@IndexedEmbedded(includePaths = {"name", "synonyms", "secondaryIdentifiers", "primaryExternalId", "primaryExternalId_keyword"})
+	@IndexedEmbedded(includePaths = {"name", "primaryExternalId", "primaryExternalId_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	@ManyToOne
 	@JsonView({ CurationView.FieldsOnly.class })

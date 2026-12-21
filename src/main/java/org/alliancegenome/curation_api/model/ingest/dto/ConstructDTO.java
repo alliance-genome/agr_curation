@@ -2,7 +2,6 @@ package org.alliancegenome.curation_api.model.ingest.dto;
 
 import java.util.List;
 
-import org.alliancegenome.curation_api.constants.LinkMLSchemaConstants;
 import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
 import org.alliancegenome.curation_api.model.ingest.dto.slotAnnotions.ConstructComponentSlotAnnotationDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.slotAnnotions.NameSlotAnnotationDTO;
@@ -16,7 +15,7 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AGRCurationSchemaVersion(min = "2.19.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { ReagentDTO.class, ConstructComponentSlotAnnotationDTO.class }, submitted = true)
+@AGRCurationSchemaVersion(min = "2.19.0", max = "2.19.0", dependencies = { ReagentDTO.class, ConstructComponentSlotAnnotationDTO.class }, submitted = true)
 public class ConstructDTO extends ReagentDTO {
 
 	@JsonView({ CurationView.FieldsOnly.class })
