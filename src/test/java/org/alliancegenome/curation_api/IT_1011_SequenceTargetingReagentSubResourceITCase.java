@@ -337,16 +337,17 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	@Test
 	@Order(15)
-	public void searchFollowsAnEditedGeneAssociation() {
+	public void searchFollowsAnEditedGeneAssociation() throws InterruptedException {
 		putList(strId, "geneassociations", List.of(association(firstAssociationId, otherGene, null))).then().
 			statusCode(200).
-			body("entities[0].id", is(firstAssociationId.intValue()));
+			body("entities[0].id", is(firstAssociationId.intValue())).
+			body("entities[0]." + GENE_FIELD + ".primaryExternalId", is(OTHER_GENE_ID));
 
-		searchByTargetedGene(OTHER_GENE_ID).then().
+		searchByTargetedGeneOnceIndexed(OTHER_GENE_ID, 1).then().
 			statusCode(200).
 			body("totalResults", is(1)).
 			body("results[0].primaryExternalId", is(STR_ID));
-		searchByTargetedGene(GENE_ID).then().
+		searchByTargetedGeneOnceIndexed(GENE_ID, 0).then().
 			statusCode(200).
 			body("totalResults", is(0));
 	}
@@ -518,6 +519,22 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 				GENE_ASSOCIATIONS + "." + GENE_FIELD + ".primaryExternalId", Map.of("queryString", geneId, "tokenOperator", "AND")));
 		return RestAssured.given().contentType("application/json").body(Map.of("searchFilters", searchFilters)).
 			when().post("/api/sqtr/search?limit=10&page=0");
+	}
+
+	/**
+	 * Searches until the expected number of STRs is found, or ten seconds pass. A change is indexed when the save
+	 * commits, but OpenSearch only shows it to searches after the index's next refresh, about a second later.
+	 */
+	private Response searchByTargetedGeneOnceIndexed(String geneId, int expectedTotal) throws InterruptedException {
+		Response searchResponse = null;
+		for (int attempt = 0; attempt < 20; attempt++) {
+			searchResponse = searchByTargetedGene(geneId);
+			if (searchResponse.statusCode() != 200 || searchResponse.jsonPath().getInt("totalResults") == expectedTotal) {
+				break;
+			}
+			Thread.sleep(500);
+		}
+		return searchResponse;
 	}
 
 	private CrossReference crossReference(String referencedCurie) {
