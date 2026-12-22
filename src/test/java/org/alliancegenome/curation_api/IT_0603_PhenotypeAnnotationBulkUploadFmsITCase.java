@@ -1,5 +1,7 @@
 package org.alliancegenome.curation_api;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -7,6 +9,7 @@ import static org.hamcrest.Matchers.not;
 
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.OntologyConstants;
+import org.alliancegenome.curation_api.constants.ReferenceConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.model.entities.AGMPhenotypeAnnotation;
 import org.alliancegenome.curation_api.model.entities.AllelePhenotypeAnnotation;
@@ -29,6 +32,7 @@ import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.RestAssured;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.response.Response;
 
 @QuarkusIntegrationTest
 @QuarkusTestResource(TestContainerResource.Initializer.class)
@@ -50,6 +54,7 @@ public class IT_0603_PhenotypeAnnotationBulkUploadFmsITCase extends BaseITCase {
 	private final String phenotypeAnnotationBulkPostEndpoint = "/api/phenotype-annotation/bulk/WB/annotationFile";
 	private final String phenotypeAnnotationTestFilePath = "src/test/resources/bulk/fms/03_phenotype_annotation/";
 	private final String phenotypeAnnotationGetEndpoint = "/api/phenotype-annotation/";
+	private final String phenotypeAnnotationSearchEndpoint = "/api/phenotype-annotation/search?limit=10&page=0";
 	private final String agmPhenotypeAnnotationFindEndpoint = "/api/agm-phenotype-annotation/find?limit=100&page=0";
 	private final String genePhenotypeAnnotationFindEndpoint = "/api/gene-phenotype-annotation/find?limit=100&page=0";
 	private final String allelePhenotypeAnnotationFindEndpoint = "/api/allele-phenotype-annotation/find?limit=100&page=0";
@@ -384,6 +389,71 @@ public class IT_0603_PhenotypeAnnotationBulkUploadFmsITCase extends BaseITCase {
 	public void diseaseAnnotationBulkUploadSecondaryIds() throws Exception {
 		checkSuccessfulBulkLoad(phenotypeAnnotationBulkPostEndpoint,
 				phenotypeAnnotationTestFilePath + "SI_01_secondary_ids.json");
+	}
+
+	@Test
+	@Order(14)
+	public void phenotypeAnnotationCrossReferenceFilterSearch() throws Exception {
+		createReference(ReferenceConstants.RGD_OMIM_ORPHANET_REFERENCE, false);
+		ResourceDescriptor mimRd = createResourceDescriptor("MIM");
+		createResourceDescriptorPage("default", "https://www.omim.org/entry/[%s]", mimRd);
+		checkSuccessfulBulkLoad(phenotypeAnnotationBulkPostEndpoint,
+				phenotypeAnnotationTestFilePath + "AF_04_all_fields_mim_evidence_gene_annotation.json");
+
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}")
+				.post(genePhenotypeAnnotationFindEndpoint).then().statusCode(200)
+				.body("results.crossReference.displayName", hasItem("MIM:612736"));
+
+		// The annotation is indexed when the load commits, but OpenSearch only shows it to searches after the index's
+		// next refresh, about a second later
+		Response searchResponse = null;
+		for (int attempt = 0; attempt < 20; attempt++) {
+			searchResponse = RestAssured.given().
+					contentType("application/json").
+					body(crossReferenceFilterSearchBody("crossReference.displayName")).
+					when().
+					post(phenotypeAnnotationSearchEndpoint);
+			if (searchResponse.statusCode() != 200 || searchResponse.jsonPath().getInt("totalResults") > 0) {
+				break;
+			}
+			Thread.sleep(500);
+		}
+		searchResponse.then().
+				statusCode(200).
+				body("totalResults", is(1)).
+				body("results[0].crossReference.displayName", is("MIM:612736"));
+	}
+
+	@Test
+	@Order(15)
+	public void phenotypeAnnotationSearchUnknownFieldReportsCause() throws Exception {
+		RestAssured.given().
+				contentType("application/json").
+				body(crossReferenceFilterSearchBody("crossReferences.resourceDescriptorPage.name")).
+				when().
+				post(phenotypeAnnotationSearchEndpoint).
+				then().
+				statusCode(500).
+				body("errorMessage", containsString("HSEARCH000610")).
+				body("errorMessage", containsString("crossReferences.resourceDescriptorPage.name"));
+	}
+
+	@Test
+	@Order(16)
+	public void phenotypeAnnotationSearchRejectedByOpenSearchReportsReason() throws Exception {
+		// from = page * limit is past the index's max_result_window of 5,000,000, so OpenSearch rejects the query
+		RestAssured.given().
+				contentType("application/json").
+				body("{}").
+				when().
+				post("/api/phenotype-annotation/search?limit=10&page=500001").
+				then().
+				statusCode(500).
+				body("errorMessage", containsString("Result window is too large"));
+	}
+
+	private String crossReferenceFilterSearchBody(String field) {
+		return "{\"searchFilters\": {\"crossReferenceFilter\": {\"" + field + "\": {\"queryString\": \"MIM:6127\", \"tokenOperator\": \"AND\"}}}}";
 	}
 
 }

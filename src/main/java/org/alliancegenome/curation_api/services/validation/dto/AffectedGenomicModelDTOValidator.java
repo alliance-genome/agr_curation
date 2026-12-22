@@ -31,7 +31,6 @@ import org.apache.commons.collections4.CollectionUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class AffectedGenomicModelDTOValidator extends GenomicEntityDTOValidator<AffectedGenomicModel, AffectedGenomicModelDTO> {
@@ -45,7 +44,6 @@ public class AffectedGenomicModelDTOValidator extends GenomicEntityDTOValidator<
 	@Inject AgmSynonymSlotAnnotationDTOValidator agmSynonymDtoValidator;
 	@Inject AgmSecondaryIdSlotAnnotationDTOValidator agmSecondaryIdDtoValidator;
 
-	@Transactional
 	public ObjectResponse<AffectedGenomicModel> validateAffectedGenomicModelDTO(AffectedGenomicModelDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		response = new ObjectResponse<AffectedGenomicModel>();
 		

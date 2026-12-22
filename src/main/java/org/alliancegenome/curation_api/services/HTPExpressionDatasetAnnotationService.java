@@ -39,6 +39,7 @@ public class HTPExpressionDatasetAnnotationService extends BaseEntityCrudService
 	// BaseUpsertServiceInterface. HTPExpressionDatasetAnnotationExecutor passes this method reference
 	// directly to the shared runLoad(...), which only needs the (dto, provider) -> response shape.
 	@Override
+	@Transactional
 	public ObjectResponse<HTPExpressionDatasetAnnotation> upsert(HTPExpressionDatasetAnnotationDTO htpExpressionDatasetAnnotationData, BackendBulkDataProvider backendBulkDataProvider) throws ValidationException {
 		return htpExpressionDatasetAnnotationDtoValidator.validateHTPExpressionDatasetAnnotationDTO(htpExpressionDatasetAnnotationData, backendBulkDataProvider);
 	}

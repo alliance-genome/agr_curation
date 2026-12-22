@@ -65,10 +65,10 @@ checkstyle:
 	mvn checkstyle:check
 
 prettier-check:
-	npx prettier 'src/main/cliapp/**/*.js' --check
+	cd src/main/cliapp && npx prettier --check .
 
 prettier-write:
-	npx prettier 'src/main/cliapp/**/*.js' --write
+	cd src/main/cliapp && npx prettier --write .
 
 test:
 	mvn test

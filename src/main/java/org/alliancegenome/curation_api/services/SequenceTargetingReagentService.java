@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.SequenceTargetingReagentDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
@@ -64,7 +65,7 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		List<String> deprecationReasons = new ArrayList<>();
 		if (str != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (CollectionUtils.isNotEmpty(str.getAgmSequenceTargetingReagentAssociations())) {
 				deprecationReasons.add("STR has AGM association(s)");

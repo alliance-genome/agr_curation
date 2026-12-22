@@ -127,7 +127,9 @@ public class GeneOntologyAnnotationExecutor extends LoadFileExecutor {
 		}
 		ph.finishProcess();
 
-		runCleanup(geneOntologyAnnotationService, bulkLoadFileHistory, dataProvider.name(), gafIdsBefore, gafIdsLoaded, "GAF Load");
+		if (isSafeToCleanUp(bulkLoadFileHistory)) {
+			runCleanup(geneOntologyAnnotationService, bulkLoadFileHistory, dataProvider.name(), gafIdsBefore, gafIdsLoaded, "GAF Load");
+		}
 		updateHistory(bulkLoadFileHistory);
 		bulkLoadFileHistory.finishLoad();
 		updateHistory(bulkLoadFileHistory);

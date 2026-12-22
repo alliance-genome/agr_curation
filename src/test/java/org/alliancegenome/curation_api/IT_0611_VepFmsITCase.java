@@ -5,7 +5,11 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 
+import java.util.List;
+
 import org.alliancegenome.curation_api.base.BaseITCase;
+import org.alliancegenome.curation_api.constants.VariantConstants;
+import org.alliancegenome.curation_api.model.entities.ontology.SOTerm;
 import org.alliancegenome.curation_api.resources.TestContainerResource;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,8 +53,18 @@ public class IT_0611_VepFmsITCase extends BaseITCase {
 	private final String variantGetEndpoint = "/api/variant/";
 	
 	private void loadRequiredEntities() throws Exception {
-		createSoTerm("SO:0001574", "splice_acceptor_variant", false);
-		createSoTerm("SO:0001630", "splice_donor_5th_base_variant", false);
+		SOTerm spliceAcceptorVariant = createSoTerm("SO:0001574", "splice_acceptor_variant", false);
+		SOTerm spliceDonor5thBaseVariant = createSoTerm("SO:0001787", "splice_donor_5th_base_variant", false);
+		// SCRUM-5755: the gene localization types (exon comes from IT_0608), and the SO branches of the
+		// consequences that set them
+		createSoTerm(VariantConstants.INTRON, "intron", false);
+		SOTerm intronVariant = createSoTerm(VariantConstants.INTRON_VARIANT, "intron_variant", false);
+		SOTerm exonVariant = createSoTerm(VariantConstants.EXON_VARIANT, "exon_variant", false);
+		SOTerm missenseVariant = createSoTerm("SO:0001583", "missense_variant", false);
+		createSoTerm("SO:0001619", "non_coding_transcript_variant", false);
+		createClosure(spliceAcceptorVariant, intronVariant, List.of("is_a"));
+		createClosure(spliceDonor5thBaseVariant, intronVariant, List.of("is_a"));
+		createClosure(missenseVariant, exonVariant, List.of("is_a"));
 	}
 	
 	@Test
@@ -71,7 +85,7 @@ public class IT_0611_VepFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].variantTranscript.modInternalId", is("WB:Y74C9A.2a.1")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepImpact.name", is("MODERATE")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences", hasSize(1)).
-			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences[0].name", is("splice_acceptor_variant")).
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences[0].name", is("missense_variant")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].polyphenPrediction.name", is("probably_damaging")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].polyphenScore", is(0.993F)).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].siftPrediction.name", is("tolerated")).
@@ -88,7 +102,9 @@ public class IT_0611_VepFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0]", not(hasKey("calculatedProteinEnd"))).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].hgvsProteinNomenclature", is("WB:CE49439:p.Thr10Ile")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].hgvsCodingNomenclature", is("WB:Y74C9A.2a.1:c.29T>I")).
-			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].geneLevelConsequence", is(false));
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].geneLevelConsequence", is(false)).
+			// SCRUM-5755: missense_variant puts the location in an exon
+			body("entity.curatedVariantGenomicLocations[0].geneLocalizationType.curie", is(VariantConstants.EXON));
 	}
 	
 	@Test
@@ -106,7 +122,7 @@ public class IT_0611_VepFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].variantTranscript.modInternalId", is("WB:Y74C9A.2a.1")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepImpact.name", is("MODERATE")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences", hasSize(1)).
-			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences[0].name", is("splice_acceptor_variant")).
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences[0].name", is("missense_variant")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].polyphenPrediction.name", is("probably_damaging")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].polyphenScore", is(0.993F)).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].siftPrediction.name", is("tolerated")).
@@ -194,11 +210,83 @@ public class IT_0611_VepFmsITCase extends BaseITCase {
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].calculatedProteinEnd", is(250)).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].hgvsProteinNomenclature", is("WB:CE49439:p.Met10Neo")).
 			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].hgvsCodingNomenclature", is("WB:Y74C9A.2a.1:c.29M>N")).
-			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].geneLevelConsequence", is(true));
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].geneLevelConsequence", is(true)).
+			// SCRUM-5755: splice_donor_5th_base_variant moves the location from the exon to an intron
+			body("entity.curatedVariantGenomicLocations[0].geneLocalizationType.curie", is(VariantConstants.INTRON));
+	}
+	
+	// SCRUM-5755: a consequence in neither an exon nor an intron clears the gene localization type
+	@Test
+	@Order(7)
+	public void vepTranscriptUnmappedConsequenceClearsGeneLocalization() throws Exception {
+		checkSuccessfulBulkLoad(vepTranscriptFmsBulkPostEndpoint, vepFmsTestFilePath + "UD_02_unmapped_consequence.json");
+		
+		RestAssured.given().
+			when().
+			get(variantGetEndpoint + variantId).
+			then().
+			statusCode(200).
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences", hasSize(1)).
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences[0].name", is("non_coding_transcript_variant")).
+			body("entity.curatedVariantGenomicLocations[0]", not(hasKey("geneLocalizationType")));
+	}
+	
+	// SCRUM-5755: with consequences in both an exon and an intron, the location is in an exon
+	@Test
+	@Order(8)
+	public void vepTranscriptExonAndIntronConsequences() throws Exception {
+		checkSuccessfulBulkLoad(vepTranscriptFmsBulkPostEndpoint, vepFmsTestFilePath + "UD_03_exon_and_intron_consequences.json");
+		
+		RestAssured.given().
+			when().
+			get(variantGetEndpoint + variantId).
+			then().
+			statusCode(200).
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].vepConsequences", hasSize(2)).
+			body("entity.curatedVariantGenomicLocations[0].geneLocalizationType.curie", is(VariantConstants.EXON));
+	}
+	
+	// SCRUM-5755: a location whose consequences are all removed has no gene localization type after the next load
+	@Test
+	@Order(9)
+	public void vepTranscriptRemovedConsequencesClearGeneLocalization() throws Exception {
+		Integer consequenceId = RestAssured.given().
+			when().
+			get(variantGetEndpoint + variantId).
+			then().
+			statusCode(200).
+			extract().path("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences[0].id");
+		
+		RestAssured.given().
+			when().
+			delete("/api/predictedvariantconsequence/" + consequenceId).
+			then().
+			statusCode(200);
+		
+		checkSkippedBulkLoad(vepTranscriptFmsBulkPostEndpoint, vepFmsTestFilePath + "US_01_unsupported_intergenic.json");
+		
+		RestAssured.given().
+			when().
+			get(variantGetEndpoint + variantId).
+			then().
+			statusCode(200).
+			body("entity.curatedVariantGenomicLocations[0]", not(hasKey("predictedVariantConsequences"))).
+			body("entity.curatedVariantGenomicLocations[0]", not(hasKey("geneLocalizationType")));
+		
+		// Load the update again: IT_0613 exports the variant as UD_01 leaves it
+		checkSuccessfulBulkLoad(vepTranscriptFmsBulkPostEndpoint, vepFmsTestFilePath + "UD_01_update.json");
+		
+		RestAssured.given().
+			when().
+			get(variantGetEndpoint + variantId).
+			then().
+			statusCode(200).
+			body("entity.curatedVariantGenomicLocations[0].predictedVariantConsequences", hasSize(1)).
+			body("entity.curatedVariantGenomicLocations[0].geneLocalizationType.curie", is(VariantConstants.INTRON));
 	}
 	
 	@Test
-	@Order(7)
+	@Order(10)
 	public void vepSkipIntergenic() throws Exception {
 		checkSkippedBulkLoad(vepTranscriptFmsBulkPostEndpoint, vepFmsTestFilePath + "US_01_unsupported_intergenic.json");
 		checkSkippedBulkLoad(vepGeneFmsBulkPostEndpoint, vepFmsTestFilePath + "US_01_unsupported_intergenic.json");

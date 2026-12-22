@@ -11,6 +11,9 @@ import { vocabularyTermsFor } from '../../../service/__mocks__/useControlledVoca
 
 const PICKED_TERM = { id: 7, curie: 'NCBITaxon:7955', name: 'Danio rerio' };
 
+vi.mock('../../../service/AgmSubResourceService', async () =>
+	(await import('./agmServiceMocks')).mockAgmSubResourceService()
+);
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [PICKED_TERM], totalResults: 1 }));
@@ -22,6 +25,8 @@ vi.mock('../../../service/useVocabularyTermSetService');
 
 const { AGMForm } = await import('../AGMForm');
 const { useAGMReducer } = await import('../useAGMReducer');
+const { useAgmSubResources } = await import('../useAgmSubResources');
+const { SubResourcesProvider } = await import('../../../components/SubResourcesContext');
 
 const AGM = {
 	id: 1,
@@ -33,8 +38,8 @@ const AGM = {
 };
 
 /**
- * Renders the AGM form against the real reducer, loaded with an AGM on the detail page, and returns a
- * reader for the reducer state, which is what the page saves.
+ * Renders the AGM form against the real reducer, loaded with an AGM on the detail page, inside the lists'
+ * provider with no lists loaded, and returns a reader for the reducer state, which is what the page saves.
  */
 const renderForm = ({ mode = 'detail' } = {}) => {
 	const handle = {};
@@ -42,7 +47,12 @@ const renderForm = ({ mode = 'detail' } = {}) => {
 		const { agmState, agmDispatch } = useAGMReducer();
 		handle.state = agmState;
 		handle.dispatch = agmDispatch;
-		return <AGMForm state={agmState} dispatch={agmDispatch} isVisible={() => true} mode={mode} />;
+		const { subResources } = useAgmSubResources();
+		return (
+			<SubResourcesProvider value={subResources}>
+				<AGMForm state={agmState} dispatch={agmDispatch} isVisible={() => true} mode={mode} />
+			</SubResourcesProvider>
+		);
 	};
 	const result = renderWithClient(<Harness />);
 	if (mode === 'detail') act(() => handle.dispatch({ type: 'SET', value: AGM }));

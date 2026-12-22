@@ -5,6 +5,9 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
+
+import java.util.List;
 
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.resources.TestContainerResource;
@@ -21,6 +24,7 @@ import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.RestAssured;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.path.json.JsonPath;
 
 /**
  * SCRUM-6714: direct LinkML DQM submission for HTPExpressionDatasetAnnotation. Test files were
@@ -47,6 +51,8 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 	private final String htpDatasetBulkPostEndpoint = "/api/htpexpressiondatasetannotation/bulk/FB/htpexpressiondatasetannotations";
 	private final String htpDatasetTestFilePath = "src/test/resources/bulk/11_htp_dataset/";
 	private final String htpDatasetFindEndpoint = "/api/htpexpressiondatasetannotation/find?limit=100&page=0";
+	private Long datasetPreferredXrefId;
+	private Long datasetXrefId;
 
 	private void loadRequiredEntities() throws Exception {
 		createFbcvTerm("FBcv:HTPTEST0000001", "test scRNA-seq analysis type", false);
@@ -85,6 +91,20 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 			.body("results[0].analysis.relatedNotes", hasSize(1))
 			.body("results[0].analysis.relatedNotes[0].freeText", is("Test analysis note"))
 			.body("results[0].internal", is(true)).body("results[0].obsolete", is(true));
+
+		// SCRUM-6823: reloading the same dataset keeps its external database entity's cross reference rows
+		// rather than replacing them with new ones (each replaced row used to be left orphaned)
+		JsonPath loaded = RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetFindEndpoint)
+			.then().statusCode(200).extract().jsonPath();
+		datasetPreferredXrefId = loaded.getLong("results[0].htpExpressionDataset.preferredCrossReference.id");
+		datasetXrefId = loaded.getLong("results[0].htpExpressionDataset.crossReferences[0].id");
+
+		checkSuccessfulBulkLoad(htpDatasetBulkPostEndpoint, htpDatasetTestFilePath + "AF_01_all_fields.json");
+		RestAssured.given().when().header("Content-Type", "application/json").body("{}").post(htpDatasetFindEndpoint)
+			.then().statusCode(200).body("returnedRecords", is(1))
+			.body("results[0].htpExpressionDataset.preferredCrossReference.id", is(datasetPreferredXrefId.intValue()))
+			.body("results[0].htpExpressionDataset.crossReferences", hasSize(1))
+			.body("results[0].htpExpressionDataset.crossReferences[0].id", is(datasetXrefId.intValue()));
 	}
 
 	@Test
@@ -141,7 +161,19 @@ public class IT_0111_HTPExpressionDatasetAnnotationBulkUploadITCase extends Base
 			body("results[0]", not(hasKey("symbol"))).
 			body("results[0]", not(hasKey("laboratoryOfOrigin"))).
 			body("results[0]", not(hasKey("analysis"))).
-			body("results[0]", not(hasKey("dataProviderCrossReference")));
+			body("results[0]", not(hasKey("dataProviderCrossReference"))).
+			body("results[0].htpExpressionDataset", not(hasKey("preferredCrossReference"))).
+			body("results[0].htpExpressionDataset", not(hasKey("crossReferences")));
+
+		// SCRUM-6823: the cross references UM_01 drops are deleted, not left orphaned
+		for (Long droppedXrefId : List.of(datasetPreferredXrefId, datasetXrefId)) {
+			RestAssured.given().
+				when().
+				get("/api/cross-reference/" + droppedXrefId).
+				then().
+				statusCode(200).
+				body("entity", nullValue());
+		}
 	}
 
 	@Test

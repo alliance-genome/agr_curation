@@ -7,8 +7,12 @@ import org.alliancegenome.curation_api.interfaces.base.BaseSubmittedObjectCrudIn
 import org.alliancegenome.curation_api.interfaces.base.BaseUpsertControllerInterface;
 import org.alliancegenome.curation_api.interfaces.base.crud.BaseReadIdentifierControllerInterface;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
+import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSecondaryIdSlotAnnotation;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
 import org.alliancegenome.curation_api.model.ingest.dto.AffectedGenomicModelDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
+import org.alliancegenome.curation_api.response.ObjectListResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.view.CurationView;
@@ -35,6 +39,48 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 public interface AffectedGenomicModelCrudInterface extends BaseSubmittedObjectCrudInterface<AffectedGenomicModel>,
 	BaseReadIdentifierControllerInterface<AffectedGenomicModel>,
 	BaseUpsertControllerInterface<AffectedGenomicModel, AffectedGenomicModelDTO> {
+
+	@Operation(summary = "Update AGM from its detail page", description = "Update an AGM, leaving its synonyms, secondary IDs and STR associations as they are stored")
+	@PUT
+	@Path("/updateDetail")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectResponse<AffectedGenomicModel> updateDetail(AffectedGenomicModel entity);
+
+	@Operation(summary = "Get synonyms for AGM", description = "Retrieve all synonyms belonging to this AGM")
+	@GET
+	@Path("/{id}/synonyms")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectListResponse<AgmSynonymSlotAnnotation> getSynonyms(@PathParam("id") Long id);
+
+	@Operation(summary = "Replace synonyms for AGM", description = "Replace this AGM's synonyms with the submitted list, deleting any that are omitted")
+	@PUT
+	@Path("/{id}/synonyms")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectListResponse<AgmSynonymSlotAnnotation> updateSynonyms(@PathParam("id") Long id, List<AgmSynonymSlotAnnotation> synonyms);
+
+	@Operation(summary = "Get secondary IDs for AGM", description = "Retrieve all secondary IDs belonging to this AGM")
+	@GET
+	@Path("/{id}/secondaryids")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectListResponse<AgmSecondaryIdSlotAnnotation> getSecondaryIds(@PathParam("id") Long id);
+
+	@Operation(summary = "Replace secondary IDs for AGM", description = "Replace this AGM's secondary IDs with the submitted list, deleting any that are omitted")
+	@PUT
+	@Path("/{id}/secondaryids")
+	@JsonView(CurationView.AffectedGenomicModelDetailView.class)
+	ObjectListResponse<AgmSecondaryIdSlotAnnotation> updateSecondaryIds(@PathParam("id") Long id, List<AgmSecondaryIdSlotAnnotation> secondaryIds);
+
+	@Operation(summary = "Get STR associations for AGM", description = "The AGM's sequence targeting reagent associations")
+	@GET
+	@Path("/{id}/strassociations")
+	@JsonView(CurationView.AffectedGenomicModelView.class)
+	ObjectListResponse<AgmSequenceTargetingReagentAssociation> getStrAssociations(@PathParam("id") Long id);
+
+	@Operation(summary = "Replace STR associations for AGM", description = "Replace the AGM's sequence targeting reagent associations with the submitted list: an entry with an id updates that row, one without creates one, and rows the list omits are deleted")
+	@PUT
+	@Path("/{id}/strassociations")
+	@JsonView(CurationView.AffectedGenomicModelView.class)
+	ObjectListResponse<AgmSequenceTargetingReagentAssociation> updateStrAssociations(@PathParam("id") Long id, List<AgmSequenceTargetingReagentAssociation> rows);
 
 	@Operation(summary = "Bulk load affected genomic model data", description = "Bulk load affected genomic model records from a data provider submission")
 	@POST

@@ -185,8 +185,8 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 	public void variantFmsBulkUploadMissingRequiredFields() throws Exception {
 		HashMap<String, HashMap<String, Integer>> params = new HashMap<>();
 		params.put("Entities", createCountParams(1, 1, 0, 0));
-		params.put("Locations", createCountParams(1, 1, 0, 0));
-		params.put("Associations", createCountParams(1, 1, 0, 0));
+		params.put("Locations", createCountParams(1, 0, 0, 1));
+		params.put("Associations", createCountParams(1, 0, 0, 1));
 
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "MR_01_no_start.json", params);
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "MR_02_no_end.json", params);
@@ -197,6 +197,7 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 
 		params.put("Entities", createCountParams(1, 0, 1, 0));
 		params.put("Locations", createCountParams(1, 0, 1, 0));
+		params.put("Associations", createCountParams(1, 1, 0, 0));
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "MR_07_no_allele_id.json", params);
 	}
 
@@ -205,8 +206,8 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 	public void variantFmsBulkUploadEmptyRequiredFields() throws Exception {
 		HashMap<String, HashMap<String, Integer>> params = new HashMap<>();
 		params.put("Entities", createCountParams(1, 1, 0, 0));
-		params.put("Locations", createCountParams(1, 1, 0, 0));
-		params.put("Associations", createCountParams(1, 1, 0, 0));
+		params.put("Locations", createCountParams(1, 0, 0, 1));
+		params.put("Associations", createCountParams(1, 0, 0, 1));
 
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "ER_01_empty_sequence_of_reference_accession_number.json", params);
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "ER_02_empty_type.json", params);
@@ -215,6 +216,7 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 
 		params.put("Entities", createCountParams(1, 0, 1, 0));
 		params.put("Locations", createCountParams(1, 0, 1, 0));
+		params.put("Associations", createCountParams(1, 1, 0, 0));
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "ER_05_empty_allele_id.json", params);
 	}
 
@@ -223,14 +225,15 @@ public class IT_0610_VariantFmsITCase extends BaseITCase {
 	public void variantFmsBulkUploadInvalidFields() throws Exception {
 		HashMap<String, HashMap<String, Integer>> params = new HashMap<>();
 		params.put("Entities", createCountParams(1, 1, 0, 0));
-		params.put("Locations", createCountParams(1, 1, 0, 0));
-		params.put("Associations", createCountParams(1, 1, 0, 0));
+		params.put("Locations", createCountParams(1, 0, 0, 1));
+		params.put("Associations", createCountParams(1, 0, 0, 1));
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "IV_01_invalid_type.json", params);
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "IV_02_invalid_type_for_fms_submissions.json", params);
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "IV_03_invalid_consequence.json", params);
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "IV_06_invalid_reference.json", params);
 
 		params.put("Entities", createCountParams(1, 0, 1, 0));
+		params.put("Locations", createCountParams(1, 1, 0, 0));
 		params.put("Associations", createCountParams(1, 0, 1, 0));
 
 		checkBulkLoadRecordCounts(variantFmsBulkPostEndpoint, variantFmsTestFilePath + "IV_04_invalid_sequence_of_reference_accession_number.json", params);

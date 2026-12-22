@@ -15,6 +15,9 @@ vi.mock('../../../service/AffectedGenomicModelService', () => ({
 	},
 }));
 
+vi.mock('../../../service/AgmSubResourceService', async () =>
+	(await import('./agmServiceMocks')).mockAgmSubResourceService()
+);
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
@@ -111,8 +114,9 @@ describe('<AffectedGenomicModelCreatePage />', () => {
 		expect(payload.agmFullName.displayText).toEqual('wild isolate 1');
 		expect(payload.agmFullName).not.toHaveProperty('id');
 		expect(payload.agmFullName).not.toHaveProperty('dateCreated');
-		// A secondary ID names the saved AGM alone, so it is not copied.
-		expect(payload.agmSecondaryIds).toEqual([]);
+		// The lists are written through their own sub-resources once the AGM exists, so the payload carries none.
+		expect(payload).not.toHaveProperty('agmSynonyms');
+		expect(payload).not.toHaveProperty('agmSecondaryIds');
 	});
 
 	it('Clears the kept values', async () => {

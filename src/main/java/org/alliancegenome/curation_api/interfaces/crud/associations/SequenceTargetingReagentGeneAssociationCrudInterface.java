@@ -2,6 +2,8 @@ package org.alliancegenome.curation_api.interfaces.crud.associations;
 
 import org.alliancegenome.curation_api.interfaces.base.BaseIdCrudInterface;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
+import org.alliancegenome.curation_api.model.ingest.dto.associations.StrGeneAssociationDTO;
+import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.view.CurationView;
@@ -10,12 +12,14 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import com.fasterxml.jackson.annotation.JsonView;
 
 import java.util.HashMap;
+import java.util.List;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
@@ -26,6 +30,12 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public interface SequenceTargetingReagentGeneAssociationCrudInterface extends BaseIdCrudInterface<SequenceTargetingReagentGeneAssociation> {
+
+	@Operation(summary = "Bulk load STR gene association data", description = "Bulk load sequence targeting reagent gene associations (str_gene_association_ingest_set) from a data provider submission")
+	@POST
+	@Path("/bulk/{dataProvider}/associationFile")
+	@JsonView(CurationView.FieldsAndLists.class)
+	APIResponse updateStrGeneAssociations(@PathParam("dataProvider") String dataProvider, List<StrGeneAssociationDTO> associationData);
 
 	// A page of associations by field values, e.g. the targeted genes of one STR for the STR table's
 	// pop-up ({"sequenceTargetingReagentAssociationSubject.id": <id>}). Implemented by

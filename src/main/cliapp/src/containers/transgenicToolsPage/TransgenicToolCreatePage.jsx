@@ -13,7 +13,7 @@ import { useSaveProgress } from '../../hooks/useSaveProgress';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
 import { seedResourceDescriptors } from '../../components/crossReferences/utils';
 import { encodeIdentifier, errorMessageOf, getDetailIdentifier, getIdentifier } from '../../utils/utils';
-import { processErrors } from '../affectedGenomicModelPage/utils';
+import { processErrors } from '../../utils/processErrors';
 import { useTransgenicToolReducer } from './detail/useTransgenicToolReducer';
 import { useTransgenicToolAssociations } from './detail/useTransgenicToolAssociations';
 import {

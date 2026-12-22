@@ -84,6 +84,10 @@ public final class VocabularyConstants {
 	public static final String CASSETTE_TRANSGENIC_TOOL_RELATION_VOCABULARY_TERM_SET = "cassette_transgenic_tool_relation";
 	public static final String TRANSGENIC_TOOL_ASSOCIATION_RELATION_VOCABULARY_TERM_SET = "transgenic_tool_association_relation";
 	public static final String CASSETTE_STR_RELATION_VOCABULARY_TERM_SET = "cassette_str_relation";
+	/** SCRUM-6718: relations between an STR and a gene it targets; v0.56.0.13 creates it over construct_relation. */
+	public static final String STR_GENE_RELATION_VOCABULARY_TERM_SET = "str_gene_relation";
+	/** The construct_relation term for a gene that an STR or a construct component targets (knocks down). */
+	public static final String TARGETS_RELATION_TERM = "targets";
 	public static final String CONSTRUCT_CASSETTE_RELATION_VOCABULARY_TERM_SET = "construct_cassette_relation";
 
 	public static final String ANTIBODY_CLONALITY_VOCABULARY = "antibody_clonality";
@@ -126,6 +130,9 @@ public final class VocabularyConstants {
 	public static final String ANTIBODY_NOTE_TYPES_VOCABULARY_TERM_SET = "antibody_note_type";
 	public static final String VARIANT_NOTE_TYPES_VOCABULARY_TERM_SET = "variant_note_type";
 	public static final String STR_NOTE_TYPES_VOCABULARY_TERM_SET = "str_note_type";
+	public static final String NUCLEIC_ACID_REAGENT_NOTE_TYPES_VOCABULARY_TERM_SET = "nucleic_acid_reagent_note_type";
+	public static final String LIBRARY_TYPE_VOCABULARY = "library_type";
+	public static final String CLONE_VECTOR_TYPE_VOCABULARY = "clone_vector_type";
 	public static final String ALLELE_GENOMIC_ENTITY_ASSOCIATION_NOTE_TYPES_VOCABULARY_TERM_SET = "allele_genomic_entity_association_note_type";
 
 	public static final String VARIANT_STATUS_VOCABULARY = "variant_status";

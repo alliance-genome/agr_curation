@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.PredictedVariantConsequenceDAO;
 import org.alliancegenome.curation_api.dao.VariantDAO;
 import org.alliancegenome.curation_api.dao.associations.AlleleVariantAssociationDAO;
@@ -23,6 +24,7 @@ import org.alliancegenome.curation_api.model.entities.Variant;
 import org.alliancegenome.curation_api.model.entities.associations.AlleleVariantAssociation;
 import org.alliancegenome.curation_api.model.entities.associations.CuratedVariantGenomicLocationAssociation;
 import org.alliancegenome.curation_api.model.ingest.dto.VariantDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.fms.VariantFmsDTO;
 import org.alliancegenome.curation_api.model.input.Pagination;
 import org.alliancegenome.curation_api.model.output.ModVariant;
 import org.alliancegenome.curation_api.response.ObjectListResponse;
@@ -31,6 +33,7 @@ import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
 import org.alliancegenome.curation_api.services.validation.VariantValidator;
 import org.alliancegenome.curation_api.services.validation.dto.VariantDTOValidator;
+import org.alliancegenome.curation_api.services.validation.dto.fms.VariantFmsDTOValidator;
 import org.apache.commons.collections.CollectionUtils;
 
 import io.quarkus.logging.Log;
@@ -48,6 +51,7 @@ public class VariantService extends SubmittedObjectCrudService<Variant, VariantD
 	@Inject NoteService noteService;
 	@Inject VariantValidator variantValidator;
 	@Inject VariantDTOValidator variantDtoValidator;
+	@Inject VariantFmsDTOValidator variantFmsDtoValidator;
 	@Inject DiseaseAnnotationService diseaseAnnotationService;
 	@Inject PersonService personService;
 
@@ -72,8 +76,14 @@ public class VariantService extends SubmittedObjectCrudService<Variant, VariantD
 	}
 
 	@Override
+	@Transactional
 	public ObjectResponse<Variant> upsert(VariantDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		return variantDtoValidator.validateVariantDTO(dto, dataProvider);
+	}
+
+	@Transactional
+	public Long upsertFromFms(VariantFmsDTO dto, List<Long> idsAdded, BackendBulkDataProvider dataProvider) throws ValidationException {
+		return variantFmsDtoValidator.validateVariant(dto, idsAdded, dataProvider);
 	}
 
 	/**
@@ -111,7 +121,7 @@ public class VariantService extends SubmittedObjectCrudService<Variant, VariantD
 		List<String> deprecationReasons = new ArrayList<>();
 		if (variant != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			if (CollectionUtils.isNotEmpty(variant.getAlleleVariantAssociations())) {
 				deprecationReasons.add("Variant has allele association(s)");

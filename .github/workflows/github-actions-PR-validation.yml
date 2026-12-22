@@ -7,6 +7,13 @@ on:
       - beta
       - production
   merge_group:
+
+# Keep edited events for base-branch changes. An immediate Jira edit should
+# replace the opening run, without skipping any required checks.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   check-branching-rules:
     name: Check Branching Rules
@@ -46,8 +53,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.m2/repository
-          key: maven-repo-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-repo-
+          key: maven-repo-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.github/workflows/maven-cache.yml') }}
+          restore-keys: |
+            maven-repo-${{ runner.arch }}-
+            maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -84,8 +93,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.m2/repository
-          key: maven-repo-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-repo-
+          key: maven-repo-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.github/workflows/maven-cache.yml') }}
+          restore-keys: |
+            maven-repo-${{ runner.arch }}-
+            maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -99,7 +110,7 @@ jobs:
           mvn --version
       - name: Run Maven verify
         run: |
-          mvn -ntp --batch-mode --update-snapshots verify
+          mvn -ntp --batch-mode verify
 
 
   test-api:
@@ -127,8 +138,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.m2/repository
-          key: maven-repo-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-repo-
+          key: maven-repo-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.github/workflows/maven-cache.yml') }}
+          restore-keys: |
+            maven-repo-${{ runner.arch }}-
+            maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -164,8 +177,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.m2/repository
-          key: maven-repo-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-repo-
+          key: maven-repo-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.github/workflows/maven-cache.yml') }}
+          restore-keys: |
+            maven-repo-${{ runner.arch }}-
+            maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -187,6 +202,9 @@ jobs:
           echo "Trigger ref ${{ github.ref }}, base-ref ${{ github.base_ref }}, head_ref ${{ github.head_ref }}."
       - name: Check out repository code
         uses: actions/checkout@v3
+      - name: Check for duplicate integration test numbers
+        run: |
+          bash ci-scripts/check-duplicate-it-numbers.sh
       - run: cp src/main/resources/application.properties.defaults src/main/resources/application.properties
       - name: Report files updated in PR
         if: github.event_name == 'pull_request'
@@ -202,8 +220,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.m2/repository
-          key: maven-repo-${{ hashFiles('**/pom.xml') }}
-          restore-keys: maven-repo-
+          key: maven-repo-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.github/workflows/maven-cache.yml') }}
+          restore-keys: |
+            maven-repo-${{ runner.arch }}-
+            maven-repo-
       - name: Report runtime details
         run: |
           echo "Github runner OS: ${{ runner.os }}"
@@ -256,8 +276,10 @@ jobs:
           uses: actions/cache/restore@v6
           with:
             path: ~/.m2/repository
-            key: maven-repo-${{ hashFiles('**/pom.xml') }}
-            restore-keys: maven-repo-
+            key: maven-repo-${{ runner.arch }}-${{ hashFiles('**/pom.xml', '.github/workflows/maven-cache.yml') }}
+            restore-keys: |
+              maven-repo-${{ runner.arch }}-
+              maven-repo-
         - name: Build docker image
           env:
             ECR_REPOSITORY: agr_curation

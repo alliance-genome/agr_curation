@@ -80,8 +80,7 @@ reported as `null`, the same as an emptied field.
   | `useDataKeyRowsStrategy`        | a table whose rows live in a reducer or other state the caller owns                   | `dataKey`         |
 
 - New Entity forms usually get a `useDataKeyRowsStrategy` through a wrapper hook such as
-  `hooks/useSubResourceFormStrategy.js`, `affectedGenomicModelPage/useAGMFormStrategy.js` or
-  `transgenicToolsPage/detail/useTransgenicToolFormStrategy.js`.
+  `hooks/useSubResourceFormStrategy.js` or `transgenicToolsPage/detail/useTransgenicToolFormStrategy.js`.
 - The binding adds `row` and `rowKey` to the FormField binding. `read(row)` and `write(value, row)` convert between
   the stored row value and the widget's value when they differ.
 - `errorField` looks the errors up under another key than `field` (the binding's `name` is then `errorField`);

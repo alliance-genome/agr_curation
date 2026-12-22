@@ -12,13 +12,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
+import org.alliancegenome.curation_api.exceptions.SearchException;
 import org.alliancegenome.curation_api.model.entities.base.AuditedObject;
 import org.alliancegenome.curation_api.model.input.Pagination;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.processing.IndexProcessDisplayService;
 import org.alliancegenome.curation_api.util.ProcessDisplayHelper;
-import org.elasticsearch.index.query.Operator;
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.query.sqm.internal.SqmQueryImpl;
 import org.hibernate.query.sqm.tree.domain.SqmPluralValuedSimplePath;
@@ -251,16 +251,16 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 		CriteriaQuery<Long> query = builder.createQuery(Long.class);
 		Root<E> root = query.from(myClass);
 
-		Operator queryOperator = Operator.AND;
+		BooleanOperator queryOperator = BooleanOperator.AND;
 		if (params.containsKey("query_operator")) {
-			queryOperator = params.remove("query_operator").equals("or") ? Operator.OR : Operator.AND;
+			queryOperator = params.remove("query_operator").equals("or") ? BooleanOperator.OR : BooleanOperator.AND;
 		}
 
 		List<Predicate> restrictions = buildRestrictions(root, params, level);
 
 		query.orderBy(builder.asc(root.get("id")));
 
-		if (queryOperator == Operator.AND) {
+		if (queryOperator == BooleanOperator.AND) {
 			query.where(builder.and(restrictions.toArray(new Predicate[0])));
 		} else {
 			query.where(builder.or(restrictions.toArray(new Predicate[0])));
@@ -493,143 +493,147 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 
 		Log.log(level, "Search: " + pagination + " Params: " + params);
 
-		SearchQueryOptionsStep<?, ?, E, SearchLoadingOptionsStep, ?, ?> step = searchSession.search(myClass).where(p -> {
-			AtomicInteger outerBoost = new AtomicInteger();
-			return p.bool().with(b -> {
-				if (params.containsKey("searchFilters")) {
-					HashMap<String, HashMap<String, HashMap<String, Object>>> searchFilters = (HashMap<String, HashMap<String, HashMap<String, Object>>>) params.get("searchFilters");
-					outerBoost.set(searchFilters.keySet().size());
-					String filterOperator = (String) params.get("searchFilterOperator");
-					for (String filterName : searchFilters.keySet()) {
-						BooleanPredicateClausesStep<?, ?> bpStep = p.bool().with(s -> {
-							s.must(f -> f.bool().with(q -> {
-								int innerBoost = searchFilters.get(filterName).keySet().size();
-								for (String field : searchFilters.get(filterName).keySet()) {
-									if (field.equals("nonNullFields") || field.equals("nullFields")) {
-										continue;
-									}
-									float boost = (outerBoost.get() * 10000) + (innerBoost * 1000);
-									if (boost <= 0) {
-										boost = 0;
-									}
+		try {
+			SearchQueryOptionsStep<?, ?, E, SearchLoadingOptionsStep, ?, ?> step = searchSession.search(myClass).where(p -> {
+				AtomicInteger outerBoost = new AtomicInteger();
+				return p.bool().with(b -> {
+					if (params.containsKey("searchFilters")) {
+						HashMap<String, HashMap<String, HashMap<String, Object>>> searchFilters = (HashMap<String, HashMap<String, HashMap<String, Object>>>) params.get("searchFilters");
+						outerBoost.set(searchFilters.keySet().size());
+						String filterOperator = (String) params.get("searchFilterOperator");
+						for (String filterName : searchFilters.keySet()) {
+							BooleanPredicateClausesStep<?, ?> bpStep = p.bool().with(s -> {
+								s.must(f -> f.bool().with(q -> {
+									int innerBoost = searchFilters.get(filterName).keySet().size();
+									for (String field : searchFilters.get(filterName).keySet()) {
+										if (field.equals("nonNullFields") || field.equals("nullFields")) {
+											continue;
+										}
+										float boost = (outerBoost.get() * 10000) + (innerBoost * 1000);
+										if (boost <= 0) {
+											boost = 0;
+										}
 
-									String op = (String) searchFilters.get(filterName).get(field).get("tokenOperator");
-									BooleanOperator booleanOperator = op == null ? BooleanOperator.AND : BooleanOperator.valueOf(op);
+										String op = (String) searchFilters.get(filterName).get(field).get("tokenOperator");
+										BooleanOperator booleanOperator = op == null ? BooleanOperator.AND : BooleanOperator.valueOf(op);
 
-									Boolean useKeywordFields = (Boolean) searchFilters.get(filterName).get(field).get("useKeywordFields");
+										Boolean useKeywordFields = (Boolean) searchFilters.get(filterName).get(field).get("useKeywordFields");
 
-									String queryType = (String) searchFilters.get(filterName).get(field).get("queryType");
-									String queryString = searchFilters.get(filterName).get(field).get("queryString").toString();
-									boolean exactMatchKeyword = (useKeywordFields == null || !useKeywordFields) && isIndexedInAllTargets(field + "_keyword");
-									if (queryType != null && queryType.equals("matchQuery")) {
-										BooleanPredicateClausesStep<?, ?> clause = p.bool();
-										if (useKeywordFields != null && useKeywordFields) {
-											clause.should(p.match().field(field + "_keyword").matching(queryString).boost(boost + 500));
-										} else {
-											clause.should(p.match().field(field).matching(queryString).boost(boost));
-											if (exactMatchKeyword) {
+										String queryType = (String) searchFilters.get(filterName).get(field).get("queryType");
+										String queryString = searchFilters.get(filterName).get(field).get("queryString").toString();
+										boolean exactMatchKeyword = (useKeywordFields == null || !useKeywordFields) && isIndexedInAllTargets(field + "_keyword");
+										if (queryType != null && queryType.equals("matchQuery")) {
+											BooleanPredicateClausesStep<?, ?> clause = p.bool();
+											if (useKeywordFields != null && useKeywordFields) {
+												clause.should(p.match().field(field + "_keyword").matching(queryString).boost(boost + 500));
+											} else {
+												clause.should(p.match().field(field).matching(queryString).boost(boost));
+												if (exactMatchKeyword) {
+													clause.should(p.match().field(field + "_keyword").matching(queryString, ValueConvert.NO).boost(boost + 500));
+												}
+											}
+											q.should(clause);
+										} else { // assume simple query
+											BooleanPredicateClausesStep<?, ?> clause = p.bool();
+											if (useKeywordFields != null && useKeywordFields) {
+												clause.should(p.simpleQueryString().fields(field + "_keyword").matching(queryString).defaultOperator(booleanOperator).boost(boost + 500));
+											} else if (exactMatchKeyword) {
 												clause.should(p.match().field(field + "_keyword").matching(queryString, ValueConvert.NO).boost(boost + 500));
 											}
+											clause.should(p.simpleQueryString().fields(field).matching(queryString).defaultOperator(booleanOperator).boost(boost));
+											q.should(clause);
 										}
-										q.should(clause);
-									} else { // assume simple query
-										BooleanPredicateClausesStep<?, ?> clause = p.bool();
-										if (useKeywordFields != null && useKeywordFields) {
-											clause.should(p.simpleQueryString().fields(field + "_keyword").matching(queryString).defaultOperator(booleanOperator).boost(boost + 500));
-										} else if (exactMatchKeyword) {
-											clause.should(p.match().field(field + "_keyword").matching(queryString, ValueConvert.NO).boost(boost + 500));
-										}
-										clause.should(p.simpleQueryString().fields(field).matching(queryString).defaultOperator(booleanOperator).boost(boost));
-										q.should(clause);
+										innerBoost--;
 									}
-									innerBoost--;
+								}));
+								if (searchFilters.get(filterName).containsKey("nonNullFields")) {
+									s.must(f -> f.bool().with(q -> {
+										List<String> fields = (List<String>) searchFilters.get(filterName).get("nonNullFields");
+										fields.forEach(field -> q.must(p.exists().field(field)));
+									}));
 								}
-							}));
-							if (searchFilters.get(filterName).containsKey("nonNullFields")) {
-								s.must(f -> f.bool().with(q -> {
-									List<String> fields = (List<String>) searchFilters.get(filterName).get("nonNullFields");
-									fields.forEach(field -> q.must(p.exists().field(field)));
-								}));
+								if (searchFilters.get(filterName).containsKey("nullFields")) {
+									s.must(f -> f.bool().with(q -> {
+										List<String> fields = (List<String>) searchFilters.get(filterName).get("nullFields");
+										fields.forEach(field -> q.mustNot(p.exists().field(field)));
+									}));
+								}
+							});
+							if (filterOperator != null && filterOperator.equals("OR")) {
+								b.should(bpStep);
+							} else {
+								b.must(bpStep);
 							}
-							if (searchFilters.get(filterName).containsKey("nullFields")) {
-								s.must(f -> f.bool().with(q -> {
-									List<String> fields = (List<String>) searchFilters.get(filterName).get("nullFields");
-									fields.forEach(field -> q.mustNot(p.exists().field(field)));
-								}));
-							}
-						});
-						if (filterOperator != null && filterOperator.equals("OR")) {
-							b.should(bpStep);
-						} else {
-							b.must(bpStep);
+							outerBoost.decrementAndGet();
 						}
-						outerBoost.decrementAndGet();
-					}
-					if (searchFilters.keySet().size() == 0) {
+						if (searchFilters.keySet().size() == 0) {
+							b.must(p.matchAll());
+						}
+					} else {
 						b.must(p.matchAll());
 					}
-				} else {
-					b.must(p.matchAll());
-				}
-				if (params.containsKey("nonNullFieldsTable")) {
-					List<String> fields = (List<String>) params.get("nonNullFieldsTable");
-					fields.forEach(field -> b.must(m -> m.bool().with(s -> s.should(p.exists().field(field)))));
-				}
+					if (params.containsKey("nonNullFieldsTable")) {
+						List<String> fields = (List<String>) params.get("nonNullFieldsTable");
+						fields.forEach(field -> b.must(m -> m.bool().with(s -> s.should(p.exists().field(field)))));
+					}
+				});
 			});
-		});
-
-		if (params.containsKey("sortOrders")) {
-			step = step.sort(f -> {
-				CompositeSortComponentsStep<?, ?> com = f.composite();
-				ArrayList<HashMap<String, Object>> sortOrders = (ArrayList<HashMap<String, Object>>) params.get("sortOrders");
-				if (sortOrders != null) {
-					for (HashMap<String, Object> map : sortOrders) {
-						String key = (String) map.get("field");
-						int value = (int) map.get("order");
-						if (value == 1) {
-							com.add(f.field(key + "_keyword").asc());
-						}
-						if (value == -1) {
-							com.add(f.field(key + "_keyword").desc());
+			if (params.containsKey("sortOrders")) {
+				step = step.sort(f -> {
+					CompositeSortComponentsStep<?, ?> com = f.composite();
+					ArrayList<HashMap<String, Object>> sortOrders = (ArrayList<HashMap<String, Object>>) params.get("sortOrders");
+					if (sortOrders != null) {
+						for (HashMap<String, Object> map : sortOrders) {
+							String key = (String) map.get("field");
+							int value = (int) map.get("order");
+							if (value == 1) {
+								com.add(f.field(key + "_keyword").asc());
+							}
+							if (value == -1) {
+								com.add(f.field(key + "_keyword").desc());
+							}
 						}
 					}
-				}
-				return com;
-			});
-		}
-
-		List<AggregationKey<Map<String, Long>>> aggKeys = new ArrayList<>();
-
-		if (params.containsKey("aggregations")) {
-			ArrayList<String> aggList = (ArrayList<String>) params.get("aggregations");
-			for (String aggField : aggList) {
-				AggregationKey<Map<String, Long>> aggKey = AggregationKey.of(aggField);
-				aggKeys.add(aggKey);
-				step = step.aggregation(aggKey, p -> p.terms().field(aggField + "_keyword", String.class, ValueConvert.NO).maxTermCount(30));
+					return com;
+				});
 			}
+
+			List<AggregationKey<Map<String, Long>>> aggKeys = new ArrayList<>();
+
+			if (params.containsKey("aggregations")) {
+				ArrayList<String> aggList = (ArrayList<String>) params.get("aggregations");
+				for (String aggField : aggList) {
+					AggregationKey<Map<String, Long>> aggKey = AggregationKey.of(aggField);
+					aggKeys.add(aggKey);
+					step = step.aggregation(aggKey, p -> p.terms().field(aggField + "_keyword", String.class, ValueConvert.NO).maxTermCount(30));
+				}
+			}
+
+			SearchQuery<E> query = step.toQuery();
+
+			SearchResponse<E> results = new SearchResponse<E>();
+			if (level == Level.INFO) {
+				results.setDebug("true");
+				results.setEsQuery(query.queryString());
+			}
+			Log.log(level, query);
+
+			SearchResult<E> result = query.fetch(pagination.getPage() * pagination.getLimit(), pagination.getLimit());
+
+			if (aggKeys.size() > 0) {
+				Map<String, Map<String, Long>> aggregations = aggKeys.stream().collect(Collectors.toMap(AggregationKey::name, result::aggregation));
+				results.setAggregations(aggregations);
+			}
+
+			results.setResults(result.hits());
+			results.setTotalResults(result.total().hitCount());
+
+			return results;
+		} catch (Exception e) {
+			SearchException se = new SearchException(e.getMessage(), e);
+			se.setParams(params);
+			throw se;
 		}
-
-		SearchQuery<E> query = step.toQuery();
-
-		SearchResponse<E> results = new SearchResponse<E>();
-		if (level == Level.INFO) {
-			results.setDebug("true");
-			results.setEsQuery(query.queryString());
-		}
-		Log.log(level, query);
-
-		SearchResult<E> result = query.fetch(pagination.getPage() * pagination.getLimit(), pagination.getLimit());
-
-		if (aggKeys.size() > 0) {
-			Map<String, Map<String, Long>> aggregations = aggKeys.stream().collect(Collectors.toMap(AggregationKey::name, result::aggregation));
-			results.setAggregations(aggregations);
-		}
-
-		results.setResults(result.hits());
-		results.setTotalResults(result.total().hitCount());
-
-		return results;
-
 	}
 
 	public SearchResponse<E> findByFields(List<String> fields, String value) {
@@ -699,9 +703,9 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 		Root<E> root = query.from(myClass);
 		Root<E> countRoot = countQuery.from(myClass);
 
-		Operator queryOperator = Operator.AND;
+		BooleanOperator queryOperator = BooleanOperator.AND;
 		if (params.containsKey("query_operator")) {
-			queryOperator = params.remove("query_operator").equals("or") ? Operator.OR : Operator.AND;
+			queryOperator = params.remove("query_operator").equals("or") ? BooleanOperator.OR : BooleanOperator.AND;
 		}
 
 		// System.out.println("Root: " + root);
@@ -720,7 +724,7 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 			query.orderBy(builder.asc(root.get(of.getId(of.getIdType().getJavaType()).getName())));
 		}
 
-		if (queryOperator == Operator.AND) {
+		if (queryOperator == BooleanOperator.AND) {
 			query.where(builder.and(restrictions.toArray(new Predicate[0])));
 			countQuery.where(builder.and(countRestrictions.toArray(new Predicate[0])));
 		} else {

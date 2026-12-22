@@ -241,6 +241,7 @@ public class AlleleService extends SubmittedObjectCrudService<Allele, AlleleDTO,
 	}
 
 	@Override
+	@Transactional
 	public ObjectResponse<Allele> upsert(AlleleDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 		return alleleDtoValidator.validateAlleleDTO(dto, dataProvider);
 	}
@@ -314,7 +315,7 @@ public class AlleleService extends SubmittedObjectCrudService<Allele, AlleleDTO,
 		List<String> deprecationReasons = new ArrayList<>();
 		if (allele != null) {
 			if (forceDeprecate) {
-				deprecationReasons.add("Deprecation instead of deletion rule applied");
+				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
 			deprecationReasons.addAll(getReferencingAnnotationAndAgmReasons(id));
 			if (CollectionUtils.isNotEmpty(allele.getAlleleGeneAssociations())) {

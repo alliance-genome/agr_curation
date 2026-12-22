@@ -1,4 +1,5 @@
 import React, { useRef, useState, useMemo } from 'react';
+import { Toast } from 'primereact/toast';
 
 import { GenericDataTable } from '../../components/GenericDataTable/GenericDataTable';
 import { IdTemplate } from '../../components/Templates/IdTemplate';
@@ -215,6 +216,8 @@ export const GeneGeneticInteractionsTable = () => {
 	return (
 		<>
 			<div className="card">
+				<Toast ref={toast_topleft} position="top-left" />
+				<Toast ref={toast_topright} position="top-right" />
 				<GenericDataTable
 					endpoint={SEARCH_ENDPOINT}
 					tableName="Gene Genetic Interactions"

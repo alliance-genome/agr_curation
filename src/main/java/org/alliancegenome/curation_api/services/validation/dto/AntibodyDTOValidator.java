@@ -1,6 +1,5 @@
 package org.alliancegenome.curation_api.services.validation.dto;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
@@ -10,26 +9,21 @@ import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ObjectValidationException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.model.entities.Antibody;
-import org.alliancegenome.curation_api.model.entities.CrossReference;
 import org.alliancegenome.curation_api.model.entities.Gene;
 import org.alliancegenome.curation_api.model.entities.Reference;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.ingest.dto.AntibodyDTO;
-import org.alliancegenome.curation_api.model.ingest.dto.CrossReferenceDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
-import org.alliancegenome.curation_api.services.CrossReferenceService;
 import org.alliancegenome.curation_api.services.CurieMintService;
 import org.alliancegenome.curation_api.services.GeneService;
 import org.alliancegenome.curation_api.services.ReferenceService;
 import org.alliancegenome.curation_api.services.helpers.AntibodyUniqueIdHelper;
 import org.alliancegenome.curation_api.services.helpers.UniqueIdentifierHelper;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class AntibodyDTOValidator extends ReagentDTOValidator<Antibody, AntibodyDTO> {
@@ -41,13 +35,8 @@ public class AntibodyDTOValidator extends ReagentDTOValidator<Antibody, Antibody
 	@Inject
 	ReferenceService referenceService;
 	@Inject
-	CrossReferenceDTOValidator crossReferenceDtoValidator;
-	@Inject
-	CrossReferenceService crossReferenceService;
-	@Inject
 	CurieMintService curieMintService;
 
-	@Transactional
 	public ObjectResponse<Antibody> validateAntibodyDTO(AntibodyDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 
 		response = new ObjectResponse<Antibody>();
@@ -111,7 +100,7 @@ public class AntibodyDTOValidator extends ReagentDTOValidator<Antibody, Antibody
 			antibody.setOriginalReference(null);
 		}
 
-		antibody.setCrossReferences(validateCrossReferences(dto, antibody));
+		antibody.setCrossReferences(validateCrossReferences("cross_reference_dtos", dto.getCrossReferenceDtos(), antibody.getCrossReferences()));
 
 		response.convertWarningMessagesToMap();
 		response.convertErrorMessagesToMap();
@@ -134,20 +123,4 @@ public class AntibodyDTOValidator extends ReagentDTOValidator<Antibody, Antibody
 		return response;
 	}
 
-	private List<CrossReference> validateCrossReferences(AntibodyDTO dto, Antibody antibody) {
-		List<CrossReference> validatedXrefs = new ArrayList<>();
-		if (CollectionUtils.isNotEmpty(dto.getCrossReferenceDtos())) {
-			for (CrossReferenceDTO xrefDto : dto.getCrossReferenceDtos()) {
-				ObjectResponse<CrossReference> xrefResponse = crossReferenceDtoValidator.validateCrossReferenceDTO(xrefDto, null);
-				if (xrefResponse.hasErrors()) {
-					response.addErrorMessage("cross_reference_dtos", xrefResponse.errorMessagesString());
-					break;
-				} else {
-					validatedXrefs.add(xrefResponse.getEntity());
-				}
-			}
-		}
-
-		return crossReferenceService.getUpdatedXrefList(validatedXrefs, antibody.getCrossReferences());
-	}
 }

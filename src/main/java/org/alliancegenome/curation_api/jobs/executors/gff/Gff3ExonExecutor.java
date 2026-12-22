@@ -77,7 +77,7 @@ public class Gff3ExonExecutor extends Gff3Executor {
 			String assemblyId = loadGenomeAssemblyFromGFF(bulkLoadFileHistory, gffHeaderData, dataProvider);
 
 			boolean success = runLoad(bulkLoadFileHistory, gffHeaderData, preProcessedExonGffData, entityIdsAdded, locationIdsAdded, associationIdsAdded, dataProvider, assemblyId);
-			if (success) {
+			if (success && isSafeToCleanUp(bulkLoadFileHistory, "Entities", "Locations", "Associations")) {
 				runCleanup(exonLocationService, bulkLoadFileHistory, dataProvider.name(), exonLocationService.getIdsByDataProvider(dataProvider), locationIdsAdded, "GFF exon genomic location association");
 				runCleanup(transcriptExonService, bulkLoadFileHistory, dataProvider.name(), transcriptExonService.getIdsByDataProvider(dataProvider), associationIdsAdded, "GFF transcript exon association");
 				runCleanup(exonService, bulkLoadFileHistory, dataProvider.name(), exonService.getIdsByDataProvider(dataProvider), entityIdsAdded, "GFF exon");
@@ -116,7 +116,7 @@ public class Gff3ExonExecutor extends Gff3Executor {
 		}
 		updateHistory(history);
 		ph.finishProcess();
-		return true;
+		return !gffData.isEmpty();
 	}
 
 	public APIResponse runLoadApi(String dataProviderName, String assemblyName, List<Gff3DTO> gffData) {

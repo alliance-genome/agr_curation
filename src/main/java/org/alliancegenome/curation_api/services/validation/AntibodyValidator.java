@@ -2,6 +2,7 @@ package org.alliancegenome.curation_api.services.validation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.alliancegenome.curation_api.constants.ValidationConstants;
@@ -16,6 +17,7 @@ import org.alliancegenome.curation_api.model.entities.Reference;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
+import org.alliancegenome.curation_api.services.CrossReferenceService;
 import org.alliancegenome.curation_api.services.CurieMintService;
 import org.alliancegenome.curation_api.services.helpers.AntibodyUniqueIdHelper;
 import org.apache.commons.collections.CollectionUtils;
@@ -32,6 +34,7 @@ public class AntibodyValidator extends ReagentValidator {
 	@Inject GeneDAO geneDAO;
 	@Inject ReferenceValidator referenceValidator;
 	@Inject CrossReferenceValidator crossReferenceValidator;
+	@Inject CrossReferenceService crossReferenceService;
 
 	private String errorMessage;
 
@@ -92,7 +95,7 @@ public class AntibodyValidator extends ReagentValidator {
 
 		dbEntity.setReferences(validateReferences(uiEntity, dbEntity));
 		dbEntity.setOriginalReference(validateOriginalReference(uiEntity, dbEntity));
-		dbEntity.setCrossReferences(validateCrossReferences(uiEntity, dbEntity));
+		dbEntity.setCrossReferences(crossReferenceService.replaceInPlace(dbEntity.getCrossReferences(), validateCrossReferences(uiEntity, dbEntity)));
 
 		String uniqueId = validateUniqueId(uiEntity, dbEntity);
 		dbEntity.setUniqueId(uniqueId);
@@ -186,8 +189,15 @@ public class AntibodyValidator extends ReagentValidator {
 		List<CrossReference> validatedXrefs = new ArrayList<CrossReference>();
 		Boolean allValid = true;
 		if (CollectionUtils.isNotEmpty(uiEntity.getCrossReferences())) {
+			// SCRUM-6823: an id must name one of this antibody's own cross references, once
+			Map<Integer, String> idErrors = crossReferenceService.findUnaddressableXrefs(dbEntity.getCrossReferences(), uiEntity.getCrossReferences());
 			for (int ix = 0; ix < uiEntity.getCrossReferences().size(); ix++) {
 				CrossReference xref = uiEntity.getCrossReferences().get(ix);
+				if (idErrors.containsKey(ix)) {
+					allValid = false;
+					response.addErrorMessages(field, ix, Map.of("id", idErrors.get(ix)));
+					continue;
+				}
 				ObjectResponse<CrossReference> xrefResponse = crossReferenceValidator.validateCrossReference(xref, false);
 				if (xrefResponse.hasErrors()) {
 					allValid = false;

@@ -34,7 +34,6 @@ import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 
 @RequestScoped
 public class ConstructDTOValidator extends ReagentDTOValidator<Construct, ConstructDTO> {
@@ -56,7 +55,6 @@ public class ConstructDTOValidator extends ReagentDTOValidator<Construct, Constr
 	@Inject
 	CurieMintService curieMintService;
 
-	@Transactional
 	public ObjectResponse<Construct> validateConstructDTO(ConstructDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
 
 		response = new ObjectResponse<Construct>();
@@ -115,6 +113,8 @@ public class ConstructDTOValidator extends ReagentDTOValidator<Construct, Constr
 			construct.getConstructComponents().addAll(components);
 		}
 
+		warnUnsupportedSlots(dto);
+
 		response.convertWarningMessagesToMap();
 		response.convertErrorMessagesToMap();
 
@@ -134,6 +134,20 @@ public class ConstructDTOValidator extends ReagentDTOValidator<Construct, Constr
 		response.setEntity(construct);
 		
 		return response;
+	}
+
+	/**
+	 * Warns about a LinkML 2.21.0 construct slot the curation database cannot store yet. The construct itself
+	 * still loads: failing the record would leave its id out of the loaded ids, and cleanup would then delete
+	 * an existing construct with its associations.
+	 */
+	private void warnUnsupportedSlots(ConstructDTO dto) {
+		if (CollectionUtils.isNotEmpty(dto.getConstructSequenceDtos())) {
+			response.addWarningMessage("construct_sequence_dtos", ValidationConstants.NOT_SUPPORTED_YET_MESSAGE);
+		}
+		if (CollectionUtils.isNotEmpty(dto.getConstructProgenitorCloneIdentifiers())) {
+			response.addWarningMessage("construct_progenitor_clone_identifiers", ValidationConstants.NOT_SUPPORTED_YET_MESSAGE);
+		}
 	}
 
 	private ConstructSymbolSlotAnnotation validateConstructSymbol(Construct construct, ConstructDTO dto) {

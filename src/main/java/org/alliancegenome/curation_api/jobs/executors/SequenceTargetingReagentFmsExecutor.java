@@ -66,10 +66,12 @@ public class SequenceTargetingReagentFmsExecutor extends LoadFileExecutor {
 			
 			runLoad(bulkLoadFileHistory, dataProvider, sqtrIngestFmsDTO.getData(), idsAdded.get("SQTR"), idsAdded.get("SQTRGeneAssociation"));
 
-			// SCRUM-6685: the gene association service, not the STR service, which looked the association
-			// ids up as STRs, found none and so never removed an association
-			runCleanup(sqtrGeneAssociationService, bulkLoadFileHistory, dataProvider.name(), previousIds.get("SQTRGeneAssociation"), idsAdded.get("SQTRGeneAssociation"), "SQTR Gene Associations");
-			runCleanup(sqtrService, bulkLoadFileHistory, dataProvider.name(), previousIds.get("SQTR"), idsAdded.get("SQTR"), "SQTR");
+			if (isSafeToCleanUp(bulkLoadFileHistory)) {
+				// SCRUM-6685: the gene association service, not the STR service, which looked the association
+				// ids up as STRs, found none and so never removed an association
+				runCleanup(sqtrGeneAssociationService, bulkLoadFileHistory, dataProvider.name(), previousIds.get("SQTRGeneAssociation"), idsAdded.get("SQTRGeneAssociation"), "SQTR Gene Associations");
+				runCleanup(sqtrService, bulkLoadFileHistory, dataProvider.name(), previousIds.get("SQTR"), idsAdded.get("SQTR"), "SQTR");
+			}
 
 			bulkLoadFileHistory.finishLoad();
 

@@ -14,8 +14,10 @@ import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.ResourceDescriptorPageService;
 import org.alliancegenome.curation_api.services.ontology.GoTermService;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class GODocumentController implements GODocumentInterface {
 
 	@Inject GoTermService goTermService;

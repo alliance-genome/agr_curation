@@ -4,8 +4,10 @@ import org.alliancegenome.curation_api.interfaces.document.GeneExpressionRibbonD
 import org.alliancegenome.curation_api.model.document.builders.GeneExpressionRibbonDocumentBuilder;
 import org.alliancegenome.curation_api.model.document.es.GeneExpressionRibbonSummaryDocument;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class GeneExpressionRibbonDocumentController implements GeneExpressionRibbonDocumentInterface {
 
 	@Inject GeneExpressionRibbonDocumentBuilder builder;

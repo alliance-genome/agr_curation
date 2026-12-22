@@ -3,8 +3,10 @@ package org.alliancegenome.curation_api.jobs.executors;
 import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,11 +30,13 @@ import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileExce
 import org.alliancegenome.curation_api.model.entities.bulkloads.BulkLoadFileHistory;
 import org.alliancegenome.curation_api.model.ingest.dto.IngestDTO;
 import org.alliancegenome.curation_api.model.ingest.dto.base.BaseDTO;
+import org.alliancegenome.curation_api.model.ingest.dto.base.SubmittedObjectDTO;
 import org.alliancegenome.curation_api.response.APIResponse;
 import org.alliancegenome.curation_api.response.LoadHistoryResponce;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.APIVersionInfoService;
 import org.alliancegenome.curation_api.services.base.BaseEntityCrudService;
+import org.alliancegenome.curation_api.services.helpers.SubmittedObjectIds;
 import org.alliancegenome.curation_api.services.processing.LoadProcessDisplayService;
 import org.alliancegenome.curation_api.util.ProcessDisplayHelper;
 import org.apache.commons.collections.CollectionUtils;
@@ -329,8 +333,68 @@ public class LoadFileExecutor {
 			updateHistory(history);
 			updateExceptions(history);
 			ph.finishProcess();
+			return terminateFailing || isSafeToCleanUp(history, countType);
+		}
+		Log.warn("No records to load, skipping cleanup");
+		return false;
+	}
+
+	/**
+	 * Whether a load that counts its own records went well enough to run the cleanup. Failed records are
+	 * not in the list of loaded ids, so the cleanup would delete what they were meant to update.
+	 */
+	protected boolean isSafeToCleanUp(BulkLoadFileHistory history) {
+		return isSafeToCleanUp(history, "Records");
+	}
+
+	/** The same check for a load that counts its records under other names. Every one of them has to pass. */
+	protected boolean isSafeToCleanUp(BulkLoadFileHistory history, String... countTypes) {
+		for (String countType : countTypes) {
+			long failed = history.getCount(countType).getFailed();
+			long attempted = failed + history.getCount(countType).getCompleted();
+			if (attempted == 0) {
+				Log.warn("No " + countType + " were loaded, skipping cleanup");
+				return false;
+			}
+			if ((double) failed / attempted > 0.25) {
+				Log.error(countType + " failure rate > 25% skipping cleanup");
+				failLoadAboveErrorRateCutoff(history);
+				return false;
+			}
 		}
 		return true;
+	}
+
+	/**
+	 * SCRUM-7009 (safe cleanup): the ids of the existing records that a file names, whether or not they load.
+	 *
+	 * runLoad adds only the records that loaded to its ids, so a record that is still in the file but now fails
+	 * validation would otherwise be deleted by runCleanup. Adding these ids to the loaded ones keeps it. Records
+	 * are matched against {@code existing}, the provider's records as they were before the load, by primary
+	 * external id and by MOD internal id. A record that gives both fails validation, but is kept under either.
+	 */
+	protected static List<Long> idsOfSubmittedRecords(List<? extends SubmittedObjectDTO> dtos, List<SubmittedObjectIds> existing) {
+		Map<String, List<Long>> idsByPrimaryExternalId = new HashMap<>();
+		Map<String, List<Long>> idsByModInternalId = new HashMap<>();
+		for (SubmittedObjectIds record : existing) {
+			if (StringUtils.isNotBlank(record.primaryExternalId())) {
+				idsByPrimaryExternalId.computeIfAbsent(record.primaryExternalId(), identifier -> new ArrayList<>()).add(record.id());
+			}
+			if (StringUtils.isNotBlank(record.modInternalId())) {
+				idsByModInternalId.computeIfAbsent(record.modInternalId(), identifier -> new ArrayList<>()).add(record.id());
+			}
+		}
+
+		List<Long> ids = new ArrayList<>();
+		for (SubmittedObjectDTO dto : dtos) {
+			if (StringUtils.isNotBlank(dto.getPrimaryExternalId())) {
+				ids.addAll(idsByPrimaryExternalId.getOrDefault(dto.getPrimaryExternalId(), List.of()));
+			}
+			if (StringUtils.isNotBlank(dto.getModInternalId())) {
+				ids.addAll(idsByModInternalId.getOrDefault(dto.getModInternalId(), List.of()));
+			}
+		}
+		return ids;
 	}
 
 	protected <S extends BaseEntityCrudService<?, ?>> void runCleanup(S service, BulkLoadFileHistory history, String dataProviderName, List<Long> annotationIdsBefore, List<Long> annotationIdsAfter, String loadTypeString) {
@@ -480,7 +544,7 @@ public class LoadFileExecutor {
 	 * Also extracts ObjectUpdateException data messages (which live in the payload, not the
 	 * Throwable) at every level of the chain. Mirrors the unwrapping already done in failLoad().
 	 */
-	protected String unwrapExceptionMessage(Throwable e) {
+	public static String unwrapExceptionMessage(Throwable e) {
 		Set<String> messages = new LinkedHashSet<>();
 		Throwable cause = e;
 		while (cause != null) {

@@ -6,6 +6,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.alliancegenome.curation_api.auth.AuthenticatedUser;
@@ -13,6 +15,7 @@ import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.CrossReferenceDAO;
 import org.alliancegenome.curation_api.dao.OrganizationDAO;
 import org.alliancegenome.curation_api.dao.base.BaseSQLDAO;
+import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.model.entities.CrossReference;
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.Organization;
@@ -81,6 +84,109 @@ public class BaseValidator<E extends Object> {
 
 	protected void convertMapToErrorMessages(String fieldName) {
 		response.convertMapToErrorMessages(fieldName);
+	}
+
+	/**
+	 * Validates a list submitted to replace one of an entity's stored lists. An entry with an id updates that row, which
+	 * must be one of the stored rows and named by no other entry; one without creates a row. No two entries may share an
+	 * identity. Each rejected entry's errors are filed on the response under the field, keyed by the entry's index, and
+	 * the field gets an error message summing them up.
+	 *
+	 * @param stored the entity's stored rows
+	 * @param incoming the submitted rows; must not be null
+	 * @param field the field each entry's errors are filed under
+	 * @param validate the row's own validator
+	 * @param attach assigns a validated row to the entity
+	 * @param identity what makes a row a duplicate of another
+	 * @param identityField the field a duplicate is reported on
+	 * @return the validated rows, in submitted order, or null when any entry was rejected
+	 */
+	protected <T extends AuditedObject> List<T> validateListRows(List<T> stored, List<T> incoming, String field, Function<T, ObjectResponse<T>> validate,
+			Consumer<T> attach, Function<T, String> identity, String identityField) {
+		Set<Long> heldIds = new HashSet<>();
+		if (stored != null) {
+			stored.forEach(row -> heldIds.add(row.getId()));
+		}
+
+		List<T> validated = new ArrayList<>();
+		boolean allValid = true;
+		Set<Long> seenIds = new HashSet<>();
+		Set<String> seenIdentities = new HashSet<>();
+		for (int ix = 0; ix < incoming.size(); ix++) {
+			T row = incoming.get(ix);
+			if (row == null) {
+				allValid = false;
+				response.addErrorMessages(field, ix, Map.of(identityField, ValidationConstants.REQUIRED_MESSAGE));
+				continue;
+			}
+			if (row.getId() != null && !heldIds.contains(row.getId())) {
+				allValid = false;
+				response.addErrorMessages(field, ix, Map.of("id", ValidationConstants.INVALID_MESSAGE));
+				continue;
+			}
+			if (row.getId() != null && !seenIds.add(row.getId())) {
+				allValid = false;
+				response.addErrorMessages(field, ix, Map.of("id", ValidationConstants.DUPLICATE_MESSAGE));
+				continue;
+			}
+			ObjectResponse<T> rowResponse = validate.apply(row);
+			if (rowResponse.getEntity() == null) {
+				allValid = false;
+				response.addErrorMessages(field, ix, rowResponse.getErrorMessages());
+				continue;
+			}
+			row = rowResponse.getEntity();
+			if (!seenIdentities.add(identity.apply(row))) {
+				allValid = false;
+				response.addErrorMessages(field, ix, Map.of(identityField, ValidationConstants.DUPLICATE_MESSAGE));
+				continue;
+			}
+			attach.accept(row);
+			validated.add(row);
+		}
+
+		if (!allValid) {
+			convertMapToErrorMessages(field);
+			return null;
+		}
+
+		return validated;
+	}
+
+	/**
+	 * Validates a list submitted on its own to replace one of an entity's stored lists, as {@link #validateListRows}
+	 * does, starting a fresh response.
+	 *
+	 * @param ownerId the id of the entity the list belongs to, for the error title
+	 * @param stored the entity's stored rows
+	 * @param incoming the submitted rows; a missing list is rejected
+	 * @param field the field each entry's errors are filed under
+	 * @param label what the rows are, for the error title
+	 * @param validate the row's own validator
+	 * @param attach assigns a validated row to the entity
+	 * @param identity what makes a row a duplicate of another
+	 * @param identityField the field a duplicate is reported on
+	 * @return the validated rows, in submitted order
+	 * @throws ApiErrorException listing each rejected entry's errors
+	 */
+	protected <T extends AuditedObject> List<T> validateListReplacement(Long ownerId, List<T> stored, List<T> incoming, String field, String label,
+			Function<T, ObjectResponse<T>> validate, Consumer<T> attach, Function<T, String> identity, String identityField) {
+		response = new ObjectResponse<>();
+		String errorTitle = "Could not update " + label + " for: [" + ownerId + "]";
+
+		if (incoming == null) {
+			addMessageResponse(field, ValidationConstants.REQUIRED_MESSAGE);
+			response.setErrorMessage(errorTitle);
+			throw new ApiErrorException(response);
+		}
+
+		List<T> validated = validateListRows(stored, incoming, field, validate, attach, identity, identityField);
+		if (validated == null) {
+			response.setErrorMessage(errorTitle);
+			throw new ApiErrorException(response);
+		}
+
+		return validated;
 	}
 
 	protected Organization validateDataProvider(Organization uiDataProvider, Organization dbDataProvider, boolean newEntity) {

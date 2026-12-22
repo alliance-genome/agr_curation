@@ -1,0 +1,64 @@
+[
+  {
+    "primary_external_id": "NALTEST:Library0005",
+    "internal": true,
+    "obsolete": true,
+    "created_by_curie": "NALTEST:Person0001",
+    "updated_by_curie": "NALTEST:Person0002",
+    "date_created": "2022-03-09T22:10:12+00:00",
+    "date_updated": "2022-03-10T22:10:12+00:00",
+    "name": "NALTEST cDNA library",
+    "taxon_curie": "NCBITaxon:7955",
+    "source_library_type_name": "reagent collection",
+    "source_vector_identifier": "NALTEST:Construct0001",
+    "source_vector_name": "pBluescript SK-",
+    "source_vector_type_name": "plasmid",
+    "source_tissue_curie": "NALTEST:Anatomy0001",
+    "source_stage_curie": "NALTEST:Stage0001",
+    "source_tissue_free_text": "whole embryo",
+    "source_stage_free_text": "mixed stages",
+    "source_age": "24 hpf",
+    "source_genetic_background_identifier": "NALTEST:AGM0001",
+    "source_cloning_sites": [
+      "EcoRI",
+      "XhoI"
+    ],
+    "reference_curies": [
+      "PMID:25920550"
+    ],
+    "cross_reference_dtos": [
+      {
+        "referenced_curie": "NALTEST:xref0001",
+        "page_area": "homepage",
+        "display_name": "NALTEST:xref0001",
+        "prefix": "TEST"
+      }
+    ],
+    "data_provider_dto": {
+      "internal": false,
+      "obsolete": false,
+      "source_organization_abbreviation": "ZFIN",
+      "cross_reference_dto": {
+        "referenced_curie": "NALTEST:Library0005",
+        "page_area": "homepage",
+        "display_name": "NALTEST library 5",
+        "prefix": "TEST"
+      }
+    },
+    "note_dtos": [
+      {
+        "free_text": "Test library note",
+        "note_type_name": "reagent_note",
+        "internal": false,
+        "obsolete": true,
+        "created_by_curie": "NALTEST:Person0001",
+        "updated_by_curie": "NALTEST:Person0002",
+        "date_created": "2022-03-09T22:10:12+00:00",
+        "date_updated": "2022-03-10T22:10:12+00:00",
+        "evidence_curies": [
+          "PMID:25920550"
+        ]
+      }
+    ]
+  }
+]

@@ -12,8 +12,10 @@ import org.alliancegenome.curation_api.model.input.Pagination;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.HTPExpressionDatasetAnnotationService;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class HTPDatasetDocumentController implements HTPDatasetDocumentInterface {
 
 	@Inject HTPExpressionDatasetAnnotationService htpDatasetService;

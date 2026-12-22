@@ -17,8 +17,10 @@ import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.VariantService;
 import org.hibernate.Hibernate;
 
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 
+@RequestScoped
 public class VariantDocumentController implements VariantDocumentInterface {
 
 	@Inject

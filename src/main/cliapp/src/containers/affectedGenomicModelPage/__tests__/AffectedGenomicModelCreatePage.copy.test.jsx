@@ -4,10 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
 import { getCellByHeader } from '../../allelesPage/__tests__/alleleFormTestUtils';
 
-const { getAGM, createAGM, navigate } = vi.hoisted(() => ({
+const { getAGM, createAGM, navigate, getRows } = vi.hoisted(() => ({
 	getAGM: vi.fn(),
 	createAGM: vi.fn(),
 	navigate: vi.fn(),
+	getRows: vi.fn(),
 }));
 
 // msw cannot intercept this app's fetch based ApiClient, so stub the services directly.
@@ -18,6 +19,9 @@ vi.mock('../../../service/AffectedGenomicModelService', () => ({
 	},
 }));
 
+vi.mock('../../../service/AgmSubResourceService', async () =>
+	(await import('./agmServiceMocks')).mockAgmSubResourceService({ getRows })
+);
 vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
@@ -75,8 +79,9 @@ const textIn = (header) => getCellByHeader(nameSection(), header).querySelector(
 
 describe('<AffectedGenomicModelCreatePage /> copying an AGM', { timeout: 30000 }, () => {
 	beforeEach(() => {
-		[getAGM, createAGM, navigate].forEach((stub) => stub.mockReset());
+		[getAGM, createAGM, navigate, getRows].forEach((stub) => stub.mockReset());
 		getAGM.mockResolvedValue({ data: { entity: sourceAgm } });
+		getRows.mockResolvedValue({ data: { entities: [] } });
 		createAGM.mockResolvedValue({ data: { entity: { ...sourceAgm, id: 4343, curie: 'AGRKB:108000000000002' } } });
 	});
 
@@ -86,6 +91,14 @@ describe('<AffectedGenomicModelCreatePage /> copying an AGM', { timeout: 30000 }
 
 		await waitFor(() => expect(textIn('Display Text')).toBe('wild isolate 1'), { timeout: 5000 });
 		expect(getAGM).toHaveBeenCalledWith(SOURCE_CURIE);
+		// The copied lists are read from the source AGM; its secondary IDs are not copied.
+		expect(getRows.mock.calls.map(([path, agmId]) => [path, agmId])).toEqual(
+			expect.arrayContaining([
+				['synonyms', sourceAgm.id],
+				['strassociations', sourceAgm.id],
+			])
+		);
+		expect(getRows).not.toHaveBeenCalledWith('secondaryids', sourceAgm.id);
 		expect(textIn('Format Text')).toBe('wild isolate 1 format');
 		expect(textIn('Synonym URL')).toBe('https://example.org');
 		expect(getCellByHeader(nameSection(), 'Evidence').textContent).toContain('AGRKB:101');

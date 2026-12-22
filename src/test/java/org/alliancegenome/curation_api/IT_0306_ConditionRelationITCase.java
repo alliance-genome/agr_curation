@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -474,6 +475,27 @@ public class IT_0306_ConditionRelationITCase extends BaseITCase {
 
 	@Test
 	@Order(18)
+	public void deleteConditionRelationWithReference() {
+		ConditionRelation toDelete = createConditionRelation("to_delete", testReference, conditionRelationType, List.of(experimentalCondition));
+
+		RestAssured.given().
+			when().
+			delete("/api/condition-relation/" + toDelete.getId()).
+			then().
+			statusCode(200).
+			body("entity.handle", is("to_delete")).
+			body("entity.singleReference.curie", is(testReference.getCurie()));
+
+		RestAssured.given().
+			when().
+			get("/api/condition-relation/" + toDelete.getId()).
+			then().
+			statusCode(200).
+			body("entity", nullValue());
+	}
+
+	@Test
+	@Order(19)
 	public void updateConditionRelationClearHandleAndReference() {
 		VocabularyTerm clearedRelationType = createVocabularyTerm(conditionRelationTypeVocabulary, "cleared_relation_type", false);
 		ConditionRelation createdRelation = createConditionRelation("glucose", testReference, clearedRelationType, List.of(experimentalCondition));

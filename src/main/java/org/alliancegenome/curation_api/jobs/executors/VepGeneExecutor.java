@@ -57,7 +57,7 @@ public class VepGeneExecutor extends LoadFileExecutor {
 			updateHistory(bulkLoadFileHistory);
 			
 			boolean success = runLoad(bulkLoadFileHistory, dataProvider, vepData, consequenceIdsLoaded);
-			if (success) {
+			if (success && isSafeToCleanUp(bulkLoadFileHistory)) {
 				runCleanup(predictedVariantConsequenceService, bulkLoadFileHistory, dataProvider.name(), consequenceIdsBefore, consequenceIdsLoaded, "gene-level predicted variant consequences");
 			}
 			bulkLoadFileHistory.finishLoad();
@@ -121,7 +121,7 @@ public class VepGeneExecutor extends LoadFileExecutor {
 			updateExceptions(history);
 			ph.finishProcess();
 		}
-		return true;
+		return CollectionUtils.isNotEmpty(objectList);
 	}
 	
 	protected void runCleanup(BulkLoadFileHistory history, String dataProviderName, List<Long> annotationIdsBefore, List<Long> annotationIdsAfter, String loadTypeString, Boolean deprecate) {
