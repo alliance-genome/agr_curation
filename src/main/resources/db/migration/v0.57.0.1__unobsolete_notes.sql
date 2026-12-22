@@ -1,0 +1,15 @@
+-- SCRUM-6759: Clear the obsolete flag on notes.
+--
+-- AuditedObjectValidator gave a note sent without an obsolete flag obsolete = true, the default it gives notes for
+-- internal. The cassette page's notes dialog sends no obsolete flag, so every note added or edited there on a cassette
+-- component was saved as obsolete and left out of the transgenic allele document. The validator now defaults obsolete
+-- to false.
+--
+-- Nothing in the curation UI or the loads makes a note obsolete on purpose, so every obsolete note is one of these.
+--
+-- Affected rows, counted on 2026-12-22: 48 notes on alpha (cassette components, disease annotations and biological
+-- entities), none on beta and none on production. On production it only scans the note table.
+--
+-- Afterwards: nothing. The transgenic allele document reads the database, and the search indexes don't hold a note's
+-- obsolete flag.
+UPDATE note SET obsolete = false WHERE obsolete = true;

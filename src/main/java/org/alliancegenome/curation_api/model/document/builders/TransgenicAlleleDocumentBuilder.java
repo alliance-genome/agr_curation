@@ -16,7 +16,8 @@ import org.alliancegenome.curation_api.view.FilterPrivateData;
 import org.hibernate.Hibernate;
 
 /**
- * Builds the transgenic allele document: one per allele - construct association.
+ * Builds the transgenic allele document: one per allele, with the constructs of all its allele - construct associations
+ * (SCRUM-6759).
  *
  * SCRUM-6759: the construct is serialized in the construct model itself (constructCassetteAssociations -> cassette ->
  * cassetteGenomicEntityAssociations / cassetteTransgenicToolAssociations / cassetteStrAssociations / cassetteComponents,
@@ -27,18 +28,24 @@ import org.hibernate.Hibernate;
  */
 public class TransgenicAlleleDocumentBuilder {
 
-	public TransgenicAlleleDocument buildTransgenicAlleleDocument(AlleleConstructAssociation association) {
-		Allele allele = association.getAlleleAssociationSubject();
-		Construct construct = (Construct) Hibernate.unproxy(association.getAlleleConstructAssociationObject());
+	/**
+	 * @param associations one allele's allele - construct associations, in the order its constructs are listed
+	 * @return the allele's document
+	 */
+	public TransgenicAlleleDocument buildTransgenicAlleleDocument(List<AlleleConstructAssociation> associations) {
+		Allele allele = associations.getFirst().getAlleleAssociationSubject();
+		List<Construct> constructs = associations.stream()
+			.map(association -> (Construct) Hibernate.unproxy(association.getAlleleConstructAssociationObject()))
+			.toList();
 
 		TransgenicAlleleDocument transgenicAlleleDocument = new TransgenicAlleleDocument();
 		transgenicAlleleDocument.setAllele(allele);
-		transgenicAlleleDocument.setConstructList(List.of(construct));
+		transgenicAlleleDocument.setConstructList(constructs);
 
 		// need disease and phenotype data only for constructs with genes (genomic entities). Constructs still carry
 		// old-model genomic entity associations (all MODs, still loaded), and about 20k FB constructs have a gene only
 		// there, so both models count until the old one is retired. Only genes the document shows count.
-		if (hasPublicCassetteGenomicEntity(construct) || hasPublicOldModelGenomicEntity(construct)) {
+		if (constructs.stream().anyMatch(construct -> hasPublicCassetteGenomicEntity(construct) || hasPublicOldModelGenomicEntity(construct))) {
 			// AlleleDiseaseAnnotations and AGMDiseaseAnnotations with inferred or asserted alleles. Read only: these
 			// are the allele's managed collections.
 			boolean hasDiseaseAnnotation = anyPublic(allele.getAgmDiseaseAssertedAlleleAnnotations(), allele.getAgmDiseaseInferredAlleleAnnotations(), allele.getAlleleDiseaseAnnotations());
