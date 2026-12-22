@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import '../../../tools/jest/setupTests';
 import { GenomicLocationsReadOnlyDialog } from '../genomicLocations/GenomicLocationsReadOnlyDialog';
 import { getSequenceOfReferenceAccessionNumber } from '../genomicLocations/GenomicLocationsTable';
@@ -60,6 +60,50 @@ describe('GenomicLocationsReadOnlyDialog', () => {
 		expect(result.getByText('deletion (SO:0000159)')).toBeInTheDocument();
 		expect(result.getByText('intron (SO:0000188)')).toBeInTheDocument();
 		expect(result.getByText(/PMID:123456/)).toBeInTheDocument();
+	});
+
+	const renderWithSequences = (sequences) =>
+		render(
+			<GenomicLocationsReadOnlyDialog
+				genomicLocationsData={{ genomicLocations: [{ id: 1, ...sequences }], dialog: true }}
+				setGenomicLocationsData={vi.fn()}
+			/>
+		);
+
+	it('renders sequences of up to 1000 bases as wrapping large text', () => {
+		const sequence = 'ACG'.repeat(333);
+		const result = renderWithSequences({
+			referenceSequence: `R${sequence}`,
+			variantSequence: `V${sequence}`,
+			insertedSequence: `I${sequence}`,
+			deletedSequence: `D${sequence}`,
+		});
+
+		['R', 'V', 'I', 'D'].forEach((prefix) => {
+			const cell = result.getByText(`${prefix}${sequence}`);
+			expect(cell).toHaveClass('wrap-word', 'max-w-25rem');
+			expect(cell).not.toHaveClass('text-overflow-ellipsis');
+		});
+		expect(result.queryByRole('button', { name: /View full sequence/ })).not.toBeInTheDocument();
+	});
+
+	it.each([
+		['referenceSequence', 'Reference Sequence'],
+		['variantSequence', 'Variant Sequence'],
+		['insertedSequence', 'Inserted Sequence'],
+		['deletedSequence', 'Deleted Sequence'],
+	])('opens a %s longer than 1000 bases in a dialog', async (field, header) => {
+		const sequence = `${field}${'ACGT'.repeat(250)}`;
+		const result = renderWithSequences({ [field]: sequence });
+
+		expect(result.queryByText(sequence)).not.toBeInTheDocument();
+		expect(result.getByText(`${sequence.slice(0, 100)}…`)).toBeInTheDocument();
+
+		const length = sequence.length.toLocaleString();
+		fireEvent.click(result.getByRole('button', { name: `View full sequence (${length} bp)` }));
+
+		expect(await result.findByText(`${header} (${length} bp)`)).toBeInTheDocument();
+		expect(result.getByText(sequence)).toHaveClass('wrap-word');
 	});
 
 	it('renders nothing when closed', () => {
