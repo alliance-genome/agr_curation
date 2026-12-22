@@ -80,7 +80,7 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	/**
 	 * Loads the lists SequenceTargetingReagentView writes, while the transaction is open, as the response is written
 	 * after it closes: the related notes and references, each with its references' cross references, the synonyms,
-	 * the secondary IDs, and the gene associations the targeted genes preview reads.
+	 * the secondary IDs, the cross references, and the gene associations the targeted genes preview reads.
 	 *
 	 * @param str the saved STR
 	 * @return the same STR
@@ -92,6 +92,7 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		loadReferences(str.getReferences());
 		loadList(str.getSynonyms());
 		loadList(str.getSecondaryIdentifiers());
+		loadList(str.getCrossReferences());
 		loadList(str.getSequenceTargetingReagentGeneAssociations());
 		return str;
 	}
@@ -139,8 +140,17 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		return crossReferenceService.replaceForOwner(findByIdOrThrow(id), crossReferences);
 	}
 
+	/**
+	 * The response is serialized after this transaction closes, so each note's references, with their cross
+	 * references, are loaded while it is open.
+	 */
+	@Transactional
 	public ObjectListResponse<Note> getRelatedNotes(Long id) {
-		return SubResourceListHelper.listResponse(findByIdOrThrow(id).getRelatedNotes());
+		List<Note> relatedNotes = findByIdOrThrow(id).getRelatedNotes();
+		if (relatedNotes != null) {
+			relatedNotes.forEach(note -> loadReferences(note.getReferences()));
+		}
+		return SubResourceListHelper.listResponse(relatedNotes);
 	}
 
 	@Transactional
@@ -149,8 +159,15 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 		return SubResourceListHelper.replaceRelatedNotes(str, strValidator.validateRelatedNoteReplacement(str, relatedNotes));
 	}
 
+	/**
+	 * The response is serialized after this transaction closes, so the references' cross references are loaded while
+	 * it is open.
+	 */
+	@Transactional
 	public ObjectListResponse<Reference> getReferences(Long id) {
-		return SubResourceListHelper.listResponse(findByIdOrThrow(id).getReferences());
+		List<Reference> references = findByIdOrThrow(id).getReferences();
+		loadReferences(references);
+		return SubResourceListHelper.listResponse(references);
 	}
 
 	@Transactional
@@ -166,13 +183,15 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	}
 
 	/**
-	 * The STR's gene associations, read in one query with each one's relation, evidence and gene, as an STR can
-	 * target several hundred genes. The STR itself is not loaded.
+	 * The STR's gene associations, read with each one's relation, evidence and gene in two queries, as an STR can
+	 * target several hundred genes. The STR itself is not loaded. Both queries run in this transaction, so the
+	 * second fills in the evidence the first returns.
 	 *
 	 * @param id the STR
 	 * @return the STR's gene associations
 	 * @throws ApiErrorException when no STR has the id
 	 */
+	@Transactional
 	public ObjectListResponse<SequenceTargetingReagentGeneAssociation> getGeneAssociations(Long id) {
 		checkIdExists(id);
 		return SubResourceListHelper.listResponse(strGeneAssociationDAO.findByStrWithGeneAndEvidence(id));

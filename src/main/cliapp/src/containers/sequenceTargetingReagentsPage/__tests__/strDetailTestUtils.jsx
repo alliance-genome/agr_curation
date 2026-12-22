@@ -59,9 +59,9 @@ export const mockStrSubResourceService = ({ getRows, replaceRows }) => ({
  */
 export const renderAtStrRoute = (page) =>
 	renderWithClient(
-		<MemoryRouter initialEntries={[`/str/${IDENTIFIER}`]}>
+		<MemoryRouter initialEntries={[`/sequencetargetingreagent/${IDENTIFIER}`]}>
 			<Routes>
-				<Route path="/str/:identifier" element={page} />
+				<Route path="/sequencetargetingreagent/:identifier" element={page} />
 			</Routes>
 		</MemoryRouter>
 	);

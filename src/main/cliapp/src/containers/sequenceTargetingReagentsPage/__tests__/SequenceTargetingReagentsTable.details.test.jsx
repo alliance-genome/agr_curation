@@ -29,7 +29,7 @@ describe('<SequenceTargetingReagentsTable /> details', () => {
 		const detailLinks = screen
 			.getAllByRole('link')
 			.map((link) => link.getAttribute('href'))
-			.filter((href) => href.startsWith('/str/'));
-		expect(detailLinks).toEqual(['/str/AGRKB:107000000000001']);
+			.filter((href) => href.startsWith('/sequencetargetingreagent/'));
+		expect(detailLinks).toEqual(['/sequencetargetingreagent/AGRKB:107000000000001']);
 	});
 });

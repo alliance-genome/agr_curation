@@ -298,7 +298,7 @@ export default function AppRoutes() {
 						}
 					/>
 					<Route
-						path="/str/:identifier"
+						path="/sequencetargetingreagent/:identifier"
 						element={
 							<ErrorBoundary>
 								<SequenceTargetingReagentDetailPage />

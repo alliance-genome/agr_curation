@@ -8,8 +8,10 @@ import static org.hamcrest.Matchers.nullValue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
@@ -56,6 +58,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	private static final String OBSOLETE_GENE_ID = "STRSUBTEST:Gene0003";
 	private static final String EVIDENCE = "AGRKB:6704000001";
 	private static final String OBSOLETE_EVIDENCE = "AGRKB:6704000002";
+	private static final String TWO_XREF_EVIDENCE = "AGRKB:6704000003";
 	private static final String TAXON = "NCBITaxon:7955";
 	private static final String INVALID_TAXON = "NCBITaxon:Invalid";
 	private static final String OBSOLETE_TAXON = "NCBITaxon:0000";
@@ -83,6 +86,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	private Gene obsoleteGene;
 	private Reference evidence;
 	private Reference obsoleteEvidence;
+	private Reference twoXrefEvidence;
 	private VocabularyTerm targets;
 	private VocabularyTerm commentNoteType;
 	private ResourceDescriptorPage xrefPage;
@@ -95,6 +99,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		obsoleteGene = createGene(OBSOLETE_GENE_ID, TAXON, symbolNameType, true);
 		evidence = createReference(EVIDENCE, false);
 		obsoleteEvidence = createReference(OBSOLETE_EVIDENCE, true);
+		twoXrefEvidence = createReferenceWithTwoCrossReferences(TWO_XREF_EVIDENCE);
 		targets = new VocabularyTerm();
 		targets.setName("targets");
 		commentNoteType = getVocabularyTerm(getVocabulary(VocabularyConstants.NOTE_TYPE_VOCABULARY), "comment");
@@ -279,8 +284,37 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			body("entities[0].evidence", nullValue());
 	}
 
+	/**
+	 * A reference with two cross references, such as a PMID and a MOD ID, is listed once in the association's evidence,
+	 * when read and after what was read is saved again.
+	 */
 	@Test
 	@Order(12)
+	public void evidenceWithTwoCrossReferencesIsListedOnce() {
+		putList(strId, "geneassociations", List.of(association(firstAssociationId, gene, List.of(twoXrefEvidence)))).then().
+			statusCode(200).
+			body("entities[0].evidence", hasSize(1)).
+			body("entities[0].evidence[0].crossReferences", hasSize(2));
+
+		List<Map<String, Object>> storedRows = getList(strId, "geneassociations").then().
+			statusCode(200).
+			body("entities[0].evidence", hasSize(1)).
+			body("entities[0].evidence[0].crossReferences", hasSize(2)).
+			extract().jsonPath().getList("entities");
+
+		putList(strId, "geneassociations", storedRows).then().
+			statusCode(200).
+			body("entities[0].evidence", hasSize(1));
+
+		getList(strId, "geneassociations").then().
+			statusCode(200).
+			body("entities", hasSize(1)).
+			body("entities[0].evidence", hasSize(1)).
+			body("entities[0].evidence[0].curie", is(TWO_XREF_EVIDENCE));
+	}
+
+	@Test
+	@Order(13)
 	public void invalidGeneAssociationsAreRejectedByIndex() {
 		VocabularyTerm unknownRelation = new VocabularyTerm();
 		unknownRelation.setName("STRSUBTEST invalid relation");
@@ -314,7 +348,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(13)
+	@Order(14)
 	public void unknownGeneAssociationIdIsRejected() {
 		putList(strId, "geneassociations", List.of(association(-1L, gene, null))).then().
 			statusCode(400).
@@ -327,7 +361,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(14)
+	@Order(15)
 	public void searchFindsTheStrByItsTargetedGene() {
 		searchByTargetedGene(GENE_ID).then().
 			statusCode(200).
@@ -336,7 +370,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(15)
+	@Order(16)
 	public void searchFollowsAnEditedGeneAssociation() throws InterruptedException {
 		putList(strId, "geneassociations", List.of(association(firstAssociationId, otherGene, null))).then().
 			statusCode(200).
@@ -353,7 +387,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(16)
+	@Order(17)
 	public void detailUpdateChangesFieldsAndLeavesTheLists() {
 		Map<String, Object> detail = storedStr();
 		detail.put("name", "strsubtest-renamed");
@@ -384,7 +418,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(17)
+	@Order(18)
 	public void detailUpdateRequiresNameAndTaxon() {
 		Map<String, Object> detail = storedStr();
 		detail.put("name", null);
@@ -397,7 +431,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(18)
+	@Order(19)
 	public void updateRejectsInvalidAndObsoleteTaxons() {
 		for (String curie : List.of(INVALID_TAXON, OBSOLETE_TAXON)) {
 			Map<String, Object> row = storedStr();
@@ -414,7 +448,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(19)
+	@Order(20)
 	public void updateRejectsAnObsoleteReferenceOnItsOwn() {
 		Map<String, Object> row = storedStr();
 		row.put("references", new Reference[] {obsoleteEvidence});
@@ -426,7 +460,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(20)
+	@Order(21)
 	public void updateReplacesTheListsItsViewCarries() {
 		Map<String, Object> row = storedStr();
 		for (StringList list : STRING_LISTS) {
@@ -449,7 +483,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(21)
+	@Order(22)
 	public void emptyListClearsGeneAssociations() {
 		putList(strId, "geneassociations", List.of()).then().
 			statusCode(200).
@@ -457,7 +491,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(22)
+	@Order(23)
 	public void missingBodyIsRejected() {
 		for (StringList list : STRING_LISTS) {
 			RestAssured.given().contentType("application/json").body("null").when().put(endpoint(strId, list.path())).then().
@@ -470,7 +504,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(23)
+	@Order(24)
 	public void unknownStrIsRejected() {
 		for (String path : List.of("synonyms", "secondaryids", "crossreferences", "relatednotes", "references", "geneassociations")) {
 			getList(-1L, path).then().
@@ -484,7 +518,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	/** Deletes the STRs this test made, so later tests that count STRs don't find them. */
 	@Test
-	@Order(24)
+	@Order(25)
 	public void deleteTheStrs() {
 		for (String identifier : List.of(STR_ID, CREATED_STR_ID)) {
 			RestAssured.given().when().delete("/api/sqtr/" + identifier).then().
@@ -535,6 +569,30 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			Thread.sleep(500);
 		}
 		return searchResponse;
+	}
+
+	private Reference createReferenceWithTwoCrossReferences(String curie) {
+		Set<CrossReference> crossReferences = new HashSet<>();
+		for (String referencedCurie : List.of("PMID:6704000003", "STRSUB:6704000003")) {
+			CrossReference xref = new CrossReference();
+			xref.setReferencedCurie(referencedCurie);
+			xref.setDisplayName(referencedCurie);
+			xref.setId(RestAssured.given().contentType("application/json").body(xref).when().post("/api/cross-reference").then().
+				statusCode(200).
+				extract().jsonPath().getLong("entity.id"));
+			crossReferences.add(xref);
+		}
+
+		Reference reference = new Reference();
+		reference.setCurie(curie);
+		reference.setObsolete(false);
+		reference.setCrossReferences(crossReferences);
+		RestAssured.given().contentType("application/json").body(reference).when().post("/api/reference").then().
+			statusCode(200);
+
+		Reference evidenceReference = new Reference();
+		evidenceReference.setCurie(curie);
+		return evidenceReference;
 	}
 
 	private CrossReference crossReference(String referencedCurie) {

@@ -215,7 +215,7 @@ export const SequenceTargetingReagentsTable = () => {
 					columns={columns}
 					isEditable={false}
 					hasDetails={true}
-					detailsEndpoint="str"
+					detailsEndpoint="sequencetargetingreagent"
 					isInEditMode={isInEditMode}
 					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
