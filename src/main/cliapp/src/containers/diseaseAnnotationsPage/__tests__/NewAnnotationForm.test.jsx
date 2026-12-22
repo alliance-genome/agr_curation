@@ -565,6 +565,24 @@ describe('<NewAnnotationForm />', () => {
 		});
 	});
 
+	describe('row deletes', () => {
+		it.each([['Add Note'], ['Add Experimental Condition']])(
+			'removes a row added with %s through its red delete icon',
+			async (addLabel) => {
+				renderForm();
+				await waitForForm();
+
+				fireEvent.click(screen.getByRole('button', { name: addLabel }));
+				const deleteButton = await screen.findByRole('button', { name: 'Delete row' });
+				expect(deleteButton).toHaveClass('p-button-danger');
+
+				fireEvent.click(deleteButton);
+
+				await waitFor(() => expect(screen.queryByRole('button', { name: 'Delete row' })).toBeNull());
+			}
+		);
+	});
+
 	describe('field visibility', () => {
 		it('lays each field out as a narrow label, the widget, then its additional data', async () => {
 			renderForm();
