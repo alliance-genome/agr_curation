@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { EllipsisTableCell } from '../../../components/EllipsisTableCell';
 import { StringListTemplate } from '../../../components/Templates/StringListTemplate';
+import { TextDialogTemplate } from '../../../components/Templates/dialog/TextDialogTemplate';
 import { getRefStrings } from '../../../utils/utils';
 
 export const getSequenceOfReferenceAccessionNumber = (hgvs) => {
@@ -35,6 +35,11 @@ export const GenomicLocationsTable = ({ genomicLocations, emptyMessage }) => {
 	const [sequenceDialog, setSequenceDialog] = useState(null);
 	const [isSequenceDialogVisible, setIsSequenceDialogVisible] = useState(false);
 
+	const handleSequenceDialogOpen = (sequenceDialogData) => {
+		setSequenceDialog(sequenceDialogData);
+		setIsSequenceDialogVisible(true);
+	};
+
 	const sequenceTemplate = (header, value) => {
 		if (!value || value.length <= SEQUENCE_DIALOG_THRESHOLD) {
 			return <div className="wrap-word w-max max-w-25rem">{value}</div>;
@@ -42,14 +47,13 @@ export const GenomicLocationsTable = ({ genomicLocations, emptyMessage }) => {
 		return (
 			<div className="wrap-word w-max max-w-25rem">
 				{`${value.slice(0, SEQUENCE_PREVIEW_LENGTH)}…`}
-				<Button
-					className="block p-0 mt-1 p-button-text p-button-sm underline"
-					label={`View full sequence (${value.length.toLocaleString()} bp)`}
-					onClick={() => {
-						setSequenceDialog({ header, sequence: value });
-						setIsSequenceDialogVisible(true);
-					}}
-				/>
+				<div className="mt-3">
+					<TextDialogTemplate
+						entity={{ header, sequence: value }}
+						handleOpen={handleSequenceDialogOpen}
+						text={`View full sequence (${value.length.toLocaleString()} bp)`}
+					/>
+				</div>
 			</div>
 		);
 	};
