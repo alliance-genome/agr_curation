@@ -1,12 +1,15 @@
 package org.alliancegenome.curation_api.services.associations;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.AlleleDAO;
 import org.alliancegenome.curation_api.dao.NoteDAO;
 import org.alliancegenome.curation_api.dao.PersonDAO;
@@ -15,8 +18,12 @@ import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.interfaces.crud.BaseUpsertServiceInterface;
+import org.alliancegenome.curation_api.model.document.builders.TransgenicAlleleDocumentBuilder;
+import org.alliancegenome.curation_api.model.document.es.TransgenicAlleleDocument;
 import org.alliancegenome.curation_api.model.entities.associations.AlleleConstructAssociation;
 import org.alliancegenome.curation_api.model.ingest.dto.associations.AlleleConstructAssociationDTO;
+import org.alliancegenome.curation_api.model.input.Pagination;
+import org.alliancegenome.curation_api.model.input.TransgenicAlleleDocumentFilter;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.PersonService;
@@ -33,6 +40,11 @@ import lombok.extern.jbosslog.JBossLog;
 @JBossLog
 @RequestScoped
 public class AlleleConstructAssociationService extends BaseAssociationDTOCrudService<AlleleConstructAssociation, AlleleConstructAssociationDTO, AlleleConstructAssociationDAO> implements BaseUpsertServiceInterface<AlleleConstructAssociation, AlleleConstructAssociationDTO> {
+
+	private static final String INTERNAL_FILTER = "internal";
+	private static final String OBSOLETE_FILTER = "obsolete";
+	private static final String ALLELE_PRIMARY_EXTERNAL_ID_FILTER = "alleleAssociationSubject.primaryExternalId";
+	private static final List<String> TRANSGENIC_ALLELE_DOCUMENT_FILTERS = List.of(INTERNAL_FILTER, OBSOLETE_FILTER, ALLELE_PRIMARY_EXTERNAL_ID_FILTER);
 
 	@Inject
 	AlleleConstructAssociationDAO alleleConstructAssociationDAO;
@@ -143,5 +155,75 @@ public class AlleleConstructAssociationService extends BaseAssociationDTOCrudSer
 		response.setEntity(association);
 
 		return response;
+	}
+
+	/**
+	 * SCRUM-6759: one page of transgenic allele documents, one per public allele with a matching allele - construct
+	 * association, holding the constructs of all its matching associations. Pages and totalResults count alleles.
+	 *
+	 * Not transactional: the documents' deeper graph (cross references, resource descriptor pages, the cassettes and
+	 * their components) lazy-loads while the response is serialized, which needs the request-scoped session that a
+	 * transaction would close.
+	 *
+	 * @param pagination the page and its size
+	 * @param params the filters: internal and obsolete on the association, and
+	 *        alleleAssociationSubject.primaryExternalId
+	 * @return the page of documents
+	 * @throws ApiErrorException when params holds any other key, or a value of the wrong type
+	 */
+	public SearchResponse<TransgenicAlleleDocument> findTransgenicAlleleDocuments(Pagination pagination, Map<String, Object> params) {
+		TransgenicAlleleDocumentFilter filter = transgenicAlleleDocumentFilter(params);
+
+		List<Long> alleleIds = alleleConstructAssociationDAO.findTransgenicAlleleIds(pagination, filter);
+		List<TransgenicAlleleDocument> documents = new ArrayList<>();
+		if (!alleleIds.isEmpty()) {
+			Map<Long, List<AlleleConstructAssociation>> associationsByAllele = new LinkedHashMap<>();
+			for (AlleleConstructAssociation association : alleleConstructAssociationDAO.findTransgenicAlleleAssociations(alleleIds, filter)) {
+				associationsByAllele.computeIfAbsent(association.getAlleleAssociationSubject().getId(), alleleId -> new ArrayList<>()).add(association);
+			}
+			TransgenicAlleleDocumentBuilder builder = new TransgenicAlleleDocumentBuilder();
+			for (List<AlleleConstructAssociation> associations : associationsByAllele.values()) {
+				/* The allele's references are written on the document; size() loads them. */
+				associations.getFirst().getAlleleAssociationSubject().getReferences().size();
+				documents.add(builder.buildTransgenicAlleleDocument(associations));
+			}
+		}
+
+		SearchResponse<TransgenicAlleleDocument> response = new SearchResponse<>(documents);
+		response.setTotalResults(alleleConstructAssociationDAO.countTransgenicAlleles(filter));
+		return response;
+	}
+
+	private static TransgenicAlleleDocumentFilter transgenicAlleleDocumentFilter(Map<String, Object> params) {
+		Map<String, Object> filters = params == null ? Map.of() : params;
+		ObjectResponse<TransgenicAlleleDocument> response = new ObjectResponse<>();
+		for (String key : filters.keySet()) {
+			if (!TRANSGENIC_ALLELE_DOCUMENT_FILTERS.contains(key)) {
+				response.addErrorMessage(key, ValidationConstants.INVALID_MESSAGE + " (accepted: " + String.join(", ", TRANSGENIC_ALLELE_DOCUMENT_FILTERS) + ")");
+			}
+		}
+		Boolean internal = booleanFilter(filters, INTERNAL_FILTER, response);
+		Boolean obsolete = booleanFilter(filters, OBSOLETE_FILTER, response);
+		Object allelePrimaryExternalId = filters.get(ALLELE_PRIMARY_EXTERNAL_ID_FILTER);
+		if (allelePrimaryExternalId != null && !(allelePrimaryExternalId instanceof String)) {
+			response.addErrorMessage(ALLELE_PRIMARY_EXTERNAL_ID_FILTER, ValidationConstants.INVALID_MESSAGE);
+		}
+		if (response.hasErrors()) {
+			response.setErrorMessage("Could not read the transgenic allele document filters");
+			throw new ApiErrorException(response);
+		}
+		return new TransgenicAlleleDocumentFilter(internal, obsolete, (String) allelePrimaryExternalId);
+	}
+
+	private static Boolean booleanFilter(Map<String, Object> filters, String key, ObjectResponse<?> response) {
+		Object value = filters.get(key);
+		if (value == null || value instanceof Boolean) {
+			return (Boolean) value;
+		}
+		if (value instanceof String text && ("true".equalsIgnoreCase(text) || "false".equalsIgnoreCase(text))) {
+			return Boolean.valueOf(text);
+		}
+		response.addErrorMessage(key, ValidationConstants.INVALID_MESSAGE);
+		return null;
 	}
 }

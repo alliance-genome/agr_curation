@@ -221,7 +221,7 @@ class TransgenicAlleleDocumentBuilderTest {
 		Construct original = fullConstruct();
 		Cassette unit = original.getConstructCassetteAssociations().getFirst().getConstructCassetteAssociationObject();
 
-		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele(), original));
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(List.of(alleleConstruct(allele(), original)));
 		new RestDefaultObjectMapper().getMapper().writerWithView(CurationView.TransgenicAllelesDocument.class).writeValueAsString(doc);
 
 		assertSame(original, constructOf(doc));
@@ -248,7 +248,7 @@ class TransgenicAlleleDocumentBuilderTest {
 		allele.setAgmDiseaseAssertedAlleleAnnotations(asserted);
 		allele.setAgmDiseaseInferredAlleleAnnotations(inferred);
 
-		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, fullConstruct()));
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(List.of(alleleConstruct(allele, fullConstruct())));
 
 		assertFalse(doc.getHasDiseaseAnnotations());
 		assertTrue(doc.getHasPhenotypeAnnotations());
@@ -267,7 +267,7 @@ class TransgenicAlleleDocumentBuilderTest {
 		Allele allele = allele();
 		allele.setAlleleDiseaseAnnotations(List.of(new AlleleDiseaseAnnotation()));
 
-		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, construct));
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(List.of(alleleConstruct(allele, construct)));
 
 		assertTrue(CollectionUtils.isEmpty(constructOf(doc).getConstructCassetteAssociations()));
 		// the old model counts for the flags; that it is not in the document's JSON is checked in
@@ -275,6 +275,22 @@ class TransgenicAlleleDocumentBuilderTest {
 		assertEquals(1, construct.getConstructGenomicEntityAssociations().size());
 		assertTrue(doc.getHasDiseaseAnnotations());
 		assertFalse(doc.getHasPhenotypeAnnotations());
+	}
+
+	@Test
+	void documentHoldsEveryConstructAndAnyOfThemCanTriggerTheFlags() {
+		Construct withoutGenes = construct();
+		Construct withGene = construct();
+		withGene.setConstructGenomicEntityAssociations(List.of(oldModelLink(gene("FB:FBgn0000577", "e"))));
+		Allele allele = allele();
+		allele.setAllelePhenotypeAnnotations(List.of(new AllelePhenotypeAnnotation()));
+
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(List.of(alleleConstruct(allele, withoutGenes), alleleConstruct(allele, withGene)));
+
+		assertSame(allele, doc.getAllele());
+		assertEquals(List.of(withoutGenes, withGene), doc.getConstructList());
+		assertFalse(doc.getHasDiseaseAnnotations());
+		assertTrue(doc.getHasPhenotypeAnnotations());
 	}
 
 	@Test
@@ -288,7 +304,7 @@ class TransgenicAlleleDocumentBuilderTest {
 		Allele allele = allele();
 		allele.setAlleleDiseaseAnnotations(List.of(new AlleleDiseaseAnnotation()));
 
-		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, construct));
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(List.of(alleleConstruct(allele, construct)));
 
 		assertNull(doc.getHasDiseaseAnnotations());
 		assertNull(doc.getHasPhenotypeAnnotations());
@@ -327,7 +343,7 @@ class TransgenicAlleleDocumentBuilderTest {
 			link(construct, onInternalLink, "has_transcriptional_unit", true),
 			link(construct, obsoleteCassette, "has_transcriptional_unit", false)));
 
-		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, construct));
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(List.of(alleleConstruct(allele, construct)));
 
 		assertNull(doc.getHasDiseaseAnnotations());
 		assertNull(doc.getHasPhenotypeAnnotations());
@@ -342,7 +358,7 @@ class TransgenicAlleleDocumentBuilderTest {
 		Allele allele = allele();
 		allele.setAlleleDiseaseAnnotations(List.of(new AlleleDiseaseAnnotation()));
 
-		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(alleleConstruct(allele, construct));
+		TransgenicAlleleDocument doc = builder.buildTransgenicAlleleDocument(List.of(alleleConstruct(allele, construct)));
 
 		assertEquals(1, constructOf(doc).getConstructCassetteAssociations().size());
 		assertNull(doc.getHasDiseaseAnnotations());
