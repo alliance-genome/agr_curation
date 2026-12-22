@@ -130,6 +130,13 @@ public class CurationView {
 	public static class SequenceTargetingReagentDetailView extends SequenceTargetingReagentView {
 	}
 
+	/**
+	 * An STR's targeted genes as its detail page lists them: each association's relation, gene and evidence, without
+	 * the gene's own lists.
+	 */
+	public static class SequenceTargetingReagentGeneAssociationListView extends FieldsOnly {
+	}
+
 	// STR gene associations on their own (/sqtrgeneassociation/find and /findBy), with their STR and gene
 	public static class SequenceTargetingReagentGeneAssociationView extends SequenceTargetingReagentView {
 	}

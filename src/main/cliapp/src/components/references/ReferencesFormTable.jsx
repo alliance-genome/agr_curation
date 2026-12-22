@@ -1,9 +1,9 @@
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { DeleteAction } from '../../../components/Actions/DeletionAction';
-import { CrossReferenceTemplate } from '../../../components/Templates/reference/CrossReferenceTemplate';
-import { ShortCitationTemplate } from '../../../components/Templates/reference/ShortCitationTemplate';
-import { FieldErrors } from '../../../components/Editors/fields/FieldErrors';
+import { DeleteAction } from '../Actions/DeletionAction';
+import { CrossReferenceTemplate } from '../Templates/reference/CrossReferenceTemplate';
+import { ShortCitationTemplate } from '../Templates/reference/ShortCitationTemplate';
+import { FieldErrors } from '../Editors/fields/FieldErrors';
 
 /**
  * A detail or create page's references table: the entity's references shown, not edited, each with a delete

@@ -1,4 +1,4 @@
-import { stripReference } from '../../allelesPage/referencesTable/utils';
+import { stripReference } from '../../../components/references/utils';
 import { copyRow, copyRows } from '../../../utils/copyRows';
 import { prepareComponentRows, stripComponentRow } from '../components/utils';
 

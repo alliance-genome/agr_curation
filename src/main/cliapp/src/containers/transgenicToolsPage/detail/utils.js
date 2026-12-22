@@ -1,5 +1,5 @@
 import { addDataKey } from '../../../utils/rows';
-import { stripReference } from '../../allelesPage/referencesTable/utils';
+import { stripReference } from '../../../components/references/utils';
 import { stripUiFields as stripCrossReference } from '../../../components/crossReferences/utils';
 import { copyRow, copyRows } from '../../../utils/copyRows';
 

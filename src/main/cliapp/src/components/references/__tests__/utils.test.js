@@ -1,4 +1,4 @@
-import { haveSameReferences, prepareReferences, stripReference } from '../utils';
+import { generateCrossRefSearchField, haveSameReferences, prepareReferences, stripReference } from '../utils';
 
 describe('prepareReferences', () => {
 	it('Keys each reference and reads its citation and cross reference curies as the API returns them', () => {
@@ -46,5 +46,16 @@ describe('haveSameReferences', () => {
 	it('Tells apart lists holding different references', () => {
 		expect(haveSameReferences([first], [second])).toBe(false);
 		expect(haveSameReferences([first], [first, second])).toBe(false);
+	});
+});
+
+describe('generateCrossRefSearchField', () => {
+	it('joins the curies of a reference cross references', () => {
+		const reference = { crossReferences: [{ referencedCurie: 'PMID:1' }, { referencedCurie: 'DOI:2' }] };
+		expect(generateCrossRefSearchField(reference)).toBe('PMID:1,DOI:2');
+	});
+
+	it('is empty for a reference without cross references, which the API sends without the key', () => {
+		expect(generateCrossRefSearchField({ curie: 'AGRKB:101' })).toBe('');
 	});
 });

@@ -1,3 +1,4 @@
 import SequenceTargetingReagentsPage from './SequenceTargetingReagentsPage';
+import SequenceTargetingReagentDetailPage from './SequenceTargetingReagentDetailPage';
 
-export { SequenceTargetingReagentsPage };
+export { SequenceTargetingReagentsPage, SequenceTargetingReagentDetailPage };

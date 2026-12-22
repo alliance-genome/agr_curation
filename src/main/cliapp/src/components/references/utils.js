@@ -1,5 +1,43 @@
-import { addDataKey, sortedCuries } from '../../../utils/rows';
-import { generateCrossRefSearchField, getShortCitation } from '../utils';
+import { addDataKey, sortedCuries } from '../../utils/rows';
+
+export const generateCrossRefSearchField = (reference) => {
+	const { crossReferences, curieField } = getCrossReferences(reference);
+
+	// The API leaves an empty list out, so a reference without cross references arrives without the key
+	let refStrings = (crossReferences ?? []).map((crossRef) => crossRef[curieField]);
+
+	return refStrings.join();
+};
+
+export const getCrossReferences = (reference) => {
+	let crossReferences;
+	let curieField;
+
+	if (reference.cross_references) {
+		crossReferences = structuredClone(reference.cross_references);
+		curieField = 'curie';
+	} else if (reference.crossReferences) {
+		crossReferences = structuredClone(reference.crossReferences);
+		curieField = 'referencedCurie';
+	} else {
+		return {};
+	}
+
+	return { crossReferences, curieField };
+};
+
+export const getShortCitation = (reference) => {
+	let shortCitation;
+	if (!reference.short_citation && !reference.shortCitation) return;
+
+	if (reference.short_citation) {
+		shortCitation = reference.short_citation;
+	} else if (reference.shortCitation) {
+		shortCitation = reference.shortCitation;
+	}
+
+	return shortCitation;
+};
 
 /**
  * Readies references for the references table: each gets its own `dataKey`, the cross reference

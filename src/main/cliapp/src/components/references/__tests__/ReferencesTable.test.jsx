@@ -1,11 +1,15 @@
 import { act, waitFor } from '@testing-library/react';
-import { renderWithClient } from '../../../../tools/jest/utils';
-import { clickDeleteInRow, getCellByHeader, renderSubResourceForm } from '../../__tests__/alleleFormTestUtils';
+import { renderWithClient } from '../../../tools/jest/utils';
+import {
+	clickDeleteInRow,
+	getCellByHeader,
+	renderSubResourceForm,
+} from '../../../containers/allelesPage/__tests__/alleleFormTestUtils';
 import { ReferencesForm } from '../ReferencesForm';
-import { ReferencesForm as TransgenicToolReferencesForm } from '../../../transgenicToolsPage/detail/ReferencesForm';
-import { useTransgenicToolReducer } from '../../../transgenicToolsPage/detail/useTransgenicToolReducer';
+import { ReferencesForm as TransgenicToolReferencesForm } from '../../../containers/transgenicToolsPage/detail/ReferencesForm';
+import { useTransgenicToolReducer } from '../../../containers/transgenicToolsPage/detail/useTransgenicToolReducer';
 
-vi.mock('../../../../service/SearchService', () => ({
+vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));
 		find = vi.fn(() => Promise.resolve({ results: [], totalResults: 0 }));

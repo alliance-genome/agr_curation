@@ -14,7 +14,7 @@ import { FunctionalImpactsForm } from './functionalImpacts/FunctionalImpactsForm
 import { DatabaseStatusForm } from './databaseStatus/DatabaseStatusForm';
 import { RelatedNotesForm } from '../../components/relatedNotes/RelatedNotesForm';
 import { GermlineTransmissionStatusForm } from './germlineTransmissionStatus/GermlineTransmissionStatusForm';
-import { ReferencesForm } from './referencesTable/ReferencesForm';
+import { ReferencesForm } from '../../components/references/ReferencesForm';
 import { NomenclatureEventsForm } from './nomenclatureEvents/NomenclatureEventsForm';
 import { AlleleGeneAssociationsForm } from './alleleGeneAssociations/AlleleGeneAssociationsForm';
 import { CrossReferencesForm } from '../../components/crossReferences/CrossReferencesForm';
