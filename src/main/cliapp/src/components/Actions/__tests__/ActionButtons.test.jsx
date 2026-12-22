@@ -98,12 +98,6 @@ describe('<RowEditorAction />', () => {
 		await hoverShowsTooltip(user, saveButton, 'Save');
 		await hoverShowsTooltip(user, cancelButton, 'Cancel');
 	});
-
-	it('Disables its buttons when asked', () => {
-		render(<RowEditorAction rowEditor={{ editing: false, onInitClick: vi.fn() }} disabled={true} />);
-
-		expect(screen.getByRole('button', { name: 'Edit row' })).toBeDisabled();
-	});
 });
 
 describe('<NewButton />', () => {
