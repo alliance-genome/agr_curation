@@ -140,6 +140,7 @@ export default function TransgenicToolDetailPage() {
 								label="Save"
 								icon="pi pi-check"
 								severity="success"
+								className="mr-2"
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || isSavingTool || associations.isSaving}
 							/>

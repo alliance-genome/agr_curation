@@ -270,6 +270,7 @@ export default function AlleleDetailPage() {
 								label="Save"
 								icon="pi pi-check"
 								severity="success"
+								className="mr-2"
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || saveProgress.isSaving}
 							/>

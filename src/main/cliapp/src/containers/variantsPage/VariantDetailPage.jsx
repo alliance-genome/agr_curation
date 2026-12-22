@@ -169,7 +169,13 @@ export default function VariantDetailPage() {
 							/>
 						</SplitterPanel>
 						<SplitterPanel size={30} className="flex align-items-center justify-content-start gap-2 pl-2 py-3">
-							<Button label="Save" icon="pi pi-check" className="p-button-text" size="large" onClick={handleSubmit} />
+							<Button
+								label="Save"
+								icon="pi pi-check"
+								className="p-button-text mr-2"
+								size="large"
+								onClick={handleSubmit}
+							/>
 							<NewVariantButton />
 							<CopyVariantButton
 								sourceIdentifier={variantState.variant?.curie || getIdentifier(variantState.variant) || identifier}

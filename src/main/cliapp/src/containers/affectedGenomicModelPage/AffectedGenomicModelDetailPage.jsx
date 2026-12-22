@@ -258,6 +258,7 @@ export default function AffectedGenomicModelDetailPage() {
 								label="Save"
 								icon="pi pi-check"
 								severity="success"
+								className="mr-2"
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || agmPutRequestIsLoading || saveProgress.isSaving}
 							/>
