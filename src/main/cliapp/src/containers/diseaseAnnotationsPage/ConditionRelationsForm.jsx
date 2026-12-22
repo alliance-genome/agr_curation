@@ -1,7 +1,7 @@
 import React from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { Button } from 'primereact/button';
+import { DeleteAction } from '../../components/Actions/DeletionAction';
 import { useControlledVocabularyService } from '../../service/useControlledVocabularyService';
 import { TableEditorProvider } from '../../components/Editors/fields/TableEditorContext';
 import { useDataKeyRowsStrategy } from '../../components/Editors/fields/strategies/useDataKeyRowsStrategy';
@@ -47,26 +47,18 @@ export const ConditionRelationsForm = ({
 		dispatch({ type: 'ADD_NEW_RELATION' });
 	};
 
-	const handleDeleteRelation = (event, editorOptions) => {
+	const handleDeleteRelation = (event, dataKey) => {
 		event.preventDefault();
 		dispatch({
 			type: 'DELETE_ROW',
 			tableType: 'conditionRelations',
 			showType: 'showConditionRelations',
-			dataKey: editorOptions.rowData?.dataKey,
+			dataKey,
 		});
 	};
 
 	const deleteAction = (editorOptions) => {
-		return (
-			<Button
-				icon="pi pi-trash"
-				className="p-button-text"
-				onClick={(event) => {
-					handleDeleteRelation(event, editorOptions);
-				}}
-			/>
-		);
+		return <DeleteAction deletionHandler={handleDeleteRelation} id={editorOptions.rowData?.dataKey} />;
 	};
 
 	return (
