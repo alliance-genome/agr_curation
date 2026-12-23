@@ -21,7 +21,6 @@ import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 
 export const AntibodiesTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 
 	const [totalRecords, setTotalRecords] = useState(0);
@@ -241,7 +240,6 @@ export const AntibodiesTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setAntibodies,
 		setTotalRecords,
 		toast_topleft,
@@ -266,8 +264,6 @@ export const AntibodiesTable = () => {
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}
 					dataKey="curie"
 					isEditable={false}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					deletionEnabled={false}

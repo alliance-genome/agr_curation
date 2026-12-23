@@ -24,7 +24,6 @@ export const HTPExpressionDatasetAnnotationsTable = () => {
 	const toast_topleft = useRef(null);
 	const toast_topright = useRef(null);
 
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [htpExpressionDatasetAnnotations, setHtpExpressionDatasetAnnotations] = useState([]);
@@ -50,7 +49,7 @@ export const HTPExpressionDatasetAnnotationsTable = () => {
 			{
 				field: 'htpExpressionDataset.curie',
 				header: 'Expression Dataset',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => (
 					<ListDialogTemplate
 						entities={rowData.htpExpressionDataset ? [rowData.htpExpressionDataset] : []}
@@ -64,14 +63,14 @@ export const HTPExpressionDatasetAnnotationsTable = () => {
 			{
 				field: 'name',
 				header: 'Dataset Name',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.name} />,
 				filterConfig: FILTER_CONFIGS.nameFilterConfig,
 			},
 			{
 				field: 'subSeries.curie',
 				header: 'Dataset Subseries',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => (
 					<ListDialogTemplate
 						entities={rowData.subSeries}
@@ -85,21 +84,21 @@ export const HTPExpressionDatasetAnnotationsTable = () => {
 			{
 				field: 'categoryTags.name',
 				header: 'Dataset Category Tags',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringListTemplate list={rowData.categoryTags?.map((term) => term.name)} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetAnnotationCategoryTagsFilterConfig,
 			},
 			{
 				field: 'numberOfChannels',
 				header: 'Dataset Number of Channels',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.numberOfChannels} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetAnnotationNumberOfChannelsFilterConfig,
 			},
 			{
 				field: 'laboratoryOfOrigin',
 				header: 'Dataset Laboratory of Origin',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.laboratoryOfOrigin} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetAnnotationLaboratoryOfOriginFilterConfig,
 			},
@@ -119,56 +118,56 @@ export const HTPExpressionDatasetAnnotationsTable = () => {
 			{
 				field: 'references.primaryCrossReferenceCurie',
 				header: 'Dataset References',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <TruncatedReferencesTemplate references={rowData.references} />,
 				filterConfig: FILTER_CONFIGS.referencesFilterConfig,
 			},
 			{
 				field: 'dataProvider.abbreviation',
 				header: 'Dataset Data Provider',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.dataProvider?.abbreviation} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetAnnotationDataProviderFilterConfig,
 			},
 			{
 				field: 'updatedBy.uniqueId',
 				header: 'Dataset Updated By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.updatedBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.updatedByFilterConfig,
 			},
 			{
 				field: 'dateUpdated',
 				header: 'Dataset Date Updated',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.dateUpdated} />,
 				filterConfig: FILTER_CONFIGS.dateUpdatedFilterConfig,
 			},
 			{
 				field: 'createdBy.uniqueId',
 				header: 'Dataset Created By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.createdBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.createdByFilterConfig,
 			},
 			{
 				field: 'dateCreated',
 				header: 'Dataset Date Created',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.dateCreated} />,
 				filterConfig: FILTER_CONFIGS.dateCreatedFilterConfig,
 			},
 			{
 				field: 'internal',
 				header: 'Dataset Internal',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <BooleanTemplate value={rowData.internal} />,
 				filterConfig: FILTER_CONFIGS.internalFilterConfig,
 			},
 			{
 				field: 'obsolete',
 				header: 'Dataset Obsolete',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <BooleanTemplate value={rowData.obsolete} />,
 				filterConfig: FILTER_CONFIGS.obsoleteFilterConfig,
 			},
@@ -193,7 +192,6 @@ export const HTPExpressionDatasetAnnotationsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setHtpExpressionDatasetAnnotations,
 		setTotalRecords,
 		toast_topleft,
@@ -220,8 +218,6 @@ export const HTPExpressionDatasetAnnotationsTable = () => {
 					hasDetails={true}
 					detailsEndpoint="htp-expression-dataset"
 					getDetailsIdentifier={(rowData) => rowData.curie || rowData.id?.toString()}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

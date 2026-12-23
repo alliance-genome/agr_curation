@@ -39,7 +39,6 @@ import { NewGeneButton, useOpenGeneCreatePage } from './NewGeneButton';
 import { getIdentifier } from '../../utils/utils';
 
 export const GenesTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [genes, setGenes] = useState([]);
@@ -560,7 +559,6 @@ export const GenesTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setGenes,
 		setTotalRecords,
 		toast_topleft,
@@ -600,8 +598,6 @@ export const GenesTable = () => {
 					duplicationEnabled={true}
 					handleDuplication={handleDuplication}
 					mutation={mutation}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

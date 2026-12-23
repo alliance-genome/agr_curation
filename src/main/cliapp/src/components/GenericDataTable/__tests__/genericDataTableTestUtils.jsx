@@ -32,7 +32,6 @@ export const mutate = vi.fn();
 const TableWithActions = (props) => {
 	const [entities, setEntities] = useState(rows);
 	const [tableState, setTableState] = useState(() => getDefaultTableState('ActionColumns', columns, 10));
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 
 	return (
@@ -48,8 +47,6 @@ const TableWithActions = (props) => {
 			setTableState={setTableState}
 			defaultColumnWidth={10}
 			isEditable
-			isInEditMode={isInEditMode}
-			setIsInEditMode={setIsInEditMode}
 			deletionEnabled
 			duplicationEnabled
 			handleDuplication={vi.fn()}

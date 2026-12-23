@@ -16,7 +16,6 @@ import { SearchService } from '../../service/SearchService';
 import { StringListTemplate } from '../../components/Templates/StringListTemplate';
 
 export const GeneralOntologyComponent = ({ name, endpoint, showNamespace, showAbbreviation, hideDefinition }) => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [ontologies, setOntologies] = useState([]);
@@ -117,7 +116,6 @@ export const GeneralOntologyComponent = ({ name, endpoint, showNamespace, showAb
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: endpoint,
-		setIsInEditMode,
 		setEntities: setOntologies,
 		setTotalRecords,
 		toast_topleft,
@@ -142,8 +140,6 @@ export const GeneralOntologyComponent = ({ name, endpoint, showNamespace, showAb
 						columns={columns}
 						dataKey="curie"
 						isEditable={false}
-						isInEditMode={isInEditMode}
-						setIsInEditMode={setIsInEditMode}
 						toasts={{ toast_topleft, toast_topright }}
 						errorObject={{ errorMessages, setErrorMessages }}
 						defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

@@ -50,7 +50,6 @@ export const SequenceTargetingReagentsTable = () => {
 	// to how it was loaded, but these are already stored, so their column shows them instead of the row's own.
 	const savedTargetedGenes = useRef(new Map());
 
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [sequenceTargetingReagents, setSequenceTargetingReagents] = useState([]);
@@ -140,21 +139,21 @@ export const SequenceTargetingReagentsTable = () => {
 			{
 				field: 'curie',
 				header: 'Curie',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.curie,
 				filterConfig: FILTER_CONFIGS.curieFilterConfig,
 			},
 			{
 				field: 'primaryExternalId',
 				header: 'Primary External ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.primaryExternalId,
 				filterConfig: FILTER_CONFIGS.primaryExternalIdFilterConfig,
 			},
 			{
 				field: 'modInternalId',
 				header: 'MOD Internal ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.modInternalId,
 				filterConfig: FILTER_CONFIGS.modInternalIdFilterConfig,
 			},
@@ -170,7 +169,7 @@ export const SequenceTargetingReagentsTable = () => {
 				field: 'strType',
 				columnKey: 'strType.name',
 				header: 'STR Type',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.strType,
 				filterConfig: FILTER_CONFIGS.strTypeFilterConfig,
 				editor: (editorOptions) => <StrTypeTableEditor editorOptions={editorOptions} />,
@@ -202,7 +201,7 @@ export const SequenceTargetingReagentsTable = () => {
 				field: 'crossReferences',
 				columnKey: 'crossReferences.displayName',
 				header: 'Cross References',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.crossReferences,
 				filterConfig: FILTER_CONFIGS.crossReferencesFilterConfig,
 				editor: (editorOptions) =>
@@ -218,7 +217,7 @@ export const SequenceTargetingReagentsTable = () => {
 				field: 'taxon',
 				columnKey: 'taxon.name',
 				header: 'Taxon',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.taxon,
 				filterConfig: FILTER_CONFIGS.taxonFilterConfig,
 				editor: (editorOptions) => <TaxonTableEditor editorOptions={editorOptions} />,
@@ -229,7 +228,7 @@ export const SequenceTargetingReagentsTable = () => {
 				columnKey:
 					'sequenceTargetingReagentGeneAssociations.sequenceTargetingReagentGeneAssociationObject.geneSymbol.formatText',
 				header: 'Targeted Genes',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (str) => cells.targetedGenes(withSavedTargetedGenes(str)),
 				filterConfig: FILTER_CONFIGS.sequenceTargetingReagentTargetedGenesFilterConfig,
 				editor: (editorOptions) =>
@@ -262,7 +261,7 @@ export const SequenceTargetingReagentsTable = () => {
 				field: 'references',
 				columnKey: 'references.primaryCrossReferenceCurie',
 				header: 'References',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.references,
 				filterConfig: FILTER_CONFIGS.referencesFilterConfig,
 				editor: (editorOptions) => <ReferencesTableEditor editorOptions={editorOptions} />,
@@ -270,34 +269,34 @@ export const SequenceTargetingReagentsTable = () => {
 			{
 				field: 'dataProvider.abbreviation',
 				header: 'Data Provider',
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.sequenceTargetingReagentDataProviderFilterConfig,
 			},
 			{
 				field: 'updatedBy.uniqueId',
 				header: 'Updated By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.updatedBy,
 				filterConfig: FILTER_CONFIGS.updatedByFilterConfig,
 			},
 			{
 				field: 'dateUpdated',
 				header: 'Date Updated',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.dateUpdated,
 				filterConfig: FILTER_CONFIGS.dateUpdatedFilterConfig,
 			},
 			{
 				field: 'createdBy.uniqueId',
 				header: 'Created By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.createdBy,
 				filterConfig: FILTER_CONFIGS.createdByFilterConfig,
 			},
 			{
 				field: 'dateCreated',
 				header: 'Date Created',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: cells.dateCreated,
 				filterConfig: FILTER_CONFIGS.dateCreatedFilterConfig,
 			},
@@ -306,7 +305,7 @@ export const SequenceTargetingReagentsTable = () => {
 				header: 'Internal',
 				body: cells.internal,
 				filterConfig: FILTER_CONFIGS.internalFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="internal" />,
 			},
 			{
@@ -314,7 +313,7 @@ export const SequenceTargetingReagentsTable = () => {
 				header: 'Obsolete',
 				body: cells.obsolete,
 				filterConfig: FILTER_CONFIGS.obsoleteFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="obsolete" />,
 			},
 		],
@@ -338,7 +337,6 @@ export const SequenceTargetingReagentsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: showLoadedStrs,
 		setTotalRecords,
 		toast_topleft,
@@ -365,8 +363,6 @@ export const SequenceTargetingReagentsTable = () => {
 					mutation={mutation}
 					hasDetails={true}
 					detailsEndpoint="sequencetargetingreagent"
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

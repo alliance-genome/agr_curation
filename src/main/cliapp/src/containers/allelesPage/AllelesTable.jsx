@@ -53,7 +53,6 @@ import { StringTemplate } from '../../components/Templates/StringTemplate';
 import { OntologyTermTemplate } from '../../components/Templates/OntologyTermTemplate';
 
 export const AllelesTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 
 	const [totalRecords, setTotalRecords] = useState(0);
@@ -894,7 +893,6 @@ export const AllelesTable = () => {
 	const { isFetching, isPending } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setAlleles,
 		setTotalRecords,
 		toast_topleft,
@@ -934,8 +932,6 @@ export const AllelesTable = () => {
 					deletionMethod={alleleService.deleteAllele}
 					deprecateOption={true}
 					mutation={mutation}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

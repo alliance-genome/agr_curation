@@ -13,7 +13,6 @@ const renderTableData = (search) => {
 			useGetTableData({
 				tableState: { tableKeyName: 'test', rows: 10, page: 0, multiSortMeta: [], filters: {} },
 				endpoint: 'phenotype-annotation',
-				setIsInEditMode: vi.fn(),
 				setEntities,
 				setTotalRecords,
 				toast_topleft: { current: { replace } },

@@ -22,7 +22,6 @@ import { StringTemplate } from '../../components/Templates/StringTemplate';
 import { StringListTemplate } from '../../components/Templates/StringListTemplate';
 
 export const VocabularyTermSetTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [totalRecords, setTotalRecords] = useState(0);
 	const { newVocabularyTermSetState, newVocabularyTermSetDispatch } = useNewVocabularyTermSetReducer();
 
@@ -114,7 +113,6 @@ export const VocabularyTermSetTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setTermSets,
 		setTotalRecords,
 		toast_topleft,
@@ -147,8 +145,6 @@ export const VocabularyTermSetTable = () => {
 				columns={columns}
 				isEditable={true}
 				mutation={mutation}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}
 				headerButtons={headerButtons}

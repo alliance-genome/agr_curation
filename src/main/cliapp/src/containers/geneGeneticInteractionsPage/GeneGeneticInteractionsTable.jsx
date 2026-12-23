@@ -17,7 +17,6 @@ import { TruncatedReferencesTemplate } from '../../components/Templates/referenc
 import { StringTemplate } from '../../components/Templates/StringTemplate';
 
 export const GeneGeneticInteractionsTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false); //needs better name
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [geneGeneticInteractions, setGeneGeneticInteractions] = useState([]);
@@ -206,7 +205,6 @@ export const GeneGeneticInteractionsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setGeneGeneticInteractions,
 		setTotalRecords,
 		toast_topleft,
@@ -230,8 +228,6 @@ export const GeneGeneticInteractionsTable = () => {
 					columns={columns}
 					toasts={{ toast_topleft, toast_topright }}
 					isEditable={false}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					sortMapping={sortMapping}
 					errorObject={{ errorMessages, setErrorMessages, uiErrorMessages, setUiErrorMessages }}
 					deletionEnabled={false}

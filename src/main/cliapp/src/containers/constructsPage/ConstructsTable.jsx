@@ -56,7 +56,6 @@ export const ConstructsTable = () => {
 		dialog: false,
 	});
 
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [constructs, setConstructs] = useState([]);
@@ -144,28 +143,28 @@ export const ConstructsTable = () => {
 			{
 				field: 'curie',
 				header: 'Curie',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.curie} />,
 				filterConfig: FILTER_CONFIGS.curieFilterConfig,
 			},
 			{
 				field: 'uniqueId',
 				header: 'Unique ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.uniqueidFilterConfig,
 			},
 			{
 				field: 'primaryExternalId',
 				header: 'Primary External ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.primaryExternalId} />,
 				filterConfig: FILTER_CONFIGS.primaryExternalIdFilterConfig,
 			},
 			{
 				field: 'modInternalId',
 				header: 'MOD Internal ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.modInternalId} />,
 				filterConfig: FILTER_CONFIGS.modInternalIdFilterConfig,
 			},
@@ -269,7 +268,7 @@ export const ConstructsTable = () => {
 						underline={true}
 					/>
 				),
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.constructCassettesFilterConfig,
 				editor: (editorOptions) => {
 					const count = editorOptions.rowData.constructCassetteAssociations?.length;
@@ -292,7 +291,7 @@ export const ConstructsTable = () => {
 				body: (rowData) => (
 					<CountDialogTemplate entities={rowData.relatedNotes} handleOpen={handleRelatedNotesOpen} text={'Notes'} />
 				),
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.relatedNotesFilterConfig,
 				editor: (editorOptions) => {
 					const count = editorOptions.rowData.relatedNotes?.length;
@@ -319,7 +318,7 @@ export const ConstructsTable = () => {
 						detailPage="Construct"
 					/>
 				),
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.referencesFilterConfig,
 				editor: (editorOptions) => <ReferencesTableEditor editorOptions={editorOptions} />,
 			},
@@ -329,26 +328,26 @@ export const ConstructsTable = () => {
 				body: (rowData) => <BooleanTemplate value={rowData.placeholder} />,
 				filter: true,
 				filterConfig: FILTER_CONFIGS.placeholderFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field={'placeholder'} />,
 			},
 			{
 				field: 'dataProvider.abbreviation',
 				header: 'Data Provider',
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.constructDataProviderFilterConfig,
 			},
 			{
 				field: 'updatedBy.uniqueId',
 				header: 'Updated By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.updatedBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.updatedByFilterConfig,
 			},
 			{
 				field: 'dateUpdated',
 				header: 'Date Updated',
-				sortable: { isInEditMode },
+				sortable: true,
 				filter: true,
 				body: (rowData) => <StringTemplate string={rowData.dateUpdated} />,
 				filterConfig: FILTER_CONFIGS.dateUpdatedFilterConfig,
@@ -356,7 +355,7 @@ export const ConstructsTable = () => {
 			{
 				field: 'createdBy.uniqueId',
 				header: 'Created By',
-				sortable: { isInEditMode },
+				sortable: true,
 				filter: true,
 				body: (rowData) => <StringTemplate string={rowData.createdBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.createdByFilterConfig,
@@ -364,7 +363,7 @@ export const ConstructsTable = () => {
 			{
 				field: 'dateCreated',
 				header: 'Date Created',
-				sortable: { isInEditMode },
+				sortable: true,
 				filter: true,
 				body: (rowData) => <StringTemplate string={rowData.dateCreated} />,
 				filterConfig: FILTER_CONFIGS.dateCreatedFilterConfig,
@@ -375,7 +374,7 @@ export const ConstructsTable = () => {
 				body: (rowData) => <BooleanTemplate value={rowData.internal} />,
 				filter: true,
 				filterConfig: FILTER_CONFIGS.internalFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field={'internal'} />,
 			},
 			{
@@ -384,7 +383,7 @@ export const ConstructsTable = () => {
 				body: (rowData) => <BooleanTemplate value={rowData.obsolete} />,
 				filter: true,
 				filterConfig: FILTER_CONFIGS.obsoleteFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field={'obsolete'} />,
 			},
 		],
@@ -405,7 +404,6 @@ export const ConstructsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setConstructs,
 		setTotalRecords,
 		toast_topleft,
@@ -439,8 +437,6 @@ export const ConstructsTable = () => {
 					isEditable={true}
 					mutation={mutation}
 					hasDetails={true}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

@@ -19,7 +19,6 @@ import { StringTemplate } from '../../components/Templates/StringTemplate';
 import { BooleanTemplate } from '../../components/Templates/BooleanTemplate';
 
 export const VocabulariesTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [errorMessages, setErrorMessages] = useState({});
 
@@ -96,7 +95,6 @@ export const VocabulariesTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setVocabularies,
 		setTotalRecords,
 		toast_topleft,
@@ -132,8 +130,6 @@ export const VocabulariesTable = () => {
 				columns={columns}
 				isEditable={true}
 				mutation={mutation}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				headerButtons={headerButtons}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}

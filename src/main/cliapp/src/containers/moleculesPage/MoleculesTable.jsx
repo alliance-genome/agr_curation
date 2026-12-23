@@ -13,7 +13,6 @@ import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 
 export const MoleculesTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 
 	const [totalRecords, setTotalRecords] = useState(0);
@@ -99,7 +98,6 @@ export const MoleculesTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setMolecules,
 		setTotalRecords,
 		toast_topleft,
@@ -123,8 +121,6 @@ export const MoleculesTable = () => {
 				defaultColumnWidth={DEFAULT_COLUMN_WIDTH}
 				dataKey="curie"
 				isEditable={false}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}
 				fetching={isFetching || isLoading}

@@ -25,7 +25,6 @@ import { StringTemplate } from '../../components/Templates/StringTemplate';
 import { conditionsSort } from '../../components/Templates/utils/sortMethods';
 
 export const ConditionRelationTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [totalRecords, setTotalRecords] = useState(0);
 	const { newRelationState, newRelationDispatch } = useNewRelationReducer();
 	const [conditionRelations, setConditionRelations] = useState([]);
@@ -125,7 +124,6 @@ export const ConditionRelationTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setConditionRelations,
 		setTotalRecords,
 		toast_topleft,
@@ -158,8 +156,6 @@ export const ConditionRelationTable = () => {
 				columns={columns}
 				isEditable={true}
 				mutation={mutation}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}
 				headerButtons={headerButtons}

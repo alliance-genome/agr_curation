@@ -28,7 +28,6 @@ import { OntologyTermTemplate } from '../../components/Templates/OntologyTermTem
 
 export const ExperimentalConditionsTable = () => {
 	const [errorMessages, setErrorMessages] = useState({});
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [totalRecords, setTotalRecords] = useState(0);
 	const { newConditionState, newConditionDispatch } = useNewConditionReducer();
 	const [experimentalConditions, setExperimentalConditions] = useState([]);
@@ -172,7 +171,6 @@ export const ExperimentalConditionsTable = () => {
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
 		sortMapping,
-		setIsInEditMode,
 		setEntities: setExperimentalConditions,
 		setTotalRecords,
 		toast_topleft,
@@ -213,8 +211,6 @@ export const ExperimentalConditionsTable = () => {
 				]}
 				sortMapping={sortMapping}
 				mutation={mutation}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				headerButtons={headerButtons}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}

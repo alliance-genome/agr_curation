@@ -20,7 +20,6 @@ import { WhereExpressedDialog } from './WhereExpressedDialog';
 import { WhenExpressedDialog } from './WhenExpressedDialog';
 
 export const GeneExpressionAnnotationsTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [geneExpressionAnnotations, setGeneExpressionAnnotations] = useState([]);
@@ -309,7 +308,6 @@ export const GeneExpressionAnnotationsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setGeneExpressionAnnotations,
 		setTotalRecords,
 		toast_topleft,
@@ -333,8 +331,6 @@ export const GeneExpressionAnnotationsTable = () => {
 					columns={columns}
 					toasts={{ toast_topleft, toast_topright }}
 					isEditable={false}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					sortMapping={sortMapping}
 					errorObject={{ errorMessages, setErrorMessages, uiErrorMessages, setUiErrorMessages }}
 					deletionEnabled={false}
