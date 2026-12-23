@@ -1,9 +1,36 @@
-.row-editor-column{
-	min-width : 6rem !important;
-	width : 6rem !important;
+.p-datatable {
+	--row-editor-column-width: 3rem;
+
+	// Room for both the Save and the Cancel button
+	&.row-open {
+		--row-editor-column-width: 6rem;
+	}
 }
 
-.action-column{
-	min-width : 3rem !important;
-	width : 3rem !important;
+// Resizing a column makes PrimeReact fix the width of every column with !important rules. An !important rule in a layer
+// ranks above those, so these columns keep the widths set here
+@layer layout {
+	.row-editor-column {
+		min-width: var(--row-editor-column-width) !important;
+		width: var(--row-editor-column-width) !important;
+	}
+
+	.action-column {
+		min-width: 3rem !important;
+		width: 3rem !important;
+	}
+}
+
+// PrimeReact does not update the left offset of every frozen cell when the row editor column changes width, so the
+// offsets of the action columns to its right are set here, over its inline ones
+.row-editor-column + .action-column {
+	left: var(--row-editor-column-width) !important;
+}
+
+.row-editor-column + .action-column + .action-column {
+	left: calc(var(--row-editor-column-width) + 3rem) !important;
+}
+
+.row-editor-column + .action-column + .action-column + .action-column {
+	left: calc(var(--row-editor-column-width) + 6rem) !important;
 }
