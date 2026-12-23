@@ -87,6 +87,9 @@ export const GenericDataTable = (props) => {
 	});
 	const strategy = usePrimeRowEditStrategy({ errorMessages, uiErrorMessages });
 
+	// Read from the rows rather than isInEditMode, which can be false while a row is still open
+	const isRowOpen = Boolean(entities?.some((entity) => editingRows[entity?.[dataKey]]));
+
 	const createMultiselectComponent = () => {
 		return (
 			<MultiSelect
@@ -229,6 +232,7 @@ export const GenericDataTable = (props) => {
 					filterDisplay="row"
 					scrollHeight="62vh"
 					scrollable={true}
+					className={isRowOpen ? 'row-open' : undefined}
 					tableClassName="p-datatable-md"
 					editMode="row"
 					onRowEditInit={onRowEditInit}
