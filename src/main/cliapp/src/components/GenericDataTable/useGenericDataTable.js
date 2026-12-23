@@ -13,7 +13,6 @@ export const useGenericDataTable = ({
 	curieFields,
 	idFields,
 	mutation,
-	setIsInEditMode,
 	toasts,
 	errorObject,
 	deletionMethod,
@@ -93,7 +92,6 @@ export const useGenericDataTable = ({
 	};
 
 	const onRowEditInit = (event) => {
-		setIsInEditMode(true);
 		const index = event.index % tableState.rows;
 		let _originalRows = structuredClone(originalRows);
 		_originalRows[index] = structuredClone(entities[index]);
@@ -102,11 +100,6 @@ export const useGenericDataTable = ({
 
 	const onRowEditCancel = (event) => {
 		const index = event.index % tableState.rows;
-		const rowsInEdit = Object.keys(editingRows).length - 1;
-		if (rowsInEdit === 0) {
-			setIsInEditMode(false);
-		}
-
 		closeRowRef.current[index] = true;
 
 		let _entities = [...entities];
@@ -131,10 +124,6 @@ export const useGenericDataTable = ({
 		const index = event.index % tableState.rows;
 		areUiErrors.current = false;
 		closeRowRef.current[index] = true;
-		const rowsInEdit = Object.keys(editingRows).length - 1;
-		if (rowsInEdit === 0) {
-			setIsInEditMode(false);
-		}
 
 		// optimisticRow keeps the full nested data (needed for rendering display fields
 		// like .name); updatedRow is a shallow copy stripped to {id}/{curie} for the server.
@@ -142,7 +131,7 @@ export const useGenericDataTable = ({
 		let updatedRow = { ...optimisticRow };
 
 		if (tableName === 'Disease Annotations') {
-			validateBioEntityFields(updatedRow, setUiErrorMessages, event, setIsInEditMode, closeRowRef, areUiErrors);
+			validateBioEntityFields(updatedRow, setUiErrorMessages, event, closeRowRef, areUiErrors);
 		}
 
 		if (areUiErrors.current) {
@@ -203,7 +192,6 @@ export const useGenericDataTable = ({
 				});
 			},
 			onError: (error, variables, context) => {
-				setIsInEditMode(true);
 				let errorMessage = '';
 				if (error.response.data.errorMessage !== undefined) {
 					errorMessage = error.response.data.errorMessage;
@@ -276,11 +264,6 @@ export const useGenericDataTable = ({
 				let _editingRows = { ...editingRows };
 				delete _editingRows[idToDelete];
 				setEditingRows(_editingRows);
-
-				const rowsInEdit = Object.keys(editingRows).length;
-				if (rowsInEdit === 0) {
-					setIsInEditMode(false);
-				}
 			}
 
 			setEntities(_entities);
@@ -311,7 +294,6 @@ export const useGenericDataTable = ({
 				setErrorMessages({ ...errorMessagesCopy });
 			},
 			onError: (error, variables, context) => {
-				setIsInEditMode(true);
 				let errorMessage = '';
 				if (error.response.data.errorMessage !== undefined) {
 					errorMessage = error.response.data.errorMessage;

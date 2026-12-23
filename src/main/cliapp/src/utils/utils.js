@@ -494,14 +494,7 @@ export function getUniqueItemsByProperty(items, propName) {
 	);
 }
 
-export function validateBioEntityFields(
-	updatedRow,
-	setUiErrorMessages,
-	event,
-	setIsInEditMode,
-	closeRowRef,
-	areUiErrors
-) {
+export function validateBioEntityFields(updatedRow, setUiErrorMessages, event, closeRowRef, areUiErrors) {
 	const bioEntityFieldNames = ['diseaseAnnotationSubject', 'sgdStrainBackground'];
 
 	bioEntityFieldNames.forEach((field) => {
@@ -517,7 +510,6 @@ export function validateBioEntityFields(
 				return _uiErrorMessages;
 			});
 
-			setIsInEditMode(false);
 			areUiErrors.current = true;
 		} else {
 			setUiErrorMessages((uiErrorMessages) => {

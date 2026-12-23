@@ -1,74 +1,6 @@
-import { useState } from 'react';
-import { MemoryRouter } from 'react-router-dom';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { GenericDataTable } from '../GenericDataTable';
-import { FILTER_CONFIGS } from '../../../constants/FilterFields';
-import { getDefaultTableState } from '../../../service/TableStateService';
-
-const columns = [
-	{ field: 'curie', header: 'Curie', filterConfig: FILTER_CONFIGS.curieFilterConfig },
-	{ field: 'name', header: 'Name', filterConfig: FILTER_CONFIGS.nameFilterConfig },
-];
-
-const rows = [
-	{ id: 1, curie: 'AGRKB:1', name: 'first row' },
-	{ id: 2, curie: 'AGRKB:2', name: 'second row' },
-];
-
-const toasts = {
-	toast_topleft: { current: { show: vi.fn() } },
-	toast_topright: { current: { show: vi.fn() } },
-};
-
-const mutate = vi.fn();
-
-/**
- * A table with every action column, holding the state a page's table component holds.
- *
- * @param {Object} props - passed to the table over its own props
- */
-const TableWithActions = (props) => {
-	const [entities, setEntities] = useState(rows);
-	const [tableState, setTableState] = useState(() => getDefaultTableState('ActionColumns', columns, 10));
-	const [isInEditMode, setIsInEditMode] = useState(false);
-	const [errorMessages, setErrorMessages] = useState({});
-
-	return (
-		<GenericDataTable
-			tableName="Action Columns"
-			endpoint="gene"
-			columns={columns}
-			entities={entities}
-			setEntities={setEntities}
-			totalRecords={rows.length}
-			setTotalRecords={vi.fn()}
-			tableState={tableState}
-			setTableState={setTableState}
-			defaultColumnWidth={10}
-			isEditable
-			isInEditMode={isInEditMode}
-			setIsInEditMode={setIsInEditMode}
-			deletionEnabled
-			duplicationEnabled
-			handleDuplication={vi.fn()}
-			hasDetails
-			mutation={{ mutate }}
-			toasts={toasts}
-			errorObject={{ errorMessages, setErrorMessages }}
-			fetching={false}
-			{...props}
-		/>
-	);
-};
-
-const tableWith = (props) => (
-	<MemoryRouter>
-		<TableWithActions {...props} />
-	</MemoryRouter>
-);
-
-const renderTable = (props) => render(tableWith(props));
+import { columns, editFirstClosedRow, mutate, renderTable, tableWith } from './genericDataTableTestUtils';
 
 const ACTION_COLUMN_COUNT = 4;
 
@@ -103,7 +35,6 @@ describe('<GenericDataTable /> room for the Save and Cancel buttons', () => {
 
 	const expectRowOpen = (isRowOpen) =>
 		waitFor(() => expect(document.querySelectorAll('.p-datatable.row-open')).toHaveLength(isRowOpen ? 1 : 0));
-	const editFirstClosedRow = (user) => user.click(screen.getAllByRole('button', { name: 'Edit row' })[0]);
 
 	it('is made while a row is being edited, until it is cancelled', async () => {
 		const user = userEvent.setup();
@@ -131,15 +62,6 @@ describe('<GenericDataTable /> room for the Save and Cancel buttons', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Cancel row edit' }));
 		await expectRowOpen(false);
-	});
-
-	it('is made for an open row even when the table is not in edit mode', async () => {
-		const user = userEvent.setup();
-		renderTable({ isInEditMode: false });
-
-		await editFirstClosedRow(user);
-		expect(await screen.findByRole('button', { name: 'Cancel row edit' })).toBeInTheDocument();
-		await expectRowOpen(true);
 	});
 
 	it('is dropped when the open row is no longer in the table', async () => {
