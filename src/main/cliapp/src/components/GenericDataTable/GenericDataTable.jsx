@@ -271,7 +271,6 @@ export const GenericDataTable = (props) => {
 							rowEditor
 							body={(rowData, options) => <RowEditorAction rowEditor={options.rowEditor} />}
 							className={`text-center row-editor-column p-0 text-base`}
-							showFilterMenu={false}
 							bodyStyle={{ textAlign: 'center' }}
 							frozen
 							headerClassName={`surface-0 row-editor-column sticky`}
@@ -282,7 +281,6 @@ export const GenericDataTable = (props) => {
 							field="delete"
 							editor={(props) => deleteAction(props, true)}
 							body={(props) => deleteAction(props, isInEditMode)}
-							showFilterMenu={false}
 							className="text-center p-0 action-column"
 							bodyStyle={{ textAlign: 'center' }}
 							frozen
@@ -298,7 +296,6 @@ export const GenericDataTable = (props) => {
 							body={(props) => (
 								<DuplicationAction props={props} handleDuplication={handleDuplication} disabled={isInEditMode} />
 							)}
-							showFilterMenu={false}
 							className="text-center p-0 action-column"
 							bodyStyle={{ textAlign: 'center' }}
 							frozen
@@ -322,7 +319,6 @@ export const GenericDataTable = (props) => {
 									disabled={isInEditMode}
 								/>
 							)}
-							showFilterMenu={false}
 							className="text-center p-0 action-column"
 							bodyStyle={{ textAlign: 'center' }}
 							frozen
