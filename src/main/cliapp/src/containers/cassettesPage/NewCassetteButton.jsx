@@ -1,5 +1,6 @@
-import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { CloneButton } from '../../components/Actions/CloneButton';
+import { NewButton } from '../../components/Actions/NewButton';
 
 /**
  * A function that opens the cassette create form in a new tab (SCRUM-6748).
@@ -25,20 +26,11 @@ export const useOpenCassetteCreatePage = () => {
  *
  * @param {Object} props
  * @param {boolean} [props.disabled] - true while the table it sits above is in edit mode
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const NewCassetteButton = ({ disabled = false, className }) => {
+export const NewCassetteButton = ({ disabled = false }) => {
 	const openCassetteCreatePage = useOpenCassetteCreatePage();
 
-	return (
-		<Button
-			label="New Cassette"
-			icon="pi pi-plus"
-			className={className}
-			disabled={disabled}
-			onClick={() => openCassetteCreatePage()}
-		/>
-	);
+	return <NewButton label="New Cassette" disabled={disabled} onClick={() => openCassetteCreatePage()} />;
 };
 
 /**
@@ -47,18 +39,11 @@ export const NewCassetteButton = ({ disabled = false, className }) => {
  * @param {Object} props
  * @param {string} props.sourceIdentifier - identifier of the cassette to copy
  * @param {boolean} [props.disabled] - true while there is no cassette to copy
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const DuplicateCassetteButton = ({ sourceIdentifier, disabled = false, className }) => {
+export const DuplicateCassetteButton = ({ sourceIdentifier, disabled = false }) => {
 	const openCassetteCreatePage = useOpenCassetteCreatePage();
 
 	return (
-		<Button
-			label="Clone"
-			icon="pi pi-copy"
-			className={className}
-			disabled={disabled || !sourceIdentifier}
-			onClick={() => openCassetteCreatePage(sourceIdentifier)}
-		/>
+		<CloneButton disabled={disabled || !sourceIdentifier} onClick={() => openCassetteCreatePage(sourceIdentifier)} />
 	);
 };

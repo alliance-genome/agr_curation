@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { EntityDetailsAction } from '../EntityDetailsAction';
 
@@ -47,6 +47,14 @@ describe('<EntityDetailsAction />', () => {
 
 		expect(linkClass).toEqual('entity-details-AGRKB-101000000284070');
 		expect(() => document.querySelectorAll(`.${linkClass}`)).not.toThrow();
+	});
+
+	it('Shows a blue info icon named Open details', () => {
+		const { container } = renderAction({ identifier: 'WB:WBVar00000001' });
+
+		const link = screen.getByRole('link', { name: 'Open details' });
+		expect(link).toHaveClass('p-button-text', 'p-button-info');
+		expect(container.querySelector('.pi-info-circle')).not.toBeNull();
 	});
 
 	it('Disables the link while the row is being edited', () => {

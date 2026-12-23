@@ -26,6 +26,7 @@ import { buildCassettePayload } from './detail/utils';
 import { CassetteForm, CASSETTE_DETAIL_TOGGLEABLE_FIELDS } from './CassetteForm';
 import { NewCassetteButton, DuplicateCassetteButton } from './NewCassetteButton';
 import { useDeleteOrDeprecateDialogs } from '../../components/DeleteOrDeprecateDialogs';
+import { DeleteButton } from '../../components/Actions/DeleteButton';
 
 // The message of a rejected request: the API's, or its status when it gave none.
 const errorDetail = (error) =>
@@ -212,18 +213,13 @@ export default function CassetteDetailPage() {
 								label="Save"
 								icon="pi pi-check"
 								severity="success"
+								className="mr-2"
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || isSavingCassette || isSavingComponents}
 							/>
-							<NewCassetteButton className="p-button-text" />
-							<DuplicateCassetteButton
-								className="p-button-text"
-								sourceIdentifier={cassette?.curie || getIdentifier(cassette) || identifier}
-							/>
-							<Button
-								label="Delete"
-								icon="pi pi-trash"
-								className="p-button-text"
+							<NewCassetteButton />
+							<DuplicateCassetteButton sourceIdentifier={cassette?.curie || getIdentifier(cassette) || identifier} />
+							<DeleteButton
 								disabled={!cassette?.id}
 								onClick={() => openDeleteOrDeprecateDialog(cassette.id, cassette)}
 							/>

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button } from 'primereact/button';
+import { AddButton } from '../../../components/Actions/AddButton';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
 import { SynonymsFormTable } from '../../../components/synonyms/SynonymsFormTable';
 import { addDataKey, KEEP_ROWS_IN_EDIT_MODE } from '../../../utils/rows';
@@ -68,7 +68,7 @@ export const SynonymsForm = ({
 			}
 			tableName="Synonyms"
 			showTable={state.entityStates[ENTITY_TYPE].show}
-			button={<Button label="Add Synonym" onClick={createNewSynonymHandler} className="w-4 p-button-text" />}
+			button={<AddButton label="Add Synonym" onClick={createNewSynonymHandler} className="w-4" />}
 		/>
 	);
 };

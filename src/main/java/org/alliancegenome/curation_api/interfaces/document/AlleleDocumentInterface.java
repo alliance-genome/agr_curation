@@ -7,6 +7,7 @@ import org.alliancegenome.curation_api.model.document.es.AlleleSummaryDocument;
 import org.alliancegenome.curation_api.model.document.es.TransgenicAlleleDocument;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.view.CurationView;
+import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
@@ -39,6 +40,7 @@ public interface AlleleDocumentInterface {
 
 	@POST
 	@Path("/transgenic")
+	@Operation(summary = "Transgenic allele documents", description = "One document per public allele that has a matching allele - construct association, holding the constructs of all its matching associations. Pages and totalResults count alleles. The body can filter on internal and obsolete (of the association) and alleleAssociationSubject.primaryExternalId; any other key is rejected.")
 	@Consumes(MediaType.APPLICATION_JSON)
 	@JsonView(CurationView.TransgenicAllelesDocument.class)
 	SearchResponse<TransgenicAlleleDocument> findDocuments(@DefaultValue("0") @QueryParam("page") Integer page, @DefaultValue("10") @QueryParam("limit") Integer limit, @RequestBody HashMap<String, Object> params);

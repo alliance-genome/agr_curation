@@ -6,6 +6,7 @@ import { Message } from 'primereact/message';
 import { CassetteService } from '../../../service/CassetteService';
 import { ComponentsTable } from './ComponentsTable';
 import { prepareComponentRows, stripComponentRow, mapRowErrors, markRowsWithTypedObject } from './utils';
+import { AddButton } from '../../../components/Actions/AddButton';
 
 /**
  * An editable pop-up for one of a cassette's component lists (SCRUM-6752), opened from the list's column while the
@@ -85,7 +86,7 @@ export const ComponentsEditDialog = ({ data, setData, config }) => {
 	const footer = (
 		<div>
 			<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-			<Button label="Add Row" icon="pi pi-plus" onClick={addRow} disabled={isLoading || Boolean(loadError)} />
+			<AddButton label="Add Row" onClick={addRow} disabled={isLoading || Boolean(loadError)} />
 			<Button
 				label="Save"
 				icon={isSaving ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

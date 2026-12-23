@@ -210,10 +210,11 @@ export default function ConstructDetailPage() {
 								label="Save"
 								icon="pi pi-check"
 								severity="success"
+								className="mr-2"
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || saveProgress.isSaving}
 							/>
-							<NewConstructButton className="p-button-text" />
+							<NewConstructButton />
 						</SplitterPanel>
 					</Splitter>
 				</StickyHeader>

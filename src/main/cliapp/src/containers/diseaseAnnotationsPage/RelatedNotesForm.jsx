@@ -1,7 +1,7 @@
 import React from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { Button } from 'primereact/button';
+import { DeleteAction } from '../../components/Actions/DeletionAction';
 import { useVocabularyTermSetService } from '../../service/useVocabularyTermSetService';
 import { TableEditorProvider } from '../../components/Editors/fields/TableEditorContext';
 import { useDataKeyRowsStrategy } from '../../components/Editors/fields/strategies/useDataKeyRowsStrategy';
@@ -9,6 +9,7 @@ import { ControlledVocabularyTableEditor } from '../../components/Editors/dropdo
 import { BooleanTableEditor } from '../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { InputTextAreaTableEditor } from '../../components/Editors/text/InputTextAreaTableEditor';
 import { KEEP_ROWS_IN_EDIT_MODE } from '../../utils/rows';
+import { AddButton } from '../../components/Actions/AddButton';
 
 /**
  * The new disease annotation dialog's related notes table, every row always in edit mode. Rows live
@@ -36,26 +37,18 @@ export const RelatedNotesForm = ({ dispatch, relatedNotes, showRelatedNotes, err
 		dispatch({ type: 'ADD_NEW_NOTE' });
 	};
 
-	const handleDeleteRelatedNote = (event, editorOptions) => {
+	const handleDeleteRelatedNote = (event, dataKey) => {
 		event.preventDefault();
 		dispatch({
 			type: 'DELETE_ROW',
 			tableType: 'relatedNotes',
 			showType: 'showRelatedNotes',
-			dataKey: editorOptions.rowData?.dataKey,
+			dataKey,
 		});
 	};
 
 	const deleteAction = (editorOptions) => {
-		return (
-			<Button
-				icon="pi pi-trash"
-				className="p-button-text"
-				onClick={(event) => {
-					handleDeleteRelatedNote(event, editorOptions);
-				}}
-			/>
-		);
+		return <DeleteAction deletionHandler={handleDeleteRelatedNote} id={editorOptions.rowData?.dataKey} />;
 	};
 
 	return (
@@ -111,7 +104,7 @@ export const RelatedNotesForm = ({ dispatch, relatedNotes, showRelatedNotes, err
 				</TableEditorProvider>
 			)}
 			<div className={`w-2 ${showRelatedNotes ? 'pt-3' : ''} p-field p-col`}>
-				<Button label="Add Note" onClick={createNewNoteHandler} />
+				<AddButton label="Add Note" onClick={createNewNoteHandler} />
 			</div>
 		</div>
 	);

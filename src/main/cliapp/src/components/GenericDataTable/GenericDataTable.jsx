@@ -9,8 +9,10 @@ import { MultiSelect } from 'primereact/multiselect';
 
 import { FilterComponent } from '../Filters/FilterComponent';
 import { DataTableHeaderTemplate } from '../DataTableHeaderFooterTemplate';
+import { DeleteAction } from '../Actions/DeletionAction';
 import { DuplicationAction } from '../Actions/DuplicationAction';
 import { EntityDetailsAction } from '../Actions/EntityDetailsAction';
+import { RowEditorAction } from '../Actions/RowEditorAction';
 
 import { filterColumns, orderColumns, getDetailIdentifier } from '../../utils/utils';
 import { useGenericDataTable } from './useGenericDataTable';
@@ -195,11 +197,10 @@ export const GenericDataTable = (props) => {
 
 	const deleteAction = (props, disabled) => {
 		return (
-			<Button
-				icon="pi pi-trash"
-				className="p-button-text p-0 text-base"
+			<DeleteAction
+				className="p-0 text-base"
 				disabled={disabled}
-				onClick={() => showDeleteOrDeprecateDialog(props)}
+				deletionHandler={() => showDeleteOrDeprecateDialog(props)}
 			/>
 		);
 	};
@@ -272,6 +273,7 @@ export const GenericDataTable = (props) => {
 						<Column
 							field="rowEditor"
 							rowEditor
+							body={(rowData, options) => <RowEditorAction rowEditor={options.rowEditor} />}
 							className={`text-center row-editor-column p-0 text-base`}
 							filter
 							filterElement={rowEditorFilterNameHeader}

@@ -18,6 +18,7 @@ import { InputTextAreaTableEditor } from './Editors/text/InputTextAreaTableEdito
 import { ReferencesTableEditor } from './Editors/autocomplete/references/ReferencesTableEditor';
 import { BooleanTableEditor } from './Editors/dropdown/boolean/BooleanTableEditor';
 import { markPendingEdits } from '../utils/pendingEdits';
+import { NewButton } from './Actions/NewButton';
 
 /**
  * Dialog for editing a table row's related notes. Edits stay local until Keep Edits validates every note, hands
@@ -214,9 +215,8 @@ export const RelatedNotesEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button
+				<NewButton
 					label="New Note"
-					icon="pi pi-plus"
 					onClick={createNewNoteHandler}
 					disabled={singleValue && localRelatedNotes?.length > 0}
 				/>

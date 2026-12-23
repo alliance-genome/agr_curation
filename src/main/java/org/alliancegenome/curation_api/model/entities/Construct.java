@@ -108,4 +108,19 @@ public class Construct extends Reagent {
 	@OneToMany(mappedBy = "alleleConstructAssociationObject", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonView({ CurationView.FieldsAndLists.class })
 	private List<AlleleConstructAssociation> alleleConstructAssociations;
+
+	/**
+	 * The views SubmittedObject writes the notes under, plus the transgenic allele document (SCRUM-6759: the
+	 * construct's public notes, such as its comment). Declared here, not on SubmittedObject, so the allele and the
+	 * genes, tools and STRs in that document leave their own notes out, as Cassette.getRelatedNotes() does.
+	 * FilterPrivateData leaves the internal and obsolete notes, and those of type internal_note, out of the document.
+	 */
+	@Override
+	@JsonView({ CurationView.FieldsAndLists.class, CurationView.AlleleView.class, CurationView.GeneView.class, CurationView.AffectedGenomicModelView.class, CurationView.ConstructView.class,
+		CurationView.VariantView.class, CurationView.AlleleSummaryDocument.class, CurationView.GeneSummaryDocument.class, CurationView.VariantSummaryDocument.class, CurationView.CassetteView.class,
+		CurationView.TransgenicToolView.class, CurationView.SequenceTargetingReagentView.class, CurationView.NucleicAcidReagentView.class, CurationView.TransgenicAllelesDocument.class })
+	@JsonSerialize(using = FilterPrivateData.class)
+	public List<Note> getRelatedNotes() {
+		return super.getRelatedNotes();
+	}
 }

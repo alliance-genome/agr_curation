@@ -1,7 +1,7 @@
 import React from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { Button } from 'primereact/button';
+import { DeleteAction } from '../../components/Actions/DeletionAction';
 import { useControlledVocabularyService } from '../../service/useControlledVocabularyService';
 import { TableEditorProvider } from '../../components/Editors/fields/TableEditorContext';
 import { useDataKeyRowsStrategy } from '../../components/Editors/fields/strategies/useDataKeyRowsStrategy';
@@ -10,6 +10,7 @@ import { BooleanTableEditor } from '../../components/Editors/dropdown/boolean/Bo
 import { ConditionsTableEditor } from '../../components/Editors/autocomplete/experimentalCondition/ConditionsTableEditor';
 import { conditionsDetailedSearchConfig } from '../../components/Editors/autocomplete/experimentalCondition/utils';
 import { KEEP_ROWS_IN_EDIT_MODE } from '../../utils/rows';
+import { AddButton } from '../../components/Actions/AddButton';
 
 /**
  * The new disease annotation dialog's condition relations table, every row always in edit mode.
@@ -46,26 +47,18 @@ export const ConditionRelationsForm = ({
 		dispatch({ type: 'ADD_NEW_RELATION' });
 	};
 
-	const handleDeleteRelation = (event, editorOptions) => {
+	const handleDeleteRelation = (event, dataKey) => {
 		event.preventDefault();
 		dispatch({
 			type: 'DELETE_ROW',
 			tableType: 'conditionRelations',
 			showType: 'showConditionRelations',
-			dataKey: editorOptions.rowData?.dataKey,
+			dataKey,
 		});
 	};
 
 	const deleteAction = (editorOptions) => {
-		return (
-			<Button
-				icon="pi pi-trash"
-				className="p-button-text"
-				onClick={(event) => {
-					handleDeleteRelation(event, editorOptions);
-				}}
-			/>
-		);
+		return <DeleteAction deletionHandler={handleDeleteRelation} id={editorOptions.rowData?.dataKey} />;
 	};
 
 	return (
@@ -123,10 +116,10 @@ export const ConditionRelationsForm = ({
 				</TableEditorProvider>
 			)}
 			<div className={`${showConditionRelations ? 'pt-3' : ''} p-field p-col`}>
-				<Button
+				<AddButton
 					label="Add Experimental Condition"
 					onClick={createNewRelationHandler}
-					style={{ width: '50%' }}
+					className="w-6"
 					disabled={buttonIsDisabled}
 				/>
 			</div>

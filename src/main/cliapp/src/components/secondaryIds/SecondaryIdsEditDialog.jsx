@@ -15,6 +15,7 @@ import { InputTextTableEditor } from '../Editors/text/InputTextTableEditor';
 import { EvidenceTableEditor } from '../Editors/autocomplete/references/EvidenceTableEditor';
 import { BooleanTableEditor } from '../Editors/dropdown/boolean/BooleanTableEditor';
 import { markPendingEdits } from '../../utils/pendingEdits';
+import { NewButton } from '../Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's secondary IDs. Edits stay local until Keep Edits
@@ -194,7 +195,7 @@ export const SecondaryIdsEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Secondary ID" icon="pi pi-plus" onClick={createNewSecondaryIdHandler} />
+				<NewButton label="New Secondary ID" onClick={createNewSecondaryIdHandler} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

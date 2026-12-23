@@ -45,8 +45,8 @@ const renderTable = () =>
 
 // Puts the first allele's row in edit mode, as the pencil in its row does.
 const editRow = async (user) => {
-	await waitFor(() => expect(document.querySelector('.p-row-editor-init')).not.toBeNull(), { timeout: 5000 });
-	await user.click(document.querySelector('.p-row-editor-init'));
+	const [firstEditButton] = await screen.findAllByRole('button', { name: 'Edit row' }, { timeout: 5000 });
+	await user.click(firstEditButton);
 	return (await screen.findByRole('button', { name: SECONDARY_IDS })).closest('tr');
 };
 

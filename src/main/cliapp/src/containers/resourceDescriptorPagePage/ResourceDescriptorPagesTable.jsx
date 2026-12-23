@@ -2,7 +2,7 @@ import React, { useRef, useState, useMemo } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { GenericDataTable } from '../../components/GenericDataTable/GenericDataTable';
 import { Toast } from 'primereact/toast';
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { getDefaultTableState } from '../../service/TableStateService';
 import { FILTER_CONFIGS } from '../../constants/FilterFields';
 import { useGetTableData } from '../../service/useGetTableData';
@@ -162,9 +162,8 @@ export const ResourceDescriptorPagesTable = () => {
 	const headerButtons = (disabled = false) => {
 		return (
 			<>
-				<Button
+				<NewButton
 					label="New Resource Descriptor Page"
-					icon="pi pi-plus"
 					onClick={handleOpenNewResourceDescriptorPage}
 					disabled={disabled}
 				/>

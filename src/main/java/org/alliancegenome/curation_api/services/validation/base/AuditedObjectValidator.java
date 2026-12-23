@@ -17,7 +17,8 @@ public class AuditedObjectValidator<E extends AuditedObject> extends BaseValidat
 		Boolean internal = uiEntity.getInternal() == null ? defaultInternal : uiEntity.getInternal();
 		dbEntity.setInternal(internal);
 
-		Boolean obsolete = uiEntity.getObsolete() == null ? defaultInternal : uiEntity.getObsolete();
+		/* Nothing is obsolete unless it says so, notes included: only internal defaults to true for a note. */
+		Boolean obsolete = uiEntity.getObsolete() == null ? Boolean.FALSE : uiEntity.getObsolete();
 		dbEntity.setObsolete(obsolete);
 
 		if (newEntity && uiEntity.getDateCreated() == null) {

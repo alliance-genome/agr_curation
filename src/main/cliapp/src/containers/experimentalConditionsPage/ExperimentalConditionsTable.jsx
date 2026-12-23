@@ -13,7 +13,7 @@ import { Toast } from 'primereact/toast';
 import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 import { ExperimentalConditionService } from '../../service/ExperimentalConditionService';
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { NewConditionForm } from './NewConditionForm';
 import { useNewConditionReducer } from './useNewConditionReducer';
 import { setNewEntity } from '../../utils/utils';
@@ -182,7 +182,7 @@ export const ExperimentalConditionsTable = () => {
 	const headerButtons = (disabled = false) => {
 		return (
 			<>
-				<Button label="New Condition" icon="pi pi-plus" onClick={handleNewConditionOpen} disabled={disabled} />
+				<NewButton label="New Condition" onClick={handleNewConditionOpen} disabled={disabled} />
 				&nbsp;&nbsp;
 			</>
 		);

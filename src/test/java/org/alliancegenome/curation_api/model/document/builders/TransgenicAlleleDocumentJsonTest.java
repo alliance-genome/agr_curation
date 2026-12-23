@@ -146,11 +146,61 @@ class TransgenicAlleleDocumentJsonTest {
 		AlleleConstructAssociation association = new AlleleConstructAssociation();
 		association.setAlleleAssociationSubject(allele);
 		association.setAlleleConstructAssociationObject(construct());
-		return new TransgenicAlleleDocumentBuilder().buildTransgenicAlleleDocument(association);
+		return new TransgenicAlleleDocumentBuilder().buildTransgenicAlleleDocument(List.of(association));
 	}
 
 	private String json(Object value, Class<?> view) throws Exception {
 		return mapper.writerWithView(view).writeValueAsString(value);
+	}
+
+	@Test
+	void documentHasTheConstructsPublicNotesButNotTheAllelesNotes() throws Exception {
+		Note internalComment = note("comment", "CONSTRUCT INTERNAL COMMENT");
+		internalComment.setInternal(true);
+		Note obsoleteComment = note("comment", "CONSTRUCT OBSOLETE COMMENT");
+		obsoleteComment.setObsolete(true);
+		Construct construct = construct();
+		construct.setRelatedNotes(List.of(note("comment", "construct comment"), internalComment, obsoleteComment, note(VocabularyConstants.INTERNAL_NOTE_TYPE, "CONSTRUCT INTERNAL TYPE NOTE")));
+		Allele allele = new Allele();
+		allele.setPrimaryExternalId("FB:FBal0000001");
+		allele.setRelatedNotes(List.of(note("comment", "ALLELE RECORD NOTE")));
+		AlleleConstructAssociation association = new AlleleConstructAssociation();
+		association.setAlleleAssociationSubject(allele);
+		association.setAlleleConstructAssociationObject(construct);
+
+		String json = json(new TransgenicAlleleDocumentBuilder().buildTransgenicAlleleDocument(List.of(association)), CurationView.TransgenicAllelesDocument.class);
+		JsonNode notes = mapper.readTree(json).at("/constructList/0/relatedNotes");
+
+		assertEquals(1, notes.size());
+		assertEquals("construct comment", notes.get(0).get("freeText").asText());
+		assertFalse(json.contains("ALLELE RECORD NOTE"));
+		assertFalse(json.contains("CONSTRUCT INTERNAL"));
+		assertFalse(json.contains("CONSTRUCT OBSOLETE"));
+
+		// curators still see every note of the construct
+		JsonNode curationNotes = mapper.readTree(json(construct, CurationView.ConstructView.class)).at("/relatedNotes");
+		assertEquals(4, curationNotes.size());
+	}
+
+	@Test
+	void documentHoldsEveryConstructOfTheAllele() throws Exception {
+		Allele allele = new Allele();
+		allele.setPrimaryExternalId("FB:FBal0000001");
+		Construct second = new Construct();
+		second.setPrimaryExternalId("FB:FBtp0000002");
+		AlleleConstructAssociation first = new AlleleConstructAssociation();
+		first.setAlleleAssociationSubject(allele);
+		first.setAlleleConstructAssociationObject(construct());
+		AlleleConstructAssociation other = new AlleleConstructAssociation();
+		other.setAlleleAssociationSubject(allele);
+		other.setAlleleConstructAssociationObject(second);
+
+		String json = json(new TransgenicAlleleDocumentBuilder().buildTransgenicAlleleDocument(List.of(first, other)), CurationView.TransgenicAllelesDocument.class);
+		JsonNode constructs = mapper.readTree(json).at("/constructList");
+
+		assertEquals(2, constructs.size());
+		assertEquals("FB:FBtp0000001", constructs.get(0).get("primaryExternalId").asText());
+		assertEquals("FB:FBtp0000002", constructs.get(1).get("primaryExternalId").asText());
 	}
 
 	@Test

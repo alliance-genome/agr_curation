@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { useHref } from 'react-router-dom';
 
 /**
@@ -7,19 +7,12 @@ import { useHref } from 'react-router-dom';
  *
  * @param {Object} props
  * @param {boolean} [props.disabled] - true while the table it sits above is in edit mode
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const NewConstructButton = ({ disabled = false, className }) => {
+export const NewConstructButton = ({ disabled = false }) => {
 	// resolved through the router so the hash and any basename are applied
 	const createConstructHref = useHref('/construct/create');
 
 	return (
-		<Button
-			label="New Construct"
-			icon="pi pi-plus"
-			className={className}
-			disabled={disabled}
-			onClick={() => window.open(createConstructHref, '_blank')}
-		/>
+		<NewButton label="New Construct" disabled={disabled} onClick={() => window.open(createConstructHref, '_blank')} />
 	);
 };

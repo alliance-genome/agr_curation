@@ -18,6 +18,7 @@ import { InputTextAreaTableEditor } from '../../../components/Editors/text/Input
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's functional impacts. Edits stay local until Keep Edits
@@ -191,7 +192,7 @@ export const FunctionalImpactsEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button label="New Functional Impact" icon="pi pi-plus" onClick={createNewFunctionalImpactHandler} />
+				<NewButton label="New Functional Impact" onClick={createNewFunctionalImpactHandler} />
 				<Button
 					label="Keep Edits"
 					icon={isValidating ? 'pi pi-spin pi-spinner' : 'pi pi-check'}

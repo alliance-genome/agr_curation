@@ -1,4 +1,4 @@
-import { Button } from 'primereact/button';
+import { NewButton } from '../../components/Actions/NewButton';
 import { useHref } from 'react-router-dom';
 
 /**
@@ -19,18 +19,9 @@ export const useOpenTransgenicToolCreatePage = () => {
  *
  * @param {Object} props
  * @param {boolean} [props.disabled] - true while the table it sits above is in edit mode
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const NewTransgenicToolButton = ({ disabled = false, className }) => {
+export const NewTransgenicToolButton = ({ disabled = false }) => {
 	const openTransgenicToolCreatePage = useOpenTransgenicToolCreatePage();
 
-	return (
-		<Button
-			label="New Transgenic Tool"
-			icon="pi pi-plus"
-			className={className}
-			disabled={disabled}
-			onClick={() => openTransgenicToolCreatePage()}
-		/>
-	);
+	return <NewButton label="New Transgenic Tool" disabled={disabled} onClick={() => openTransgenicToolCreatePage()} />;
 };

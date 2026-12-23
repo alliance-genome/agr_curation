@@ -8,6 +8,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <!-- The layout's base styles rank below the theme's primereact layer, so the theme decides component colors -->
+        <style>
+            @layer layout, primereact;
+        </style>
         <link id="theme-link" rel="stylesheet" href="/assets/themes/lara-light-indigo/theme.css">
     </head>
 

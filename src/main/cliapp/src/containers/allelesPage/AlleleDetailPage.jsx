@@ -25,6 +25,7 @@ import { CopyAlleleButton, NewAlleleButton } from './NewAlleleButton';
 import { useAlleleSubResources } from './useAlleleSubResources';
 import { SubResourcesProvider } from '../../components/SubResourcesContext';
 import { useDeleteOrDeprecateDialogs } from '../../components/DeleteOrDeprecateDialogs';
+import { DeleteButton } from '../../components/Actions/DeleteButton';
 
 export default function AlleleDetailPage() {
 	const identifier = useDetailIdentifier();
@@ -269,18 +270,15 @@ export default function AlleleDetailPage() {
 								label="Save"
 								icon="pi pi-check"
 								severity="success"
+								className="mr-2"
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || saveProgress.isSaving}
 							/>
-							<NewAlleleButton className="p-button-text" />
+							<NewAlleleButton />
 							<CopyAlleleButton
-								className="p-button-text"
 								sourceIdentifier={alleleState.allele?.curie || getIdentifier(alleleState.allele) || identifier}
 							/>
-							<Button
-								label="Delete"
-								icon="pi pi-trash"
-								className="p-button-text"
+							<DeleteButton
 								disabled={!alleleState.allele?.id}
 								onClick={() => openDeleteOrDeprecateDialog(alleleState.allele.id, alleleState.allele)}
 							/>

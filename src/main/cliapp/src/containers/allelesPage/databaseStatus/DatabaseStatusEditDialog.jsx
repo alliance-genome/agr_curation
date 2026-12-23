@@ -17,6 +17,7 @@ import { ControlledVocabularyTableEditor } from '../../../components/Editors/dro
 import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean/BooleanTableEditor';
 import { EvidenceTableEditor } from '../../../components/Editors/autocomplete/references/EvidenceTableEditor';
 import { markPendingEdits } from '../../../utils/pendingEdits';
+import { NewButton } from '../../../components/Actions/NewButton';
 
 /**
  * Dialog for editing a main-table row's database status. Edits stay local until Keep Edits validates the status
@@ -193,9 +194,8 @@ export const DatabaseStatusEditDialog = ({
 		return (
 			<div>
 				<Button label="Cancel" icon="pi pi-times" onClick={hideDialog} className="p-button-text" />
-				<Button
+				<NewButton
 					label="New Database Status"
-					icon="pi pi-plus"
 					onClick={createNewDatabaseStatusHandler}
 					disabled={localDatabaseStatuses?.length > 0}
 				/>

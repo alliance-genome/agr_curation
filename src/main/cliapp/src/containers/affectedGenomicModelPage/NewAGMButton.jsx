@@ -1,5 +1,6 @@
-import { Button } from 'primereact/button';
 import { useHref } from 'react-router-dom';
+import { CloneButton } from '../../components/Actions/CloneButton';
+import { NewButton } from '../../components/Actions/NewButton';
 
 /**
  * A function that opens the AGM create form in a new tab.
@@ -23,20 +24,11 @@ export const useOpenAGMCreatePage = () => {
  *
  * @param {Object} props
  * @param {boolean} [props.disabled] - true while the table it sits above is in edit mode
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const NewAGMButton = ({ disabled = false, className }) => {
+export const NewAGMButton = ({ disabled = false }) => {
 	const openAGMCreatePage = useOpenAGMCreatePage();
 
-	return (
-		<Button
-			label="New AGM"
-			icon="pi pi-plus"
-			className={className}
-			disabled={disabled}
-			onClick={() => openAGMCreatePage()}
-		/>
-	);
+	return <NewButton label="New AGM" disabled={disabled} onClick={() => openAGMCreatePage()} />;
 };
 
 /**
@@ -45,18 +37,9 @@ export const NewAGMButton = ({ disabled = false, className }) => {
  * @param {Object} props
  * @param {string} props.sourceIdentifier - identifier of the AGM to copy
  * @param {boolean} [props.disabled] - true while there is no AGM to copy
- * @param {string} [props.className] - the button style of the header it sits in
  */
-export const CopyAGMButton = ({ sourceIdentifier, disabled = false, className }) => {
+export const CopyAGMButton = ({ sourceIdentifier, disabled = false }) => {
 	const openAGMCreatePage = useOpenAGMCreatePage();
 
-	return (
-		<Button
-			label="Clone"
-			icon="pi pi-copy"
-			className={className}
-			disabled={disabled || !sourceIdentifier}
-			onClick={() => openAGMCreatePage(sourceIdentifier)}
-		/>
-	);
+	return <CloneButton disabled={disabled || !sourceIdentifier} onClick={() => openAGMCreatePage(sourceIdentifier)} />;
 };
