@@ -21,8 +21,12 @@
 	}
 }
 
-// PrimeReact does not update the left offset of every frozen cell when the row editor column changes width, so the
-// offsets of the action columns to its right are set here, over its inline ones
+// PrimeReact measures the left offsets of the frozen cells. It can place the row editor column's header after the action
+// columns, and does not update every cell when that column changes width, so the offsets are set here, over its inline ones
+.row-editor-column {
+	left: 0 !important;
+}
+
 .row-editor-column + .action-column {
 	left: var(--row-editor-column-width) !important;
 }
