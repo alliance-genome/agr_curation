@@ -182,14 +182,6 @@ export const GenericDataTable = (props) => {
 		filterComponentTemplate,
 	]);
 
-	const rowEditorFilterNameHeader = (options) => {
-		return (
-			<div>
-				<span className="p-column-title text-center">Filters</span>
-			</div>
-		);
-	};
-
 	const showDeleteOrDeprecateDialog = (props) => {
 		let _idToDelete = props.rowData ? props.rowData[dataKey] : props[dataKey];
 		openDeleteOrDeprecateDialog(_idToDelete, props);
@@ -275,8 +267,6 @@ export const GenericDataTable = (props) => {
 							rowEditor
 							body={(rowData, options) => <RowEditorAction rowEditor={options.rowEditor} />}
 							className={`text-center row-editor-column p-0 text-base`}
-							filter
-							filterElement={rowEditorFilterNameHeader}
 							showFilterMenu={false}
 							bodyStyle={{ textAlign: 'center' }}
 							frozen
@@ -288,7 +278,6 @@ export const GenericDataTable = (props) => {
 							field="delete"
 							editor={(props) => deleteAction(props, true)}
 							body={(props) => deleteAction(props, isInEditMode)}
-							filterElement={rowEditorFilterNameHeader}
 							showFilterMenu={false}
 							className="text-center p-0 action-column"
 							bodyStyle={{ textAlign: 'center' }}
