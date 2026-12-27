@@ -2,10 +2,12 @@ package org.alliancegenome.curation_api.services.base;
 
 import java.time.OffsetDateTime;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.alliancegenome.curation_api.auth.AuthenticatedUser;
+import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.PersonDAO;
 import org.alliancegenome.curation_api.dao.base.BaseEntityDAO;
 import org.alliancegenome.curation_api.dao.base.BaseSQLDAO;
@@ -57,6 +59,43 @@ public abstract class BaseEntityCrudService<E extends AuditedObject, D extends B
 		E object = dao.find(id);
 		ObjectResponse<E> ret = new ObjectResponse<E>(object);
 		return ret;
+	}
+
+	/**
+	 * Finds an entity by its database id, for an endpoint that works on that entity, such as one of its list
+	 * sub-resources.
+	 *
+	 * @param id the entity's database id
+	 * @return the entity
+	 * @throws ApiErrorException when no entity has the id, with the error under {@code id}
+	 */
+	public E findByIdOrThrow(Long id) {
+		E object = dao.find(id);
+		if (object == null) {
+			throw unknownIdException();
+		}
+		return object;
+	}
+
+	/**
+	 * Checks that an entity has the database id, without loading it, for an endpoint that reads one of the entity's
+	 * lists with a query of its own.
+	 *
+	 * @param id the entity's database id
+	 * @throws ApiErrorException when no entity has the id, with the error under {@code id}
+	 */
+	public void checkIdExists(Long id) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("id", id);
+		if (dao.findIdsByParams(params).isEmpty()) {
+			throw unknownIdException();
+		}
+	}
+
+	private ApiErrorException unknownIdException() {
+		ObjectResponse<E> response = new ObjectResponse<>();
+		response.addErrorMessage("id", ValidationConstants.INVALID_MESSAGE);
+		return new ApiErrorException(response);
 	}
 
 	public ObjectResponse<E> getByCurie(String curie) {

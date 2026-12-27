@@ -1,5 +1,5 @@
 import { ListTableCell } from '../../ListTableCell';
-import { getCrossReferences } from '../../../containers/allelesPage/utils';
+import { getCrossReferences } from '../../references/utils';
 
 export const CrossReferenceTemplate = ({ reference }) => {
 	if (!reference) return null;

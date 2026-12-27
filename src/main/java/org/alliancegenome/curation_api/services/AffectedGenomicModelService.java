@@ -17,6 +17,7 @@ import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.model.document.es.ModelSearchResultDocument;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.entities.Note;
+import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSecondaryIdSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmSynonymSlotAnnotation;
@@ -26,7 +27,7 @@ import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.associations.ConstructGenomicEntityAssociationService;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
-import org.alliancegenome.curation_api.services.helpers.AgmStrAssociationListHelper;
+import org.alliancegenome.curation_api.services.helpers.AssociationListHelper;
 import org.alliancegenome.curation_api.services.helpers.SubResourceListHelper;
 import org.alliancegenome.curation_api.services.validation.AffectedGenomicModelValidator;
 import org.alliancegenome.curation_api.services.validation.dto.AffectedGenomicModelDTOValidator;
@@ -145,7 +146,8 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 	public void replaceStrAssociations(Long id, List<AgmSequenceTargetingReagentAssociation> associations) {
 		AffectedGenomicModel agm = findAgmOrThrow(id);
 		List<AgmSequenceTargetingReagentAssociation> validated = agmValidator.validateStrAssociationReplacement(agm, associations);
-		AgmStrAssociationListHelper.replace(agm, validated);
+		AssociationListHelper.replace(agm, validated, AffectedGenomicModel::getAgmSequenceTargetingReagentAssociations, AffectedGenomicModel::setAgmSequenceTargetingReagentAssociations,
+			AgmSequenceTargetingReagentAssociation::getAgmSequenceTargetingReagentAssociationObject, SequenceTargetingReagent::getAgmSequenceTargetingReagentAssociations);
 	}
 
 	private AffectedGenomicModel findAgmOrThrow(Long id) {

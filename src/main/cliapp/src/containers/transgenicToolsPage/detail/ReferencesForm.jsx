@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { FormTableWrapper } from '../../../components/FormTableWrapper';
-import { ReferencesFormTable } from '../../allelesPage/referencesTable/ReferencesFormTable';
+import { ReferencesFormTable } from '../../../components/references/ReferencesFormTable';
 import { NewReferenceField } from '../../variantsPage/references/NewReferenceField';
 
 const ENTITY_TYPE = 'references';

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SubResourcesProvider } from '../../../../components/SubResourcesContext';
+import { SubResourcesProvider } from '../../SubResourcesContext';
 
 const searchResult = {
 	curie: 'AGRKB:101',
@@ -10,7 +10,7 @@ const searchResult = {
 };
 
 // The autocomplete is replaced by buttons that report what a curator picking or typing would.
-vi.mock('../../../../components/Editors/autocomplete/references/SingleReferenceDetailPageEditor', () => ({
+vi.mock('../../Editors/autocomplete/references/SingleReferenceDetailPageEditor', () => ({
 	SingleReferenceDetailPageEditor: ({ onChange, errorMessages }) => (
 		<>
 			<button onClick={() => onChange(searchResult)}>Pick reference</button>
@@ -20,7 +20,7 @@ vi.mock('../../../../components/Editors/autocomplete/references/SingleReferenceD
 	),
 }));
 
-vi.mock('../../../../components/FieldData/SingleReferenceAdditionalFieldData', () => ({
+vi.mock('../../FieldData/SingleReferenceAdditionalFieldData', () => ({
 	SingleReferenceAdditionalFieldData: () => null,
 }));
 

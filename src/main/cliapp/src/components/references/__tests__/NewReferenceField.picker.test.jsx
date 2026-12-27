@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { SubResourcesProvider } from '../../../../components/SubResourcesContext';
+import { SubResourcesProvider } from '../../SubResourcesContext';
 
 const SEARCH_RESULT = {
 	curie: 'AGRKB:101',
@@ -8,7 +8,7 @@ const SEARCH_RESULT = {
 	cross_references: [{ curie: 'PMID:101' }],
 };
 
-vi.mock('../../../../service/SearchService', () => ({
+vi.mock('../../../service/SearchService', () => ({
 	SearchService: class {
 		search = vi.fn(() => Promise.resolve({ results: [SEARCH_RESULT], totalResults: 1 }));
 	},
