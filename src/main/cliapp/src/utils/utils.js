@@ -630,6 +630,16 @@ export const processOptionalField = (eventValue) => {
 	return eventValue;
 };
 
+/**
+ * The value a detail page form holds for an ontology term picked in an autosuggest. The autosuggest hands back the
+ * picked term, `{curie}` holding typed text so the field shows it and the API can reject it, or null once emptied,
+ * which is held as a term with a blank curie.
+ *
+ * @param {Object|null} value the autosuggest's value
+ * @returns {Object} the term to hold
+ */
+export const termFrom = (value) => value ?? { curie: '' };
+
 export const setNewEntity = (tableState, setEntities, newEntity, queryClient) => {
 	if (!tableState || !setEntities || !newEntity) return;
 

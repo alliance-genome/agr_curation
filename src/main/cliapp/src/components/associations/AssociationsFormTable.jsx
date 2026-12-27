@@ -2,66 +2,64 @@ import { useEffect, useRef, useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { MultiSelect } from 'primereact/multiselect';
-import { DeleteAction } from '../../../components/Actions/DeletionAction';
-import { STR_ASSOCIATION_COLUMNS } from './strAssociationColumns';
-import { strAssociationEditors } from './strAssociationEditors';
+import { DeleteAction } from '../Actions/DeletionAction';
 
-// Each column's filter and sort key: the relation's name, the STR's name and identifier, and the plain fields.
-const FILTER_FIELDS = {
-	relation: 'relation.name',
-	agmSequenceTargetingReagentAssociationObject: 'strSearchFilter',
-	internal: 'internal',
-	obsolete: 'obsolete',
-	createdBy: 'createdBy.uniqueId',
-	dateCreated: 'dateCreated',
-	updatedBy: 'updatedBy.uniqueId',
-	dateUpdated: 'dateUpdated',
-};
+/**
+ * @typedef {Object} AssociationColumn
+ * @property {string} field the association's field the column shows, and the field its editor writes
+ * @property {string} header
+ * @property {(association: Object) => JSX.Element} body the read-only cell
+ */
 
-const initialFilters = () =>
+const initialFilters = (filterFields) =>
 	Object.fromEntries(
-		Object.entries(FILTER_FIELDS).map(([field, filterField]) => [
+		Object.entries(filterFields).map(([field, filterField]) => [
 			filterField,
 			{ value: null, matchMode: field === 'relation' ? 'in' : 'contains' },
 		])
 	);
 
 /**
- * The AGM STR Associations section's table: every row always in edit mode, paged, sortable and filterable, with the
- * table pop-up's columns and editors and a delete action per row. When a row is added, the filters and sort are
- * cleared and the first page shown, where the new row is. Its editors read and write rows through the table strategy
- * its parent provides.
+ * A detail or create page's association section table: every row always in edit mode, paged, sortable and
+ * filterable by the columns `filterFields` names, with a delete action per row. The relation column filters by the relations the rows hold. When a row is
+ * added, the filters and sort are cleared and the first page shown, where the new row is. Its editors read and write
+ * rows through the table strategy its parent provides.
  *
  * @param {Object} props
  * @param {Object[]} props.associations - rows, each carrying a `dataKey`
  * @param {Object} props.editingRows - PrimeReact editing state, keyed by `dataKey`
  * @param {Function} props.onRowEditChange - PrimeReact row-edit handler
  * @param {Function} props.deletionHandler - `(event, dataKey)`
- * @param {Object[]} [props.relationTerms] - the agm_str_relation term set, undefined until it loads
+ * @param {AssociationColumn[]} props.columns - the columns after the delete action, in display order
+ * @param {Object<string, (editorOptions: Object) => JSX.Element>} props.editors - the editable columns' editors,
+ *   keyed by field; the other columns show their read-only cell
+ * @param {Object<string, string>} props.filterFields - the filter and sort key of each column that can be filtered
+ *   and sorted, keyed by field
  */
-export const StrAssociationsFormTable = ({
+export const AssociationsFormTable = ({
 	associations,
 	editingRows,
 	onRowEditChange,
 	deletionHandler,
-	relationTerms,
+	columns,
+	editors,
+	filterFields,
 }) => {
 	const [rows, setRows] = useState(5);
 	const [first, setFirst] = useState(0);
-	const [filters, setFilters] = useState(initialFilters);
+	const [filters, setFilters] = useState(() => initialFilters(filterFields));
 	const [sort, setSort] = useState({ sortField: null, sortOrder: null });
-	const columnEditors = strAssociationEditors(relationTerms);
 
 	// A row added above the others lands on the first page; another page, a filter or a sort would hide or move it.
 	const rowCount = useRef(associations.length);
 	useEffect(() => {
 		if (associations.length > rowCount.current) {
-			setFilters(initialFilters());
+			setFilters(initialFilters(filterFields));
 			setSort({ sortField: null, sortOrder: null });
 			setFirst(0);
 		}
 		rowCount.current = associations.length;
-	}, [associations.length]);
+	}, [associations.length, filterFields]);
 
 	const relationNames = [...new Set(associations.map((association) => association.relation?.name).filter(Boolean))];
 
@@ -102,18 +100,18 @@ export const StrAssociationsFormTable = ({
 				headerClassName="surface-0"
 				frozen
 			/>
-			{STR_ASSOCIATION_COLUMNS.map(({ field, header, body }) => (
+			{columns.map(({ field, header, body }) => (
 				<Column
 					key={field}
 					field={field}
 					header={header}
 					headerClassName="surface-0"
 					body={body}
-					editor={columnEditors[field] ?? ((editorOptions) => body(editorOptions.rowData))}
-					sortable
-					sortField={FILTER_FIELDS[field]}
-					filter
-					filterField={FILTER_FIELDS[field]}
+					editor={editors[field] ?? ((editorOptions) => body(editorOptions.rowData))}
+					sortable={field in filterFields}
+					sortField={filterFields[field]}
+					filter={field in filterFields}
+					filterField={filterFields[field]}
 					showFilterMenu={false}
 					filterElement={
 						field === 'relation'

@@ -67,6 +67,6 @@ public class SequenceTargetingReagentGeneAssociation extends EvidenceAssociation
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
 	// In the STR views only, so a gene's own associations do not repeat the gene
 	@ManyToOne
-	@JsonView({ CurationView.SequenceTargetingReagentView.class })
+	@JsonView({ CurationView.SequenceTargetingReagentView.class, CurationView.SequenceTargetingReagentGeneAssociationListView.class })
 	private Gene sequenceTargetingReagentGeneAssociationObject;
 }

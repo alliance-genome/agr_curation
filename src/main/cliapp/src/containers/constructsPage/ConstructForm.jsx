@@ -8,7 +8,7 @@ import { NameSlotAnnotationForm } from '../../components/nameSlotAnnotations/Nam
 import { SynonymsForm } from '../../components/synonyms/SynonymsForm';
 import { SecondaryIdsForm } from '../../components/secondaryIds/SecondaryIdsForm';
 import { RelatedNotesForm } from '../../components/relatedNotes/RelatedNotesForm';
-import { ReferencesForm } from '../allelesPage/referencesTable/ReferencesForm';
+import { ReferencesForm } from '../../components/references/ReferencesForm';
 import { CassettesForm } from './cassettes/CassettesForm';
 import { DETAIL_FIELD_LAYOUT } from '../../components/Editors/fields/fieldLayouts';
 

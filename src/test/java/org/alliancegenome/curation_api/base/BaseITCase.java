@@ -842,6 +842,7 @@ public class BaseITCase {
 		sqtr.setPrimaryExternalId(primaryExternalId);
 		sqtr.setObsolete(obsolete);
 		sqtr.setName(name);
+		sqtr.setTaxon(getNCBITaxonTerm("NCBITaxon:7955"));
 
 		ObjectResponse<SequenceTargetingReagent> response = given().
 				contentType("application/json").

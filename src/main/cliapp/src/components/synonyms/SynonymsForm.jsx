@@ -10,6 +10,7 @@ import { SubResourceLoadError } from '../SubResourceLoadError';
 import { useSubResourceFormStrategy } from '../../hooks/useSubResourceFormStrategy';
 import { addDataKey, KEEP_ROWS_IN_EDIT_MODE } from '../../utils/rows';
 import { SynonymsFormTable } from './SynonymsFormTable';
+import { PlainSynonymsFormTable } from './PlainSynonymsFormTable';
 
 /**
  * A detail or create page's synonyms section.
@@ -22,8 +23,10 @@ import { SynonymsFormTable } from './SynonymsFormTable';
  * @param {string} props.type the name the page provides the list under
  * @param {string} [props.labelColumnSize] grid class for the section label column
  * @param {'detail'|'create'} [props.mode]
+ * @param {boolean} [props.plainSynonyms] - whether the entity holds its synonyms as plain strings, as a reagent does,
+ *   rather than as slot annotations with a scope, name type and evidence
  */
-export const SynonymsForm = ({ type, labelColumnSize, mode = 'detail' }) => {
+export const SynonymsForm = ({ type, labelColumnSize, mode = 'detail', plainSynonyms = false }) => {
 	const subResource = useSubResource(type);
 	const { rows: synonyms, isDirty } = subResource;
 	const { editingRows, addRow, deletionHandler } = useSubResourceRows(subResource, { prepend: true });
@@ -37,14 +40,16 @@ export const SynonymsForm = ({ type, labelColumnSize, mode = 'detail' }) => {
 
 	const createNewRowHandler = (event) => {
 		event.preventDefault();
-		const newRow = {
-			synonymUrl: '',
-			internal: false,
-			obsolete: false,
-			nameType: null,
-			formatText: '',
-			displayText: '',
-		};
+		const newRow = plainSynonyms
+			? { synonym: '' }
+			: {
+					synonymUrl: '',
+					internal: false,
+					obsolete: false,
+					nameType: null,
+					formatText: '',
+					displayText: '',
+				};
 
 		addDataKey(newRow);
 		addRow(newRow);
@@ -55,15 +60,25 @@ export const SynonymsForm = ({ type, labelColumnSize, mode = 'detail' }) => {
 			labelColumnSize={labelColumnSize}
 			table={
 				<TableEditorProvider strategy={strategy}>
-					<SynonymsFormTable
-						synonyms={synonyms}
-						editingRows={editingRows}
-						onRowEditChange={KEEP_ROWS_IN_EDIT_MODE}
-						tableRef={tableRef}
-						deletionHandler={deletionHandler}
-						synonymScopeTerms={synonymScopeTerms}
-						nameTypeTerms={nameTypeTerms}
-					/>
+					{plainSynonyms ? (
+						<PlainSynonymsFormTable
+							synonyms={synonyms}
+							editingRows={editingRows}
+							onRowEditChange={KEEP_ROWS_IN_EDIT_MODE}
+							tableRef={tableRef}
+							deletionHandler={deletionHandler}
+						/>
+					) : (
+						<SynonymsFormTable
+							synonyms={synonyms}
+							editingRows={editingRows}
+							onRowEditChange={KEEP_ROWS_IN_EDIT_MODE}
+							tableRef={tableRef}
+							deletionHandler={deletionHandler}
+							synonymScopeTerms={synonymScopeTerms}
+							nameTypeTerms={nameTypeTerms}
+						/>
+					)}
 				</TableEditorProvider>
 			}
 			tableName="Synonyms"

@@ -25,6 +25,12 @@ import jakarta.inject.Inject;
 
 public class SubmittedObjectValidator<E extends SubmittedObject> extends AuditedObjectValidator<SubmittedObject> {
 
+	/** The field an entity's secondary IDs are held in, and their errors are keyed under. */
+	protected static final String SECONDARY_IDS_FIELD = "secondaryIdentifiers";
+
+	/** The field a secondary ID's own error is reported on. */
+	protected static final String SECONDARY_ID_ENTRY_FIELD = "secondaryId";
+
 	@Inject ReferenceValidator referenceValidator;
 
 	public E validateSubmittedObjectFields(E uiEntity, E dbEntity, String noteTypeVocabularyTermSet) {
@@ -277,6 +283,27 @@ public class SubmittedObjectValidator<E extends SubmittedObject> extends Audited
 			throw new ApiErrorException(response);
 		}
 
+		List<Reference> resolvedReferences = resolveUniqueReferences(incomingReferences, heldReferences, field);
+		if (resolvedReferences == null) {
+			response.setErrorMessage(errorTitle);
+			throw new ApiErrorException(response);
+		}
+
+		return resolvedReferences;
+	}
+
+	/**
+	 * Resolves the submitted references as {@link #resolveReferences} does, and rejects a reference named twice. Two
+	 * curies can name the same reference, so duplicates are found by the reference they resolve to, once every entry
+	 * resolves. Each rejected entry's errors are added to the current response, keyed by its index, and the field gets
+	 * an error message summing them up.
+	 *
+	 * @param incomingReferences the submitted references; must not be null
+	 * @param heldReferences the references the entity holds now
+	 * @param field the field each entry's errors are recorded under
+	 * @return the resolved references in submitted order, or null when any entry is rejected
+	 */
+	protected List<Reference> resolveUniqueReferences(List<Reference> incomingReferences, List<Reference> heldReferences, String field) {
 		List<Reference> resolvedReferences = resolveReferences(incomingReferences, heldReferences, field);
 		boolean allValid = resolvedReferences != null;
 		if (allValid) {
@@ -291,11 +318,92 @@ public class SubmittedObjectValidator<E extends SubmittedObject> extends Audited
 
 		if (!allValid) {
 			convertMapToErrorMessages(field);
+			return null;
+		}
+
+		return resolvedReferences;
+	}
+
+	/**
+	 * Validates the strings one of an entity's plain string list sub-resources is to hold, such as a construct's
+	 * secondary IDs, as {@link #validateStringListRows} does, starting a fresh response.
+	 *
+	 * @param ownerId the id of the entity the list belongs to, for the error title
+	 * @param incomingValues the submitted strings; a missing list is rejected
+	 * @param field the field each entry's errors are recorded under, keyed by its index
+	 * @param entryField the field an entry's error is reported on
+	 * @param label the list's name, for the error title
+	 * @return the strings, trimmed, one per submitted entry
+	 * @throws ApiErrorException when the list is missing or any entry is rejected, with each entry's errors keyed
+	 *         by its index
+	 */
+	public List<String> validateStringListReplacement(Long ownerId, List<String> incomingValues, String field, String entryField, String label) {
+		response = new ObjectResponse<>();
+		String errorTitle = "Could not update " + label + " for: [" + ownerId + "]";
+
+		if (incomingValues == null) {
+			addMessageResponse(field, ValidationConstants.REQUIRED_MESSAGE);
 			response.setErrorMessage(errorTitle);
 			throw new ApiErrorException(response);
 		}
 
-		return resolvedReferences;
+		List<String> validatedValues = validateStringListRows(incomingValues, field, entryField);
+		if (validatedValues == null) {
+			response.setErrorMessage(errorTitle);
+			throw new ApiErrorException(response);
+		}
+
+		return validatedValues;
+	}
+
+	/**
+	 * Validates the secondary IDs an entity's secondary IDs sub-resource is to hold, as
+	 * {@link #validateStringListReplacement} does.
+	 *
+	 * @param ownerId the id of the entity the secondary IDs belong to, for the error title
+	 * @param incomingSecondaryIds the submitted secondary IDs; a missing list is rejected
+	 * @return the secondary IDs, trimmed, one per submitted entry
+	 * @throws ApiErrorException when the list is missing or any entry is rejected, with each entry's errors keyed
+	 *         by its index
+	 */
+	protected List<String> validateSecondaryIdListReplacement(Long ownerId, List<String> incomingSecondaryIds) {
+		return validateStringListReplacement(ownerId, incomingSecondaryIds, SECONDARY_IDS_FIELD, SECONDARY_ID_ENTRY_FIELD, "Secondary IDs");
+	}
+
+	/**
+	 * Validates the strings of a plain string list, in submitted order. Each must be present and not blank, and no
+	 * two alike. Errors are added to the current response.
+	 *
+	 * @param incomingValues the submitted strings; must not be null
+	 * @param field the field each entry's errors are recorded under, keyed by its index
+	 * @param entryField the field an entry's error is reported on
+	 * @return the strings, trimmed, one per submitted entry, or null when any entry is rejected
+	 */
+	protected List<String> validateStringListRows(List<String> incomingValues, String field, String entryField) {
+		List<String> validatedValues = new ArrayList<>();
+		boolean allValid = true;
+		Set<String> seenValues = new HashSet<>();
+		for (int ix = 0; ix < incomingValues.size(); ix++) {
+			String value = StringUtils.trimToNull(incomingValues.get(ix));
+			if (value == null) {
+				allValid = false;
+				response.addErrorMessages(field, ix, Map.of(entryField, ValidationConstants.REQUIRED_MESSAGE));
+				continue;
+			}
+			if (!seenValues.add(value)) {
+				allValid = false;
+				response.addErrorMessages(field, ix, Map.of(entryField, ValidationConstants.DUPLICATE_MESSAGE));
+				continue;
+			}
+			validatedValues.add(value);
+		}
+
+		if (!allValid) {
+			convertMapToErrorMessages(field);
+			return null;
+		}
+
+		return validatedValues;
 	}
 
 	/**

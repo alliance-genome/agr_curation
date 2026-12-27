@@ -32,7 +32,6 @@ import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.C
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.ConstructSymbolSlotAnnotationValidator;
 import org.alliancegenome.curation_api.services.validation.dto.slotAnnotations.ConstructSynonymSlotAnnotationValidator;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -255,41 +254,7 @@ public class ConstructValidator extends ReagentValidator {
 	 *         its index
 	 */
 	public List<String> validateSecondaryIdReplacement(Construct dbEntity, List<String> incomingSecondaryIds) {
-		response = new ObjectResponse<>();
-		String field = "secondaryIdentifiers";
-		String errorTitle = "Could not update Secondary IDs for: [" + dbEntity.getId() + "]";
-
-		if (incomingSecondaryIds == null) {
-			addMessageResponse(field, ValidationConstants.REQUIRED_MESSAGE);
-			response.setErrorMessage(errorTitle);
-			throw new ApiErrorException(response);
-		}
-
-		List<String> validatedSecondaryIds = new ArrayList<>();
-		boolean allValid = true;
-		Set<String> seenSecondaryIds = new HashSet<>();
-		for (int ix = 0; ix < incomingSecondaryIds.size(); ix++) {
-			String secondaryId = StringUtils.trimToNull(incomingSecondaryIds.get(ix));
-			if (secondaryId == null) {
-				allValid = false;
-				response.addErrorMessages(field, ix, Map.of("secondaryId", ValidationConstants.REQUIRED_MESSAGE));
-				continue;
-			}
-			if (!seenSecondaryIds.add(secondaryId)) {
-				allValid = false;
-				response.addErrorMessages(field, ix, Map.of("secondaryId", ValidationConstants.DUPLICATE_MESSAGE));
-				continue;
-			}
-			validatedSecondaryIds.add(secondaryId);
-		}
-
-		if (!allValid) {
-			convertMapToErrorMessages(field);
-			response.setErrorMessage(errorTitle);
-			throw new ApiErrorException(response);
-		}
-
-		return validatedSecondaryIds;
+		return validateSecondaryIdListReplacement(dbEntity.getId(), incomingSecondaryIds);
 	}
 
 	/**

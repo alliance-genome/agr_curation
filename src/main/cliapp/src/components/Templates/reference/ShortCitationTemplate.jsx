@@ -1,4 +1,4 @@
-import { getShortCitation } from '../../../containers/allelesPage/utils';
+import { getShortCitation } from '../../references/utils';
 export const ShortCitationTemplate = ({ reference }) => {
 	if (!reference) return null;
 

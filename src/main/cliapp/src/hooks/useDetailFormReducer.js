@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useImmerReducer } from 'use-immer';
 import { addDataKey } from '../utils/rows';
-import { prepareReferences } from '../containers/allelesPage/referencesTable/utils';
+import { prepareReferences } from '../components/references/utils';
 import { getUniqueItemsByProperty } from '../utils/utils';
 
 const buildInitialState = (entityKey, entityTypes) => ({
