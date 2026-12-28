@@ -2,6 +2,36 @@
  
 https://agr-jira.atlassian.net/wiki/spaces/ATEAM/overview
 
+## v0.56.0
+* New features:
+   * Enable creation (SCRUM-6387) and detail page editing (SCRUM-6760) of constructs
+   * Enable creation of transgenic tools (SCRUM-6691)
+   * Show the construct–cassette association's relation, evidence and related notes in the Constructs table's Cassettes pop-up (SCRUM-6935)
+   * Show the component types of cassette genomic entity components in the Cassettes table pop-ups and detail page (SCRUM-6895)
+   * Add an HTP expression dataset sample annotation detail page (SCRUM-6534), and add inline tables and a field visibility toggle to the dataset annotation detail page (SCRUM-6174)
+   * Accept direct (LinkML) DQM submissions of HTP expression dataset annotations (SCRUM-6714) and dataset sample annotations (SCRUM-6715), and of FB and ZFIN sequence targeting reagents (SCRUM-6713)
+   * Load a variant's submitted consequence as its genomic location's curated consequence, and set the derived genomic location fields in the variant load (SCRUM-5755)
+   * Add the nucleic-acid reagent model (DNA clones, PCR products, oligos) and its controlled vocabularies (SCRUM-6942, SCRUM-6943)
+   * Switch curation search to begins-with matching (SCRUM-7057)
+   * Rename "Condition Relations" to "Experiments" on the curation dashboard (SCRUM-3969)
+   * Merge the two related notes edit pop-ups into one (SCRUM-6893) and keep each pop-up's Pending Edits warning on its table row (SCRUM-6894)
+* Fixes and maintenance
+   * Retire the FMS HTP expression dataset and dataset sample annotation loads (SCRUM-6981) and the unused Full Ingest loads (SCRUM-7061)
+   * Open gene detail pages for WB IDs containing "#" (SCRUM-6860)
+   * Stop the UI hanging on "Loading authentication..." when the sign-in code exchange fails (SCRUM-6873)
+   * Keep the database error in bulk load cleanup exceptions and logs (SCRUM-6874)
+   * Show symbols containing "<" in full in detail page headings (SCRUM-6875)
+   * Stop row deletion from lowering a table's saved rows per page (SCRUM-6876)
+   * Return "Required field is empty" when saving a blank taxon (SCRUM-6887)
+   * Show an error when the disease annotation Experiments dropdown fails to load (SCRUM-6901), and list experiments for papers with a condition relation that has no handle (SCRUM-7054)
+   * Stop Enter in allele and gene form fields from adding an empty name row (SCRUM-6904)
+   * Tick the Deprecate dialog checkbox when its confirmation text is clicked (SCRUM-6920)
+   * Fix misaligned column headers in the Constructs table's Cassettes pop-up (SCRUM-6933)
+   * Keep a vocabulary term's synonyms when saving it with a synonym (SCRUM-6979)
+   * Show bulk load progress as a whole percentage (SCRUM-6832)
+   * Trim the search index to speed up mass reindexing (SCRUM-7057)
+   * Move the remaining forms, dialogs and detail page fields onto the shared editors and delete the legacy editors (SCRUM-6834)
+
 ## v0.55.1
 * Fixes and maintenance
    * Delete the 37,635 WB cassettes made by the construct-to-cassette migration that WB has since submitted under the same identifier, so the WB Construct and Construct Association loads run again (SCRUM-6890)
