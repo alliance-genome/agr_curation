@@ -362,8 +362,8 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	@Test
 	@Order(15)
-	public void searchFindsTheStrByItsTargetedGene() {
-		searchByTargetedGene(GENE_ID).then().
+	public void searchFindsTheStrByItsTargetedGene() throws InterruptedException {
+		searchByTargetedGeneOnceIndexed(GENE_ID, 1).then().
 			statusCode(200).
 			body("totalResults", is(1)).
 			body("results[0].primaryExternalId", is(STR_ID));
