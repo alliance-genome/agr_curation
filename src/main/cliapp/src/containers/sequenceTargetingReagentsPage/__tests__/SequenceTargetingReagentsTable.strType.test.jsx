@@ -1,7 +1,6 @@
 import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWithClient } from '../../../tools/jest/utils';
-import { setupSaveSettingsHandler, setupSettingsHandler } from '../../../tools/jest/commonMswhandlers';
 import { data } from '../mockData/mockData.js';
 
 const search = vi.hoisted(() => vi.fn());
@@ -9,6 +8,13 @@ const search = vi.hoisted(() => vi.fn());
 vi.mock('../../../service/SearchService', async () =>
 	(await import('../../allelesPage/__tests__/alleleServiceMocks')).mockSearchService({ search })
 );
+
+vi.mock('../../../service/PersonSettingsService', () => ({
+	PersonSettingsService: class {
+		getUserSettings = () => Promise.resolve({ entity: null });
+		saveUserSettings = () => Promise.resolve({});
+	},
+}));
 
 const { SequenceTargetingReagentsTable } = await import('../SequenceTargetingReagentsTable');
 
@@ -37,8 +43,6 @@ const strTypeColumn = () => headerNames().indexOf('STR Type');
 describe('<SequenceTargetingReagentsTable /> STR Type', () => {
 	beforeEach(() => {
 		localStorage.clear();
-		setupSettingsHandler();
-		setupSaveSettingsHandler();
 		search.mockReset();
 		search.mockResolvedValue({ results: [typedStr, untypedStr], totalResults: 2 });
 	});
