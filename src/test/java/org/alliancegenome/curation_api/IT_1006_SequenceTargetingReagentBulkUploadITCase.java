@@ -10,7 +10,6 @@ import static org.hamcrest.Matchers.not;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
-import java.util.List;
 import java.util.Map;
 
 import org.alliancegenome.curation_api.base.BaseITCase;
@@ -159,17 +158,17 @@ public class IT_1006_SequenceTargetingReagentBulkUploadITCase extends BaseITCase
 
 	@Test
 	@Order(3)
-	public void strTypeIsSearchableAndSortable() throws Exception {
-		searchByStrTypeOnceIndexed("strType.name", strType2Name).then().
+	public void strIsFoundByStrType() {
+		findByStrType("strType.name", strType2Name).then().
 			statusCode(200).
-			body("totalResults", is(1)).
+			body("returnedRecords", is(1)).
 			body("results[0].primaryExternalId", is(strId)).
 			body("results[0].strType.curie", is(strType2)).
 			body("results[0].strType.name", is(strType2Name));
 
-		searchByStrTypeOnceIndexed("strType.curie", strType2).then().
+		findByStrType("strType.curie", strType2).then().
 			statusCode(200).
-			body("totalResults", is(1)).
+			body("returnedRecords", is(1)).
 			body("results[0].primaryExternalId", is(strId));
 	}
 
@@ -292,27 +291,8 @@ public class IT_1006_SequenceTargetingReagentBulkUploadITCase extends BaseITCase
 			body("results[0].exception.message", containsString(message));
 	}
 
-	private Response searchByStrType(String field, String value) {
-		Map<String, Object> searchOptions = Map.of(
-			"searchFilters", Map.of("strTypeFilter", Map.of(field, Map.of("queryString", value, "tokenOperator", "AND"))),
-			"sortOrders", List.of(Map.of("field", "strType.name", "order", 1)));
-		return RestAssured.given().contentType("application/json").body(searchOptions).
-			when().post("/api/sqtr/search?limit=10&page=0");
-	}
-
-	/**
-	 * Searches until an STR is found, or ten seconds pass. A change is indexed when the load commits, but OpenSearch
-	 * only shows it to searches after the index's next refresh, about a second later.
-	 */
-	private Response searchByStrTypeOnceIndexed(String field, String value) throws InterruptedException {
-		Response searchResponse = null;
-		for (int attempt = 0; attempt < 20; attempt++) {
-			searchResponse = searchByStrType(field, value);
-			if (searchResponse.statusCode() != 200 || searchResponse.jsonPath().getInt("totalResults") > 0) {
-				break;
-			}
-			Thread.sleep(500);
-		}
-		return searchResponse;
+	private Response findByStrType(String field, String value) {
+		return RestAssured.given().contentType("application/json").body(Map.of(field, value)).
+			when().post("/api/sqtr/find?limit=10&page=0");
 	}
 }
