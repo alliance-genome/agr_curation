@@ -355,9 +355,9 @@
 			<artifactId>google-http-client-jackson2</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.alliancegenome.exceptional</groupId>
-			<artifactId>client</artifactId>
-			<version>0.2.0</version>
+			<groupId>org.alliancegenome</groupId>
+			<artifactId>exceptional-client</artifactId>
+			<version>0.4.0</version>
 		</dependency>
 		<dependency>
 			<groupId>net.nilosplace</groupId>

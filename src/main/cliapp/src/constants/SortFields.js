@@ -45,6 +45,7 @@ export const SORT_FIELDS = Object.freeze([
 	'obsolete',
 	'curie',
 	'name',
+	'strType.name',
 	'subtype.name',
 	'taxon.name',
 	'parental_population',
