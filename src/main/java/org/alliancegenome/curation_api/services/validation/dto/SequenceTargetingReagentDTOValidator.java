@@ -10,10 +10,12 @@ import org.alliancegenome.curation_api.exceptions.ObjectValidationException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.model.entities.Reference;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
+import org.alliancegenome.curation_api.model.entities.ontology.SOTerm;
 import org.alliancegenome.curation_api.model.ingest.dto.SequenceTargetingReagentDTO;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.CurieMintService;
 import org.alliancegenome.curation_api.services.ReferenceService;
+import org.alliancegenome.curation_api.services.ontology.SoTermService;
 import org.alliancegenome.curation_api.services.validation.dto.base.GenomicEntityDTOValidator;
 import org.apache.commons.lang3.StringUtils;
 
@@ -32,6 +34,7 @@ public class SequenceTargetingReagentDTOValidator extends GenomicEntityDTOValida
 
 	@Inject SequenceTargetingReagentDAO sqtrDAO;
 	@Inject ReferenceService referenceService;
+	@Inject SoTermService soTermService;
 	@Inject CurieMintService curieMintService;
 
 	public ObjectResponse<SequenceTargetingReagent> validateSequenceTargetingReagentDTO(SequenceTargetingReagentDTO dto, BackendBulkDataProvider dataProvider) throws ValidationException {
@@ -49,6 +52,8 @@ public class SequenceTargetingReagentDTOValidator extends GenomicEntityDTOValida
 		} else {
 			sqtr.setName(dto.getName());
 		}
+
+		sqtr.setStrType(validateStrType(dto));
 
 		List<Reference> references = validateOptionalEntities("reference_curies", dto.getReferenceCuries(), referenceService::retrieveFromDbOrLiteratureService);
 		sqtr.setReferences(references);
@@ -69,5 +74,15 @@ public class SequenceTargetingReagentDTOValidator extends GenomicEntityDTOValida
 		response.setEntity(sqtrDAO.persist(sqtr));
 
 		return response;
+	}
+
+	/** Unlike the shared ontology term lookup, which accepts obsolete terms, an obsolete STR type fails the record. */
+	private SOTerm validateStrType(SequenceTargetingReagentDTO dto) {
+		SOTerm strType = validateOntologyTerm(soTermService, "str_type_curie", dto.getStrTypeCurie());
+		if (strType != null && Boolean.TRUE.equals(strType.getObsolete())) {
+			response.addErrorMessage("str_type_curie", ValidationConstants.OBSOLETE_MESSAGE + " (" + dto.getStrTypeCurie() + ")");
+			return null;
+		}
+		return strType;
 	}
 }
