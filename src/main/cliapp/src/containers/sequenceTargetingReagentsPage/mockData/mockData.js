@@ -6,6 +6,7 @@ export const data = {
 			curie: 'AGRKB:107000000000001',
 			primaryExternalId: 'ZFIN:ZDB-TALEN-190405-2',
 			name: 'TALEN1-mir430',
+			strType: { curie: 'SO:0000059', name: 'nuclease_binding_site' },
 			synonyms: ['TALEN1'],
 			secondaryIdentifiers: ['ZFIN:ZDB-MRKRSEQ-190405-2'],
 			taxon: { curie: 'NCBITaxon:7955', name: 'Danio rerio' },

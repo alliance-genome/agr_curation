@@ -1017,6 +1017,10 @@ export const FIELD_SETS = Object.freeze({
 		filterName: 'speciesAssemblyFilter',
 		fields: ['genomeAssembly.curie', 'genomeAssembly.primaryExternalId'],
 	},
+	strTypeFieldSet: {
+		filterName: 'strTypeFilter',
+		fields: ['strType.curie', 'strType.name'],
+	},
 	subtypeFieldSet: {
 		filterName: 'subtypeFilter',
 		fields: ['subtype.name'],
@@ -1484,6 +1488,7 @@ export const FILTER_CONFIGS = Object.freeze({
 		fieldSets: [FIELD_SETS.speciesAbbreviationFieldSet],
 	},
 	speciesAssemblyFilterConfig: { filterComponentType: 'input', fieldSets: [FIELD_SETS.speciesAssemblyFieldSet] },
+	strTypeFilterConfig: { filterComponentType: 'input', fieldSets: [FIELD_SETS.strTypeFieldSet] },
 	subtypeFilterConfig: { filterComponentType: 'input', fieldSets: [FIELD_SETS.subtypeFieldSet] },
 	synonymsFilterConfig: { filterComponentType: 'input', fieldSets: [FIELD_SETS.synonymsFieldSet] },
 	taxonFilterConfig: { filterComponentType: 'input', fieldSets: [FIELD_SETS.taxonFieldSet] },

@@ -24,6 +24,7 @@ export const strCells = ({ handleTargetedGenesOpen, handleRelatedNotesOpen }) =>
 	primaryExternalId: (str) => <IdTemplate id={str?.primaryExternalId} />,
 	modInternalId: (str) => <IdTemplate id={str?.modInternalId} />,
 	name: (str) => <StringTemplate string={str?.name} />,
+	strType: (str) => <OntologyTermTemplate term={str?.strType} />,
 	synonyms: (str) => <StringListTemplate list={str?.synonyms} />,
 	secondaryIdentifiers: (str) => <StringListTemplate list={str?.secondaryIdentifiers} />,
 	crossReferences: (str) => <CrossReferencesTemplate list={str?.crossReferences} />,

@@ -8,6 +8,7 @@ import org.alliancegenome.curation_api.interfaces.AGRCurationSchemaVersion;
 import org.alliancegenome.curation_api.interfaces.CurieSubdomain;
 import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
+import org.alliancegenome.curation_api.model.entities.ontology.SOTerm;
 import org.alliancegenome.curation_api.view.CurationView;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -33,7 +34,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -45,6 +48,7 @@ import lombok.ToString;
 @ToString(exclude = { "sequenceTargetingReagentGeneAssociations", "agmSequenceTargetingReagentAssociations" }, callSuper = true)
 @Schema(name = "SequenceTargetingReagent", description = "SequenceTargetingReagent: a sequence targeting reagent")
 @AGRCurationSchemaVersion(min = "2.3.0", max = LinkMLSchemaConstants.LATEST_RELEASE, dependencies = { GenomicEntity.class }, partial = true)
+@Table(indexes = @Index(name = "sequencetargetingreagent_strtype_index", columnList = "strType_id"))
 @CurieSubdomain(MatiSubdomain.SEQUENCE_TARGETING_REAGENT)
 public class SequenceTargetingReagent extends GenomicEntity {
 
@@ -61,6 +65,12 @@ public class SequenceTargetingReagent extends GenomicEntity {
 	@Column(columnDefinition = "TEXT")
 	@JsonView({ CurationView.FieldsOnly.class, CurationView.ForPublic.class, CurationView.TransgenicAllelesDocument.class })
 	private String name;
+
+	@IndexedEmbedded(includePaths = {"curie", "name", "curie_keyword", "name_keyword"})
+	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)
+	@ManyToOne
+	@JsonView({ CurationView.FieldsOnly.class })
+	private SOTerm strType;
 
 	@IndexedEmbedded(includePaths = {"curie", "crossReferences.referencedCurie", "curie_keyword", "primaryCrossReferenceCurie_keyword", "crossReferences.referencedCurie_keyword"})
 	@IndexingDependency(reindexOnUpdate = ReindexOnUpdate.SHALLOW)

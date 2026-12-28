@@ -22,6 +22,10 @@ public class SequenceTargetingReagentDTO extends GenomicEntityDTO {
 	@JsonProperty("name")
 	private String name;
 
+	@JsonView({ CurationView.FieldsOnly.class })
+	@JsonProperty("str_type_curie")
+	private String strTypeCurie;
+
 	@JsonView({ CurationView.FieldsAndLists.class })
 	@JsonProperty("reference_curies")
 	private List<String> referenceCuries;

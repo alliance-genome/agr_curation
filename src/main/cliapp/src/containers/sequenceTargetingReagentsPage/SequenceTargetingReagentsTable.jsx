@@ -72,6 +72,14 @@ export const SequenceTargetingReagentsTable = () => {
 				filterConfig: FILTER_CONFIGS.nameFilterConfig,
 			},
 			{
+				field: 'strType',
+				columnKey: 'strType.name',
+				header: 'STR Type',
+				sortable: { isInEditMode },
+				body: cells.strType,
+				filterConfig: FILTER_CONFIGS.strTypeFilterConfig,
+			},
+			{
 				field: 'synonyms',
 				header: 'Synonyms',
 				sortable: true,
