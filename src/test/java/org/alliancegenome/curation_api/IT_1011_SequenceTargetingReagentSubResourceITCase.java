@@ -362,28 +362,28 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	@Test
 	@Order(15)
-	public void searchFindsTheStrByItsTargetedGene() {
-		searchByTargetedGene(GENE_ID).then().
+	public void strIsFoundByItsTargetedGene() {
+		findByTargetedGene(GENE_ID).then().
 			statusCode(200).
-			body("totalResults", is(1)).
+			body("returnedRecords", is(1)).
 			body("results[0].primaryExternalId", is(STR_ID));
 	}
 
 	@Test
 	@Order(16)
-	public void searchFollowsAnEditedGeneAssociation() throws InterruptedException {
+	public void strIsFoundByItsNewGeneAfterAnAssociationEdit() {
 		putList(strId, "geneassociations", List.of(association(firstAssociationId, otherGene, null))).then().
 			statusCode(200).
 			body("entities[0].id", is(firstAssociationId.intValue())).
 			body("entities[0]." + GENE_FIELD + ".primaryExternalId", is(OTHER_GENE_ID));
 
-		searchByTargetedGeneOnceIndexed(OTHER_GENE_ID, 1).then().
+		findByTargetedGene(OTHER_GENE_ID).then().
 			statusCode(200).
-			body("totalResults", is(1)).
+			body("returnedRecords", is(1)).
 			body("results[0].primaryExternalId", is(STR_ID));
-		searchByTargetedGeneOnceIndexed(GENE_ID, 0).then().
+		findByTargetedGene(GENE_ID).then().
 			statusCode(200).
-			body("totalResults", is(0));
+			body("returnedRecords", is(0));
 	}
 
 	@Test
@@ -547,28 +547,10 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		return note;
 	}
 
-	private Response searchByTargetedGene(String geneId) {
-		Map<String, Object> searchFilters = Map.of(
-			"targetedGenesFilter", Map.of(
-				GENE_ASSOCIATIONS + "." + GENE_FIELD + ".primaryExternalId", Map.of("queryString", geneId, "tokenOperator", "AND")));
-		return RestAssured.given().contentType("application/json").body(Map.of("searchFilters", searchFilters)).
-			when().post("/api/sqtr/search?limit=10&page=0");
-	}
-
-	/**
-	 * Searches until the expected number of STRs is found, or ten seconds pass. A change is indexed when the save
-	 * commits, but OpenSearch only shows it to searches after the index's next refresh, about a second later.
-	 */
-	private Response searchByTargetedGeneOnceIndexed(String geneId, int expectedTotal) throws InterruptedException {
-		Response searchResponse = null;
-		for (int attempt = 0; attempt < 20; attempt++) {
-			searchResponse = searchByTargetedGene(geneId);
-			if (searchResponse.statusCode() != 200 || searchResponse.jsonPath().getInt("totalResults") == expectedTotal) {
-				break;
-			}
-			Thread.sleep(500);
-		}
-		return searchResponse;
+	private Response findByTargetedGene(String geneId) {
+		return RestAssured.given().contentType("application/json").
+			body(Map.of(GENE_ASSOCIATIONS + "." + GENE_FIELD + ".primaryExternalId", geneId)).
+			when().post("/api/sqtr/find?limit=10&page=0");
 	}
 
 	private Reference createReferenceWithTwoCrossReferences(String curie) {
