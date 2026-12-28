@@ -28,6 +28,7 @@ Don't mock the database to test persistence. Cover it with an integration test t
 - All integration tests share one database and run in `@Order` sequence, and some use data created by earlier ones. A test can fail when run alone, and changing existing test data can break later tests.
 - Use identifiers that no other test uses, such as `GENETEST:Gene0001`.
 - Create supporting data with the `create...` and `get...` helpers in `BaseITCase`. Check for an existing helper before writing one.
+- Query with `/find` (`findByParams`), never `/search` (`searchByParams`). Don't add tests that make a search fail on purpose.
 - Don't rely on the order of a returned list unless the API guarantees it. Use `containsInAnyOrder` or `find { ... }` instead of `[0]`, unless the list can only have one item.
 
 ## Bulk load tests
