@@ -58,6 +58,29 @@ Elsewhere:
 | `src/main/resources/application.properties.defaults` | Default configuration. Add new settings here, because `application.properties` is a local copy that isn't committed |
 | `src/test/` | Java tests and their fixture files |
 
+## Rules
+
+The rules for writing code are in `.claude/rules/`. Each file has a `paths:` header and is only loaded automatically when a matching file is opened with the Read tool, so creating a new file, editing from search output or viewing a file through the shell doesn't load it.
+
+**Before writing or editing a file, including a new one, read every rule file whose `paths:` match it, unless it is already loaded in this session.** Tell any agent you spawn to do the same.
+
+| Changing | Read first |
+|---|---|
+| Any Java file | `java/general.md` and `java/style.md` |
+| Interfaces, controllers, services or DAOs | `java/base-classes.md` |
+| Validators | `java/validators.md` and `java/base-classes.md` |
+| Entities | `java/entities.md` and `ui/filter-fields.md` |
+| DTOs | `java/dtos.md` and `java/bulk-loads.md` |
+| Bulk load jobs, load services and bulk load entities | `java/bulk-loads.md` |
+| Anything in `src/test/` | `java/testing.md` |
+| Flyway migrations | `database/migrations.md` |
+| Any UI file | `ui/general.md` and `ui/style.md` |
+| UI tables, detail pages, forms, editors or filters | The matching files in `ui/` |
+| UI tests and mocks | `ui/testing.md` |
+| Dockerfiles and compose files | `docker.md` |
+
+The `paths:` headers are the source of truth if this table and they disagree.
+
 ## Build, Run and Test
 
 | Command | Does |
