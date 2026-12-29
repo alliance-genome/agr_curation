@@ -180,16 +180,34 @@ describe('<SynonymsEditDialog />', () => {
 		]);
 	});
 
-	it('adds a new synonym with the first name type selected', async () => {
-		const { baseElement, editorCallback } = await renderDialog();
+	describe('adding a synonym', () => {
+		const nameTypes = vocabularyTermsFor('name_type');
+		const mockedNameTypes = [...nameTypes];
+		const nomenclatureSymbol = { id: 900500, name: 'nomenclature_symbol' };
 
-		fireEvent.click(getButton(baseElement, 'New Synonym'));
-		keepEdits(baseElement);
+		// The mock returns the same array on every call, so a term added to it is offered by the dialog.
+		afterEach(() => nameTypes.splice(0, nameTypes.length, ...mockedNameTypes));
 
-		await waitFor(() => expect(editorCallback).toHaveBeenCalled());
-		const saved = editorCallback.mock.calls.at(-1)[0];
-		expect(saved).toHaveLength(3);
-		expect(saved[2]).toMatchObject({ internal: false, nameType: vocabularyTermsFor('name_type')[0] });
+		const addSynonym = async () => {
+			const { baseElement, editorCallback } = await renderDialog();
+			fireEvent.click(getButton(baseElement, 'New Synonym'));
+			keepEdits(baseElement);
+
+			await waitFor(() => expect(editorCallback).toHaveBeenCalled());
+			const saved = editorCallback.mock.calls.at(-1)[0];
+			expect(saved).toHaveLength(3);
+			return saved[2];
+		};
+
+		it('selects nomenclature_symbol as its name type, wherever it is in the list', async () => {
+			nameTypes.push(nomenclatureSymbol);
+
+			expect(await addSynonym()).toMatchObject({ internal: false, nameType: nomenclatureSymbol });
+		});
+
+		it('leaves its name type empty when the vocabulary has no nomenclature_symbol', async () => {
+			expect(await addSynonym()).toMatchObject({ internal: false, nameType: null });
+		});
 	});
 
 	// Deleting a row moves the rows after it to new positions while their dataKeys stay the
