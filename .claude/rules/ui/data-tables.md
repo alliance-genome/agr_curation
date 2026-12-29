@@ -22,9 +22,9 @@ The field names a table sends for filters and sorts must be in the search index.
 1. `columns`, built in `useMemo`.
 2. The default state: `getDefaultTableState(tableKeyName, columns, DEFAULT_COLUMN_WIDTH, defaultFilters)` from `service/TableStateService.js`, also in `useMemo`.
 3. The saved state: `useGetUserSettings(initialTableState.tableSettingsKeyName, initialTableState)`, which returns `settings` as `tableState` and `mutate` as `setTableState`.
-4. The rows: `useGetTableData({ tableState, endpoint, searchService, setEntities, setTotalRecords, setIsInEditMode, toast_topleft, sortMapping, fixedFilters })`.
+4. The rows: `useGetTableData({ tableState, endpoint, searchService, setEntities, setTotalRecords, toast_topleft, sortMapping, fixedFilters })`.
 5. A `useMutation` that saves one row through the entity's service.
-6. State for the rows, the total, `isInEditMode` and `errorMessages`.
+6. State for the rows, the total and `errorMessages`.
 7. Two `Toast` components that the table renders itself, with refs `toast_topleft` and `toast_topright`. `GenericDataTable` shows its messages through these.
 8. `<GenericDataTable ... />` with all of the above, including `toasts={{ toast_topleft, toast_topright }}`, `errorObject={{ errorMessages, setErrorMessages }}`, `defaultColumnWidth` and `fetching`.
 
@@ -50,6 +50,7 @@ Don't build any of these again in a table:
 - Paging, multi-column sort, the filter row, and column reordering, resizing and hiding.
 - Reset Table and the MOD default reset. Saving the settings is done by `useGetUserSettings`, which the table sets up.
 - Row editing: Save and Cancel, the row's errors, and the toasts and exception dialog when a save fails.
+- Edit mode: it works out `isInEditMode` from the open rows. While a row is open, it turns off paging, sorting, the filters, the column picker, the reset buttons, and the delete, duplicate and details actions. Don't keep edit mode state in the table component.
 - The delete or deprecate dialog, the duplicate button and the link to the details page.
 - Graying out obsolete rows.
 
@@ -82,7 +83,6 @@ Don't build any of these again in a table:
 - **A sort or filter not listed in the constants is removed from the saved settings when they are loaded.** Add every new sort field to `SORT_FIELDS` in `constants/SortFields.js`, and every filter's field set to `FIELD_SETS` in `constants/FilterFields.js`. Otherwise users lose that sort or filter on their next visit.
 - Settings are saved under `tableSettingsKeyName`, `<tableKeyName>TableSettings`, in local storage and on the server for each user. Don't change the `tableKeyName` of an existing table, because users lose their settings.
 - `tableName="Disease Annotations"` turns on a check, before a row is saved, that the subject and SGD strain background were picked from the suggestions. It reports through `uiErrorMessages` and `setUiErrorMessages`, so that table passes both in `errorObject`. Don't rename it.
-- Sorting is turned off while a row is being edited.
 - A column's `field` must be the property its editor writes. See `editors.md`.
 - A failed row save keeps the row in edit mode, shows the response's `errorMessage` in a toast and puts its `errorMessages` on the row's fields. A failed response with no `errorMessage` is shown whole in the exception dialog instead.
 
