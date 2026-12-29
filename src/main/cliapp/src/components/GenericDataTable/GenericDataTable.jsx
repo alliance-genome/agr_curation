@@ -23,6 +23,52 @@ import { DataTableFooter } from './DataTableFooter';
 import { TableEditorProvider } from '../Editors/fields/TableEditorContext';
 import { usePrimeRowEditStrategy } from '../Editors/fields/strategies/usePrimeRowEditStrategy';
 
+/**
+ * The table behind every main entity table: one page of records with paging, sorting, filters, and columns that can
+ * be reordered, resized and hidden. When it is editable, rows are edited in place, and it can offer to delete,
+ * deprecate and duplicate them. While a row is open for editing, the table is in edit mode, which turns off the
+ * controls that could move the user away from the row.
+ *
+ * @param {Object} props
+ * @param {string} props.tableName - shown in the title, as "<tableName> Table". "Disease Annotations" also turns on a
+ *   check, before a row is saved, that its subject and SGD strain background were picked from the suggestions
+ * @param {string} props.endpoint - the entity's REST endpoint, which the filters use to load their options
+ * @param {Object[]} props.columns - the data columns: `header`, `field`, `columnKey`, `sortField`, `sortable`,
+ *   `filterConfig`, `body` and `editor`
+ * @param {Object[]} props.entities - the records of the current page
+ * @param {(entities: Object[]|((previousEntities: Object[]) => Object[])) => void} props.setEntities - the state setter
+ *   for `entities`, also called with an updater function
+ * @param {number} props.totalRecords - the number of records on all pages
+ * @param {(totalRecords: number) => void} props.setTotalRecords
+ * @param {Object} props.tableState - the page, sorting, filters, and column order, widths and selection
+ * @param {(tableState: Object) => void} props.setTableState - saves the table state
+ * @param {number} props.defaultColumnWidth - the width every column returns to on Reset Table, in vw
+ * @param {Object} [props.defaultFilters] - the filters Reset Table returns to
+ * @param {{toast_topleft: Object, toast_topright: Object}} props.toasts - refs to the toasts that show messages
+ * @param {Object} props.errorObject - the rows' field errors, keyed by row index and then field, with their state
+ *   setters: `errorMessages` and `setErrorMessages` for the server's, and optionally `uiErrorMessages` and
+ *   `setUiErrorMessages` for those found before a row is sent
+ * @param {boolean} props.fetching - whether the records are loading
+ * @param {boolean} props.isEditable - shows the Edit column. Without it there is no delete or duplicate column either
+ * @param {Object} [props.mutation] - the TanStack Query mutation that saves or deprecates one row
+ * @param {string[]} [props.curieFields] - fields sent as only `{ curie }` when a row is saved
+ * @param {string[]} [props.idFields] - fields sent as only `{ id }` when a row is saved
+ * @param {boolean} [props.deletionEnabled] - shows the delete column
+ * @param {(entity: Object) => Promise<{isError: boolean, message?: string}>} [props.deletionMethod] - deletes a record
+ * @param {boolean} [props.deprecateOption=false] - lets the delete dialog deprecate the record instead
+ * @param {boolean} [props.duplicationEnabled] - shows the duplicate column
+ * @param {(entity: Object) => void} [props.handleDuplication] - starts a new record from a row
+ * @param {boolean} [props.hasDetails=false] - shows the column that links to a record's detail page
+ * @param {string} [props.detailsEndpoint=props.endpoint] - the route of the detail page
+ * @param {(entity: Object) => string|null} [props.getDetailsIdentifier=getDetailIdentifier] - gives the identifier
+ *   used in the link to the detail page
+ * @param {(isInEditMode: boolean) => JSX.Element} [props.headerButtons] - renders the buttons above the table
+ * @param {string} [props.dataKey='id'] - the property that identifies a row
+ * @param {boolean} [props.modReset=false] - shows the button that resets the table to the MOD's defaults
+ * @param {boolean} [props.highlightObsolete=true] - grays out obsolete rows
+ * @param {string[]} [props.aggregationFields] - passed on to the column filters
+ * @returns {JSX.Element}
+ */
 export const GenericDataTable = (props) => {
 	const {
 		tableName,

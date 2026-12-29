@@ -61,8 +61,10 @@ const TableWithActions = (props) => {
 };
 
 /**
+ * An editable table of two rows with every action column, inside a router, for a test to render.
+ *
  * @param {Object} [props] - passed to the table over its own props
- * @returns {JSX.Element} an editable table of two rows, inside a router
+ * @returns {JSX.Element}
  */
 export const tableWith = (props) => (
 	<MemoryRouter>

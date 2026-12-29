@@ -3,6 +3,17 @@ import { useRef, useState } from 'react';
 import { trimWhitespace, returnSorted, validateBioEntityFields, restoreTableState } from '../../utils/utils';
 import { getDefaultTableState, getModTableState } from '../../service/TableStateService';
 
+/**
+ * The state and event handlers of a `GenericDataTable`: its open rows, saving, deleting and deprecating records, and
+ * the changes to its paging, sorting, filters and columns.
+ *
+ * @param {Object} options - props of `GenericDataTable`, which describes them. `deletionEnabled` and
+ *   `duplicationEnabled` say whether those columns are shown
+ * @returns {Object} the handlers the table calls, with the state it renders:
+ *   `editingRows` (the open rows, `true` under each one's key), `dataTable` (the ref for the `DataTable`),
+ *   `exceptionDialog` and `exceptionMessage` (a failed save or deprecation with no error message), and the `entities`,
+ *   `totalRecords`, `tableState`, `errorMessages` and `uiErrorMessages` it was given
+ */
 export const useGenericDataTable = ({
 	entities,
 	setEntities,
@@ -131,7 +142,7 @@ export const useGenericDataTable = ({
 		let updatedRow = { ...optimisticRow };
 
 		if (tableName === 'Disease Annotations') {
-			validateBioEntityFields(updatedRow, setUiErrorMessages, event, closeRowRef, areUiErrors);
+			validateBioEntityFields(updatedRow, setUiErrorMessages, event, areUiErrors);
 		}
 
 		if (areUiErrors.current) {
