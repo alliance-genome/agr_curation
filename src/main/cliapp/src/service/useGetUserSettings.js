@@ -3,6 +3,27 @@ import { useState, useEffect } from 'react';
 import { PersonSettingsService } from './PersonSettingsService';
 import { removeInvalidFilters, removeInvalidSorts } from '../utils/utils';
 
+// Drops saved columns the table no longer has. Settings without a column list, such as the load history's, are kept.
+const removeOldColumns = (settings, currentColumnNames) => {
+	if (!currentColumnNames) return;
+	const isCurrent = (columnName) => currentColumnNames.includes(columnName);
+	settings.orderedColumnNames = settings.orderedColumnNames?.filter(isCurrent);
+	settings.selectedColumnNames = settings.selectedColumnNames?.filter(isCurrent);
+};
+
+/**
+ * Reads and saves one of the user's settings, on the server and in local storage. Until the server answers, it returns
+ * the settings in local storage, or the default.
+ *
+ * Saved table settings are brought up to date with the table's current columns: filters, sorts and columns that no
+ * longer exist are removed, columns the user has no settings for are added at the end, and the list of all columns and
+ * their default widths always comes from the default, never from the saved settings.
+ *
+ * @param {string} key The name the settings are saved under.
+ * @param {object} defaultValue The settings for a user who has none saved.
+ * @param {boolean} [isTable] Whether these are the settings of a table. Others are returned as saved.
+ * @returns {{ settings: object, mutate: function(object): void }} The settings, and a function that saves new ones.
+ */
 export const useGetUserSettings = (key, defaultValue, isTable = true) => {
 	const personSettingsService = new PersonSettingsService();
 	const [settings, setSettings] = useState(() => {
@@ -11,8 +32,11 @@ export const useGetUserSettings = (key, defaultValue, isTable = true) => {
 		if (isTable) {
 			stickyObject.filters = removeInvalidFilters(stickyObject.filters);
 			stickyObject.multiSortMeta = removeInvalidSorts(stickyObject.multiSortMeta);
+			stickyObject.defaultColumnNames = defaultValue.defaultColumnNames;
+			stickyObject.defaultColumnWidths = defaultValue.defaultColumnWidths;
 			if (!stickyObject.orderedColumnNames) stickyObject.orderedColumnNames = defaultValue.selectedColumnNames;
 			if (!stickyObject.columnWidths) stickyObject.columnWidths = defaultValue.columnWidths;
+			removeOldColumns(stickyObject, defaultValue.defaultColumnNames);
 			const newColumns = defaultValue.orderedColumnNames?.filter(
 				(col) => !stickyObject.orderedColumnNames.includes(col)
 			);
@@ -48,9 +72,12 @@ export const useGetUserSettings = (key, defaultValue, isTable = true) => {
 				if (isTable) {
 					updatedSettings.filters = removeInvalidFilters(updatedSettings.filters);
 					updatedSettings.multiSortMeta = removeInvalidSorts(updatedSettings.multiSortMeta);
+					updatedSettings.defaultColumnNames = defaultValue.defaultColumnNames;
+					updatedSettings.defaultColumnWidths = defaultValue.defaultColumnWidths;
 					if (!updatedSettings.orderedColumnNames)
 						updatedSettings.orderedColumnNames = defaultValue.selectedColumnNames;
 					if (!updatedSettings.columnWidths) updatedSettings.columnWidths = defaultValue.columnWidths;
+					removeOldColumns(updatedSettings, defaultValue.defaultColumnNames);
 					const newColumns = defaultValue.orderedColumnNames?.filter(
 						(col) => !updatedSettings.orderedColumnNames.includes(col)
 					);
