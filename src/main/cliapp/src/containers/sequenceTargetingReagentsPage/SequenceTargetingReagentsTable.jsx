@@ -60,11 +60,13 @@ export const SequenceTargetingReagentsTable = () => {
 
 	const mutation = useMutation({
 		mutationFn: (updatedStr) => strService.saveSequenceTargetingReagent(buildStrRowPayload(updatedStr)),
+		onMutate: (updatedStr) => ({ genesBeforeSave: savedTargetedGenes.current.get(updatedStr.id) }),
 		// The saved STR comes back with its targeted genes. They are kept here because the table only puts the returned
-		// STR in its row for the latest save, not for one still running when another row is saved.
-		onSuccess: (response, updatedStr) => {
+		// STR in its row for the latest save, not for one still running when another row is saved. Genes that their
+		// pop-up saved while the row's save was running are newer than the returned ones, so they stay.
+		onSuccess: (response, updatedStr, { genesBeforeSave }) => {
 			const savedStr = response?.data?.entity;
-			if (!savedStr) return;
+			if (!savedStr || savedTargetedGenes.current.get(updatedStr.id) !== genesBeforeSave) return;
 			const { targetedGenesPreview, targetedGeneCount } = savedStr;
 			savedTargetedGenes.current.set(updatedStr.id, { targetedGenesPreview, targetedGeneCount });
 		},

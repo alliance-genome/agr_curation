@@ -7,15 +7,8 @@ import { useLocalRowsStrategy } from '../../components/Editors/fields/strategies
 import { useSubResourceRows } from '../../hooks/useSubResourceRows';
 import { addDataKey, KEEP_ROWS_IN_EDIT_MODE } from '../../utils/rows';
 import { markPendingEdits } from '../../utils/pendingEdits';
-import { plainStringList } from '../../utils/plainStringLists';
 import { PlainSynonymsFormTable } from '../../components/synonyms/PlainSynonymsFormTable';
-
-const SYNONYM_ROWS = plainStringList({
-	path: 'synonyms',
-	label: 'synonyms',
-	errorField: 'synonyms',
-	rowField: 'synonym',
-});
+import { STR_SUB_RESOURCES } from './constants';
 
 // The API refuses a blank synonym and a repeated one, with these messages.
 const findErrors = (rows) => {
@@ -35,7 +28,7 @@ const findErrors = (rows) => {
 // The open pop-up. It is mounted only while open, so each opening starts from the row's synonyms.
 const SynonymsEditor = ({ synonyms, onKeep, onCancel }) => {
 	const tableRef = useRef(null);
-	const [rows, setRows] = useState(() => SYNONYM_ROWS.prepare(synonyms));
+	const [rows, setRows] = useState(() => STR_SUB_RESOURCES.synonyms.prepare(synonyms));
 	const [errorMessages, setErrorMessages] = useState({});
 	const { editingRows, addRow, deletionHandler } = useSubResourceRows({ rows, setRows, setErrorMessages });
 	const strategy = useLocalRowsStrategy({ rows, setRows, errors: errorMessages });
@@ -50,7 +43,7 @@ const SynonymsEditor = ({ synonyms, onKeep, onCancel }) => {
 		const errors = findErrors(rows);
 		setErrorMessages(errors);
 		if (Object.keys(errors).length === 0) {
-			onKeep(rows.map((row) => SYNONYM_ROWS.strip(row).trim()));
+			onKeep(rows.map((row) => STR_SUB_RESOURCES.synonyms.strip(row).trim()));
 		}
 	};
 

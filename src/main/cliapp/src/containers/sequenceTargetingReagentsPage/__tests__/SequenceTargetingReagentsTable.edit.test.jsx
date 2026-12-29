@@ -273,4 +273,30 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		await user.click(within(row).getByRole('button', { name: 'Edit row' }));
 		expect(await screen.findByRole('button', { name: 'Targeted Genes(2)' })).toBeInTheDocument();
 	});
+
+	it("keeps targeted genes saved while the row's own save was still running", async () => {
+		const user = userEvent.setup();
+		let respond;
+		saveSequenceTargetingReagent.mockImplementation(
+			() => new Promise((resolve) => (respond = () => resolve({ data: { entity: structuredClone(str) } })))
+		);
+		const row = await renderAndEdit(user);
+		await saveRow(user, row);
+
+		await user.click(await screen.findByRole('button', { name: 'Edit row' }));
+		await user.click(await screen.findByRole('button', { name: 'Targeted Genes(7)' }));
+		const dialog = await screen.findByRole('dialog');
+		const input = await within(dialog).findByDisplayValue(/gene1/, {}, { timeout: 5000 });
+		await user.click(within(input.closest('tr')).getByRole('button', { name: 'Delete row' }));
+		await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+		await screen.findByRole('button', { name: 'Targeted Genes(2)' });
+
+		respond();
+		await screen.findByText('Row Updated');
+		await user.click(screen.getByRole('button', { name: 'Cancel row edit' }));
+
+		expect(await screen.findByText('targets: gene2')).toBeInTheDocument();
+		expect(screen.getByText('targets: gene3')).toBeInTheDocument();
+		expect(screen.queryByText('targets: dre-mir-430a-1')).not.toBeInTheDocument();
+	});
 });
