@@ -7,6 +7,7 @@ import { TaxonTableEditor } from '../taxon/TaxonTableEditor';
 import { SingleReferenceTableEditor } from '../references/SingleReferenceTableEditor';
 import { VocabularyTableEditor } from '../vocabulary/VocabularyTableEditor';
 import { VariantTypeTableEditor } from '../variantType/VariantTypeTableEditor';
+import { StrTypeTableEditor } from '../strType/StrTypeTableEditor';
 import { SourceGeneralConsequenceTableEditor } from '../sourceGeneralConsequence/SourceGeneralConsequenceTableEditor';
 import { SgdStrainBackgroundTableEditor } from '../agm/SgdStrainBackgroundTableEditor';
 import { ResourceDescriptorTableEditor } from '../resourceDescriptor/ResourceDescriptorTableEditor';
@@ -77,6 +78,12 @@ const CASES = [
 		Editor: VariantTypeTableEditor,
 		endpoint: 'soterm',
 		groups: { variantTypeFilter: fieldGroup('ontologyTermAutocompleteConfig'), obsoleteFilter: OBSOLETE },
+	},
+	{
+		name: 'STR type',
+		Editor: StrTypeTableEditor,
+		endpoint: 'soterm',
+		groups: { strTypeFilter: fieldGroup('ontologyTermAutocompleteConfig'), obsoleteFilter: OBSOLETE },
 	},
 	{
 		name: 'Source general consequence',

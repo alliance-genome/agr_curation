@@ -20,7 +20,19 @@ export class SequenceTargetingReagentService extends BaseAuthService {
 	}
 
 	/**
-	 * Saves an STR's name, taxon, internal and obsolete, and leaves its lists as stored.
+	 * Saves an STR with its synonyms, secondary IDs, cross references, related notes and references. A missing or
+	 * empty list clears the stored one. Its targeted genes are left as stored.
+	 *
+	 * @param {Object} sequenceTargetingReagent the STR as the table row holds it
+	 * @returns {Promise<Object>} the API's response, holding the saved STR as `entity`
+	 */
+	async saveSequenceTargetingReagent(sequenceTargetingReagent) {
+		return this.api.put(`/${STR_PATH}`, sequenceTargetingReagent);
+	}
+
+	/**
+	 * Saves an STR's name, STR type, taxon, internal and obsolete, and leaves its lists as stored. A missing STR type
+	 * clears the stored one.
 	 *
 	 * @param {Object} sequenceTargetingReagent the STR as the detail page holds it
 	 * @returns {Promise<Object>} the API's response, holding the saved STR as `entity`

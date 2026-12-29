@@ -1,0 +1,211 @@
+import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderWithClient } from '../../../tools/jest/utils';
+import { data } from '../mockData/mockData.js';
+
+const { search, saveSequenceTargetingReagent, getList, replaceList } = vi.hoisted(() => ({
+	search: vi.fn(),
+	saveSequenceTargetingReagent: vi.fn(),
+	getList: vi.fn(),
+	replaceList: vi.fn(),
+}));
+
+vi.mock('../../../service/SearchService', async () =>
+	(await import('../../allelesPage/__tests__/alleleServiceMocks')).mockSearchService({ search })
+);
+vi.mock('../../../service/SequenceTargetingReagentService', () => ({
+	SequenceTargetingReagentService: class {
+		saveSequenceTargetingReagent = saveSequenceTargetingReagent;
+	},
+}));
+vi.mock('../../../service/SequenceTargetingReagentSubResourceService', () => ({
+	SequenceTargetingReagentSubResourceService: class {
+		getList = getList;
+		replaceList = replaceList;
+	},
+}));
+vi.mock('../../../service/PersonSettingsService', () => ({
+	PersonSettingsService: class {
+		getUserSettings = () => Promise.resolve({ entity: null });
+		saveUserSettings = () => Promise.resolve({});
+	},
+}));
+vi.mock('../../../service/ValidationService', () => ({
+	ValidationService: class {
+		validate = () => Promise.resolve({ isError: false });
+	},
+}));
+vi.mock('../../../service/useVocabularyTermSetService');
+vi.mock('../../../service/useControlledVocabularyService');
+
+const { SequenceTargetingReagentsTable } = await import('../SequenceTargetingReagentsTable');
+
+const [str] = data.results;
+
+const associations = [1, 2, 3].map((id) => ({
+	id,
+	relation: { id: 31, name: 'targets' },
+	sequenceTargetingReagentGeneAssociationObject: {
+		id: 100 + id,
+		primaryExternalId: `ZFIN:ZDB-GENE-${id}`,
+		geneSymbol: { formatText: `gene${id}`, displayText: `gene${id}` },
+	},
+	evidence: [],
+	internal: false,
+	obsolete: false,
+}));
+
+// Puts the STR's row in edit mode, as the pencil in its row does
+const renderAndEdit = async (user) => {
+	renderWithClient(
+		<MemoryRouter>
+			<SequenceTargetingReagentsTable />
+		</MemoryRouter>
+	);
+	await screen.findByText('TALEN1-mir430', {}, { timeout: 5000 });
+	await user.click(screen.getByRole('button', { name: 'Edit row' }));
+	return screen.getByRole('button', { name: 'Save row' }).closest('tr');
+};
+
+const headerIndex = (name) =>
+	screen.getAllByRole('columnheader').findIndex((header) => header.textContent.trim() === name);
+const cellOf = (row, header) => row.children[headerIndex(header)];
+const saveRow = async (user, row) => {
+	await user.click(within(row).getByRole('button', { name: 'Save row' }));
+	await waitFor(() => expect(saveSequenceTargetingReagent).toHaveBeenCalledTimes(1));
+	return saveSequenceTargetingReagent.mock.calls[0][0];
+};
+
+describe('<SequenceTargetingReagentsTable /> row editing', () => {
+	beforeEach(() => {
+		localStorage.clear();
+		[search, saveSequenceTargetingReagent, getList, replaceList].forEach((stub) => stub.mockReset());
+		search.mockImplementation(() => Promise.resolve(structuredClone(data)));
+		saveSequenceTargetingReagent.mockImplementation((payload) =>
+			Promise.resolve({ data: { entity: { ...structuredClone(str), ...payload } } })
+		);
+		getList.mockResolvedValue({ data: { entities: structuredClone(associations) } });
+		replaceList.mockImplementation((id, path, rows) => Promise.resolve({ data: { entities: rows } }));
+	});
+
+	it("offers an editor in each of the ticket's columns and in no other", async () => {
+		const user = userEvent.setup();
+		const row = await renderAndEdit(user);
+
+		const isEditable = (header) => cellOf(row, header).querySelector('input, button, .p-dropdown') !== null;
+		[
+			'Name',
+			'STR Type',
+			'Synonyms',
+			'Secondary IDs',
+			'Cross References',
+			'Taxon',
+			'Targeted Genes',
+			'Related Notes',
+			'References',
+			'Internal',
+			'Obsolete',
+		].forEach((header) => expect([header, isEditable(header)]).toEqual([header, true]));
+		['Curie', 'Primary External ID', 'MOD Internal ID', 'Data Provider', 'Updated By', 'Date Created'].forEach(
+			(header) => expect([header, isEditable(header)]).toEqual([header, false])
+		);
+		expect(within(row).getByRole('button', { name: 'Targeted Genes(7)' })).toBeInTheDocument();
+		expect(within(row).getByRole('button', { name: 'Notes(1)' })).toBeInTheDocument();
+		expect(within(row).getByRole('button', { name: 'Add Cross Reference' })).toBeInTheDocument();
+	});
+
+	it('sends an unchanged row with every list, and without the targeted genes the API computes', async () => {
+		const user = userEvent.setup();
+		const row = await renderAndEdit(user);
+
+		const payload = await saveRow(user, row);
+
+		/* eslint-disable-next-line no-unused-vars */
+		const { targetedGenesPreview, targetedGeneCount, ...fields } = str;
+		expect(payload).toEqual({ ...fields, crossReferences: [], references: [] });
+		expect(await screen.findByText('Row Updated')).toBeInTheDocument();
+	});
+
+	it('saves an edited name and a cleared STR type', async () => {
+		const user = userEvent.setup();
+		const row = await renderAndEdit(user);
+
+		fireEvent.change(within(cellOf(row, 'Name')).getByRole('textbox'), { target: { value: 'TALEN1-renamed' } });
+		fireEvent.change(cellOf(row, 'STR Type').querySelector('input'), { target: { value: '' } });
+
+		const payload = await saveRow(user, row);
+		expect(payload.name).toBe('TALEN1-renamed');
+		expect(payload.strType).toBeNull();
+	});
+
+	it('keeps a synonym with a comma whole', async () => {
+		const user = userEvent.setup();
+		const row = await renderAndEdit(user);
+
+		await user.click(within(row).getByRole('button', { name: 'Synonyms(1)' }));
+		await user.click(await screen.findByRole('button', { name: 'New Synonym' }));
+		const dialog = screen.getByRole('dialog');
+		fireEvent.change(within(dialog).getAllByRole('textbox')[1], { target: { value: '12MO, targets intron 2' } });
+		await user.click(within(dialog).getByRole('button', { name: 'Keep Edits' }));
+
+		expect(await within(row).findByRole('button', { name: 'Synonyms(2)' })).toBeInTheDocument();
+		expect(saveSequenceTargetingReagent).not.toHaveBeenCalled();
+		const payload = await saveRow(user, row);
+		expect(payload.synonyms).toEqual(['TALEN1', '12MO, targets intron 2']);
+	});
+
+	it("offers the STR note types in the row's notes", async () => {
+		const user = userEvent.setup();
+		const row = await renderAndEdit(user);
+
+		await user.click(within(row).getByRole('button', { name: 'Notes(1)' }));
+		const dialog = await screen.findByRole('dialog');
+		await waitFor(() => expect(dialog.querySelector('.p-dropdown')).toBeInTheDocument());
+		fireEvent.click(dialog.querySelector('.p-dropdown'));
+
+		const options = [...document.querySelectorAll('.p-dropdown-item')].map((item) => item.textContent.trim());
+		expect(options).toEqual(['str_note_type_alpha', 'str_note_type_beta']);
+	});
+
+	it("shows the API's error on its field and keeps the row in edit mode", async () => {
+		const user = userEvent.setup();
+		saveSequenceTargetingReagent.mockRejectedValue({
+			response: {
+				status: 400,
+				data: { errorMessage: 'Could not update STR', errorMessages: { strType: 'Not a valid entry' } },
+			},
+		});
+		const row = await renderAndEdit(user);
+
+		await saveRow(user, row);
+
+		const editedRow = (await screen.findByRole('button', { name: 'Save row' })).closest('tr');
+		await waitFor(() => expect(cellOf(editedRow, 'STR Type')).toHaveTextContent('Not a valid entry'));
+		expect(cellOf(editedRow, 'Name')).not.toHaveTextContent('Not a valid entry');
+	});
+
+	it('shows the saved targeted genes, also after the row is cancelled', async () => {
+		const user = userEvent.setup();
+		const row = await renderAndEdit(user);
+
+		await user.click(within(row).getByRole('button', { name: 'Targeted Genes(7)' }));
+		const dialog = await screen.findByRole('dialog');
+		const input = await within(dialog).findByDisplayValue(/gene1/, {}, { timeout: 5000 });
+		expect(getList).toHaveBeenCalledWith(str.id, 'geneassociations');
+		await user.click(input.closest('tr').querySelector('.pi-trash').closest('button'));
+		await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+		await waitFor(() => expect(replaceList).toHaveBeenCalledTimes(1));
+		expect(replaceList.mock.calls[0][2].map(({ id }) => id)).toEqual([2, 3]);
+		expect(await within(row).findByRole('button', { name: 'Targeted Genes(2)' })).toBeInTheDocument();
+
+		await user.click(within(row).getByRole('button', { name: 'Cancel row edit' }));
+
+		expect(await screen.findByText('targets: gene2')).toBeInTheDocument();
+		expect(screen.getByText('targets: gene3')).toBeInTheDocument();
+		expect(screen.queryByText('targets: dre-mir-430a-1')).not.toBeInTheDocument();
+		expect(screen.queryByText(/and \d+ more/)).not.toBeInTheDocument();
+		expect(saveSequenceTargetingReagent).not.toHaveBeenCalled();
+	});
+});
