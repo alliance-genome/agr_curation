@@ -93,7 +93,8 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		const user = userEvent.setup();
 		const row = await renderAndEdit(user);
 
-		const isEditable = (header) => cellOf(row, header).querySelector('input, button, .p-dropdown') !== null;
+		const isEditable = (header) =>
+			['textbox', 'combobox', 'button'].some((role) => within(cellOf(row, header)).queryAllByRole(role).length > 0);
 		[
 			'Name',
 			'STR Type',

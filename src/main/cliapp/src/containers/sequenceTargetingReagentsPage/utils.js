@@ -1,4 +1,5 @@
 import { getPendingFields } from '../../utils/pendingFields';
+import { getIdentifier } from '../../utils/utils';
 import { stripUiFields } from '../../components/crossReferences/utils';
 import { stripRelatedNote } from '../../components/relatedNotes/utils';
 import { stripReference } from '../../components/references/utils';
@@ -94,7 +95,7 @@ export const summarizeTargetedGenes = (associations) => {
 			return {
 				relation: association.relation?.name ?? null,
 				geneSymbol: gene?.geneSymbol?.displayText ?? null,
-				geneIdentifier: gene?.primaryExternalId || gene?.modInternalId || gene?.curie || null,
+				geneIdentifier: getIdentifier(gene) || null,
 			};
 		}),
 		targetedGeneCount: associations.length,
