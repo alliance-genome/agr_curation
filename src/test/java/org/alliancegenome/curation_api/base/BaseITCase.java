@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 
@@ -901,22 +900,6 @@ public class BaseITCase {
 			extract().body().as(new TypeRef<ObjectResponse<Species>>() { });
 
 		return response.getEntity();
-	}
-
-	/** The species row for the taxon, created with {@link #createSpecies} when an earlier test hasn't created it. */
-	public Species findOrCreateSpecies(String taxonCurie, String fullName, String abbreviation, String displayName, Integer phylogeneticOrder) {
-		SearchResponse<Species> existing = RestAssured.given().
-			contentType("application/json").
-			body(Map.of("taxon.curie", taxonCurie)).
-			when().
-			post("/api/species/find").
-			then().
-			statusCode(200).
-			extract().body().as(new TypeRef<SearchResponse<Species>>() { });
-		if (CollectionUtils.isNotEmpty(existing.getResults())) {
-			return existing.getResults().get(0);
-		}
-		return createSpecies(taxonCurie, fullName, abbreviation, displayName, phylogeneticOrder);
 	}
 
 	public SequenceTargetingReagent createSequenceTargetingReagent(String primaryExternalId, Boolean obsolete, String name) {
