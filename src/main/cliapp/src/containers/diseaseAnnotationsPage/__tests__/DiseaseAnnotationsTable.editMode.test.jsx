@@ -2,6 +2,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
+import { editFirstClosedRow } from '../../../components/GenericDataTable/__tests__/genericDataTableTestUtils';
 
 const { annotations, saveDiseaseAnnotation } = vi.hoisted(() => ({
 	// Gene annotations, the only type with an SGD Strain Background editor
@@ -68,8 +69,6 @@ const renderTable = async () => {
 	await screen.findAllByRole('button', { name: 'Edit row' }, { timeout: 5000 });
 };
 
-const editFirstClosedRow = (user) => user.click(screen.getAllByRole('button', { name: 'Edit row' })[0]);
-
 /** Types text into a column's field in the first row without picking a suggestion. */
 const typeInFirstRow = async (user, header, text) => {
 	const [titleRow, , firstRow] = screen.getAllByRole('row');
@@ -81,7 +80,7 @@ const typeInFirstRow = async (user, header, text) => {
 
 const expectEditMode = (isInEditMode) =>
 	waitFor(() => {
-		expect(screen.queryAllByTestId('datatable-footer')).toHaveLength(isInEditMode ? 0 : 1);
+		expect(screen.queryAllByRole('button', { name: 'Next Page' })).toHaveLength(isInEditMode ? 0 : 1);
 
 		const filterFields = within(screen.getAllByRole('row')[1]).getAllByRole('textbox');
 		expect(filterFields.every((filterField) => filterField.disabled === isInEditMode)).toBe(true);

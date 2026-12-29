@@ -302,7 +302,6 @@ export const VariantsTable = () => {
 				),
 			},
 		],
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[variantStatusTerms]
 	);
 

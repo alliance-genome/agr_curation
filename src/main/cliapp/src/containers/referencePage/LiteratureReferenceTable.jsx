@@ -70,7 +70,6 @@ export const LiteratureReferenceTable = () => {
 				filterConfig: FILTER_CONFIGS.literatureShortCitationFilterConfig,
 			},
 		],
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[]
 	);
 	const DEFAULT_COLUMN_WIDTH = 20;

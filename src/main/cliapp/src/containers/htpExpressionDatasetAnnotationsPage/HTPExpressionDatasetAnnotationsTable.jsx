@@ -172,7 +172,6 @@ export const HTPExpressionDatasetAnnotationsTable = () => {
 				filterConfig: FILTER_CONFIGS.obsoleteFilterConfig,
 			},
 		],
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[]
 	);
 
