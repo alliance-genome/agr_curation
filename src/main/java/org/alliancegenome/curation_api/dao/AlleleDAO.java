@@ -359,14 +359,15 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 	}
 
 	/**
-	 * Rows of allele id, model primaryExternalId, model full name formatText and species abbreviation, for the models
-	 * of each allele that get a model document. The model ids are the inverse of the model document's alleleIds
-	 * (AffectedGenomicModelDAO.enrichWithComponents).
+	 * Rows of allele id, model primaryExternalId, model full name formatText, species abbreviation and model entity id,
+	 * for the models of each allele that get a model document. The models are the inverse of the model document's
+	 * alleleIds (AffectedGenomicModelDAO.enrichWithComponents). A model without a primaryExternalId gets a document
+	 * too, so count the entity ids.
 	 */
 	@SuppressWarnings("unchecked")
 	public List<Object[]> findAlleleModels(List<Long> alleleIds) {
 		String sql = """
-			SELECT aa.agmalleleassociationobject_id, be.primaryexternalid, sa.formattext, sp.abbreviation
+			SELECT aa.agmalleleassociationobject_id, be.primaryexternalid, sa.formattext, sp.abbreviation, agm.id
 			FROM agmalleleassociation aa
 			JOIN affectedgenomicmodel agm ON agm.id = aa.agmassociationsubject_id
 			JOIN biologicalentity be ON be.id = agm.id AND be.obsolete = false AND be.internal = false
@@ -552,7 +553,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			AlleleGeneAssociation association = new AlleleGeneAssociation();
 			association.setAlleleAssociationSubject(allele);
 			VocabularyTerm term = new VocabularyTerm();
-			term.setName("is_allele_of");
+			term.setName(VocabularyConstants.ALLELE_OF_VOCABULARY_TERM);
 			association.setRelation(term);
 			Gene gene = new Gene();
 			gene.setId((Long) objects[1]);
@@ -577,7 +578,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 		String geneSynonymsQueryString = """
 			SELECT DISTINCT aga.alleleassociationsubject_id AS allele_id, sa.displaytext AS synonym
 			FROM allelegeneassociation aga
-			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = 'is_allele_of'
+			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = :alleleOfRelation
 			JOIN slotannotation sa ON sa.singlegene_id = aga.allelegeneassociationobject_id
 				AND sa.slotannotationtype = 'GeneSynonymSlotAnnotation'
 			WHERE aga.alleleassociationsubject_id IN :alleleIds
@@ -585,6 +586,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			""";
 		Query geneSynonymsQuery = entityManager.createNativeQuery(geneSynonymsQueryString);
 		geneSynonymsQuery.setParameter("alleleIds", alleleIds);
+		geneSynonymsQuery.setParameter("alleleOfRelation", VocabularyConstants.ALLELE_OF_VOCABULARY_TERM);
 		List<Object[]> geneSynonymsResults = geneSynonymsQuery.getResultList();
 
 		Map<Long, Set<String>> alleleGeneSynonymsMap = new HashMap<>();
@@ -600,7 +602,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 		String geneSystematicNameQueryString = """
 			SELECT DISTINCT aga.alleleassociationsubject_id AS allele_id, sa.displaytext AS systematic_name
 			FROM allelegeneassociation aga
-			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = 'is_allele_of'
+			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = :alleleOfRelation
 			JOIN slotannotation sa ON sa.singlegene_id = aga.allelegeneassociationobject_id
 				AND sa.slotannotationtype = 'GeneSystematicNameSlotAnnotation'
 			WHERE aga.alleleassociationsubject_id IN :alleleIds
@@ -608,6 +610,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			""";
 		Query geneSystematicNameQuery = entityManager.createNativeQuery(geneSystematicNameQueryString);
 		geneSystematicNameQuery.setParameter("alleleIds", alleleIds);
+		geneSystematicNameQuery.setParameter("alleleOfRelation", VocabularyConstants.ALLELE_OF_VOCABULARY_TERM);
 		List<Object[]> geneSystematicNameResults = geneSystematicNameQuery.getResultList();
 
 		Map<Long, String> alleleGeneSystematicNameMap = new HashMap<>();
@@ -623,7 +626,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 		String geneCrossRefsQueryString = """
 			SELECT DISTINCT aga.alleleassociationsubject_id AS allele_id, cr.referencedcurie AS xref
 			FROM allelegeneassociation aga
-			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = 'is_allele_of'
+			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = :alleleOfRelation
 			JOIN genomicentity_crossreference gecr ON gecr.genomicentity_id = aga.allelegeneassociationobject_id
 			JOIN crossreference cr ON cr.id = gecr.crossreferences_id
 			WHERE aga.alleleassociationsubject_id IN :alleleIds
@@ -631,7 +634,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			UNION
 			SELECT DISTINCT aga.alleleassociationsubject_id AS allele_id, cr.referencedcurie AS xref
 			FROM allelegeneassociation aga
-			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = 'is_allele_of'
+			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = :alleleOfRelation
 			JOIN gene g ON g.id = aga.allelegeneassociationobject_id
 			JOIN crossreference cr ON cr.id = g.gcrpcrossreference_id
 			WHERE aga.alleleassociationsubject_id IN :alleleIds
@@ -639,6 +642,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			""";
 		Query geneCrossRefsQuery = entityManager.createNativeQuery(geneCrossRefsQueryString);
 		geneCrossRefsQuery.setParameter("alleleIds", alleleIds);
+		geneCrossRefsQuery.setParameter("alleleOfRelation", VocabularyConstants.ALLELE_OF_VOCABULARY_TERM);
 		List<Object[]> geneCrossRefsResults = geneCrossRefsQuery.getResultList();
 
 		Map<Long, Set<String>> alleleGeneCrossRefsMap = new HashMap<>();

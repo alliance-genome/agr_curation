@@ -47,9 +47,11 @@ class AlleleServiceTest {
 		when(dao.findAllelesForSummaryByIds(ALLELE_IDS)).thenReturn(response);
 		List<Long> documentAlleleIds = List.of(1L, 2L);
 		when(dao.findAlleleModels(documentAlleleIds)).thenReturn(Arrays.asList(
-			new Object[] {1L, "MGI:0000021", "Abc<1>/Abc<1>", "Mmu"},
-			new Object[] {1L, "MGI:0000022", "Abc<1>/Abc<2>", null},
-			new Object[] {1L, "MGI:0000023", null, "Mmu"}
+			new Object[] {1L, "MGI:0000021", "Abc<1>/Abc<1>", "Mmu", 21L},
+			new Object[] {1L, "MGI:0000022", "Abc<1>/Abc<2>", null, 22L},
+			new Object[] {1L, "MGI:0000023", null, "Mmu", 23L},
+			new Object[] {1L, "MGI:0000023", null, "Mmu", 23L},
+			new Object[] {1L, null, null, "Mmu", 24L}
 		));
 		when(dao.getAlleleDiseaseCounts(documentAlleleIds)).thenReturn(Map.of(1L, 4L, 2L, 0L));
 		when(dao.getAlleleGeneCounts(documentAlleleIds)).thenReturn(Map.of(1L, 1L));
@@ -66,6 +68,7 @@ class AlleleServiceTest {
 		assertEquals(Set.of("MGI:0000021", "MGI:0000022", "MGI:0000023"), doc.getModelIds());
 	}
 
+	/** Model 23 has two rows and counts once. Model 24 has no primaryExternalId, but it has a document, so it counts. */
 	@Test
 	void relatedDataKeepsOnlyPositiveCounts() {
 		List<AlleleSummaryDocument> docs = service.findAllelesForSummaryByIds(ALLELE_IDS).getResults();
@@ -73,7 +76,7 @@ class AlleleServiceTest {
 		assertEquals(List.of(
 			new RelatedDataLink(SearchResultConstants.DISEASE_CATEGORY, SearchResultConstants.ALLELE_IDS_FIELD, "MGI:0000001", 4L, null),
 			new RelatedDataLink(SearchResultConstants.GENE_CATEGORY, SearchResultConstants.ALLELE_IDS_FIELD, "MGI:0000001", 1L, null),
-			new RelatedDataLink(SearchResultConstants.MODEL_CATEGORY, SearchResultConstants.ALLELE_IDS_FIELD, "MGI:0000001", 3L, null)
+			new RelatedDataLink(SearchResultConstants.MODEL_CATEGORY, SearchResultConstants.ALLELE_IDS_FIELD, "MGI:0000001", 4L, null)
 		), docs.get(0).getRelatedData());
 		assertEquals(List.of(), docs.get(1).getRelatedData());
 		assertNull(docs.get(1).getModels());

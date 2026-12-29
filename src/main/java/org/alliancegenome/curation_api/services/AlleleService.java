@@ -3,6 +3,7 @@ package org.alliancegenome.curation_api.services;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -402,10 +403,12 @@ public class AlleleService extends SubmittedObjectCrudService<Allele, AlleleDTO,
 
 		Map<Long, Set<String>> alleleModelsMap = new HashMap<>();
 		Map<Long, Set<String>> alleleModelIdsMap = new HashMap<>();
+		Map<Long, Set<Long>> alleleModelEntityIdsMap = new HashMap<>();
 		for (Object[] row : alleleDAO.findAlleleModels(alleleIds)) {
 			Long alleleId = (Long) row[0];
 			SearchResultDocumentHelper.addIfNotNull(alleleModelIdsMap, alleleId, (String) row[1]);
 			SearchResultDocumentHelper.addIfNotNull(alleleModelsMap, alleleId, SearchResultDocumentHelper.composeWithSpecies((String) row[2], (String) row[3]));
+			alleleModelEntityIdsMap.computeIfAbsent(alleleId, key -> new HashSet<>()).add((Long) row[4]);
 		}
 		Map<Long, Long> diseaseCounts = alleleDAO.getAlleleDiseaseCounts(alleleIds);
 		Map<Long, Long> geneCounts = alleleDAO.getAlleleGeneCounts(alleleIds);
@@ -413,14 +416,14 @@ public class AlleleService extends SubmittedObjectCrudService<Allele, AlleleDTO,
 		for (AlleleSummaryDocument doc : docs) {
 			Long alleleId = doc.getAllele().getId();
 			String sourceName = doc.getAllele().getPrimaryExternalId();
-			Set<String> modelIds = alleleModelIdsMap.get(alleleId);
+			Set<Long> modelEntityIds = alleleModelEntityIdsMap.get(alleleId);
 			doc.setModels(alleleModelsMap.get(alleleId));
-			doc.setModelIds(modelIds);
+			doc.setModelIds(alleleModelIdsMap.get(alleleId));
 
 			List<RelatedDataLink> links = new ArrayList<>();
 			SearchResultDocumentHelper.addRelatedDataLink(links, SearchResultConstants.DISEASE_CATEGORY, SearchResultConstants.ALLELE_IDS_FIELD, sourceName, diseaseCounts.get(alleleId));
 			SearchResultDocumentHelper.addRelatedDataLink(links, SearchResultConstants.GENE_CATEGORY, SearchResultConstants.ALLELE_IDS_FIELD, sourceName, geneCounts.get(alleleId));
-			SearchResultDocumentHelper.addRelatedDataLink(links, SearchResultConstants.MODEL_CATEGORY, SearchResultConstants.ALLELE_IDS_FIELD, sourceName, modelIds == null ? null : (long) modelIds.size());
+			SearchResultDocumentHelper.addRelatedDataLink(links, SearchResultConstants.MODEL_CATEGORY, SearchResultConstants.ALLELE_IDS_FIELD, sourceName, modelEntityIds == null ? null : (long) modelEntityIds.size());
 			doc.setRelatedData(links);
 		}
 	}
