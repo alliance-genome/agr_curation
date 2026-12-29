@@ -132,7 +132,7 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		const row = await renderAndEdit(user);
 
 		fireEvent.change(within(cellOf(row, 'Name')).getByRole('textbox'), { target: { value: 'TALEN1-renamed' } });
-		fireEvent.change(cellOf(row, 'STR Type').querySelector('input'), { target: { value: '' } });
+		fireEvent.change(within(cellOf(row, 'STR Type')).getByRole('combobox'), { target: { value: '' } });
 
 		const payload = await saveRow(user, row);
 		expect(payload.name).toBe('TALEN1-renamed');
@@ -161,11 +161,12 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 
 		await user.click(within(row).getByRole('button', { name: 'Notes(1)' }));
 		const dialog = await screen.findByRole('dialog');
-		await waitFor(() => expect(dialog.querySelector('.p-dropdown')).toBeInTheDocument());
-		fireEvent.click(dialog.querySelector('.p-dropdown'));
+		await user.click(await within(dialog).findByRole('button', { name: 'comment' }));
 
-		const options = [...document.querySelectorAll('.p-dropdown-item')].map((item) => item.textContent.trim());
-		expect(options).toEqual(['str_note_type_alpha', 'str_note_type_beta']);
+		// The open menu counts as hidden here, because jsdom has no layout
+		const menu = await screen.findByRole('listbox', { hidden: true });
+		const options = within(menu).getAllByRole('option', { hidden: true });
+		expect(options.map((item) => item.textContent.trim())).toEqual(['str_note_type_alpha', 'str_note_type_beta']);
 	});
 
 	it("shows the API's error on its field and keeps the row in edit mode", async () => {
