@@ -1,4 +1,11 @@
 import { getPendingFields } from '../../utils/pendingFields';
+import { getIdentifier } from '../../utils/utils';
+import { stripUiFields } from '../../components/crossReferences/utils';
+import { stripRelatedNote } from '../../components/relatedNotes/utils';
+import { stripReference } from '../../components/references/utils';
+
+// How many targeted genes the API's search results show per STR.
+const TARGETED_GENES_PREVIEW_SIZE = 5;
 
 // "relation: gene symbol" for a targeted gene of the search results' preview, the gene identifier
 // when the gene has no symbol.
@@ -47,4 +54,50 @@ export const buildStrDetailPayload = (str) => {
 	/* eslint-disable-next-line no-unused-vars */
 	const { sequenceTargetingReagentGeneAssociations, agmSequenceTargetingReagentAssociations, ...fields } = str;
 	return { ...fields, taxon: str.taxon?.curie ? str.taxon : undefined };
+};
+
+/**
+ * The STR as a row save sends it. The API clears a list that is missing, so every list is sent. A cleared taxon is
+ * sent as {@link buildStrDetailPayload} sends it. The targeted genes the row shows are left out: the API computes them,
+ * and they are saved through their own endpoint.
+ *
+ * @param {Object} str the STR as the table row holds it
+ * @returns {Object} a copy to send; the argument is not modified
+ */
+export const buildStrRowPayload = (str) => {
+	/* eslint-disable-next-line no-unused-vars */
+	const { targetedGenesPreview, targetedGeneCount, ...fields } = str;
+	return {
+		...buildStrDetailPayload(fields),
+		synonyms: str.synonyms ?? [],
+		secondaryIdentifiers: str.secondaryIdentifiers ?? [],
+		crossReferences: (str.crossReferences ?? []).map(stripUiFields),
+		relatedNotes: (str.relatedNotes ?? []).map(stripRelatedNote),
+		references: (str.references ?? []).map(stripReference),
+	};
+};
+
+/**
+ * An STR's gene associations as the search results show them: the first few and their total. Associations already
+ * stored come before new ones, as the API lists them.
+ *
+ * @param {Object[]} associations the STR's gene associations
+ * @returns {{targetedGenesPreview: Object[], targetedGeneCount: number}}
+ */
+export const summarizeTargetedGenes = (associations) => {
+	const ordered = [
+		...associations.filter((association) => association.id),
+		...associations.filter((association) => !association.id),
+	];
+	return {
+		targetedGenesPreview: ordered.slice(0, TARGETED_GENES_PREVIEW_SIZE).map((association) => {
+			const gene = association.sequenceTargetingReagentGeneAssociationObject;
+			return {
+				relation: association.relation?.name ?? null,
+				geneSymbol: gene?.geneSymbol?.displayText ?? null,
+				geneIdentifier: getIdentifier(gene) || null,
+			};
+		}),
+		targetedGeneCount: associations.length,
+	};
 };

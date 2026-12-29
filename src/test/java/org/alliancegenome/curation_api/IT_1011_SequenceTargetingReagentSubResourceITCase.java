@@ -1,5 +1,6 @@
 package org.alliancegenome.curation_api;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -25,6 +26,7 @@ import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
 import org.alliancegenome.curation_api.model.entities.ontology.NCBITaxonTerm;
+import org.alliancegenome.curation_api.model.entities.ontology.SOTerm;
 import org.alliancegenome.curation_api.resources.TestContainerResource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
@@ -62,6 +64,11 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	private static final String TAXON = "NCBITaxon:7955";
 	private static final String INVALID_TAXON = "NCBITaxon:Invalid";
 	private static final String OBSOLETE_TAXON = "NCBITaxon:0000";
+	private static final String STR_TYPE = "SO:6703001";
+	private static final String OTHER_STR_TYPE = "SO:6703002";
+	private static final String OBSOLETE_STR_TYPE = "SO:6703003";
+	private static final String LATER_OBSOLETE_STR_TYPE = "SO:6703004";
+	private static final String INVALID_STR_TYPE = "SO:Invalid";
 	private static final String GENE_ASSOCIATIONS = "sequenceTargetingReagentGeneAssociations";
 	private static final String GENE_FIELD = "sequenceTargetingReagentGeneAssociationObject";
 
@@ -80,6 +87,8 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		new StringList("secondaryids", "secondaryIdentifiers", "secondaryId")
 	);
 
+	private static final List<String> UPDATE_PATHS = List.of("/api/sqtr", "/api/sqtr/updateDetail");
+
 	private Long strId;
 	private Gene gene;
 	private Gene otherGene;
@@ -91,6 +100,9 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	private VocabularyTerm commentNoteType;
 	private ResourceDescriptorPage xrefPage;
 	private Long firstAssociationId;
+	private SOTerm strType;
+	private SOTerm otherStrType;
+	private SOTerm obsoleteStrType;
 
 	private void loadRequiredEntities() {
 		VocabularyTerm symbolNameType = getVocabularyTerm(getVocabulary(VocabularyConstants.NAME_TYPE_VOCABULARY), "nomenclature_symbol");
@@ -104,6 +116,9 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		targets.setName("targets");
 		commentNoteType = getVocabularyTerm(getVocabulary(VocabularyConstants.NOTE_TYPE_VOCABULARY), "comment");
 		xrefPage = createResourceDescriptorPage("default", "http://test.org/strsub/[%s]", createResourceDescriptor("STRSUB"));
+		strType = createSoTerm(STR_TYPE, "strsubtest type", false);
+		otherStrType = createSoTerm(OTHER_STR_TYPE, "strsubtest other type", false);
+		obsoleteStrType = createSoTerm(OBSOLETE_STR_TYPE, "strsubtest obsolete type", true);
 		strId = createSequenceTargetingReagent(STR_ID, false, "strsubtest-str-1").getId();
 	}
 
@@ -115,6 +130,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		SequenceTargetingReagent str = new SequenceTargetingReagent();
 		str.setPrimaryExternalId(CREATED_STR_ID);
 		str.setName("strsubtest-created");
+		str.setStrType(strType);
 		str.setTaxon(getNCBITaxonTerm(TAXON));
 		str.setSynonyms(List.of("strsubtest created synonym"));
 		str.setSecondaryIdentifiers(List.of("STRSUBTEST:Created2"));
@@ -126,6 +142,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			statusCode(200).
 			body("entity.id", notNullValue()).
 			body("entity.name", is("strsubtest-created")).
+			body("entity.strType.curie", is(STR_TYPE)).
 			body("entity.taxon.curie", is(TAXON)).
 			body("entity.synonyms", containsInAnyOrder("strsubtest created synonym")).
 			body("entity.secondaryIdentifiers", containsInAnyOrder("STRSUBTEST:Created2")).
@@ -484,6 +501,110 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	@Test
 	@Order(22)
+	public void createRejectsUnknownAndObsoleteStrTypes() {
+		SequenceTargetingReagent str = new SequenceTargetingReagent();
+		str.setName("strsubtest-rejected");
+		str.setTaxon(getNCBITaxonTerm(TAXON));
+		str.setStrType(soTerm(INVALID_STR_TYPE));
+
+		RestAssured.given().contentType("application/json").body(str).when().post("/api/sqtr").then().
+			statusCode(400).
+			body("errorMessages.strType", is(ValidationConstants.INVALID_MESSAGE));
+
+		str.setStrType(obsoleteStrType);
+
+		RestAssured.given().contentType("application/json").body(str).when().post("/api/sqtr").then().
+			statusCode(400).
+			body("errorMessages.strType", is(ValidationConstants.OBSOLETE_MESSAGE));
+	}
+
+	@Test
+	@Order(23)
+	public void strTypeIsSetChangedAndClearedByBothUpdates() {
+		for (String path : UPDATE_PATHS) {
+			putStrType(path, strType).then().statusCode(200).body("entity.strType.curie", is(STR_TYPE));
+			putStrType(path, soTerm(OTHER_STR_TYPE)).then().statusCode(200).body("entity.strType.curie", is(OTHER_STR_TYPE));
+			assertThat(((Map<?, ?>) storedStr().get("strType")).get("curie"), is(otherStrType.getCurie()));
+			putStrType(path, null).then().statusCode(200).body("entity.strType", nullValue());
+			assertThat(storedStr().get("strType"), nullValue());
+		}
+	}
+
+	@Test
+	@Order(24)
+	public void updatesRejectUnknownAndObsoleteStrTypesAndKeepTheStoredOne() {
+		putStrType("/api/sqtr", strType).then().statusCode(200);
+
+		for (String path : UPDATE_PATHS) {
+			putStrType(path, soTerm(INVALID_STR_TYPE)).then().
+				statusCode(400).
+				body("errorMessages.strType", is(ValidationConstants.INVALID_MESSAGE));
+			putStrType(path, obsoleteStrType).then().
+				statusCode(400).
+				body("errorMessages.strType", is(ValidationConstants.OBSOLETE_MESSAGE));
+			assertThat(((Map<?, ?>) storedStr().get("strType")).get("curie"), is(STR_TYPE));
+		}
+	}
+
+	@Test
+	@Order(25)
+	public void strTypeThatBecameObsoleteIsKept() {
+		SOTerm laterObsoleteStrType = createSoTerm(LATER_OBSOLETE_STR_TYPE, "strsubtest later obsolete type", false);
+		putStrType("/api/sqtr", laterObsoleteStrType).then().statusCode(200);
+
+		laterObsoleteStrType.setObsolete(true);
+		RestAssured.given().contentType("application/json").body(laterObsoleteStrType).when().put("/api/soterm").then().
+			statusCode(200);
+
+		for (String path : UPDATE_PATHS) {
+			RestAssured.given().contentType("application/json").body(storedStr()).when().put(path).then().
+				statusCode(200).
+				body("entity.strType.curie", is(LATER_OBSOLETE_STR_TYPE));
+		}
+	}
+
+	@Test
+	@Order(26)
+	public void rowSentBackUnchangedKeepsEverything() {
+		for (StringList list : STRING_LISTS) {
+			putStrings(strId, list, "STRSUBTEST kept, with a comma").then().statusCode(200);
+		}
+		putList(strId, "references", new Reference[] {evidence}).then().statusCode(200);
+		putList(strId, "relatednotes", List.of(note("STRSUBTEST kept note", evidence))).then().statusCode(200);
+		putList(strId, "crossreferences", List.of(crossReference("STRSUB:0003"))).then().statusCode(200);
+		Map<String, Object> row = storedStr();
+
+		RestAssured.given().contentType("application/json").body(row).when().put("/api/sqtr").then().
+			statusCode(200).
+			body("entity.name", is(row.get("name"))).
+			body("entity.taxon.curie", is(TAXON)).
+			body("entity.strType.curie", is(LATER_OBSOLETE_STR_TYPE)).
+			body("entity.synonyms", containsInAnyOrder("STRSUBTEST kept, with a comma")).
+			body("entity.secondaryIdentifiers", containsInAnyOrder("STRSUBTEST kept, with a comma")).
+			body("entity.references.curie", containsInAnyOrder(EVIDENCE)).
+			body("entity.relatedNotes.freeText", containsInAnyOrder("STRSUBTEST kept note")).
+			body("entity.crossReferences.referencedCurie", containsInAnyOrder("STRSUB:0003")).
+			body("entity.targetedGeneCount", is(1));
+	}
+
+	/** Deprecating an STR adds such a note, which a curator's save of the deprecated STR sends back. */
+	@Test
+	@Order(27)
+	public void strWithADeprecationNoteCanBeSaved() {
+		Note deprecationNote = note("STRSUBTEST deprecation reason", evidence);
+		deprecationNote.setNoteType(getVocabularyTerm(getVocabulary(VocabularyConstants.NOTE_TYPE_VOCABULARY), VocabularyConstants.DEPRECATION_REASON_TERM));
+		putList(strId, "relatednotes", List.of(deprecationNote)).then().statusCode(200);
+		Map<String, Object> row = storedStr();
+		row.put("name", "strsubtest-deprecated");
+
+		RestAssured.given().contentType("application/json").body(row).when().put("/api/sqtr").then().
+			statusCode(200).
+			body("entity.name", is("strsubtest-deprecated")).
+			body("entity.relatedNotes.noteType.name", containsInAnyOrder(VocabularyConstants.DEPRECATION_REASON_TERM));
+	}
+
+	@Test
+	@Order(28)
 	public void emptyListClearsGeneAssociations() {
 		putList(strId, "geneassociations", List.of()).then().
 			statusCode(200).
@@ -491,7 +612,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(23)
+	@Order(29)
 	public void missingBodyIsRejected() {
 		for (StringList list : STRING_LISTS) {
 			RestAssured.given().contentType("application/json").body("null").when().put(endpoint(strId, list.path())).then().
@@ -504,7 +625,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(24)
+	@Order(30)
 	public void unknownStrIsRejected() {
 		for (String path : List.of("synonyms", "secondaryids", "crossreferences", "relatednotes", "references", "geneassociations")) {
 			getList(-1L, path).then().
@@ -518,7 +639,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	/** Deletes the STRs this test made, so later tests that count STRs don't find them. */
 	@Test
-	@Order(25)
+	@Order(31)
 	public void deleteTheStrs() {
 		for (String identifier : List.of(STR_ID, CREATED_STR_ID)) {
 			RestAssured.given().when().delete("/api/sqtr/" + identifier).then().
@@ -591,6 +712,18 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		NCBITaxonTerm taxon = new NCBITaxonTerm();
 		taxon.setCurie(curie);
 		return taxon;
+	}
+
+	private SOTerm soTerm(String curie) {
+		SOTerm term = new SOTerm();
+		term.setCurie(curie);
+		return term;
+	}
+
+	private Response putStrType(String path, SOTerm newStrType) {
+		Map<String, Object> row = storedStr();
+		row.put("strType", newStrType);
+		return RestAssured.given().contentType("application/json").body(row).when().put(path);
 	}
 
 	private String geneRow(String geneId) {

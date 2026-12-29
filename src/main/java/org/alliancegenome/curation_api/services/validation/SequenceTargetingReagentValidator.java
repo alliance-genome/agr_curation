@@ -8,11 +8,13 @@ import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.SequenceTargetingReagentDAO;
+import org.alliancegenome.curation_api.dao.ontology.SoTermDAO;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.Reference;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
+import org.alliancegenome.curation_api.model.entities.ontology.SOTerm;
 import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.alliancegenome.curation_api.services.CurieMintService;
 import org.alliancegenome.curation_api.services.helpers.SubResourceListHelper;
@@ -32,6 +34,7 @@ public class SequenceTargetingReagentValidator extends GenomicEntityValidator<Se
 	private static final Function<SequenceTargetingReagentGeneAssociation, String> GENE_ASSOCIATION_IDENTITY = SequenceTargetingReagentGeneAssociationValidator::identity;
 
 	@Inject SequenceTargetingReagentDAO strDAO;
+	@Inject SoTermDAO soTermDAO;
 	@Inject CurieMintService curieMintService;
 	@Inject SequenceTargetingReagentGeneAssociationValidator strGeneAssociationValidator;
 
@@ -122,6 +125,9 @@ public class SequenceTargetingReagentValidator extends GenomicEntityValidator<Se
 
 		String name = validateName(uiEntity);
 		dbEntity.setName(name);
+
+		SOTerm strType = validateEntity(soTermDAO, "strType", uiEntity.getStrType(), dbEntity.getStrType());
+		dbEntity.setStrType(strType);
 
 		List<String> synonyms = null;
 		List<String> secondaryIds = null;

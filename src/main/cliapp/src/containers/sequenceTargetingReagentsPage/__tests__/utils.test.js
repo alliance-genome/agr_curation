@@ -3,7 +3,9 @@ import {
 	moreTargetedGenesText,
 	targetedGenesFindParams,
 	buildStrDetailPayload,
+	buildStrRowPayload,
 	getPendingStrFields,
+	summarizeTargetedGenes,
 } from '../utils';
 
 describe('targeted gene helpers', () => {
@@ -62,5 +64,62 @@ describe('STR detail save helpers', () => {
 		expect(getPendingStrFields({ ...savedStr, taxon: { curie: '' } }, savedStr)).toEqual(new Set(['taxon']));
 		expect(getPendingStrFields(savedStr, savedStr)).toEqual(new Set());
 		expect(getPendingStrFields(savedStr, undefined)).toEqual(new Set());
+	});
+});
+
+describe('STR row save helpers', () => {
+	it('sends every list, as the API clears a missing one, and leaves the row as it is', () => {
+		const str = {
+			id: 7,
+			name: 'MO1-pax6a',
+			strType: { curie: 'SO:0000034' },
+			taxon: { curie: 'NCBITaxon:7955' },
+			synonyms: ['MO1, splice'],
+			crossReferences: [{ id: 1, referencedCurie: 'ZFIN:1', dataKey: 'a', resourceDescriptor: { prefix: 'ZFIN' } }],
+			relatedNotes: [{ id: 2, freeText: 'note', dataKey: 'b' }],
+			references: [{ id: 3, curie: 'AGRKB:101', shortCitation: 'Author' }],
+			targetedGenesPreview: [{ geneSymbol: 'pax6a' }],
+			targetedGeneCount: 1,
+		};
+		const original = structuredClone(str);
+
+		expect(buildStrRowPayload(str)).toEqual({
+			id: 7,
+			name: 'MO1-pax6a',
+			strType: { curie: 'SO:0000034' },
+			taxon: { curie: 'NCBITaxon:7955' },
+			synonyms: ['MO1, splice'],
+			secondaryIdentifiers: [],
+			crossReferences: [{ id: 1, referencedCurie: 'ZFIN:1' }],
+			relatedNotes: [{ id: 2, freeText: 'note' }],
+			references: [{ type: 'Reference', curie: 'AGRKB:101' }],
+		});
+		expect(str).toEqual(original);
+	});
+
+	it('sends a cleared taxon as unset', () => {
+		expect(buildStrRowPayload({ id: 7, taxon: null }).taxon).toBeUndefined();
+	});
+
+	it('summarizes the targeted genes as the search results do, stored ones first', () => {
+		const association = (id, gene) => ({
+			id,
+			relation: { name: 'targets' },
+			sequenceTargetingReagentGeneAssociationObject: gene,
+		});
+		const summary = summarizeTargetedGenes([
+			association(undefined, { curie: 'AGRKB:1', geneSymbol: { displayText: 'new' } }),
+			...[1, 2, 3, 4].map((id) => association(id, { modInternalId: `gene-${id}` })),
+			association(5, { primaryExternalId: 'ZFIN:5', modInternalId: 'gene-5', curie: 'AGRKB:5' }),
+		]);
+
+		expect(summary.targetedGeneCount).toBe(6);
+		expect(summary.targetedGenesPreview).toHaveLength(5);
+		expect(summary.targetedGenesPreview[0]).toEqual({
+			relation: 'targets',
+			geneSymbol: null,
+			geneIdentifier: 'gene-1',
+		});
+		expect(summary.targetedGenesPreview[4].geneIdentifier).toBe('ZFIN:5');
 	});
 });

@@ -14,6 +14,7 @@ import { DialogTriggerButton } from '../widgets/DialogTriggerButton';
  * @param {string} [displayHtml] - label rendered as HTML, taking precedence over `displayText`
  * @param {string} [addText] - label shown when the field is empty
  * @param {string} [tooltipObject] - entity name for the edit-message tooltip
+ * @param {string} [tooltipMessage] - the whole tooltip, for a dialog that is not saved with its row
  * @returns {JSX.Element}
  */
 export const DialogTriggerTableEditor = ({
@@ -24,6 +25,7 @@ export const DialogTriggerTableEditor = ({
 	displayHtml,
 	addText,
 	tooltipObject,
+	tooltipMessage,
 }) => (
 	<TableField editorOptions={editorOptions} field={errorField}>
 		<DialogTriggerButton
@@ -32,6 +34,7 @@ export const DialogTriggerTableEditor = ({
 			displayHtml={displayHtml}
 			addText={addText}
 			tooltipObject={tooltipObject}
+			tooltipMessage={tooltipMessage}
 		/>
 	</TableField>
 );
