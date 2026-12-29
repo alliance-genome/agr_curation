@@ -12,7 +12,6 @@ import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 
 export const LiteratureReferenceTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 
 	const [totalRecords, setTotalRecords] = useState(0);
@@ -27,7 +26,7 @@ export const LiteratureReferenceTable = () => {
 			{
 				field: 'curie',
 				header: 'Curie',
-				sortable: { isInEditMode },
+				sortable: true,
 				filter: true,
 				filterConfig: FILTER_CONFIGS.curieFilterConfig,
 			},
@@ -66,12 +65,11 @@ export const LiteratureReferenceTable = () => {
 			{
 				field: 'short_citation',
 				header: 'Short Citation',
-				sortable: { isInEditMode },
+				sortable: true,
 				filter: true,
 				filterConfig: FILTER_CONFIGS.literatureShortCitationFilterConfig,
 			},
 		],
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[]
 	);
 	const DEFAULT_COLUMN_WIDTH = 20;
@@ -90,7 +88,6 @@ export const LiteratureReferenceTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setLiteratureReferences,
 		setTotalRecords,
 		toast_topleft,
@@ -113,8 +110,6 @@ export const LiteratureReferenceTable = () => {
 				columns={columns}
 				dataKey="curie"
 				isEditable={false}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				defaultColumnWidth={DEFAULT_COLUMN_WIDTH}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}

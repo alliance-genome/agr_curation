@@ -42,7 +42,6 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 	const toast_topleft = useRef(null);
 	const toast_topright = useRef(null);
 
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [htpExpressionDatasetSampleAnnotations, setHtpExpressionDatasetSampleAnnotations] = useState([]);
@@ -77,7 +76,7 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 			{
 				field: 'htpExpressionSample.curie',
 				header: 'Expression Sample',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => (
 					<ListDialogTemplate
 						entities={rowData.htpExpressionSample ? [rowData.htpExpressionSample] : []}
@@ -91,28 +90,28 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 			{
 				field: 'curie',
 				header: 'Sample Curie',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.curie} />,
 				filterConfig: FILTER_CONFIGS.curieFilterConfig,
 			},
 			{
 				field: 'htpExpressionSampleTitle',
 				header: 'Sample Title',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.htpExpressionSampleTitle} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetSampleAnnotationTitleFilterConfig,
 			},
 			{
 				field: 'taxon.name',
 				header: 'Sample Taxon',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <OntologyTermTemplate term={rowData.taxon} />,
 				filterConfig: FILTER_CONFIGS.taxonFilterConfig,
 			},
 			{
 				field: 'htpExpressionSampleType.name',
 				header: 'Sample Type',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <OntologyTermTemplate term={rowData.htpExpressionSampleType} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetSampleAnnotationTypeFilterConfig,
 			},
@@ -139,7 +138,7 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 			{
 				field: 'datasetIds.curie',
 				header: 'Biological Reference',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => (
 					<ListDialogTemplate
 						entities={rowData.datasetIds}
@@ -153,21 +152,21 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 			{
 				field: 'assemblyVersions',
 				header: 'Sample Assembly Versions',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringListTemplate list={rowData.assemblyVersions} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetSampleAnnotationAssemblyVersionsFilterConfig,
 			},
 			{
 				field: 'abundance',
 				header: 'Sample Abundance',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.abundance} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetSampleAnnotationAbundanceFilterConfig,
 			},
 			{
 				field: 'expressionAssayUsed.name',
 				header: 'Sample Assay Used',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <OntologyTermTemplate term={rowData.expressionAssayUsed} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetSampleAnnotationAssayUsedFilterConfig,
 			},
@@ -187,7 +186,7 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 			{
 				field: 'geneticSex.name',
 				header: 'Sample Genetic Sex',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.geneticSex?.name} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetSampleAnnotationGeneticSexFilterConfig,
 			},
@@ -207,7 +206,7 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 			{
 				field: 'sequencingFormat.name',
 				header: 'Sample Sequencing Format',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.sequencingFormat?.name} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetSampleAnnotationSequencingFormatFilterConfig,
 			},
@@ -223,54 +222,53 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 			{
 				field: 'dataProvider.abbreviation',
 				header: 'Sample Data Provider',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.dataProvider?.abbreviation} />,
 				filterConfig: FILTER_CONFIGS.htpExpressionDatasetSampleAnnotationDataProviderFilterConfig,
 			},
 			{
 				field: 'updatedBy.uniqueId',
 				header: 'Sample Updated By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.updatedBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.updatedByFilterConfig,
 			},
 			{
 				field: 'dateUpdated',
 				header: 'Sample Date Updated',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.dateUpdated} />,
 				filterConfig: FILTER_CONFIGS.dateUpdatedFilterConfig,
 			},
 			{
 				field: 'createdBy.uniqueId',
 				header: 'Sample Created By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.createdBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.createdByFilterConfig,
 			},
 			{
 				field: 'dateCreated',
 				header: 'Sample Date Created',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.dateCreated} />,
 				filterConfig: FILTER_CONFIGS.dateCreatedFilterConfig,
 			},
 			{
 				field: 'internal',
 				header: 'Sample Internal',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <BooleanTemplate value={rowData.internal} />,
 				filterConfig: FILTER_CONFIGS.internalFilterConfig,
 			},
 			{
 				field: 'obsolete',
 				header: 'Sample Obsolete',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <BooleanTemplate value={rowData.obsolete} />,
 				filterConfig: FILTER_CONFIGS.obsoleteFilterConfig,
 			},
 		],
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[]
 	);
 
@@ -291,7 +289,6 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
 		fixedFilters,
-		setIsInEditMode,
 		setEntities: setHtpExpressionDatasetSampleAnnotations,
 		setTotalRecords,
 		toast_topleft,
@@ -318,8 +315,6 @@ export const HTPExpressionDatasetSampleAnnotationsTable = ({
 					hasDetails={true}
 					detailsEndpoint="htp-expression-dataset-sample"
 					getDetailsIdentifier={(rowData) => rowData.curie || rowData.id?.toString()}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

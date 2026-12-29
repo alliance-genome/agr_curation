@@ -36,7 +36,6 @@ import { getIdentifier } from '../../utils/utils';
 import { GenomicLocationsReadOnlyDialog } from './genomicLocations/GenomicLocationsReadOnlyDialog';
 
 export const VariantsTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 
 	const [totalRecords, setTotalRecords] = useState(0);
@@ -114,7 +113,7 @@ export const VariantsTable = () => {
 			{
 				field: 'curie',
 				header: 'Curie',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.curie} />,
 				filterConfig: FILTER_CONFIGS.curieFilterConfig,
 			},
@@ -303,7 +302,6 @@ export const VariantsTable = () => {
 				),
 			},
 		],
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[variantStatusTerms]
 	);
 
@@ -320,7 +318,6 @@ export const VariantsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setVariants,
 		setTotalRecords,
 		toast_topleft,
@@ -361,8 +358,6 @@ export const VariantsTable = () => {
 					deletionMethod={variantService.deleteVariant}
 					deprecateOption={true}
 					mutation={mutation}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

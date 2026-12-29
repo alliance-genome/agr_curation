@@ -494,14 +494,17 @@ export function getUniqueItemsByProperty(items, propName) {
 	);
 }
 
-export function validateBioEntityFields(
-	updatedRow,
-	setUiErrorMessages,
-	event,
-	setIsInEditMode,
-	closeRowRef,
-	areUiErrors
-) {
+/**
+ * Checks that a disease annotation's subject and SGD strain background were picked from the suggestions. Typed text
+ * leaves an object with a single property. Sets an error on each field that fails, and clears it on each that passes.
+ *
+ * @param {Object} updatedRow - the edited annotation
+ * @param {(update: (uiErrorMessages: Object) => Object) => void} setUiErrorMessages - updates the errors, keyed by row
+ *   index and then field
+ * @param {{index: number}} event - the row save event, with the row's index
+ * @param {{current: boolean}} areUiErrors - a ref, set to true when a field fails
+ */
+export function validateBioEntityFields(updatedRow, setUiErrorMessages, event, areUiErrors) {
 	const bioEntityFieldNames = ['diseaseAnnotationSubject', 'sgdStrainBackground'];
 
 	bioEntityFieldNames.forEach((field) => {
@@ -517,7 +520,6 @@ export function validateBioEntityFields(
 				return _uiErrorMessages;
 			});
 
-			setIsInEditMode(false);
 			areUiErrors.current = true;
 		} else {
 			setUiErrorMessages((uiErrorMessages) => {

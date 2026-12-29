@@ -17,7 +17,6 @@ import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 
 export const GeneMolecularInteractionsTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false); //needs better name
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [geneMolecularInteractions, setGeneMolecularInteractions] = useState([]);
@@ -193,7 +192,6 @@ export const GeneMolecularInteractionsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setGeneMolecularInteractions,
 		setTotalRecords,
 		toast_topleft,
@@ -217,8 +215,6 @@ export const GeneMolecularInteractionsTable = () => {
 					columns={columns}
 					toasts={{ toast_topleft, toast_topright }}
 					isEditable={false}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					sortMapping={sortMapping}
 					errorObject={{ errorMessages, setErrorMessages, uiErrorMessages, setUiErrorMessages }}
 					deletionEnabled={false}

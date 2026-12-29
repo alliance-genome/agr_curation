@@ -16,7 +16,6 @@ import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 
 export const AlleleGeneAssociationsTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [alleleGeneAssociations, setAlleleGeneAssociations] = useState([]);
 	const [errorMessages, setErrorMessages] = useState({});
@@ -159,7 +158,6 @@ export const AlleleGeneAssociationsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setAlleleGeneAssociations,
 		setTotalRecords,
 		toast_topleft,
@@ -183,8 +181,6 @@ export const AlleleGeneAssociationsTable = () => {
 				columns={columns}
 				toasts={{ toast_topleft, toast_topright }}
 				isEditable={false}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				sortMapping={sortMapping}
 				errorObject={{ errorMessages, setErrorMessages, uiErrorMessages, setUiErrorMessages }}
 				deletionEnabled={false}

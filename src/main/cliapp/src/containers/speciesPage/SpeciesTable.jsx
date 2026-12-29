@@ -20,7 +20,6 @@ import { SpeciesService } from '../../service/SpeciesService';
 import { Endpoints } from '../../constants/Endpoints';
 
 export const SpeciesTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [species, setSpecies] = useState([]);
@@ -154,7 +153,6 @@ export const SpeciesTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setSpecies,
 		setTotalRecords,
 		toast_topleft,
@@ -178,8 +176,6 @@ export const SpeciesTable = () => {
 					columns={columns}
 					isEditable={true}
 					mutation={mutation}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

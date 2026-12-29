@@ -35,7 +35,6 @@ import { NewAGMButton, useOpenAGMCreatePage } from './NewAGMButton';
 import { getIdentifier } from '../../utils/utils';
 
 export const AffectedGenomicModelTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [agms, setAgms] = useState([]);
@@ -405,7 +404,6 @@ export const AffectedGenomicModelTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setAgms,
 		setTotalRecords,
 		toast_topleft,
@@ -440,8 +438,6 @@ export const AffectedGenomicModelTable = () => {
 					isEditable={true}
 					hasDetails={true}
 					mutation={mutation}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

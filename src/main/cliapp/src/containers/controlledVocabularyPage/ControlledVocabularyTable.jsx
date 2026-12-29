@@ -36,7 +36,6 @@ export const ControlledVocabularyTable = () => {
 	const toast_topright = useRef(null);
 	const [errorMessages, setErrorMessages] = useState({});
 
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [vocabularies, setVocabularies] = useState(null);
 	const [newTermDialog, setNewTermDialog] = useState(false);
@@ -221,7 +220,6 @@ export const ControlledVocabularyTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setTerms,
 		setTotalRecords,
 		toast_topleft,
@@ -244,8 +242,6 @@ export const ControlledVocabularyTable = () => {
 				columns={columns}
 				isEditable={true}
 				mutation={mutation}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}
 				headerButtons={createButtons}

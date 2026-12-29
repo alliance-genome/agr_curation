@@ -12,7 +12,6 @@ import { errorMessageOf } from '../utils/utils';
  * @param {Object} [options.sortMapping] - sort fields to send in place of a column's own field
  * @param {string[]} [options.nonNullFieldsTable] - fields every result must have
  * @param {Object} [options.fixedFilters] - filters sent with every search but not shown in the table
- * @param {Function} options.setIsInEditMode - sets whether the table is being edited
  * @param {Function} options.setEntities - sets the rows shown in the table
  * @param {Function} options.setTotalRecords - sets the total number of matching records
  * @param {Object} options.toast_topleft - ref to the toast that shows search errors
@@ -25,7 +24,6 @@ export const useGetTableData = ({
 	sortMapping,
 	nonNullFieldsTable,
 	fixedFilters,
-	setIsInEditMode,
 	setEntities,
 	setTotalRecords,
 	toast_topleft,
@@ -69,11 +67,10 @@ export const useGetTableData = ({
 	// Handle query success in useEffect (v5 removed onSuccess from useQuery)
 	useEffect(() => {
 		if (isSuccess && data) {
-			setIsInEditMode(false);
 			setEntities(data.results);
 			setTotalRecords(data.totalResults);
 		}
-	}, [data, setIsInEditMode, setEntities, setTotalRecords, isSuccess]);
+	}, [data, setEntities, setTotalRecords, isSuccess]);
 
 	return { data, isSuccess, isError, isPending, isFetching, isLoading };
 };

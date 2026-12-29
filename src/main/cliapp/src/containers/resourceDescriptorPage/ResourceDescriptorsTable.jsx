@@ -22,7 +22,6 @@ import { BooleanTableEditor } from '../../components/Editors/dropdown/boolean/Bo
 import { NewResourceDescriptorForm } from './NewResourceDescriptorForm';
 
 export const ResourceDescriptorsTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 
@@ -163,7 +162,6 @@ export const ResourceDescriptorsTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setResourceDescriptors,
 		setTotalRecords,
 		toast_topleft,
@@ -199,8 +197,6 @@ export const ResourceDescriptorsTable = () => {
 				columns={columns}
 				isEditable={true}
 				mutation={mutation}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				headerButtons={headerButtons}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}

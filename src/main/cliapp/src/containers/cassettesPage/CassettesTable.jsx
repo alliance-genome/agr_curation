@@ -104,7 +104,6 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 	const [transgenicToolComponentsEditData, setTransgenicToolComponentsEditData] = useState({ dialog: false });
 	const [strComponentsEditData, setStrComponentsEditData] = useState({ dialog: false });
 
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [cassettes, setCassettes] = useState([]);
@@ -207,28 +206,28 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 			{
 				field: 'curie',
 				header: 'Curie',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.curie} />,
 				filterConfig: FILTER_CONFIGS.curieFilterConfig,
 			},
 			{
 				field: 'uniqueId',
 				header: 'Unique ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.uniqueidFilterConfig,
 			},
 			{
 				field: 'primaryExternalId',
 				header: 'Primary External ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.primaryExternalId} />,
 				filterConfig: FILTER_CONFIGS.primaryExternalIdFilterConfig,
 			},
 			{
 				field: 'modInternalId',
 				header: 'MOD Internal ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.modInternalId} />,
 				filterConfig: FILTER_CONFIGS.modInternalIdFilterConfig,
 			},
@@ -332,7 +331,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 						underline={true}
 					/>
 				),
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.cassetteComponentsFilterConfig,
 				editor: componentsEditor('cassetteComponents', setComponentsEditData, 'Components'),
 			},
@@ -348,7 +347,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 						underline={true}
 					/>
 				),
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.cassetteGenomicEntityAssociationsFilterConfig,
 				editor: componentsEditor('cassetteGenomicEntityAssociations', setGenomicEntityComponentsEditData, 'Components'),
 			},
@@ -364,7 +363,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 						underline={true}
 					/>
 				),
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.cassetteTransgenicToolAssociationsFilterConfig,
 				editor: componentsEditor(
 					'cassetteTransgenicToolAssociations',
@@ -384,7 +383,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 						underline={true}
 					/>
 				),
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.cassetteStrAssociationsFilterConfig,
 				editor: componentsEditor('cassetteStrAssociations', setStrComponentsEditData, 'Components'),
 			},
@@ -393,7 +392,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 				columnKey: 'cassetteUses.uses.name',
 				header: 'Uses',
 				body: (rowData) => <StringListTemplate list={useStrings(rowData.cassetteUses)} />,
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.cassetteUsesFilterConfig,
 				editor: (editorOptions) => {
 					const count = editorOptions.rowData.cassetteUses?.length;
@@ -416,7 +415,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 				body: (rowData) => (
 					<TruncatedReferencesTemplate references={rowData.references} identifier={rowData.primaryExternalId} />
 				),
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.referencesFilterConfig,
 				editor: (editorOptions) => <ReferencesTableEditor editorOptions={editorOptions} />,
 			},
@@ -426,26 +425,26 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 				body: (rowData) => <BooleanTemplate value={rowData.placeholder} />,
 				filter: true,
 				filterConfig: FILTER_CONFIGS.placeholderFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field={'placeholder'} />,
 			},
 			{
 				field: 'dataProvider.abbreviation',
 				header: 'Data Provider',
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.cassetteDataProviderFilterConfig,
 			},
 			{
 				field: 'updatedBy.uniqueId',
 				header: 'Updated By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.updatedBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.updatedByFilterConfig,
 			},
 			{
 				field: 'dateUpdated',
 				header: 'Date Updated',
-				sortable: { isInEditMode },
+				sortable: true,
 				filter: true,
 				body: (rowData) => <StringTemplate string={rowData.dateUpdated} />,
 				filterConfig: FILTER_CONFIGS.dateUpdatedFilterConfig,
@@ -453,7 +452,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 			{
 				field: 'createdBy.uniqueId',
 				header: 'Created By',
-				sortable: { isInEditMode },
+				sortable: true,
 				filter: true,
 				body: (rowData) => <StringTemplate string={rowData.createdBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.createdByFilterConfig,
@@ -461,7 +460,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 			{
 				field: 'dateCreated',
 				header: 'Date Created',
-				sortable: { isInEditMode },
+				sortable: true,
 				filter: true,
 				body: (rowData) => <StringTemplate string={rowData.dateCreated} />,
 				filterConfig: FILTER_CONFIGS.dateCreatedFilterConfig,
@@ -472,7 +471,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 				body: (rowData) => <BooleanTemplate value={rowData.internal} />,
 				filter: true,
 				filterConfig: FILTER_CONFIGS.internalFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field={'internal'} />,
 			},
 			{
@@ -481,7 +480,7 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 				body: (rowData) => <BooleanTemplate value={rowData.obsolete} />,
 				filter: true,
 				filterConfig: FILTER_CONFIGS.obsoleteFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field={'obsolete'} />,
 			},
 		],
@@ -506,7 +505,6 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
 		fixedFilters,
-		setIsInEditMode,
 		setEntities: setCassettes,
 		setTotalRecords,
 		toast_topleft,
@@ -540,8 +538,6 @@ export const CassettesTable = ({ tableName = 'Cassettes', fixedFilters, isEditab
 					isEditable={isEditable}
 					mutation={mutation}
 					hasDetails={true}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

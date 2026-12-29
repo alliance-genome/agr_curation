@@ -19,7 +19,6 @@ import { SearchService } from '../../service/SearchService';
 import { Endpoints } from '../../constants/Endpoints';
 
 export const PhenotypeAnnotationsTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false); //needs better name
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [phenotypeAnnotations, setPhenotypeAnnotations] = useState([]);
 	const [conditionRelationsData, setConditionRelationsData] = useState({
@@ -213,7 +212,6 @@ export const PhenotypeAnnotationsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setPhenotypeAnnotations,
 		setTotalRecords,
 		toast_topleft,
@@ -237,8 +235,6 @@ export const PhenotypeAnnotationsTable = () => {
 					columns={columns}
 					toasts={{ toast_topleft, toast_topright }}
 					isEditable={false}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					sortMapping={sortMapping}
 					errorObject={{ errorMessages, setErrorMessages, uiErrorMessages, setUiErrorMessages }}
 					deletionEnabled={false}

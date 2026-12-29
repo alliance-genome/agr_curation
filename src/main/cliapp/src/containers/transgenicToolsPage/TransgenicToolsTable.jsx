@@ -66,7 +66,6 @@ export const TransgenicToolsTable = () => {
 	// SCRUM-6654: the associations are edited in their own pop-up and saved through their own endpoint
 	const [associationsEditData, setAssociationsEditData] = useState({ dialog: false });
 
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [transgenicTools, setTransgenicTools] = useState([]);
@@ -157,28 +156,28 @@ export const TransgenicToolsTable = () => {
 			{
 				field: 'uniqueId',
 				header: 'Unique ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.uniqueidFilterConfig,
 			},
 			{
 				field: 'curie',
 				header: 'Curie',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.curie} />,
 				filterConfig: FILTER_CONFIGS.curieFilterConfig,
 			},
 			{
 				field: 'primaryExternalId',
 				header: 'Primary External ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.primaryExternalId} />,
 				filterConfig: FILTER_CONFIGS.primaryExternalIdFilterConfig,
 			},
 			{
 				field: 'modInternalId',
 				header: 'MOD Internal ID',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <IdTemplate id={rowData.modInternalId} />,
 				filterConfig: FILTER_CONFIGS.modInternalIdFilterConfig,
 			},
@@ -263,7 +262,7 @@ export const TransgenicToolsTable = () => {
 				field: 'crossReferences',
 				columnKey: 'crossReferences.displayName',
 				header: 'Cross References',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <CrossReferencesTemplate list={rowData.crossReferences} />,
 				filterConfig: FILTER_CONFIGS.crossReferencesFilterConfig,
 				editor: listEditor(
@@ -277,7 +276,7 @@ export const TransgenicToolsTable = () => {
 				field: 'transgenicToolUses',
 				columnKey: 'transgenicToolUses.uses.name',
 				header: 'Transgenic Tool Uses',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => (
 					<ListDialogTemplate
 						entities={rowData.transgenicToolUses}
@@ -295,7 +294,7 @@ export const TransgenicToolsTable = () => {
 				columnKey:
 					'transgenicToolTransgenicToolAssociations.transgenicToolTransgenicToolAssociationObject.transgenicToolSymbol.formatText',
 				header: 'Transgenic Tool Associations',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => (
 					<ListDialogTemplate
 						entities={rowData.associatedTransgenicTools}
@@ -327,7 +326,7 @@ export const TransgenicToolsTable = () => {
 				field: 'references',
 				columnKey: 'references.primaryCrossReferenceCurie',
 				header: 'References',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => (
 					<TruncatedReferencesTemplate references={rowData.references} identifier={rowData.primaryExternalId} />
 				),
@@ -337,7 +336,7 @@ export const TransgenicToolsTable = () => {
 			{
 				field: 'dataProvider.abbreviation',
 				header: 'Data Provider',
-				sortable: { isInEditMode },
+				sortable: true,
 				filterConfig: FILTER_CONFIGS.transgenicToolDataProviderFilterConfig,
 			},
 			{
@@ -345,34 +344,34 @@ export const TransgenicToolsTable = () => {
 				header: 'Placeholder',
 				body: (rowData) => <BooleanTemplate value={rowData.placeholder} />,
 				filterConfig: FILTER_CONFIGS.placeholderFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="placeholder" />,
 			},
 			{
 				field: 'updatedBy.uniqueId',
 				header: 'Updated By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.updatedBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.updatedByFilterConfig,
 			},
 			{
 				field: 'dateUpdated',
 				header: 'Date Updated',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.dateUpdated} />,
 				filterConfig: FILTER_CONFIGS.dateUpdatedFilterConfig,
 			},
 			{
 				field: 'createdBy.uniqueId',
 				header: 'Created By',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.createdBy?.uniqueId} />,
 				filterConfig: FILTER_CONFIGS.createdByFilterConfig,
 			},
 			{
 				field: 'dateCreated',
 				header: 'Date Created',
-				sortable: { isInEditMode },
+				sortable: true,
 				body: (rowData) => <StringTemplate string={rowData.dateCreated} />,
 				filterConfig: FILTER_CONFIGS.dateCreatedFilterConfig,
 			},
@@ -381,7 +380,7 @@ export const TransgenicToolsTable = () => {
 				header: 'Internal',
 				body: (rowData) => <BooleanTemplate value={rowData.internal} />,
 				filterConfig: FILTER_CONFIGS.internalFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="internal" />,
 			},
 			{
@@ -389,7 +388,7 @@ export const TransgenicToolsTable = () => {
 				header: 'Obsolete',
 				body: (rowData) => <BooleanTemplate value={rowData.obsolete} />,
 				filterConfig: FILTER_CONFIGS.obsoleteFilterConfig,
-				sortable: { isInEditMode },
+				sortable: true,
 				editor: (editorOptions) => <BooleanTableEditor editorOptions={editorOptions} field="obsolete" />,
 			},
 		],
@@ -413,7 +412,6 @@ export const TransgenicToolsTable = () => {
 	const { isFetching, isLoading } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setTransgenicTools,
 		setTotalRecords,
 		toast_topleft,
@@ -448,8 +446,6 @@ export const TransgenicToolsTable = () => {
 					isEditable={true}
 					mutation={mutation}
 					hasDetails={true}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

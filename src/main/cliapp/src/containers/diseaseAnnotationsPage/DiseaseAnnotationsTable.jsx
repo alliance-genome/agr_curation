@@ -56,7 +56,6 @@ import { useGetTableData } from '../../service/useGetTableData';
 import { useGetUserSettings } from '../../service/useGetUserSettings';
 
 export const DiseaseAnnotationsTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false); //needs better name
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [conditionRelationsData, setConditionRelationsData] = useState({
 		conditionRelations: [],
@@ -620,7 +619,6 @@ export const DiseaseAnnotationsTable = () => {
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
 		sortMapping,
-		setIsInEditMode,
 		setEntities: setDiseaseAnnotations,
 		setTotalRecords,
 		toast_topleft,
@@ -653,8 +651,6 @@ export const DiseaseAnnotationsTable = () => {
 					columns={columns}
 					isEditable={true}
 					mutation={mutation}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages, uiErrorMessages, setUiErrorMessages }}
 					headerButtons={headerButtons}

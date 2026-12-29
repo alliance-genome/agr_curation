@@ -17,7 +17,6 @@ import { CountDialogTemplate } from '../../components/Templates/dialog/CountDial
 import { RelatedNotesReadOnlyDialog } from '../../components/RelatedNotesReadOnlyDialog';
 
 export const GenomeAssembliesTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 	const [genomeAssemblies, setGenomeAssemblies] = useState();
@@ -163,7 +162,6 @@ export const GenomeAssembliesTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setGenomeAssemblies,
 		setTotalRecords,
 		toast_topleft,
@@ -186,8 +184,6 @@ export const GenomeAssembliesTable = () => {
 					setTableState={setTableState}
 					columns={columns}
 					isEditable={false}
-					isInEditMode={isInEditMode}
-					setIsInEditMode={setIsInEditMode}
 					toasts={{ toast_topleft, toast_topright }}
 					errorObject={{ errorMessages, setErrorMessages }}
 					defaultColumnWidth={DEFAULT_COLUMN_WIDTH}

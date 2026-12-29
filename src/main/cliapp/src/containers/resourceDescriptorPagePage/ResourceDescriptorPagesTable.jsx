@@ -21,7 +21,6 @@ import { ResourceDescriptorTableEditor } from '../../components/Editors/autocomp
 import { NewResourceDescriptorPageForm } from './NewResourceDescriptorPageForm';
 
 export const ResourceDescriptorPagesTable = () => {
-	const [isInEditMode, setIsInEditMode] = useState(false);
 	const [errorMessages, setErrorMessages] = useState({});
 	const [totalRecords, setTotalRecords] = useState(0);
 
@@ -148,7 +147,6 @@ export const ResourceDescriptorPagesTable = () => {
 	const { isLoading, isFetching } = useGetTableData({
 		tableState,
 		endpoint: SEARCH_ENDPOINT,
-		setIsInEditMode,
 		setEntities: setResourceDescriptorPages,
 		setTotalRecords,
 		toast_topleft,
@@ -188,8 +186,6 @@ export const ResourceDescriptorPagesTable = () => {
 				columns={columns}
 				isEditable={true}
 				mutation={mutation}
-				isInEditMode={isInEditMode}
-				setIsInEditMode={setIsInEditMode}
 				headerButtons={headerButtons}
 				toasts={{ toast_topleft, toast_topright }}
 				errorObject={{ errorMessages, setErrorMessages }}
