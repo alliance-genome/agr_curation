@@ -1,5 +1,6 @@
 package org.alliancegenome.curation_api.controllers.crud.ontology;
 
+import org.alliancegenome.curation_api.constants.OntologyConstants;
 import org.alliancegenome.curation_api.controllers.base.BaseOntologyTermController;
 import org.alliancegenome.curation_api.dao.ontology.GoTermDAO;
 import org.alliancegenome.curation_api.interfaces.crud.ontology.GoTermCrudInterface;
@@ -21,9 +22,9 @@ public class GoTermCrudController extends BaseOntologyTermController<GoTermServi
 	@PostConstruct
 	public void init() {
 		GenericOntologyLoadConfig config = new GenericOntologyLoadConfig();
-		config.getAltNameSpaces().add("biological_process");
-		config.getAltNameSpaces().add("molecular_function");
-		config.getAltNameSpaces().add("cellular_component");
+		config.getAltNameSpaces().add(OntologyConstants.GO_BIOLOGICAL_PROCESS_NAMESPACE);
+		config.getAltNameSpaces().add(OntologyConstants.GO_MOLECULAR_FUNCTION_NAMESPACE);
+		config.getAltNameSpaces().add(OntologyConstants.GO_CELLULAR_COMPONENT_NAMESPACE);
 		setService(goTermService, GOTerm.class, config);
 	}
 

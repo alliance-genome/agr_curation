@@ -1,0 +1,17 @@
+[
+	{
+		"dateAssigned" : "2024-01-17T07:31:34-08:00",
+		"geneId" : "RDL:Gene0001",
+		"evidence" : {
+			"publicationId" : "PMID:RDL0001"
+		},
+		"assay" : "MMO:RDL0001",
+		"whenExpressed" : {
+			"stageName" : "rdl stage"
+		},
+		"whereExpressed" : {
+			"whereExpressedStatement" : "rdl nucleus",
+			"cellularComponentTermId" : "GO:RDL0002"
+		}
+	}
+]

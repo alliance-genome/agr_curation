@@ -12,4 +12,9 @@ public final class OntologyConstants {
 
 	// Stands in for an UBERON slim term when none of the slim terms apply
 	public static final String UBERON_OTHER = "Other";
+
+	/** GO namespaces, the value of GOTerm.namespace */
+	public static final String GO_BIOLOGICAL_PROCESS_NAMESPACE = "biological_process";
+	public static final String GO_MOLECULAR_FUNCTION_NAMESPACE = "molecular_function";
+	public static final String GO_CELLULAR_COMPONENT_NAMESPACE = "cellular_component";
 }

@@ -13,6 +13,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.constants.YeastStrainTaxonConstants;
 import org.alliancegenome.curation_api.dao.associations.AgmAlleleAssociationDAO;
@@ -45,6 +46,7 @@ import org.alliancegenome.curation_api.model.entities.slotAnnotations.AlleleSyno
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.GeneSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.input.Pagination;
 import org.alliancegenome.curation_api.response.SearchResponse;
+import org.alliancegenome.curation_api.services.helpers.SearchResultDocumentHelper;
 import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -281,11 +283,12 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			FROM Allele a
 			INNER JOIN BiologicalEntity b ON b.id = a.id AND b.obsolete = false AND b.internal = false
 			LEFT JOIN slotannotation sa ON sa.singleallele_id = a.id AND sa.slotannotationtype = 'AlleleFullNameSlotAnnotation'
-			WHERE sa.displaytext IS NULL OR sa.displaytext <> 'wild type'
+			WHERE sa.displaytext IS NULL OR sa.displaytext <> :wildType
 			ORDER BY a.id
 			""";
 
 		Query query = entityManager.createNativeQuery(sql);
+		query.setParameter("wildType", SearchResultConstants.WILD_TYPE_ALLELE_FULL_NAME);
 		List<Object> results = query.getResultList();
 		return results.stream().map(obj -> (Long) obj).collect(Collectors.toList());
 	}
@@ -353,6 +356,76 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 		response.setResults(docs);
 		response.setTotalResults(alleles.size());
 		return response;
+	}
+
+	/**
+	 * Rows of allele id, model primaryExternalId, model full name formatText and species abbreviation, for the models
+	 * of each allele that get a model document. The model ids are the inverse of the model document's alleleIds
+	 * (AffectedGenomicModelDAO.enrichWithComponents).
+	 */
+	@SuppressWarnings("unchecked")
+	public List<Object[]> findAlleleModels(List<Long> alleleIds) {
+		String sql = """
+			SELECT aa.agmalleleassociationobject_id, be.primaryexternalid, sa.formattext, sp.abbreviation
+			FROM agmalleleassociation aa
+			JOIN affectedgenomicmodel agm ON agm.id = aa.agmassociationsubject_id
+			JOIN biologicalentity be ON be.id = agm.id AND be.obsolete = false AND be.internal = false
+			LEFT JOIN slotannotation sa ON sa.singleagm_id = agm.id
+				AND sa.slotannotationtype = 'AgmFullNameSlotAnnotation'
+			LEFT JOIN ontologyterm ot ON ot.id = be.taxon_id
+			LEFT JOIN (SELECT id FROM ontologyterm WHERE curie = :canonicalTaxon) sce ON true
+			LEFT JOIN species sp ON sp.taxon_id = CASE WHEN ot.curie IN :strainTaxa THEN sce.id ELSE be.taxon_id END
+			WHERE aa.agmalleleassociationobject_id IN :alleleIds
+			""";
+		Query query = entityManager.createNativeQuery(sql);
+		query.setParameter("alleleIds", alleleIds);
+		query.setParameter("strainTaxa", YeastStrainTaxonConstants.SCE_STRAIN_TAXA);
+		query.setParameter("canonicalTaxon", YeastStrainTaxonConstants.CANONICAL_SCE_TAXON);
+		return query.getResultList();
+	}
+
+	/**
+	 * Number of disease search result docs whose alleleIds hold each allele. Reverse of DoTermDAO.findDiseaseAlleleIds.
+	 */
+	public Map<Long, Long> getAlleleDiseaseCounts(List<Long> alleleIds) {
+		String sql = """
+			SELECT ada.diseaseannotationsubject_id, COUNT(DISTINCT da.diseaseannotationobject_id)
+			FROM diseaseannotation da
+			JOIN allelediseaseannotation ada ON ada.id = da.id
+			JOIN ontologyterm doterm ON doterm.id = da.diseaseannotationobject_id
+				AND doterm.ontologytermtype = 'DOTerm' AND doterm.obsolete = false AND doterm.internal = false
+			WHERE ada.diseaseannotationsubject_id IN :alleleIds
+			AND da.internal = false AND da.obsolete = false
+			AND EXISTS (SELECT 1 FROM slotannotation sa
+				JOIN biologicalentity be ON be.id = sa.singleallele_id
+				JOIN species sp ON sp.taxon_id = be.taxon_id
+				WHERE sa.singleallele_id = ada.diseaseannotationsubject_id
+				AND sa.slotannotationtype = 'AlleleSymbolSlotAnnotation')
+			GROUP BY ada.diseaseannotationsubject_id
+			""";
+		return findCountsByNativeQuery(sql, Map.of("alleleIds", alleleIds));
+	}
+
+	/**
+	 * Number of gene search result docs whose alleleIds hold each allele. Reverse of GeneDAO.getGeneAlleles.
+	 */
+	public Map<Long, Long> getAlleleGeneCounts(List<Long> alleleIds) {
+		String sql = """
+			SELECT aga.alleleassociationsubject_id, COUNT(DISTINCT aga.allelegeneassociationobject_id)
+			FROM allelegeneassociation aga
+			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = :alleleOfRelation
+			JOIN gene g ON g.id = aga.allelegeneassociationobject_id
+			JOIN biologicalentity be_g ON be_g.id = g.id AND be_g.obsolete = false AND be_g.internal = false
+			JOIN species sp_g ON sp_g.taxon_id = be_g.taxon_id
+			WHERE aga.alleleassociationsubject_id IN :alleleIds
+			AND aga.internal = false AND aga.obsolete = false
+			AND EXISTS (SELECT 1 FROM slotannotation sa
+				WHERE sa.singleallele_id = aga.alleleassociationsubject_id
+				AND sa.slotannotationtype = 'AlleleSymbolSlotAnnotation'
+				AND sa.formattext IS NOT NULL)
+			GROUP BY aga.alleleassociationsubject_id
+			""";
+		return findCountsByNativeQuery(sql, Map.of("alleleIds", alleleIds, "alleleOfRelation", VocabularyConstants.ALLELE_OF_VOCABULARY_TERM));
 	}
 
 	private List<Allele> buildAllelesFromResults(List<Object[]> results) {
@@ -464,11 +537,13 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			where alleleassociationsubject_id in :alleleIds
 			and aga.internal = false
 			and aga.obsolete = false
-			and v.name = 'is_allele_of';
+			and v.name = :alleleOfRelation
+			order by aga.alleleassociationsubject_id, aga.id;
 			""";
 
 		Query geneAssociationQuery = entityManager.createNativeQuery(geneAssociationInfoQuery);
 		geneAssociationQuery.setParameter("alleleIds", alleleIds);
+		geneAssociationQuery.setParameter("alleleOfRelation", VocabularyConstants.ALLELE_OF_VOCABULARY_TERM);
 		List<Object[]> geneAssociationResults = geneAssociationQuery.getResultList();
 
 		List<AlleleGeneAssociation> associationList = geneAssociationResults.stream().map(objects -> {
@@ -1015,7 +1090,8 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 
 		// Disease names with all parent terms per allele
 		String diseaseWithParentsQueryString = """
-			SELECT allele_id, doterm.name AS direct_name, ancestor.name AS ancestor_name
+			SELECT allele_id, doterm.name AS direct_name, ancestor.name AS ancestor_name,
+				doterm.curie AS direct_curie, ancestor.curie AS ancestor_curie
 			FROM (
 				SELECT DISTINCT ada.diseaseannotationsubject_id AS allele_id, da.diseaseannotationobject_id AS doterm_id
 				FROM allelediseaseannotation ada
@@ -1043,14 +1119,19 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 		List<Object[]> diseaseWithParentsResults = diseaseWithParentsQuery.getResultList();
 
 		Map<Long, Set<String>> alleleDiseaseWithParentsMap = new HashMap<>();
+		Map<Long, Set<String>> alleleDiseaseIdsWithParentsMap = new HashMap<>();
 		for (Object[] row : diseaseWithParentsResults) {
 			Long alleleId = (Long) row[0];
 			String directName = (String) row[1];
 			String ancestorName = (String) row[2];
+			String directCurie = (String) row[3];
+			String ancestorCurie = (String) row[4];
 			alleleDiseaseWithParentsMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(directName);
 			if (ancestorName != null) {
 				alleleDiseaseWithParentsMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(ancestorName);
 			}
+			SearchResultDocumentHelper.addIfNotNull(alleleDiseaseIdsWithParentsMap, alleleId, directCurie);
+			SearchResultDocumentHelper.addIfNotNull(alleleDiseaseIdsWithParentsMap, alleleId, ancestorCurie);
 		}
 
 		// Disease names per allele
@@ -1316,6 +1397,7 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			doc.setHasDisease(allelesWithDisease.contains(allele.getId()));
 			doc.setDiseases(alleleDiseaseNamesMap.get(allele.getId()));
 			doc.setDiseasesWithParents(alleleDiseaseWithParentsMap.get(allele.getId()));
+			doc.setDiseaseIdsWithParents(alleleDiseaseIdsWithParentsMap.get(allele.getId()));
 			doc.setDiseasesAgrSlim(alleleDiseaseAgrSlimMap.get(allele.getId()));
 			doc.setConstructs(alleleConstructIdsMap.get(allele.getId()));
 			doc.setConstructExpressedComponents(alleleConstructExpressedComponentsMap.get(allele.getId()));

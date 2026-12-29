@@ -1,11 +1,9 @@
 package org.alliancegenome.curation_api.controllers.document;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 import org.alliancegenome.curation_api.interfaces.document.GODocumentInterface;
-import org.alliancegenome.curation_api.model.document.builders.GODocumentBuilder;
 import org.alliancegenome.curation_api.model.document.es.GOSearchResultDocument;
 import org.alliancegenome.curation_api.model.entities.ResourceDescriptorPage;
 import org.alliancegenome.curation_api.model.entities.ontology.GOTerm;
@@ -33,14 +31,7 @@ public class GODocumentController implements GODocumentInterface {
 		SearchResponse<GOTerm> resp = goTermService.findByParams(pagination, params);
 		ResourceDescriptorPage resourceDescriptorPage = resourceDescriptorPageService.getPageForResourceDescriptor("GO", "gene/interactions");
 
-		ArrayList<GOSearchResultDocument> list = new ArrayList<>();
-		if (resp.getResults() != null) {
-			GODocumentBuilder builder = new GODocumentBuilder();
-			for (GOTerm goTerm : resp.getResults()) {
-				GOSearchResultDocument doc = builder.buildSearchResultDocument(goTerm, resourceDescriptorPage);
-				list.add(doc);
-			}
-		}
+		List<GOSearchResultDocument> list = goTermService.buildSearchResultDocuments(resp.getResults(), resourceDescriptorPage);
 
 		SearchResponse<GOSearchResultDocument> ret = new SearchResponse<GOSearchResultDocument>(list);
 		ret.setTotalResults(resp.getTotalResults());
@@ -60,14 +51,7 @@ public class GODocumentController implements GODocumentInterface {
 		List<GOTerm> goTerms = goTermService.findByIds(ids);
 		ResourceDescriptorPage resourceDescriptorPage = resourceDescriptorPageService.getPageForResourceDescriptor("GO", "gene/interactions");
 
-		ArrayList<GOSearchResultDocument> list = new ArrayList<>();
-		if (goTerms != null) {
-			GODocumentBuilder builder = new GODocumentBuilder();
-			for (GOTerm goTerm : goTerms) {
-				GOSearchResultDocument doc = builder.buildSearchResultDocument(goTerm, resourceDescriptorPage);
-				list.add(doc);
-			}
-		}
+		List<GOSearchResultDocument> list = goTermService.buildSearchResultDocuments(goTerms, resourceDescriptorPage);
 
 		SearchResponse<GOSearchResultDocument> ret = new SearchResponse<>(list);
 		ret.setTotalResults((long) list.size());

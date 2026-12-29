@@ -8,6 +8,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 
+import org.alliancegenome.curation_api.constants.OntologyConstants;
 import org.alliancegenome.curation_api.dao.loads.BulkLoadFileDAO;
 import org.alliancegenome.curation_api.dao.loads.BulkLoadFileExceptionDAO;
 import org.alliancegenome.curation_api.dao.loads.BulkLoadFileHistoryDAO;
@@ -188,9 +189,9 @@ public class OntologyExecutor extends LoadFileExecutor {
 			case GO -> {
 				config.setLoadOnlyIRIPrefix("GO"); // GO has to have both prefix and namespaces as obsolete terms do not show up in
 													// the namespace's
-				config.getAltNameSpaces().add("biological_process");
-				config.getAltNameSpaces().add("molecular_function");
-				config.getAltNameSpaces().add("cellular_component");
+				config.getAltNameSpaces().add(OntologyConstants.GO_BIOLOGICAL_PROCESS_NAMESPACE);
+				config.getAltNameSpaces().add(OntologyConstants.GO_MOLECULAR_FUNCTION_NAMESPACE);
+				config.getAltNameSpaces().add(OntologyConstants.GO_CELLULAR_COMPONENT_NAMESPACE);
 				processTerms(bulkLoadFileHistory, goTermService, config);
 			}
 			case SO -> processTerms(bulkLoadFileHistory, soTermService, config);

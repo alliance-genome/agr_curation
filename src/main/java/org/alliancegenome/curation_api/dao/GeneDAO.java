@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
 import javax.sql.DataSource;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
+import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.base.BaseCurieSQLDAO;
 import org.alliancegenome.curation_api.dao.orthology.GeneToGeneOrthologyDAO;
 import org.alliancegenome.curation_api.dao.slotAnnotations.GeneSymbolSlotAnnotationDAO;
@@ -444,18 +446,19 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 			""", geneIds);
 	}
 
-	public Map<Long, Set<String>> getGeneAlleles(List<Long> geneIds) {
+	public List<Object[]> getGeneAlleles(List<Long> geneIds) {
 		if (CollectionUtils.isEmpty(geneIds)) {
-			return new HashMap<>();
+			return new ArrayList<>();
 		}
-		return runJdbcSetQuery("""
-			SELECT aga.allelegeneassociationobject_id, sa.formattext
+		return runJdbcQuery("""
+			SELECT aga.allelegeneassociationobject_id, sa.formattext, be.primaryexternalid
 			FROM allelegeneassociation aga
-			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = 'is_allele_of'
+			JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = '%s'
 			JOIN slotannotation sa ON sa.singleallele_id = aga.alleleassociationsubject_id
 				AND sa.slotannotationtype = 'AlleleSymbolSlotAnnotation'
+			JOIN biologicalentity be ON be.id = aga.alleleassociationsubject_id
 			WHERE aga.allelegeneassociationobject_id IN :geneIds AND aga.internal = false AND aga.obsolete = false
-			""", geneIds);
+			""".formatted(VocabularyConstants.ALLELE_OF_VOCABULARY_TERM), geneIds);
 	}
 
 	public Map<Long, Set<String>> getGenePhenotypeStatements(List<Long> geneIds) {
@@ -495,7 +498,7 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 			return new ArrayList<>();
 		}
 		return runJdbcQuery("""
-			SELECT gda.diseaseannotationsubject_id, do_term.name, ancestor_ot.name
+			SELECT gda.diseaseannotationsubject_id, do_term.name, ancestor_ot.name, do_term.curie, ancestor_ot.curie
 			FROM genediseaseannotation gda
 			JOIN diseaseannotation da ON da.id = gda.id
 			JOIN ontologyterm do_term ON do_term.id = da.diseaseannotationobject_id
@@ -562,12 +565,12 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 				SELECT DISTINCT term_id FROM ortho_diseases
 			),
 			ortho_disease_ancestors AS MATERIALIZED (
-				SELECT dodt.term_id, ancestor.name
+				SELECT dodt.term_id, ancestor.name, ancestor.curie
 				FROM distinct_ortho_disease_terms dodt
 				JOIN ontologytermclosure otc ON otc.closuresubject_id = dodt.term_id
 				JOIN ontologyterm ancestor ON ancestor.id = otc.closureobject_id AND ancestor.ontologytermtype = 'DOTerm'
 			)
-			SELECT od.subjectgene_id, do_term.name, oda.name
+			SELECT od.subjectgene_id, do_term.name, oda.name, do_term.curie, oda.curie
 			FROM ortho_diseases od
 			JOIN ontologyterm do_term ON do_term.id = od.term_id
 			LEFT JOIN ortho_disease_ancestors oda ON oda.term_id = od.term_id
@@ -588,7 +591,7 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 				SELECT DISTINCT goterm_id AS term_id FROM gene_go
 			),
 			go_ancestors AS MATERIALIZED (
-				SELECT dgt.term_id, ancestor.id AS ancestor_id, ancestor.name,
+				SELECT dgt.term_id, ancestor.id AS ancestor_id, ancestor.name, ancestor.curie,
 					CASE WHEN ots.ontologyterm_id IS NOT NULL THEN true ELSE false END AS is_agr_slim
 				FROM distinct_go_terms dgt
 				JOIN ontologytermclosure otc ON otc.closuresubject_id = dgt.term_id
@@ -596,12 +599,12 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 				LEFT JOIN ontologyterm_subsets ots ON ots.ontologyterm_id = ancestor.id AND ots.subsets = 'goslim_agr'
 			)
 			SELECT gg.singlegene_id, ot.namespace, ot.name,
-				CASE WHEN ots.ontologyterm_id IS NOT NULL THEN true ELSE false END
+				CASE WHEN ots.ontologyterm_id IS NOT NULL THEN true ELSE false END, ot.curie
 			FROM gene_go gg
 			JOIN ontologyterm ot ON ot.id = gg.goterm_id AND ot.ontologytermtype = 'GOTerm'
 			LEFT JOIN ontologyterm_subsets ots ON ots.ontologyterm_id = ot.id AND ots.subsets = 'goslim_agr'
 			UNION ALL
-			SELECT gg.singlegene_id, ot.namespace, ga.name, ga.is_agr_slim
+			SELECT gg.singlegene_id, ot.namespace, ga.name, ga.is_agr_slim, ga.curie
 			FROM gene_go gg
 			JOIN ontologyterm ot ON ot.id = gg.goterm_id AND ot.ontologytermtype = 'GOTerm'
 			JOIN go_ancestors ga ON ga.term_id = gg.goterm_id
@@ -625,7 +628,7 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 				SELECT DISTINCT term_id FROM gene_cc
 			),
 			cc_ancestors AS MATERIALIZED (
-				SELECT dct.term_id, ancestor.name,
+				SELECT dct.term_id, ancestor.name, ancestor.curie,
 					CASE WHEN ots.ontologyterm_id IS NOT NULL THEN true ELSE false END AS is_agr_slim
 				FROM distinct_cc_terms dct
 				JOIN ontologytermclosure otc ON otc.closuresubject_id = dct.term_id
@@ -633,12 +636,12 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 				LEFT JOIN ontologyterm_subsets ots ON ots.ontologyterm_id = ancestor.id AND ots.subsets = 'goslim_agr'
 			)
 			SELECT gcc.gene_id, cc_term.name,
-				CASE WHEN ots.ontologyterm_id IS NOT NULL THEN true ELSE false END
+				CASE WHEN ots.ontologyterm_id IS NOT NULL THEN true ELSE false END, cc_term.curie
 			FROM gene_cc gcc
 			JOIN ontologyterm cc_term ON cc_term.id = gcc.term_id AND cc_term.ontologytermtype = 'GOTerm'
 			LEFT JOIN ontologyterm_subsets ots ON ots.ontologyterm_id = cc_term.id AND ots.subsets = 'goslim_agr'
 			UNION ALL
-			SELECT gcc.gene_id, ca.name, ca.is_agr_slim
+			SELECT gcc.gene_id, ca.name, ca.is_agr_slim, ca.curie
 			FROM gene_cc gcc
 			JOIN cc_ancestors ca ON ca.term_id = gcc.term_id
 			""", geneIds);
@@ -705,17 +708,18 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 			""", geneIds);
 	}
 
-	public Map<Long, Set<String>> getGeneModels(List<Long> geneIds) {
+	public List<Object[]> getGeneModels(List<Long> geneIds) {
 		if (CollectionUtils.isEmpty(geneIds)) {
-			return new HashMap<>();
+			return new ArrayList<>();
 		}
-		return runJdbcSetQuery("""
-			SELECT ag.allelegeneassociationobject_id, slag.formattext
+		return runJdbcQuery("""
+			SELECT ag.allelegeneassociationobject_id, slag.formattext, agm_be.primaryexternalid
 			FROM allelegeneassociation ag
 			JOIN allele a ON a.id = ag.alleleassociationsubject_id
 			JOIN agmalleleassociation aa ON aa.agmalleleassociationobject_id = a.id
 			JOIN affectedgenomicmodel agm ON agm.id = aa.agmassociationsubject_id
 			JOIN slotannotation slag ON slag.singleagm_id = agm.id AND slag.slotannotationtype = 'AgmFullNameSlotAnnotation'
+			JOIN biologicalentity agm_be ON agm_be.id = agm.id
 			WHERE ag.allelegeneassociationobject_id IN :geneIds
 			AND ag.internal = false AND ag.obsolete = false
 			AND aa.internal = false AND aa.obsolete = false
@@ -733,6 +737,192 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 			JOIN vocabularyterm vt ON vt.id = n.notetype_id
 			WHERE ben.submittedobject_id IN :geneIds
 			AND vt.name IN ('automated_gene_description', 'MOD_provided_gene_description')
+			""", geneIds);
+	}
+
+	/**
+	 * Number of disease search result docs that list each gene in geneIds. Reverse of DoTermDAO.findDiseaseGeneIds:
+	 * the five direct annotation sources plus strict orthologs of directly annotated genes, limited to indexed DO terms
+	 * and to genes in DoTermService's gene symbol cache (gene symbol and species).
+	 */
+	public Map<Long, Long> getGeneDiseaseCounts(List<Long> geneIds) {
+		if (CollectionUtils.isEmpty(geneIds)) {
+			return new HashMap<>();
+		}
+		return runJdbcCountQuery("""
+			WITH eligible_genes AS MATERIALIZED (
+				SELECT DISTINCT sa.singlegene_id AS gene_id
+				FROM slotannotation sa
+				JOIN biologicalentity be ON be.id = sa.singlegene_id
+				JOIN ontologyterm taxon ON taxon.id = be.taxon_id
+				JOIN species sp ON sp.taxon_id = taxon.id
+				WHERE sa.slotannotationtype = 'GeneSymbolSlotAnnotation' AND sa.singlegene_id IN :geneIds
+			),
+			ortholog_sources AS MATERIALIZED (
+				SELECT g2g.objectgene_id AS gene_id, g2g.subjectgene_id AS source_gene_id
+				FROM eligible_genes eg
+				JOIN genetogeneorthology g2g ON g2g.objectgene_id = eg.gene_id
+				WHERE EXISTS (
+					SELECT 1 FROM genetogeneorthologygenerated g2gg
+					WHERE g2gg.id = g2g.id AND g2gg.strictfilter = true
+				)
+			),
+			source_genes AS MATERIALIZED (
+				SELECT gene_id FROM eligible_genes
+				UNION
+				SELECT source_gene_id FROM ortholog_sources
+			),
+			direct_genes AS MATERIALIZED (
+				SELECT da.diseaseannotationobject_id AS doterm_id, gda.diseaseannotationsubject_id AS gene_id
+				FROM diseaseannotation da
+				JOIN genediseaseannotation gda ON gda.id = da.id
+				JOIN source_genes sg ON sg.gene_id = gda.diseaseannotationsubject_id
+				WHERE da.internal = false AND da.obsolete = false
+				UNION
+				SELECT da.diseaseannotationobject_id, agmda.inferredgene_id
+				FROM diseaseannotation da
+				JOIN agmdiseaseannotation agmda ON agmda.id = da.id
+				JOIN source_genes sg ON sg.gene_id = agmda.inferredgene_id
+				WHERE da.internal = false AND da.obsolete = false
+				UNION
+				SELECT da.diseaseannotationobject_id, ag.assertedgenes_id
+				FROM diseaseannotation da
+				JOIN agmdiseaseannotation agmda ON agmda.id = da.id
+				JOIN agmdiseaseannotation_gene ag ON ag.agmdiseaseannotation_id = agmda.id
+				JOIN source_genes sg ON sg.gene_id = ag.assertedgenes_id
+				WHERE da.internal = false AND da.obsolete = false
+				UNION
+				SELECT da.diseaseannotationobject_id, ada.inferredgene_id
+				FROM diseaseannotation da
+				JOIN allelediseaseannotation ada ON ada.id = da.id
+				JOIN source_genes sg ON sg.gene_id = ada.inferredgene_id
+				WHERE da.internal = false AND da.obsolete = false
+				UNION
+				SELECT da.diseaseannotationobject_id, adag.assertedgenes_id
+				FROM diseaseannotation da
+				JOIN allelediseaseannotation ada ON ada.id = da.id
+				JOIN allelediseaseannotation_gene adag ON adag.allelediseaseannotation_id = ada.id
+				JOIN source_genes sg ON sg.gene_id = adag.assertedgenes_id
+				WHERE da.internal = false AND da.obsolete = false
+			),
+			gene_terms AS (
+				SELECT dg.gene_id, dg.doterm_id
+				FROM direct_genes dg
+				JOIN eligible_genes eg ON eg.gene_id = dg.gene_id
+				UNION
+				SELECT os.gene_id, dg.doterm_id
+				FROM ortholog_sources os
+				JOIN direct_genes dg ON dg.gene_id = os.source_gene_id
+			)
+			SELECT gt.gene_id, COUNT(DISTINCT gt.doterm_id)
+			FROM gene_terms gt
+			JOIN ontologyterm ot ON ot.id = gt.doterm_id
+				AND ot.ontologytermtype = 'DOTerm' AND ot.obsolete = false AND ot.internal = false
+			GROUP BY gt.gene_id
+			""", geneIds);
+	}
+
+	/**
+	 * Number of allele summary docs whose alleleOfGene is each gene in geneIds. Reverse of
+	 * AlleleDAO.findAllelesForSummaryByIds (indexed alleles and their gene association query) and
+	 * AlleleSummaryDocumentBuilder.buildAlleleOfGene, which takes the first association. That query orders by
+	 * association id, so the association with the lowest id is used here. runJdbcQuery cannot bind parameters, so the
+	 * constants are formatted into the SQL.
+	 */
+	public Map<Long, Long> getGeneAlleleCounts(List<Long> geneIds) {
+		if (CollectionUtils.isEmpty(geneIds)) {
+			return new HashMap<>();
+		}
+		return runJdbcCountQuery("""
+			WITH batch_alleles AS MATERIALIZED (
+				SELECT DISTINCT aga.alleleassociationsubject_id AS allele_id
+				FROM allelegeneassociation aga
+				JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = '%1$s'
+				WHERE aga.allelegeneassociationobject_id IN :geneIds
+				AND aga.internal = false AND aga.obsolete = false
+			),
+			chosen_gene AS MATERIALIZED (
+				SELECT ba.allele_id, first_gene.gene_id
+				FROM batch_alleles ba
+				CROSS JOIN LATERAL (
+					SELECT aga.allelegeneassociationobject_id AS gene_id
+					FROM allelegeneassociation aga
+					JOIN vocabularyterm v ON v.id = aga.relation_id AND v.name = '%1$s'
+					JOIN gene g ON g.id = aga.allelegeneassociationobject_id
+					JOIN biologicalentity gbe ON gbe.id = g.id
+					JOIN slotannotation gsa ON gsa.singlegene_id = g.id AND gsa.slotannotationtype = 'GeneSymbolSlotAnnotation'
+					JOIN ontologyterm got ON got.id = gbe.taxon_id
+					WHERE aga.alleleassociationsubject_id = ba.allele_id
+					AND aga.internal = false AND aga.obsolete = false
+					ORDER BY aga.id
+					LIMIT 1
+				) first_gene
+			)
+			SELECT cg.gene_id, COUNT(DISTINCT cg.allele_id)
+			FROM chosen_gene cg
+			JOIN biologicalentity abe ON abe.id = cg.allele_id AND abe.obsolete = false AND abe.internal = false
+			LEFT JOIN slotannotation afn ON afn.singleallele_id = cg.allele_id AND afn.slotannotationtype = 'AlleleFullNameSlotAnnotation'
+			JOIN slotannotation asym ON asym.singleallele_id = cg.allele_id
+				AND asym.slotannotationtype = 'AlleleSymbolSlotAnnotation' AND asym.formattext IS NOT NULL
+			JOIN ontologyterm aot ON aot.id = abe.taxon_id
+			JOIN crossreference cr ON cr.id = abe.dataprovidercrossreference_id
+			JOIN resourcedescriptorpage rd ON rd.id = cr.resourcedescriptorpage_id
+			JOIN organization org ON org.id = abe.dataprovider_id
+			WHERE cg.gene_id IN :geneIds
+			AND (afn.displaytext IS NULL OR afn.displaytext <> '%2$s')
+			GROUP BY cg.gene_id
+			""".formatted(VocabularyConstants.ALLELE_OF_VOCABULARY_TERM, SearchResultConstants.WILD_TYPE_ALLELE_FULL_NAME), geneIds);
+	}
+
+	/**
+	 * Number of GO search result docs that list each gene in geneIds. Reverse of
+	 * GODocumentBuilder.buildSearchResultDocument genes: indexed GO terms, annotation and gene not obsolete or
+	 * internal, gene with a symbol and a species.
+	 */
+	public Map<Long, Long> getGeneGoTermCounts(List<Long> geneIds) {
+		if (CollectionUtils.isEmpty(geneIds)) {
+			return new HashMap<>();
+		}
+		return runJdbcCountQuery("""
+			SELECT goa.singlegene_id, COUNT(DISTINCT goa.goterm_id)
+			FROM geneontologyannotation goa
+			JOIN ontologyterm ot ON ot.id = goa.goterm_id
+				AND ot.ontologytermtype = 'GOTerm' AND ot.obsolete = false AND ot.internal = false
+			JOIN biologicalentity be ON be.id = goa.singlegene_id AND be.obsolete IS NOT TRUE AND be.internal IS NOT TRUE
+			WHERE goa.singlegene_id IN :geneIds
+			AND goa.obsolete IS NOT TRUE AND goa.internal IS NOT TRUE
+			AND EXISTS (
+				SELECT 1 FROM slotannotation sa
+				WHERE sa.singlegene_id = goa.singlegene_id AND sa.slotannotationtype = 'GeneSymbolSlotAnnotation'
+			)
+			AND EXISTS (SELECT 1 FROM species sp WHERE sp.taxon_id = be.taxon_id)
+			GROUP BY goa.singlegene_id
+			""", geneIds);
+	}
+
+	/**
+	 * Number of model search result docs that list each gene in geneIds. Reverse of
+	 * AffectedGenomicModelDAO.enrichWithComponents genes (AGM -> agmalleleassociation -> allelegeneassociation, any
+	 * relation, no internal or obsolete filter, gene symbol formatText required), limited to indexed AGMs.
+	 */
+	public Map<Long, Long> getGeneModelCounts(List<Long> geneIds) {
+		if (CollectionUtils.isEmpty(geneIds)) {
+			return new HashMap<>();
+		}
+		return runJdbcCountQuery("""
+			SELECT aga.allelegeneassociationobject_id, COUNT(DISTINCT comp.agmassociationsubject_id)
+			FROM allelegeneassociation aga
+			JOIN gene g ON g.id = aga.allelegeneassociationobject_id
+			JOIN biologicalentity be_g ON be_g.id = g.id
+			JOIN slotannotation sa_gene ON sa_gene.singlegene_id = g.id
+				AND sa_gene.slotannotationtype = 'GeneSymbolSlotAnnotation' AND sa_gene.formattext IS NOT NULL
+			JOIN allele allele ON allele.id = aga.alleleassociationsubject_id
+			JOIN biologicalentity be_a ON be_a.id = allele.id
+			JOIN agmalleleassociation comp ON comp.agmalleleassociationobject_id = allele.id
+			JOIN affectedgenomicmodel agm ON agm.id = comp.agmassociationsubject_id
+			JOIN biologicalentity be_agm ON be_agm.id = agm.id AND be_agm.obsolete = false AND be_agm.internal = false
+			WHERE aga.allelegeneassociationobject_id IN :geneIds
+			GROUP BY aga.allelegeneassociationobject_id
 			""", geneIds);
 	}
 
@@ -772,6 +962,10 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 
 	public Map<Long, Set<String>> runJdbcSetQuery(String sql, List<Long> geneIds) {
 		return collectToSetMap(runJdbcQuery(sql, geneIds));
+	}
+
+	private Map<Long, Long> runJdbcCountQuery(String sql, List<Long> geneIds) {
+		return toCountMap(runJdbcQuery(sql, geneIds));
 	}
 
 	private String buildInClause(List<Long> ids) {
