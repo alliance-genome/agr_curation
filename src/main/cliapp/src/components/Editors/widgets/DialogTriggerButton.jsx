@@ -12,9 +12,10 @@ import { FormattingHtml } from '../../FormattingHtml';
  *   precedence over displayText
  * @param {string} [addText] - label when there is no value
  * @param {string} [tooltipObject] - entity name for the edit-message tooltip
+ * @param {string} [tooltipMessage] - the whole tooltip, for a dialog that is not saved with its row
  * @returns {JSX.Element}
  */
-export function DialogTriggerButton({ onOpen, displayText, displayHtml, addText, tooltipObject }) {
+export function DialogTriggerButton({ onOpen, displayText, displayHtml, addText, tooltipObject, tooltipMessage }) {
 	const content = displayHtml ? (
 		<FormattingHtml className="overflow-hidden text-overflow-ellipsis" html={displayHtml} />
 	) : (
@@ -29,7 +30,7 @@ export function DialogTriggerButton({ onOpen, displayText, displayHtml, addText,
 					<i className="pi pi-user-edit" style={{ fontSize: '1em' }}></i>
 				</span>
 				&nbsp;&nbsp;&nbsp;&nbsp;
-				<EditMessageTooltip object={tooltipObject} />
+				<EditMessageTooltip object={tooltipObject} message={tooltipMessage} />
 			</Button>
 		</div>
 	);

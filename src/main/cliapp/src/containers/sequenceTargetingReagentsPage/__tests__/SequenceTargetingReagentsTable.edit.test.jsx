@@ -193,7 +193,7 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		const dialog = await screen.findByRole('dialog');
 		const input = await within(dialog).findByDisplayValue(/gene1/, {}, { timeout: 5000 });
 		expect(getList).toHaveBeenCalledWith(str.id, 'geneassociations');
-		await user.click(input.closest('tr').querySelector('.pi-trash').closest('button'));
+		await user.click(within(input.closest('tr')).getByRole('button', { name: 'Delete row' }));
 		await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
 		await waitFor(() => expect(replaceList).toHaveBeenCalledTimes(1));
@@ -207,5 +207,69 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		expect(screen.queryByText('targets: dre-mir-430a-1')).not.toBeInTheDocument();
 		expect(screen.queryByText(/and \d+ more/)).not.toBeInTheDocument();
 		expect(saveSequenceTargetingReagent).not.toHaveBeenCalled();
+	});
+
+	it('says that only the targeted genes are not saved with the row', async () => {
+		const user = userEvent.setup();
+		const row = await renderAndEdit(user);
+
+		const tooltipIn = (header) =>
+			cellOf(row, header).querySelector('[data-pr-tooltip]').getAttribute('data-pr-tooltip');
+		expect(tooltipIn('Targeted Genes')).toContain('saved to the database by their own pop-up');
+		['Synonyms', 'Cross References', 'Related Notes'].forEach((header) =>
+			expect(tooltipIn(header)).toContain('once the entire STR is saved')
+		);
+	});
+
+	it("keeps a row's saved targeted genes when another row is saved before its response arrives", async () => {
+		const user = userEvent.setup();
+		const otherStr = { ...structuredClone(str), id: 2002, name: 'TALEN2-other', targetedGeneCount: 1 };
+		otherStr.targetedGenesPreview = [{ relation: 'targets', geneSymbol: 'other-gene', geneIdentifier: 'ZFIN:9' }];
+		search.mockImplementation(() =>
+			Promise.resolve({ results: structuredClone([str, otherStr]), totalResults: 2, returnedRecords: 2 })
+		);
+		const responses = [];
+		saveSequenceTargetingReagent.mockImplementation(
+			(payload) =>
+				new Promise((resolve) => {
+					responses.push((stored) => resolve({ data: { entity: { ...structuredClone(stored), ...payload } } }));
+				})
+		);
+		renderWithClient(
+			<MemoryRouter>
+				<SequenceTargetingReagentsTable />
+			</MemoryRouter>
+		);
+		const rowOf = (name) => screen.getByText(name).closest('tr');
+		await screen.findByText('TALEN1-mir430', {}, { timeout: 5000 });
+
+		await user.click(within(rowOf('TALEN1-mir430')).getByRole('button', { name: 'Edit row' }));
+		await user.click(screen.getByRole('button', { name: 'Targeted Genes(7)' }));
+		const dialog = await screen.findByRole('dialog');
+		const input = await within(dialog).findByDisplayValue(/gene1/, {}, { timeout: 5000 });
+		await user.click(within(input.closest('tr')).getByRole('button', { name: 'Delete row' }));
+		await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+		await screen.findByRole('button', { name: 'Targeted Genes(2)' });
+
+		await user.click(screen.getByRole('button', { name: 'Save row' }));
+		await waitFor(() => expect(responses).toHaveLength(1));
+		await user.click(within(rowOf('TALEN2-other')).getByRole('button', { name: 'Edit row' }));
+		await user.click(screen.getByRole('button', { name: 'Save row' }));
+		await waitFor(() => expect(responses).toHaveLength(2));
+
+		const preview = ['gene2', 'gene3'].map((geneSymbol) => ({ relation: 'targets', geneSymbol }));
+		responses[0]({ ...str, targetedGenesPreview: preview, targetedGeneCount: 2 });
+		responses[1](otherStr);
+
+		expect(await screen.findByText('Row Updated')).toBeInTheDocument();
+		const row = rowOf('TALEN1-mir430');
+		expect(within(row).getByText('targets: gene2')).toBeInTheDocument();
+		expect(within(row).getByText('targets: gene3')).toBeInTheDocument();
+		expect(within(row).queryByText(/and \d+ more/)).not.toBeInTheDocument();
+		expect(within(rowOf('TALEN2-other')).getByText('targets: other-gene')).toBeInTheDocument();
+
+		// The table may not redraw the first row until it is edited again
+		await user.click(within(row).getByRole('button', { name: 'Edit row' }));
+		expect(await screen.findByRole('button', { name: 'Targeted Genes(2)' })).toBeInTheDocument();
 	});
 });

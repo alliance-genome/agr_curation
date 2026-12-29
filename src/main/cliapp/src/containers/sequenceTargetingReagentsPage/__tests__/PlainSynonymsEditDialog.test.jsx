@@ -64,7 +64,7 @@ describe('<PlainSynonymsEditDialog />', () => {
 		const user = userEvent.setup();
 		render(<Harness synonyms={['MO1']} />);
 
-		await user.click(inputs()[0].closest('tr').querySelector('.pi-trash').closest('button'));
+		await user.click(screen.getByRole('button', { name: 'Delete row' }));
 		await keepEdits(user);
 
 		expect(editorCallback).toHaveBeenCalledWith([]);

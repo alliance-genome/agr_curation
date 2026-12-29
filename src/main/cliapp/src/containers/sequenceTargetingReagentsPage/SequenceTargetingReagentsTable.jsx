@@ -9,7 +9,7 @@ import { useGetUserSettings } from '../../service/useGetUserSettings';
 import { RelatedNotesReadOnlyDialog } from '../../components/RelatedNotesReadOnlyDialog';
 import { RelatedNotesEditDialog } from '../../components/RelatedNotesEditDialog';
 import { CrossReferencesEditDialog } from '../../components/crossReferences/CrossReferencesEditDialog';
-import { PlainSynonymsEditDialog } from '../../components/synonyms/PlainSynonymsEditDialog';
+import { PlainSynonymsEditDialog } from './PlainSynonymsEditDialog';
 import { DialogTriggerTableEditor } from '../../components/Editors/dialog/DialogTriggerTableEditor';
 import { InputTextTableEditor } from '../../components/Editors/text/InputTextTableEditor';
 import { StringListTableEditor } from '../../components/Editors/text/StringListTableEditor';
@@ -46,7 +46,7 @@ export const SequenceTargetingReagentsTable = () => {
 	const [synonymsData, setSynonymsData] = useState({ dialog: false });
 	const [crossReferencesData, setCrossReferencesData] = useState({ dialog: false });
 	const [targetedGenesEditData, setTargetedGenesEditData] = useState({ dialog: false });
-	// The targeted genes saved by their pop-up since the rows were loaded, by STR id. A row that is cancelled goes back
+	// The targeted genes as last saved since the rows were loaded, by STR id. A row that is cancelled goes back
 	// to how it was loaded, but these are already stored, so their column shows them instead of the row's own.
 	const savedTargetedGenes = useRef(new Map());
 
@@ -60,8 +60,14 @@ export const SequenceTargetingReagentsTable = () => {
 
 	const mutation = useMutation({
 		mutationFn: (updatedStr) => strService.saveSequenceTargetingReagent(buildStrRowPayload(updatedStr)),
-		// The saved STR comes back with its targeted genes
-		onSuccess: (response, updatedStr) => savedTargetedGenes.current.delete(updatedStr.id),
+		// The saved STR comes back with its targeted genes. They are kept here because the table only puts the returned
+		// STR in its row for the latest save, not for one still running when another row is saved.
+		onSuccess: (response, updatedStr) => {
+			const savedStr = response?.data?.entity;
+			if (!savedStr) return;
+			const { targetedGenesPreview, targetedGeneCount } = savedStr;
+			savedTargetedGenes.current.set(updatedStr.id, { targetedGenesPreview, targetedGeneCount });
+		},
 	});
 
 	const showLoadedStrs = useCallback((loadedStrs) => {
@@ -112,7 +118,7 @@ export const SequenceTargetingReagentsTable = () => {
 	};
 
 	// The trigger, in the row editor, for a pop-up editing a list
-	const listEditor = (editorOptions, { field, count, onOpenInEdit, label, addText }) => (
+	const listEditor = (editorOptions, { field, count, onOpenInEdit, label, addText, tooltipMessage }) => (
 		<DialogTriggerTableEditor
 			editorOptions={editorOptions}
 			onOpenInEdit={onOpenInEdit}
@@ -120,6 +126,7 @@ export const SequenceTargetingReagentsTable = () => {
 			displayText={count ? `${label}(${count}) ` : null}
 			addText={addText}
 			tooltipObject="STR"
+			tooltipMessage={tooltipMessage}
 		/>
 	);
 
@@ -230,6 +237,7 @@ export const SequenceTargetingReagentsTable = () => {
 						onOpenInEdit: handleTargetedGenesOpenInEdit,
 						label: 'Targeted Genes',
 						addText: 'Add Targeted Gene',
+						tooltipMessage: 'Targeted genes are saved to the database by their own pop-up, not with the STR.',
 					}),
 			},
 			{

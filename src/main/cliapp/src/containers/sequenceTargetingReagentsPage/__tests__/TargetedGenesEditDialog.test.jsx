@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
 
@@ -78,7 +78,7 @@ describe('<TargetedGenesEditDialog />', () => {
 		replaceList.mockResolvedValue({ data: { entities: [] } });
 		renderWithClient(<Harness />);
 
-		await user.click((await findGene()).closest('tr').querySelector('.pi-trash').closest('button'));
+		await user.click(within((await findGene()).closest('tr')).getByRole('button', { name: 'Delete row' }));
 		await user.click(saveButton());
 
 		await waitFor(() => expect(replaceList).toHaveBeenCalledWith(7, 'geneassociations', []));
@@ -114,7 +114,7 @@ describe('<TargetedGenesEditDialog />', () => {
 		const user = userEvent.setup();
 		renderWithClient(<Harness />);
 
-		await user.click((await findGene()).closest('tr').querySelector('.pi-trash').closest('button'));
+		await user.click(within((await findGene()).closest('tr')).getByRole('button', { name: 'Delete row' }));
 		await user.click(screen.getByRole('button', { name: 'Cancel' }));
 		await user.click(screen.getByText('Reopen'));
 

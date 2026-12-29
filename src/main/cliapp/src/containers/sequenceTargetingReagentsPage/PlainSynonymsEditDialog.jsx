@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
-import { NewButton } from '../Actions/NewButton';
-import { TableEditorProvider } from '../Editors/fields/TableEditorContext';
-import { useLocalRowsStrategy } from '../Editors/fields/strategies/useLocalRowsStrategy';
+import { NewButton } from '../../components/Actions/NewButton';
+import { TableEditorProvider } from '../../components/Editors/fields/TableEditorContext';
+import { useLocalRowsStrategy } from '../../components/Editors/fields/strategies/useLocalRowsStrategy';
 import { useSubResourceRows } from '../../hooks/useSubResourceRows';
 import { addDataKey, KEEP_ROWS_IN_EDIT_MODE } from '../../utils/rows';
 import { markPendingEdits } from '../../utils/pendingEdits';
 import { plainStringList } from '../../utils/plainStringLists';
-import { PlainSynonymsFormTable } from './PlainSynonymsFormTable';
+import { PlainSynonymsFormTable } from '../../components/synonyms/PlainSynonymsFormTable';
 
 const SYNONYM_ROWS = plainStringList({
 	path: 'synonyms',

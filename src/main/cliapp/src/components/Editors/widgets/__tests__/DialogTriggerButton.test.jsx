@@ -18,6 +18,18 @@ describe('<DialogTriggerButton />', () => {
 		expect(container.textContent).not.toContain('ignored');
 	});
 
+	it('says when the edit is saved: with the named entity, or as the given message says', () => {
+		const { container, rerender } = render(<DialogTriggerButton onOpen={vi.fn()} addText="Add" tooltipObject="STR" />);
+		const tooltip = () => container.querySelector('[data-pr-tooltip]').getAttribute('data-pr-tooltip');
+
+		expect(tooltip()).toContain('once the entire STR is saved');
+
+		rerender(
+			<DialogTriggerButton onOpen={vi.fn()} addText="Add" tooltipObject="STR" tooltipMessage="Saved by its pop-up" />
+		);
+		expect(tooltip()).toBe('Saved by its pop-up');
+	});
+
 	// The widget knows nothing about which dialog it opens, so the caller closes over that.
 	it('calls onOpen with the click event and nothing else', () => {
 		const onOpen = vi.fn();

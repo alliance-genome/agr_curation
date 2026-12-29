@@ -587,8 +587,24 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			body("entity.targetedGeneCount", is(1));
 	}
 
+	/** Deprecating an STR adds such a note, which a curator's save of the deprecated STR sends back. */
 	@Test
 	@Order(27)
+	public void strWithADeprecationNoteCanBeSaved() {
+		Note deprecationNote = note("STRSUBTEST deprecation reason", evidence);
+		deprecationNote.setNoteType(getVocabularyTerm(getVocabulary(VocabularyConstants.NOTE_TYPE_VOCABULARY), VocabularyConstants.DEPRECATION_REASON_TERM));
+		putList(strId, "relatednotes", List.of(deprecationNote)).then().statusCode(200);
+		Map<String, Object> row = storedStr();
+		row.put("name", "strsubtest-deprecated");
+
+		RestAssured.given().contentType("application/json").body(row).when().put("/api/sqtr").then().
+			statusCode(200).
+			body("entity.name", is("strsubtest-deprecated")).
+			body("entity.relatedNotes.noteType.name", containsInAnyOrder(VocabularyConstants.DEPRECATION_REASON_TERM));
+	}
+
+	@Test
+	@Order(28)
 	public void emptyListClearsGeneAssociations() {
 		putList(strId, "geneassociations", List.of()).then().
 			statusCode(200).
@@ -596,7 +612,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(28)
+	@Order(29)
 	public void missingBodyIsRejected() {
 		for (StringList list : STRING_LISTS) {
 			RestAssured.given().contentType("application/json").body("null").when().put(endpoint(strId, list.path())).then().
@@ -609,7 +625,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(29)
+	@Order(30)
 	public void unknownStrIsRejected() {
 		for (String path : List.of("synonyms", "secondaryids", "crossreferences", "relatednotes", "references", "geneassociations")) {
 			getList(-1L, path).then().
@@ -623,7 +639,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	/** Deletes the STRs this test made, so later tests that count STRs don't find them. */
 	@Test
-	@Order(30)
+	@Order(31)
 	public void deleteTheStrs() {
 		for (String identifier : List.of(STR_ID, CREATED_STR_ID)) {
 			RestAssured.given().when().delete("/api/sqtr/" + identifier).then().
