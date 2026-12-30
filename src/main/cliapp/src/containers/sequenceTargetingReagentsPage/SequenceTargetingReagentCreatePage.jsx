@@ -73,10 +73,11 @@ export default function SequenceTargetingReagentCreatePage() {
 		mutationFn: (str) => strService.saveSequenceTargetingReagentDetail(str),
 	});
 
+	const showErrors = (errors) =>
+		toastError.current.show(errors.map((error) => ({ life: 10000, severity: 'error', sticky: false, ...error })));
+
 	const showSaveError = (error) => {
-		toastError.current.show([
-			{ life: 10000, severity: 'error', summary: 'STR not saved: ', detail: errorMessageOf(error), sticky: false },
-		]);
+		showErrors([{ summary: 'STR not saved: ', detail: errorMessageOf(error) }]);
 
 		try {
 			processErrors(error?.response?.data, strDispatch, strState.sequenceTargetingReagent);
@@ -85,25 +86,31 @@ export default function SequenceTargetingReagentCreatePage() {
 		}
 	};
 
-	const handleSubmit = async (event, closeAfterSubmit) => {
-		event.preventDefault();
-		strDispatch({ type: 'SUBMIT' });
-		saveProgress.begin([{ key: STR_STEP, label: 'STR' }, ...dirtySubResourceSteps]);
-		saveProgress.start(STR_STEP);
+	// The form keeps the saved STR's values and rows, so the next STR can be entered as a small change to this one.
+	// Rows that cannot be copied are cleared, since the saved STR's own rows would not be saved with the next one.
+	const startNextStr = async (str) => {
+		strDispatch({ type: 'SET', value: buildStrCopy(str, isVisible) });
+		try {
+			await carryOverSubResources(isVisible);
+		} catch (error) {
+			resetSubResources();
+			showErrors([{ summary: 'Lists not copied to the next STR: ', detail: errorMessageOf(error) }]);
+		}
+	};
 
+	// Saves the STR and then its lists. Resolves to the saved STR, or to null when any of it was not saved.
+	const saveStr = async () => {
 		const isRetry = !!createdStr.current;
 		let str;
 		try {
-			const result = isRetry
-				? await updateStr(buildStrDetailPayload(strState.sequenceTargetingReagent))
-				: await createStr(buildStrDetailPayload(strState.sequenceTargetingReagent));
+			const payload = buildStrDetailPayload(strState.sequenceTargetingReagent);
+			const result = isRetry ? await updateStr(payload) : await createStr(payload);
 			str = result?.data?.entity;
+			if (!str) throw new Error('The server did not return the STR. Check the STR table before saving again.');
 		} catch (error) {
 			saveProgress.settle(STR_STEP, { isSuccess: false });
-			saveProgress.skipRemaining();
-			saveProgress.finish();
 			showSaveError(error);
-			return;
+			return null;
 		}
 
 		createdStr.current = str;
@@ -116,54 +123,57 @@ export default function SequenceTargetingReagentCreatePage() {
 			});
 		}
 
-		let subResourceOutcomes;
-		try {
-			subResourceOutcomes = await saveDirtySubResources(str.id, {
-				onStart: saveProgress.start,
-				onSettle: saveProgress.settle,
-			});
-		} catch (error) {
-			strDispatch({ type: 'SET', value: str });
-			saveProgress.skipRemaining();
-			saveProgress.finish();
-			toastError.current.show([
-				{ life: 10000, severity: 'error', summary: 'Page error: ', detail: errorMessageOf(error), sticky: false },
-			]);
-			return;
-		}
+		const subResourceOutcomes = await saveDirtySubResources(str.id, {
+			onStart: saveProgress.start,
+			onSettle: saveProgress.settle,
+		});
 		const failedSubResources = subResourceOutcomes.filter(({ outcome }) => !outcome.isSuccess);
-
-		if (failedSubResources.length > 0) {
-			// The form takes on the saved STR, whose id saving again needs.
-			strDispatch({ type: 'SET', value: str });
-			saveProgress.finish();
-			toastError.current.show(
-				failedSubResources.map(({ label, outcome }) => ({
-					life: 10000,
-					severity: 'error',
-					summary: `${capitalize(label)} not saved: `,
-					detail: `${outcome.message}. STR ${labelOf(str)} was created - fix the rows and save again, or finish them on its detail page.`,
-					sticky: false,
-				}))
-			);
-			return;
+		if (failedSubResources.length === 0) {
+			createdStr.current = null;
+			return str;
 		}
 
-		createdStr.current = null;
-		if (closeAfterSubmit) {
-			// The curator sees everything saved before the page moves on; saving again meanwhile is not offered.
-			setIsLeaving(true);
-			// Without a curie, which the API leaves unset when the identifier service is down, there is no page to open.
-			const identifier = getDetailIdentifier(str);
-			const nextPath = identifier ? `/sequencetargetingreagent/${encodeIdentifier(identifier)}` : STR_TABLE_PATH;
-			if (await saveProgress.finish()) navigate(nextPath);
-		} else {
-			// The form keeps the saved STR's values and rows, so the next STR can be entered as a small
-			// change to this one.
-			strDispatch({ type: 'SET', value: buildStrCopy(str, isVisible) });
-			await carryOverSubResources(isVisible);
-			saveProgress.finish();
+		// The form takes on the saved STR, whose id saving again needs.
+		strDispatch({ type: 'SET', value: str });
+		showErrors(
+			failedSubResources.map(({ label, outcome }) => ({
+				summary: `${capitalize(label)} not saved: `,
+				detail: `${outcome.message}. STR ${labelOf(str)} was created - fix the rows and save again, or finish them on its detail page.`,
+			}))
+		);
+		return null;
+	};
+
+	const handleSubmit = async (event, closeAfterSubmit) => {
+		event.preventDefault();
+		strDispatch({ type: 'SUBMIT' });
+		saveProgress.begin([{ key: STR_STEP, label: 'STR' }, ...dirtySubResourceSteps]);
+		saveProgress.start(STR_STEP);
+
+		let nextPath = null;
+		let overlayClosed;
+		try {
+			const str = await saveStr();
+			if (str && closeAfterSubmit) {
+				// The curator sees everything saved before the page moves on; saving again meanwhile is not offered.
+				setIsLeaving(true);
+				// Without a curie, which the API leaves unset when the identifier service is down, there is no page to open.
+				const identifier = getDetailIdentifier(str);
+				nextPath = identifier ? `/sequencetargetingreagent/${encodeIdentifier(identifier)}` : STR_TABLE_PATH;
+			} else if (str) {
+				await startNextStr(str);
+			}
+		} catch (error) {
+			// Saving again updates the STR if it was created, so the form takes on its id.
+			if (createdStr.current) strDispatch({ type: 'SET', value: createdStr.current });
+			showErrors([{ summary: 'Page error: ', detail: errorMessageOf(error) }]);
+		} finally {
+			// Whatever happened, the overlay closes, with anything not written shown as not saved.
+			saveProgress.skipRemaining();
+			overlayClosed = saveProgress.finish();
 		}
+
+		if ((await overlayClosed) && nextPath) navigate(nextPath);
 	};
 
 	const handleClear = (event) => {

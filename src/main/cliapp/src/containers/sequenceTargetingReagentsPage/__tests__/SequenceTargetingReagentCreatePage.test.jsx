@@ -6,6 +6,7 @@ import { setLocalStorage } from '../../../tools/jest/setupTests';
 import { fieldInput, fieldRow, pickSuggestionInField } from '../../../tools/jest/detailFieldTestUtils';
 import { SUCCESS_HOLD_MS } from '../../../hooks/useSaveProgress';
 import { pickSuggestionInColumn, selectInColumn } from '../../allelesPage/__tests__/alleleFormTestUtils';
+import { STR_SUB_RESOURCES } from '../constants';
 import { PAGE_LOAD_WAIT, section } from './strDetailTestUtils';
 
 const { createSequenceTargetingReagent, saveSequenceTargetingReagentDetail, replaceRows, search, navigate } =
@@ -72,6 +73,7 @@ const renderPage = () =>
 		</MemoryRouter>
 	);
 
+const saveOverlay = () => screen.queryByRole('status', { name: 'Save progress' });
 const heading = (name) => screen.queryByRole('heading', { name });
 const button = (name) => screen.getByRole('button', { name });
 
@@ -99,6 +101,10 @@ describe('<SequenceTargetingReagentCreatePage />', { timeout: 60000 }, () => {
 		search.mockImplementation((endpoint) =>
 			Promise.resolve({ results: SUGGESTIONS[endpoint] ?? [], totalResults: SUGGESTIONS[endpoint]?.length ?? 0 })
 		);
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
 	});
 
 	it('shows the fields a curator fills in, without those the server assigns', () => {
@@ -269,6 +275,36 @@ describe('<SequenceTargetingReagentCreatePage />', { timeout: 60000 }, () => {
 		]);
 		expect(replaceRows.mock.calls[1]).toEqual(['synonyms', CREATED_IDS.id, ['pax6b-MO9']]);
 		expect(saveSequenceTargetingReagentDetail).not.toHaveBeenCalled();
+	});
+
+	it('closes the save overlay and empties the lists when they cannot be copied for the next STR', async () => {
+		vi.spyOn(STR_SUB_RESOURCES.synonyms, 'buildCopies').mockRejectedValue(new Error('Copy failed'));
+		const user = userEvent.setup();
+		renderPage();
+
+		await fillRequiredFields(user);
+		await addSynonym(user, 'pax6b-MO9');
+		await user.click(button('Save & Add Another'));
+
+		expect(await screen.findByText('Copy failed')).toBeInTheDocument();
+		expect(saveOverlay()).toBeInTheDocument();
+		await waitFor(() => expect(saveOverlay()).not.toBeInTheDocument(), NAVIGATION_WAIT);
+		expect(within(section('Synonyms')).queryByRole('table')).not.toBeInTheDocument();
+		expect(fieldInput('Name')).toHaveValue('MO9-pax6b');
+	});
+
+	it('closes the save overlay and says so when the reply to a create holds no STR', async () => {
+		createSequenceTargetingReagent.mockResolvedValue({ data: {} });
+		const user = userEvent.setup();
+		renderPage();
+
+		await fillRequiredFields(user);
+		await user.click(button('Save & Close'));
+
+		expect(await screen.findByText(/The server did not return the STR/)).toBeInTheDocument();
+		expect(saveOverlay()).toBeInTheDocument();
+		await waitFor(() => expect(saveOverlay()).not.toBeInTheDocument(), NAVIGATION_WAIT);
+		expect(navigate).not.toHaveBeenCalled();
 	});
 
 	it('leaves the value of a hidden field behind on Save & Add Another', async () => {

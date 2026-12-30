@@ -37,18 +37,20 @@ export const useSequenceTargetingReagentSubResources = (strId) => {
 
 	/**
 	 * Starts every list over with copies of the rows it shows, for the next STR to be created from the last one's rows.
-	 * A list whose section is hidden starts over empty, so nothing the curator cannot see is saved.
+	 * A list whose section is hidden starts over empty, so nothing the curator cannot see is saved. No list changes
+	 * when the rows of any cannot be copied.
 	 *
 	 * @param {(fieldName: string) => boolean} isVisible whether the form shows a field's section
-	 * @returns {Promise<void>} settled once every list holds its copies
+	 * @returns {Promise<void>} resolved once every list holds its copies, rejected when rows cannot be copied
 	 */
 	const carryOverAll = async (isVisible) => {
-		await Promise.all(
+		const copiedLists = await Promise.all(
 			Object.entries(subResources).map(async ([type, subResource]) => {
 				const { buildCopies, section } = STR_SUB_RESOURCES[type];
-				subResource.startOver(isVisible(section) ? await buildCopies(subResource.rows) : []);
+				return { subResource, rows: isVisible(section) ? await buildCopies(subResource.rows) : [] };
 			})
 		);
+		copiedLists.forEach(({ subResource, rows }) => subResource.startOver(rows));
 	};
 
 	return { subResources, ...subResourceSet(subResources), carryOverAll };
