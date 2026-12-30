@@ -210,6 +210,19 @@ describe('<SequenceTargetingReagentDetailPage />', { timeout: 30000 }, () => {
 		expect(open).toHaveBeenCalledWith('/sequencetargetingreagent/create', '_blank');
 	});
 
+	it('opens the create page for a copy of the STR, by its curie, from the Clone button', async () => {
+		const user = userEvent.setup();
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+		await renderLoaded();
+
+		await user.click(screen.getByRole('button', { name: 'Clone' }));
+
+		expect(open).toHaveBeenCalledWith(
+			`/sequencetargetingreagent/create?from=${encodeURIComponent(storedStr.curie)}`,
+			'_blank'
+		);
+	});
+
 	it('says no STR has an identifier the API does not know', async () => {
 		getSequenceTargetingReagent.mockResolvedValue({ data: {} });
 		renderAtStrRoute(<SequenceTargetingReagentDetailPage />);

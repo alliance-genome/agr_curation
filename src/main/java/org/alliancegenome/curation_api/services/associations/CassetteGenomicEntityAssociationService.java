@@ -75,7 +75,7 @@ public class CassetteGenomicEntityAssociationService extends BaseAssociationDTOC
 		Map<String, Object> params = new HashMap<>();
 		params.put("cassetteAssociationSubject.id", subjectId);
 		params.put("relation.name", relationName);
-		params.put("cassetteGenomicEntityAssociationObject.id", objectId);
+		params.put(EntityFieldConstants.CASSETTE_GENOMIC_ENTITY_ASSOCIATION_OBJECT + ".id", objectId);
 
 		SearchResponse<CassetteGenomicEntityAssociation> resp = lCassetteGenomicEntityAssociationDAO.findByParams(params);
 		if (resp != null && resp.getSingleResult() != null) {

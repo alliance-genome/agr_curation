@@ -89,10 +89,7 @@ public class CassetteService extends SubmittedObjectCrudService<Cassette, Casset
 	@Override
 	@Transactional
 	public ObjectResponse<Cassette> deleteByIdentifier(String identifierString) {
-		Cassette cassette = findByIdentifierString(identifierString);
-		if (cassette == null && identifierString != null && identifierString.matches("\\d+")) {
-			cassette = cassetteDAO.find(Long.valueOf(identifierString));
-		}
+		Cassette cassette = findByIdentifierStringOrDatabaseId(identifierString);
 		if (cassette == null) {
 			ObjectResponse<Cassette> response = new ObjectResponse<>();
 			response.setErrorMessage("Could not find Cassette with identifier: " + identifierString);

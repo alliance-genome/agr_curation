@@ -91,7 +91,7 @@ public class ConstructGenomicEntityAssociationService extends BaseAssociationDTO
 		Map<String, Object> params = new HashMap<>();
 		params.put("constructAssociationSubject.id", constructId);
 		params.put("relation.name", relationName);
-		params.put("constructGenomicEntityAssociationObject.id", genomicEntityId);
+		params.put(EntityFieldConstants.CONSTRUCT_GENOMIC_ENTITY_ASSOCIATION_OBJECT + ".id", genomicEntityId);
 
 		SearchResponse<ConstructGenomicEntityAssociation> resp = constructGenomicEntityAssociationDAO.findByParams(params);
 		if (resp != null && resp.getSingleResult() != null) {
