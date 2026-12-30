@@ -20,20 +20,27 @@ import { targetedGeneRows } from './targetedGenes/targetedGeneRows';
  * page provides each under, in the order the page saves them. PUT /sqtr/updateDetail leaves them as stored. Each
  * entry configures `useEntitySubResource` (`path`, `label`, `errorField`, `prepare`, `strip`, `isSame`, and
  * optionally `markUnsavableRows` with `unsavableRowsMessage`), and carries `buildCopies`, which turns the rows an STR
- * holds into rows for a new STR.
+ * holds into rows for a new STR, and `section`, the form field whose section shows the list.
  */
 export const STR_SUB_RESOURCES = {
-	synonyms: plainStringList({ path: 'synonyms', label: 'synonyms', errorField: 'synonyms', rowField: 'synonym' }),
-	secondaryIdentifiers: plainStringList({
-		path: 'secondaryids',
-		label: 'secondary IDs',
-		errorField: 'secondaryIdentifiers',
-		rowField: 'secondaryId',
-	}),
+	synonyms: {
+		...plainStringList({ path: 'synonyms', label: 'synonyms', errorField: 'synonyms', rowField: 'synonym' }),
+		section: 'Synonyms',
+	},
+	secondaryIdentifiers: {
+		...plainStringList({
+			path: 'secondaryids',
+			label: 'secondary IDs',
+			errorField: 'secondaryIdentifiers',
+			rowField: 'secondaryId',
+		}),
+		section: 'Secondary IDs',
+	},
 	crossReferences: {
 		path: 'crossreferences',
 		label: 'cross references',
 		errorField: 'crossReferences',
+		section: 'Cross References',
 		prepare: prepareCrossReferences,
 		strip: stripUiFields,
 		isSame: haveSameCrossReferences,
@@ -43,6 +50,7 @@ export const STR_SUB_RESOURCES = {
 		path: 'geneassociations',
 		label: 'targeted genes',
 		errorField: 'sequenceTargetingReagentGeneAssociations',
+		section: 'Targeted Genes',
 		prepare: targetedGeneRows.prepare,
 		strip: targetedGeneRows.strip,
 		isSame: targetedGeneRows.isSame,
@@ -54,6 +62,7 @@ export const STR_SUB_RESOURCES = {
 		path: 'relatednotes',
 		label: 'related notes',
 		errorField: 'relatedNotes',
+		section: 'Related Notes',
 		prepare: prepareRelatedNotes,
 		strip: stripRelatedNote,
 		isSame: haveSameRelatedNotes,
@@ -63,6 +72,7 @@ export const STR_SUB_RESOURCES = {
 		path: 'references',
 		label: 'references',
 		errorField: 'references',
+		section: 'References',
 		prepare: prepareReferences,
 		strip: stripReference,
 		isSame: haveSameReferences,

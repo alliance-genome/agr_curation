@@ -89,6 +89,10 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		replaceList.mockImplementation((id, path, rows) => Promise.resolve({ data: { entities: rows } }));
 	});
 
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	it("offers an editor in each of the ticket's columns and in no other", async () => {
 		const user = userEvent.setup();
 		const row = await renderAndEdit(user);
@@ -114,6 +118,19 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		expect(within(row).getByRole('button', { name: 'Targeted Genes(7)' })).toBeInTheDocument();
 		expect(within(row).getByRole('button', { name: 'Notes(1)' })).toBeInTheDocument();
 		expect(within(row).getByRole('button', { name: 'Add Cross Reference' })).toBeInTheDocument();
+	});
+
+	it('opens the create page in a new tab from the New STR button, which is off while a row is edited', async () => {
+		const user = userEvent.setup();
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+		await renderAndEdit(user);
+
+		expect(screen.getByRole('button', { name: 'New STR' })).toBeDisabled();
+
+		await user.click(screen.getByRole('button', { name: 'Cancel row edit' }));
+		await user.click(screen.getByRole('button', { name: 'New STR' }));
+
+		expect(open).toHaveBeenCalledWith('/sequencetargetingreagent/create', '_blank');
 	});
 
 	it('sends an unchanged row with every list, and without the targeted genes the API computes', async () => {

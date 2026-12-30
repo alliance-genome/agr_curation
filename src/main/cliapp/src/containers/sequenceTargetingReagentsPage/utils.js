@@ -63,6 +63,38 @@ export const buildStrDetailPayload = (str) => {
 };
 
 /**
+ * The STR a create form starts from, and returns to on Clear.
+ *
+ * @returns {Object} a fresh STR, not yet saved
+ */
+export const buildNewStr = () => ({
+	type: 'SequenceTargetingReagent',
+	name: '',
+	strType: null,
+	taxon: null,
+	internal: false,
+	obsolete: false,
+});
+
+/**
+ * A new STR carrying the fields of a stored one that the create form edits, for Save & Add Another to start the next
+ * STR from. The stored STR's identifiers, data provider and audit fields are left behind, and so is the value of any
+ * field whose section is hidden, so nothing the curator cannot see is saved. The lists in STR_SUB_RESOURCES are copied
+ * separately.
+ *
+ * @param {Object} str an STR as the API returns it
+ * @param {(fieldName: string) => boolean} isVisible whether the form shows a field's section
+ * @returns {Object} an STR without an id, not obsolete
+ */
+export const buildStrCopy = (str, isVisible) => ({
+	...buildNewStr(),
+	name: str.name,
+	strType: isVisible('STR Type') ? str.strType ?? null : null,
+	taxon: str.taxon,
+	internal: isVisible('Internal') ? str.internal ?? false : false,
+});
+
+/**
  * The STR as a row save sends it. The API clears a list that is missing, so every list is sent. A cleared taxon is
  * sent as {@link buildStrDetailPayload} sends it. The targeted genes the row shows are left out: the API computes them,
  * and they are saved through their own endpoint.

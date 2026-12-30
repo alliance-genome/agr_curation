@@ -55,6 +55,10 @@ describe('<SequenceTargetingReagentDetailPage />', { timeout: 30000 }, () => {
 		replaceRows.mockImplementation((path, strId, rows) => Promise.resolve({ data: { entities: rows } }));
 	});
 
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	it('reads the STR by the identifier in its route and shows its fields, with nothing pending', async () => {
 		await renderLoaded();
 
@@ -194,6 +198,16 @@ describe('<SequenceTargetingReagentDetailPage />', { timeout: 30000 }, () => {
 		expect(saveSequenceTargetingReagentDetail.mock.calls[0][0].strType).toEqual({ curie: 'SO:1' });
 		expect(fieldInput('STR Type')).toHaveValue('SO:1');
 		expect(saveButton()).toBeEnabled();
+	});
+
+	it('opens the create page in a new tab from the New STR button', async () => {
+		const user = userEvent.setup();
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+		await renderLoaded();
+
+		await user.click(screen.getByRole('button', { name: 'New STR' }));
+
+		expect(open).toHaveBeenCalledWith('/sequencetargetingreagent/create', '_blank');
 	});
 
 	it('says no STR has an identifier the API does not know', async () => {

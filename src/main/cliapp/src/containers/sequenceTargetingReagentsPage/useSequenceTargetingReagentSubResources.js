@@ -9,8 +9,9 @@ import { STR_SUB_RESOURCES } from './constants';
  *
  * @param {number} [strId] the STR to read on load. Create passes none and saves once it has one.
  * @returns {{subResources: Object, saveDirty: Function, isDirty: boolean, isSaving: boolean, resetAll: Function,
- *   dirtySteps: Array<{key: string, label: string}>}} the lists keyed as sections read them, a save of the edited
- *   ones, whether any is edited or being written, a reset of them all, and the edited lists as save progress rows
+ *   carryOverAll: Function, dirtySteps: Array<{key: string, label: string}>}} the lists keyed as sections read them,
+ *   a save of the edited ones, whether any is edited or being written, a reset of them all, a start over of them all
+ *   from copies of their rows, and the edited lists as save progress rows
  */
 export const useSequenceTargetingReagentSubResources = (strId) => {
 	const subResourceService = useMemo(() => new SequenceTargetingReagentSubResourceService(), []);
@@ -34,5 +35,23 @@ export const useSequenceTargetingReagentSubResources = (strId) => {
 		references,
 	};
 
-	return { subResources, ...subResourceSet(subResources) };
+	/**
+	 * Starts every list over with copies of the rows it shows, for the next STR to be created from the last one's rows.
+	 * A list whose section is hidden starts over empty, so nothing the curator cannot see is saved. No list changes
+	 * when the rows of any cannot be copied.
+	 *
+	 * @param {(fieldName: string) => boolean} isVisible whether the form shows a field's section
+	 * @returns {Promise<void>} resolved once every list holds its copies, rejected when rows cannot be copied
+	 */
+	const carryOverAll = async (isVisible) => {
+		const copiedLists = await Promise.all(
+			Object.entries(subResources).map(async ([type, subResource]) => {
+				const { buildCopies, section } = STR_SUB_RESOURCES[type];
+				return { subResource, rows: isVisible(section) ? await buildCopies(subResource.rows) : [] };
+			})
+		);
+		copiedLists.forEach(({ subResource, rows }) => subResource.startOver(rows));
+	};
+
+	return { subResources, ...subResourceSet(subResources), carryOverAll };
 };
