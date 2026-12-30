@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.CassetteDAO;
@@ -265,7 +266,7 @@ public class CassetteValidator extends ReagentValidator {
 			association -> cassetteGenomicEntityAssociationValidator.validateCassetteGenomicEntityAssociation(association),
 			association -> association.setCassetteAssociationSubject(dbEntity),
 			association -> association.getRelation().getName() + "|" + association.getCassetteGenomicEntityAssociationObject().getId(),
-			"cassetteGenomicEntityAssociationObject");
+			EntityFieldConstants.CASSETTE_GENOMIC_ENTITY_ASSOCIATION_OBJECT);
 	}
 
 	/** SCRUM-6752: the transgenic tool associations the pop-up submits to replace the stored ones. */
@@ -283,7 +284,7 @@ public class CassetteValidator extends ReagentValidator {
 			association -> cassetteStrAssociationValidator.validateCassetteStrAssociation(association),
 			association -> association.setCassetteAssociationSubject(dbEntity),
 			association -> association.getRelation().getName() + "|" + association.getCassetteStrAssociationObject().getId(),
-			"cassetteStrAssociationObject");
+			EntityFieldConstants.CASSETTE_STR_ASSOCIATION_OBJECT);
 	}
 
 	private Reference validateReference(Reference uiEntity, List<String> previousCuries) {

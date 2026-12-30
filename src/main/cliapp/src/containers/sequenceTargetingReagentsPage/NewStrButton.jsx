@@ -1,6 +1,6 @@
-import { useHref } from 'react-router-dom';
 import { CloneButton } from '../../components/Actions/CloneButton';
 import { NewButton } from '../../components/Actions/NewButton';
+import { useOpenCreatePage } from '../../hooks/useOpenCreatePage';
 
 /**
  * A function that opens the STR create form in a new tab, so an STR part way through being edited is not navigated
@@ -9,15 +9,7 @@ import { NewButton } from '../../components/Actions/NewButton';
  * @returns {(sourceIdentifier?: string) => void} opens the form, filled in from the STR with this identifier when one
  *   is given
  */
-export const useOpenStrCreatePage = () => {
-	// Resolved through the router so the hash and any basename are applied.
-	const createStrHref = useHref('/sequencetargetingreagent/create');
-
-	return (sourceIdentifier) => {
-		const href = sourceIdentifier ? `${createStrHref}?from=${encodeURIComponent(sourceIdentifier)}` : createStrHref;
-		window.open(href, '_blank');
-	};
-};
+export const useOpenStrCreatePage = () => useOpenCreatePage('/sequencetargetingreagent/create');
 
 /**
  * Opens the empty STR create form in a new tab.

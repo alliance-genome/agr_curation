@@ -306,9 +306,7 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 			if (forceDeprecate) {
 				deprecationReasons.add(ValidationConstants.DEPRECATION_INSTEAD_OF_DELETION_REASON);
 			}
-			if (CollectionUtils.isNotEmpty(str.getAgmSequenceTargetingReagentAssociations())) {
-				deprecationReasons.add("STR has AGM association(s)");
-			}
+			deprecationReasons.addAll(getReferencingReasons(id));
 			if (CollectionUtils.isNotEmpty(str.getSequenceTargetingReagentGeneAssociations())) {
 				deprecationReasons.add("STR has curated gene association(s)");
 			}

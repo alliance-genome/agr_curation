@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.CassetteDAO;
@@ -73,7 +74,7 @@ public class CassetteStrAssociationDTOValidator extends EvidenceAssociationDTOVa
 			HashMap<String, Object> params = new HashMap<>();
 			params.put("cassetteAssociationSubject.id", subjectIds.get(0));
 			params.put("relation.id", relation.getId());
-			params.put("cassetteStrAssociationObject.id", objectIds.get(0));
+			params.put(EntityFieldConstants.CASSETTE_STR_ASSOCIATION_OBJECT + ".id", objectIds.get(0));
 
 			SearchResponse<CassetteStrAssociation> searchResponse = lCassetteStrAssociationDAO.findByParams(params);
 			if (searchResponse != null && searchResponse.getResults().size() == 1) {

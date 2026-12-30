@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.ConstructDAO;
@@ -69,7 +70,7 @@ public class ConstructGenomicEntityAssociationValidator extends EvidenceAssociat
 			dbEntity.setConstructAssociationSubject(subject);
 		}
 
-		GenomicEntity object = validateRequiredEntity(genomicEntityDAO, "constructGenomicEntityAssociationObject", uiEntity.getConstructGenomicEntityAssociationObject(), dbEntity.getConstructGenomicEntityAssociationObject());
+		GenomicEntity object = validateRequiredEntity(genomicEntityDAO, EntityFieldConstants.CONSTRUCT_GENOMIC_ENTITY_ASSOCIATION_OBJECT, uiEntity.getConstructGenomicEntityAssociationObject(), dbEntity.getConstructGenomicEntityAssociationObject());
 		dbEntity.setConstructGenomicEntityAssociationObject(object);
 
 		VocabularyTerm relation = validateRequiredTermInVocabularyTermSet("relation", VocabularyConstants.CONSTRUCT_GENOMIC_ENTITY_RELATION_VOCABULARY_TERM_SET, uiEntity.getRelation(), dbEntity.getRelation());

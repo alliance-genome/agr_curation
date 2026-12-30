@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.CassetteDAO;
@@ -69,7 +70,7 @@ public class CassetteGenomicEntityAssociationValidator extends EvidenceAssociati
 			dbEntity.setCassetteAssociationSubject(subject);
 		}
 
-		GenomicEntity object = validateRequiredEntity(genomicEntityDAO, "cassetteGenomicEntityAssociationObject", uiEntity.getCassetteGenomicEntityAssociationObject(), dbEntity.getCassetteGenomicEntityAssociationObject());
+		GenomicEntity object = validateRequiredEntity(genomicEntityDAO, EntityFieldConstants.CASSETTE_GENOMIC_ENTITY_ASSOCIATION_OBJECT, uiEntity.getCassetteGenomicEntityAssociationObject(), dbEntity.getCassetteGenomicEntityAssociationObject());
 		dbEntity.setCassetteGenomicEntityAssociationObject(object);
 
 		VocabularyTerm relation = validateRequiredTermInVocabularyTermSet("relation", VocabularyConstants.CASSETTE_GENOMIC_ENTITY_RELATION_VOCABULARY_TERM_SET, uiEntity.getRelation(), dbEntity.getRelation());

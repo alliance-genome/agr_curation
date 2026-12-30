@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.associations.ConstructGenomicEntityAssociationDAO;
@@ -66,7 +67,7 @@ public class ConstructGenomicEntityAssociationDTOValidator extends EvidenceAssoc
 			HashMap<String, Object> params = new HashMap<>();
 			params.put("constructAssociationSubject.id", subjectIds.get(0));
 			params.put("relation.id", relation.getId());
-			params.put("constructGenomicEntityAssociationObject.id", objectIds.get(0));
+			params.put(EntityFieldConstants.CONSTRUCT_GENOMIC_ENTITY_ASSOCIATION_OBJECT + ".id", objectIds.get(0));
 
 			SearchResponse<ConstructGenomicEntityAssociation> searchResponse = constructGenomicEntityAssociationDAO.findByParams(params);
 			if (searchResponse != null && searchResponse.getResults().size() == 1) {
