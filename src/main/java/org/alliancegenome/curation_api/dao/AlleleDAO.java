@@ -429,6 +429,83 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 		return findCountsByNativeQuery(sql, Map.of("alleleIds", alleleIds, "alleleOfRelation", VocabularyConstants.ALLELE_OF_VOCABULARY_TERM));
 	}
 
+	/**
+	 * Rows of allele id, relation name, component name and species abbreviation, for the components in the cassettes of
+	 * each allele's constructs. The relation is the component's to its cassette. Only genes have an abbreviation.
+	 * Selectable markers are left out: they say nothing about what the construct is for, and would list many FlyBase
+	 * alleles under white only for their w[+mC] marker. Internal and obsolete links, constructs, cassettes and
+	 * components are left out too.
+	 */
+	@SuppressWarnings("unchecked")
+	public List<Object[]> findAlleleConstructComponents(List<Long> alleleIds) {
+		String sql = """
+			WITH allele_cassette AS MATERIALIZED (
+				SELECT DISTINCT aca.alleleassociationsubject_id AS allele_id, cassette.id AS cassette_id
+				FROM alleleconstructassociation aca
+				JOIN reagent construct ON construct.id = aca.alleleconstructassociationobject_id
+					AND construct.obsolete = false AND construct.internal = false
+				JOIN constructcassetteassociation cca ON cca.constructassociationsubject_id = construct.id
+					AND cca.obsolete = false AND cca.internal = false
+				JOIN vocabularyterm cassette_relation ON cassette_relation.id = cca.relation_id
+					AND cassette_relation.name <> 'has_selectable_marker'
+				JOIN reagent cassette ON cassette.id = cca.constructcassetteassociationobject_id
+					AND cassette.obsolete = false AND cassette.internal = false
+				WHERE aca.alleleassociationsubject_id IN :alleleIds
+				AND aca.obsolete = false AND aca.internal = false
+			),
+			component AS (
+				SELECT ac.allele_id, cgea.relation_id,
+					COALESCE(gene_symbol.displaytext, allele_symbol.displaytext) AS name,
+					CASE WHEN gene_symbol.id IS NOT NULL THEN sp.abbreviation END AS species
+				FROM allele_cassette ac
+				JOIN cassettegenomicentityassociation cgea ON cgea.cassetteassociationsubject_id = ac.cassette_id
+					AND cgea.obsolete = false AND cgea.internal = false
+				JOIN biologicalentity be ON be.id = cgea.cassettegenomicentityassociationobject_id
+					AND be.obsolete = false AND be.internal = false
+				LEFT JOIN slotannotation gene_symbol ON gene_symbol.singlegene_id = be.id
+					AND gene_symbol.slotannotationtype = 'GeneSymbolSlotAnnotation'
+				LEFT JOIN slotannotation allele_symbol ON allele_symbol.singleallele_id = be.id
+					AND allele_symbol.slotannotationtype = 'AlleleSymbolSlotAnnotation'
+				LEFT JOIN ontologyterm taxon ON taxon.id = be.taxon_id
+				LEFT JOIN ontologyterm species_taxon
+					ON species_taxon.curie = CASE WHEN taxon.curie IN :strainTaxa THEN :canonicalTaxon ELSE taxon.curie END
+				LEFT JOIN species sp ON sp.taxon_id = species_taxon.id
+				UNION
+				SELECT ac.allele_id, ctta.relation_id, tool_symbol.displaytext, NULL
+				FROM allele_cassette ac
+				JOIN cassettetransgenictoolassociation ctta ON ctta.cassetteassociationsubject_id = ac.cassette_id
+					AND ctta.obsolete = false AND ctta.internal = false
+				JOIN reagent tool ON tool.id = ctta.cassettetransgenictoolassociationobject_id
+					AND tool.obsolete = false AND tool.internal = false
+				JOIN slotannotation tool_symbol ON tool_symbol.singletransgenictool_id = tool.id
+					AND tool_symbol.slotannotationtype = 'TransgenicToolSymbolSlotAnnotation'
+				UNION
+				SELECT ac.allele_id, csa.relation_id, str.name, NULL
+				FROM allele_cassette ac
+				JOIN cassettestrassociation csa ON csa.cassetteassociationsubject_id = ac.cassette_id
+					AND csa.obsolete = false AND csa.internal = false
+				JOIN sequencetargetingreagent str ON str.id = csa.cassettestrassociationobject_id
+				JOIN biologicalentity be ON be.id = str.id
+					AND be.obsolete = false AND be.internal = false
+				UNION
+				SELECT ac.allele_id, free_text.relation_id, free_text.componentsymbol, NULL
+				FROM allele_cassette ac
+				JOIN slotannotation free_text ON free_text.singlecassette_id = ac.cassette_id
+					AND free_text.slotannotationtype = 'CassetteComponentSlotAnnotation'
+					AND free_text.obsolete = false AND free_text.internal = false
+			)
+			SELECT component.allele_id, relation.name AS relation_name, component.name, component.species
+			FROM component
+			JOIN vocabularyterm relation ON relation.id = component.relation_id
+			WHERE component.name IS NOT NULL
+			""";
+		Query query = entityManager.createNativeQuery(sql);
+		query.setParameter("alleleIds", alleleIds);
+		query.setParameter("strainTaxa", YeastStrainTaxonConstants.SCE_STRAIN_TAXA);
+		query.setParameter("canonicalTaxon", YeastStrainTaxonConstants.CANONICAL_SCE_TAXON);
+		return query.getResultList();
+	}
+
 	private List<Allele> buildAllelesFromResults(List<Object[]> results) {
 		List<Allele> alleles = new ArrayList<>();
 		for (Object[] row : results) {
@@ -1171,67 +1248,6 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			alleleDiseaseNamesMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(diseaseName);
 		}
 
-		// Construct components per allele (expressed, regulatory, knockdown)
-		String constructComponentsQueryString = """
-			SELECT DISTINCT aca.alleleassociationsubject_id AS allele_id, sa.componentsymbol, vt.name AS relation_name
-			FROM alleleconstructassociation aca
-			JOIN slotannotation sa ON sa.singleconstruct_id = aca.alleleconstructassociationobject_id
-				AND sa.slotannotationtype = 'ConstructComponentSlotAnnotation'
-			JOIN vocabularyterm vt ON vt.id = sa.relation_id AND vt.name IN ('expresses', 'is_regulated_by', 'targets')
-			WHERE aca.alleleassociationsubject_id IN :alleleIds
-			AND aca.obsolete = false AND aca.internal = false
-			""";
-		Query constructComponentsQuery = entityManager.createNativeQuery(constructComponentsQueryString);
-		constructComponentsQuery.setParameter("alleleIds", alleleIds);
-		List<Object[]> constructComponentsResults = constructComponentsQuery.getResultList();
-
-		Map<Long, Set<String>> alleleConstructExpressedComponentsMap = new HashMap<>();
-		Map<Long, Set<String>> alleleConstructRegulatoryRegionsMap = new HashMap<>();
-		Map<Long, Set<String>> alleleConstructKnockdownComponentsMap = new HashMap<>();
-		for (Object[] row : constructComponentsResults) {
-			Long alleleId = (Long) row[0];
-			String componentSymbol = (String) row[1];
-			String relationName = (String) row[2];
-			switch (relationName) {
-				case "expresses" -> alleleConstructExpressedComponentsMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(componentSymbol);
-				case "is_regulated_by" -> alleleConstructRegulatoryRegionsMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(componentSymbol);
-				case VocabularyConstants.TARGETS_RELATION_TERM -> alleleConstructKnockdownComponentsMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(componentSymbol);
-			}
-		}
-
-		// Construct genomic entity associations (real gene entities) per allele
-		String constructGeneAssocQueryString = """
-			SELECT DISTINCT aca.alleleassociationsubject_id AS allele_id,
-				gsa.displaytext || ' (' || s.abbreviation || ')' AS gene_symbol,
-				vt.name AS relation_name
-			FROM alleleconstructassociation aca
-			JOIN constructgenomicentityassociation cgea ON cgea.constructassociationsubject_id = aca.alleleconstructassociationobject_id
-			JOIN vocabularyterm vt ON vt.id = cgea.relation_id AND vt.name IN ('expresses', 'is_regulated_by', 'targets')
-			JOIN gene g ON g.id = cgea.constructgenomicentityassociationobject_id
-			JOIN slotannotation gsa ON gsa.singlegene_id = g.id AND gsa.slotannotationtype = 'GeneSymbolSlotAnnotation'
-			JOIN biologicalentity be ON be.id = g.id
-			JOIN species s ON s.taxon_id = be.taxon_id
-			WHERE aca.alleleassociationsubject_id IN :alleleIds
-			AND aca.obsolete = false AND aca.internal = false
-			AND cgea.obsolete = false AND cgea.internal = false
-			""";
-		Query constructGeneAssocQuery = entityManager.createNativeQuery(constructGeneAssocQueryString);
-		constructGeneAssocQuery.setParameter("alleleIds", alleleIds);
-		List<Object[]> constructGeneAssocResults = constructGeneAssocQuery.getResultList();
-
-		for (Object[] row : constructGeneAssocResults) {
-			Long alleleId = (Long) row[0];
-			String geneSymbol = (String) row[1];
-			String relationName = (String) row[2];
-			if (geneSymbol != null) {
-				switch (relationName) {
-					case "expresses" -> alleleConstructExpressedComponentsMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(geneSymbol);
-					case "is_regulated_by" -> alleleConstructRegulatoryRegionsMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(geneSymbol);
-					case VocabularyConstants.TARGETS_RELATION_TERM -> alleleConstructKnockdownComponentsMap.computeIfAbsent(alleleId, k -> new HashSet<>()).add(geneSymbol);
-				}
-			}
-		}
-
 		// Construct IDs per allele
 		String constructIdsQueryString = """
 			SELECT DISTINCT aca.alleleassociationsubject_id AS allele_id,
@@ -1404,9 +1420,6 @@ public class AlleleDAO extends BaseCurieSQLDAO<Allele> {
 			doc.setDiseaseIdsWithParents(alleleDiseaseIdsWithParentsMap.get(allele.getId()));
 			doc.setDiseasesAgrSlim(alleleDiseaseAgrSlimMap.get(allele.getId()));
 			doc.setConstructs(alleleConstructIdsMap.get(allele.getId()));
-			doc.setConstructExpressedComponents(alleleConstructExpressedComponentsMap.get(allele.getId()));
-			doc.setConstructRegulatoryRegions(alleleConstructRegulatoryRegionsMap.get(allele.getId()));
-			doc.setConstructKnockdownComponents(alleleConstructKnockdownComponentsMap.get(allele.getId()));
 			doc.setGeneCrossReferences(alleleGeneCrossRefsMap.get(allele.getId()));
 			doc.setGeneSynonyms(alleleGeneSynonymsMap.get(allele.getId()));
 			doc.setGeneSystematicName(alleleGeneSystematicNameMap.get(allele.getId()));

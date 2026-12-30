@@ -20,8 +20,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * SCRUM-7175: models, model ids and related data links on the allele summary document. The DAO is mocked with the
- * rows its queries return, so this covers only the assembly in AlleleService, not the SQL.
+ * Models, model ids, related data links and construct components on the allele summary document. The DAO is mocked with
+ * the rows its queries return, so this covers only the assembly in AlleleService, not the SQL.
  */
 class AlleleServiceTest {
 
@@ -55,6 +55,16 @@ class AlleleServiceTest {
 		));
 		when(dao.getAlleleDiseaseCounts(documentAlleleIds)).thenReturn(Map.of(1L, 4L, 2L, 0L));
 		when(dao.getAlleleGeneCounts(documentAlleleIds)).thenReturn(Map.of(1L, 1L));
+		when(dao.findAlleleConstructComponents(documentAlleleIds)).thenReturn(Arrays.asList(
+			new Object[] {1L, "expresses", "Abc", "Mmu"},
+			new Object[] {1L, "expresses", "EGFP", null},
+			new Object[] {1L, "is_regulated_by", "Def", "Sce"},
+			new Object[] {1L, "targets", "Ghi", "Dme"},
+			new Object[] {1L, "tagged_with", "HA tag", null},
+			new Object[] {1L, "contains", "polyA", null},
+			new Object[] {1L, "expresses_3'_UTR_of", "Jkl", "Mmu"},
+			new Object[] {2L, "expresses", "Mno", "Mmu"}
+		));
 
 		service = new AlleleService();
 		service.alleleDAO = dao;
@@ -66,6 +76,22 @@ class AlleleServiceTest {
 
 		assertEquals(Set.of("Abc<1>/Abc<1> (Mmu)", "Abc<1>/Abc<2>"), doc.getModels());
 		assertEquals(Set.of("MGI:0000021", "MGI:0000022", "MGI:0000023"), doc.getModelIds());
+	}
+
+	/** Each relation fills its own field. The document has no field for the gene whose 3' UTR is expressed. */
+	@Test
+	void constructComponentsGoToTheFieldOfTheirRelation() {
+		List<AlleleSummaryDocument> docs = service.findAllelesForSummaryByIds(ALLELE_IDS).getResults();
+
+		AlleleSummaryDocument doc = docs.get(0);
+		assertEquals(Set.of("Abc (Mmu)", "EGFP"), doc.getConstructExpressedComponents());
+		assertEquals(Set.of("Def (Sce)"), doc.getConstructRegulatoryRegions());
+		assertEquals(Set.of("Ghi (Dme)"), doc.getConstructKnockdownComponents());
+		assertEquals(Set.of("HA tag"), doc.getConstructTaggedWithComponents());
+		assertEquals(Set.of("polyA"), doc.getConstructOtherComponents());
+
+		assertEquals(Set.of("Mno (Mmu)"), docs.get(1).getConstructExpressedComponents());
+		assertNull(docs.get(1).getConstructRegulatoryRegions());
 	}
 
 	/** Model 23 has two rows and counts once. Model 24 has no primaryExternalId, but it has a document, so it counts. */
