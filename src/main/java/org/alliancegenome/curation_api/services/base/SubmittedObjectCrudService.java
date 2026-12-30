@@ -68,6 +68,21 @@ public abstract class SubmittedObjectCrudService<E extends SubmittedObject, T ex
 		return findByAlternativeFields(List.of("primaryExternalId", "modInternalId"), id);
 	}
 	
+	/**
+	 * Finds a record by its identifier, else by its database ID. A record created while no curie could be minted may
+	 * have no identifier at all.
+	 *
+	 * @param identifierString curie, primary external ID or MOD internal ID of the record, else its database ID
+	 * @return the record, or null when none matches
+	 */
+	protected E findByIdentifierStringOrDatabaseId(String identifierString) {
+		E object = findByIdentifierString(identifierString);
+		if (object == null && identifierString != null && identifierString.matches("\\d+")) {
+			return dao.find(Long.valueOf(identifierString));
+		}
+		return object;
+	}
+
 	public List<Long> findIdsByIdentifierString(String id) {
 		if (id != null && id.startsWith("AGRKB:")) {
 			E object = findByCurie(id);

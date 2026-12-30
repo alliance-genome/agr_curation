@@ -10,7 +10,7 @@ import { RelatedNotesReadOnlyDialog } from '../../components/RelatedNotesReadOnl
 import { RelatedNotesEditDialog } from '../../components/RelatedNotesEditDialog';
 import { CrossReferencesEditDialog } from '../../components/crossReferences/CrossReferencesEditDialog';
 import { PlainSynonymsEditDialog } from './PlainSynonymsEditDialog';
-import { NewStrButton } from './NewStrButton';
+import { NewStrButton, useOpenStrCreatePage } from './NewStrButton';
 import { DialogTriggerTableEditor } from '../../components/Editors/dialog/DialogTriggerTableEditor';
 import { InputTextTableEditor } from '../../components/Editors/text/InputTextTableEditor';
 import { StringListTableEditor } from '../../components/Editors/text/StringListTableEditor';
@@ -21,6 +21,7 @@ import { BooleanTableEditor } from '../../components/Editors/dropdown/boolean/Bo
 import { SearchService } from '../../service/SearchService';
 import { SequenceTargetingReagentService } from '../../service/SequenceTargetingReagentService';
 import { Endpoints } from '../../constants/Endpoints';
+import { getDetailIdentifier } from '../../utils/utils';
 import { TargetedGenesDialog } from './TargetedGenesDialog';
 import { TargetedGenesEditDialog } from './TargetedGenesEditDialog';
 import { strCells } from './strCells';
@@ -344,6 +345,10 @@ export const SequenceTargetingReagentsTable = () => {
 		searchService,
 	});
 
+	const openStrCreatePage = useOpenStrCreatePage();
+
+	const handleDuplication = (str) => openStrCreatePage(getDetailIdentifier(str));
+
 	const headerButtons = (disabled = false) => (
 		<>
 			<NewStrButton disabled={disabled} />
@@ -370,6 +375,11 @@ export const SequenceTargetingReagentsTable = () => {
 					columns={columns}
 					isEditable={true}
 					mutation={mutation}
+					deletionEnabled={true}
+					deletionMethod={(str) => strService.deleteSequenceTargetingReagent(str)}
+					deprecateOption={true}
+					duplicationEnabled={true}
+					handleDuplication={handleDuplication}
 					hasDetails={true}
 					detailsEndpoint="sequencetargetingreagent"
 					toasts={{ toast_topleft, toast_topright }}

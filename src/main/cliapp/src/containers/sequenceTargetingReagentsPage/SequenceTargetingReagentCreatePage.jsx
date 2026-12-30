@@ -8,6 +8,7 @@ import { SequenceTargetingReagentService } from '../../service/SequenceTargeting
 import ErrorBoundary from '../../components/Error/ErrorBoundary';
 import { StickyHeader } from '../../components/StickyHeader';
 import { StickyFooter } from '../../components/StickyFooter';
+import { LoadingOverlay } from '../../components/LoadingOverlay';
 import { SaveProgressOverlay } from '../../components/SaveProgressOverlay';
 import { SubResourcesProvider } from '../../components/SubResourcesContext';
 import { FormFieldVisibilityMenu, useFormFieldVisibility } from '../../components/FormFieldVisibility';
@@ -16,6 +17,7 @@ import { processErrors } from '../../utils/processErrors';
 import { capitalize, encodeIdentifier, errorMessageOf, getDetailIdentifier, getIdentifier } from '../../utils/utils';
 import { useSequenceTargetingReagentReducer } from './useSequenceTargetingReagentReducer';
 import { useSequenceTargetingReagentSubResources } from './useSequenceTargetingReagentSubResources';
+import { useCopyStrSource } from './useCopyStrSource';
 import { buildNewStr, buildStrCopy, buildStrDetailPayload } from './utils';
 import { SequenceTargetingReagentForm, STR_CREATE_TOGGLEABLE_FIELDS } from './SequenceTargetingReagentForm';
 
@@ -27,7 +29,7 @@ const labelOf = (str) => getIdentifier(str) || str.name;
 
 /**
  * The page that creates an STR, opened in a new tab from the STR table and the STR detail page. Its fields are edited
- * as on the detail page.
+ * as on the detail page. A `from` search parameter names an STR to start from, whose fields and lists are copied.
  *
  * Saving creates the STR with its name, STR type, taxon and internal, which mints its AGRKB curie. Each list the
  * curator filled in is then written through the list's own sub-resource, as the detail page does. A list that fails
@@ -62,6 +64,8 @@ export default function SequenceTargetingReagentCreatePage() {
 	useEffect(() => {
 		strDispatch({ type: 'SET', value: buildNewStr() });
 	}, [strDispatch]);
+
+	const { isLoading: copySourceIsLoading } = useCopyStrSource({ strDispatch, subResources, isVisible, toastError });
 
 	const { mutateAsync: createStr } = useMutation({
 		mutationFn: (str) => strService.createSequenceTargetingReagent(str),
@@ -195,6 +199,7 @@ export default function SequenceTargetingReagentCreatePage() {
 			<Toast ref={toastError} position="top-left" />
 			<Toast ref={toastSuccess} position="top-right" />
 			<SaveProgressOverlay isOpen={saveProgress.isOpen} steps={saveProgress.steps} />
+			<LoadingOverlay isLoading={copySourceIsLoading} message="Loading STR to clone..." />
 			<ErrorBoundary>
 				<StickyHeader>
 					<Splitter className="bg-primary-reverse border-none lg:h-5rem" gutterSize={0}>

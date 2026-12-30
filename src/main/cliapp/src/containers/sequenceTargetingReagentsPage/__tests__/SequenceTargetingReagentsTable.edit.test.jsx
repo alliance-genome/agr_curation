@@ -2,14 +2,19 @@ import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithClient } from '../../../tools/jest/utils';
+import { getDetailIdentifier } from '../../../utils/utils';
 import { data } from '../mockData/mockData.js';
+import { confirmDeletion } from './strDetailTestUtils';
 
-const { search, saveSequenceTargetingReagent, getList, replaceList } = vi.hoisted(() => ({
-	search: vi.fn(),
-	saveSequenceTargetingReagent: vi.fn(),
-	getList: vi.fn(),
-	replaceList: vi.fn(),
-}));
+const { search, saveSequenceTargetingReagent, deleteSequenceTargetingReagent, getList, replaceList } = vi.hoisted(
+	() => ({
+		search: vi.fn(),
+		saveSequenceTargetingReagent: vi.fn(),
+		deleteSequenceTargetingReagent: vi.fn(),
+		getList: vi.fn(),
+		replaceList: vi.fn(),
+	})
+);
 
 vi.mock('../../../service/SearchService', async () =>
 	(await import('../../allelesPage/__tests__/alleleServiceMocks')).mockSearchService({ search })
@@ -17,6 +22,7 @@ vi.mock('../../../service/SearchService', async () =>
 vi.mock('../../../service/SequenceTargetingReagentService', () => ({
 	SequenceTargetingReagentService: class {
 		saveSequenceTargetingReagent = saveSequenceTargetingReagent;
+		deleteSequenceTargetingReagent = deleteSequenceTargetingReagent;
 	},
 }));
 vi.mock('../../../service/SequenceTargetingReagentSubResourceService', () => ({
@@ -80,7 +86,9 @@ const saveRow = async (user, row) => {
 describe('<SequenceTargetingReagentsTable /> row editing', () => {
 	beforeEach(() => {
 		localStorage.clear();
-		[search, saveSequenceTargetingReagent, getList, replaceList].forEach((stub) => stub.mockReset());
+		[search, saveSequenceTargetingReagent, deleteSequenceTargetingReagent, getList, replaceList].forEach((stub) =>
+			stub.mockReset()
+		);
 		search.mockImplementation(() => Promise.resolve(structuredClone(data)));
 		saveSequenceTargetingReagent.mockImplementation((payload) =>
 			Promise.resolve({ data: { entity: { ...structuredClone(str), ...payload } } })
@@ -131,6 +139,65 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		await user.click(screen.getByRole('button', { name: 'New STR' }));
 
 		expect(open).toHaveBeenCalledWith('/sequencetargetingreagent/create', '_blank');
+	});
+
+	it("opens the create page for a copy of the row's STR, which is off while a row is edited", async () => {
+		const user = userEvent.setup();
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+		await renderAndEdit(user);
+
+		expect(screen.getByRole('button', { name: 'Clone row' })).toBeDisabled();
+
+		await user.click(screen.getByRole('button', { name: 'Cancel row edit' }));
+		await user.click(screen.getByRole('button', { name: 'Clone row' }));
+
+		expect(open).toHaveBeenCalledWith(
+			`/sequencetargetingreagent/create?from=${encodeURIComponent(getDetailIdentifier(str))}`,
+			'_blank'
+		);
+	});
+
+	it('deletes a row once confirmed', async () => {
+		deleteSequenceTargetingReagent.mockResolvedValue({ isSuccess: true, isError: false });
+		const user = userEvent.setup();
+		await renderAndEdit(user);
+		await user.click(screen.getByRole('button', { name: 'Cancel row edit' }));
+
+		await user.click(screen.getByRole('button', { name: 'Delete row' }));
+		await confirmDeletion(user);
+
+		await waitFor(() => expect(screen.queryByText('TALEN1-mir430')).not.toBeInTheDocument());
+		expect(deleteSequenceTargetingReagent.mock.calls[0][0].id).toBe(str.id);
+	});
+
+	it('keeps a row the API refuses to delete, and shows why', async () => {
+		const message = 'STR is in use and cannot be deleted: STR is used by cassette(s)';
+		deleteSequenceTargetingReagent.mockResolvedValue({ isSuccess: false, isError: true, message });
+		const user = userEvent.setup();
+		await renderAndEdit(user);
+		await user.click(screen.getByRole('button', { name: 'Cancel row edit' }));
+
+		await user.click(screen.getByRole('button', { name: 'Delete row' }));
+		await confirmDeletion(user);
+
+		expect(await screen.findByText(message)).toBeInTheDocument();
+		expect(screen.getByText('TALEN1-mir430')).toBeInTheDocument();
+	});
+
+	it('deprecates a row, keeping its lists', async () => {
+		const user = userEvent.setup();
+		await renderAndEdit(user);
+		await user.click(screen.getByRole('button', { name: 'Cancel row edit' }));
+
+		await user.click(screen.getByRole('button', { name: 'Delete row' }));
+		await user.click(await screen.findByRole('button', { name: 'Deprecate' }));
+
+		await waitFor(() => expect(saveSequenceTargetingReagent).toHaveBeenCalledTimes(1));
+		const payload = saveSequenceTargetingReagent.mock.calls[0][0];
+		expect(payload).toMatchObject({ id: str.id, name: str.name, obsolete: true });
+		expect(payload.synonyms).toEqual(str.synonyms ?? []);
+		expect(payload.relatedNotes).toHaveLength(str.relatedNotes.length);
+		expect(deleteSequenceTargetingReagent).not.toHaveBeenCalled();
 	});
 
 	it('sends an unchanged row with every list, and without the targeted genes the API computes', async () => {

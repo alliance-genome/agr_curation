@@ -1,7 +1,9 @@
 package org.alliancegenome.curation_api;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
@@ -17,6 +19,8 @@ import java.util.Set;
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
+import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
+import org.alliancegenome.curation_api.model.entities.Cassette;
 import org.alliancegenome.curation_api.model.entities.CrossReference;
 import org.alliancegenome.curation_api.model.entities.Gene;
 import org.alliancegenome.curation_api.model.entities.Note;
@@ -24,9 +28,12 @@ import org.alliancegenome.curation_api.model.entities.Reference;
 import org.alliancegenome.curation_api.model.entities.ResourceDescriptorPage;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
+import org.alliancegenome.curation_api.model.entities.associations.AgmSequenceTargetingReagentAssociation;
+import org.alliancegenome.curation_api.model.entities.associations.CassetteStrAssociation;
 import org.alliancegenome.curation_api.model.entities.associations.SequenceTargetingReagentGeneAssociation;
 import org.alliancegenome.curation_api.model.entities.ontology.NCBITaxonTerm;
 import org.alliancegenome.curation_api.model.entities.ontology.SOTerm;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.CassetteSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.resources.TestContainerResource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
@@ -55,6 +62,9 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	private static final String STR_ID = "STRSUBTEST:Str0001";
 	private static final String CREATED_STR_ID = "STRSUBTEST:Str0002";
+	private static final String DELETED_STR_ID = "STRSUBTEST:Str0003";
+	private static final String AGM_ID = "STRSUBTEST:Agm0001";
+	private static final String CASSETTE_ID = "STRSUBTEST:Cassette0001";
 	private static final String GENE_ID = "STRSUBTEST:Gene0001";
 	private static final String OTHER_GENE_ID = "STRSUBTEST:Gene0002";
 	private static final String OBSOLETE_GENE_ID = "STRSUBTEST:Gene0003";
@@ -637,17 +647,136 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			body("errorMessages.id", is(ValidationConstants.INVALID_MESSAGE));
 	}
 
-	/** Deletes the STRs this test made, so later tests that count STRs don't find them. */
 	@Test
 	@Order(31)
+	public void deleteRefusesAnStrAnAgmOrCassetteUses() {
+		SequenceTargetingReagent str = new SequenceTargetingReagent();
+		str.setId(strId);
+
+		AffectedGenomicModel agm = createAffectedGenomicModel(AGM_ID, TAXON, "fish", false, getOrganization("ZFIN"));
+		String agmList = "/api/agm/" + agm.getId() + "/strassociations";
+		AgmSequenceTargetingReagentAssociation agmAssociation = new AgmSequenceTargetingReagentAssociation();
+		agmAssociation.setRelation(getVocabularyTerm(getVocabulary("agm_relation"), "contains"));
+		agmAssociation.setAgmSequenceTargetingReagentAssociationObject(str);
+		putRows(agmList, new AgmSequenceTargetingReagentAssociation[] {agmAssociation});
+
+		Cassette cassette = createCassette();
+		String cassetteList = "/api/cassette/" + cassette.getId() + "/str-associations";
+		CassetteStrAssociation cassetteAssociation = new CassetteStrAssociation();
+		cassetteAssociation.setRelation(getVocabularyTerm(getVocabulary("cassette_relation"), "expresses"));
+		cassetteAssociation.setCassetteStrAssociationObject(str);
+		putRows(cassetteList, new CassetteStrAssociation[] {cassetteAssociation});
+
+		delete(STR_ID).then().
+			statusCode(400).
+			body("errorMessage", allOf(containsString("cannot be deleted"), containsString("used by AGM(s)"), containsString("used by cassette(s)")));
+
+		putRows(cassetteList, new CassetteStrAssociation[0]);
+		delete(STR_ID).then().
+			statusCode(400).
+			body("errorMessage", is("STR " + STR_ID + " is in use and cannot be deleted: STR is used by AGM(s)"));
+		RestAssured.given().when().get(agmList).then().
+			statusCode(200).
+			body("entities", hasSize(1));
+
+		putRows(agmList, new AgmSequenceTargetingReagentAssociation[0]);
+		putRows(cassetteList, new CassetteStrAssociation[] {cassetteAssociation});
+		delete(STR_ID).then().
+			statusCode(400).
+			body("errorMessage", is("STR " + STR_ID + " is in use and cannot be deleted: STR is used by cassette(s)"));
+		RestAssured.given().when().get(cassetteList).then().
+			statusCode(200).
+			body("entities", hasSize(1));
+
+		putRows(cassetteList, new CassetteStrAssociation[0]);
+		RestAssured.given().when().delete("/api/agm/" + AGM_ID).then().statusCode(200);
+		RestAssured.given().when().delete("/api/cassette/" + CASSETTE_ID).then().statusCode(200);
+	}
+
+	@Test
+	@Order(32)
+	public void deleteRemovesAnUnusedStrWithItsListsAndLeavesItsGene() {
+		Long deletedId = createSequenceTargetingReagent(DELETED_STR_ID, false, "strsubtest-deleted").getId();
+		putList(deletedId, "geneassociations", List.of(association(null, gene, List.of(evidence)))).then().statusCode(200);
+		putList(deletedId, "relatednotes", List.of(note("STRSUBTEST deleted note", evidence))).then().statusCode(200);
+		putList(deletedId, "crossreferences", List.of(crossReference("STRSUB:0003"))).then().statusCode(200);
+		putList(deletedId, "synonyms", List.of("strsubtest deleted synonym")).then().statusCode(200);
+
+		delete(DELETED_STR_ID).then().
+			statusCode(200).
+			body("entity.id", is(deletedId.intValue()));
+
+		RestAssured.given().when().get("/api/sqtr/" + DELETED_STR_ID).then().
+			statusCode(200).
+			body("entity", nullValue());
+		getList(deletedId, "geneassociations").then().statusCode(400);
+		RestAssured.given().when().get("/api/gene/" + GENE_ID).then().
+			statusCode(200).
+			body("entity.primaryExternalId", is(GENE_ID));
+	}
+
+	/** An STR created while no curie could be minted has no other identifier. */
+	@Test
+	@Order(33)
+	public void deleteFindsAnStrByItsDatabaseId() {
+		Long deletedId = createSequenceTargetingReagent(DELETED_STR_ID, false, "strsubtest-deleted-by-id").getId();
+
+		delete(String.valueOf(deletedId)).then().
+			statusCode(200).
+			body("entity.id", is(deletedId.intValue()));
+
+		RestAssured.given().when().get("/api/sqtr/" + DELETED_STR_ID).then().
+			statusCode(200).
+			body("entity", nullValue());
+	}
+
+	@Test
+	@Order(34)
+	public void deleteRefusesAnUnknownStr() {
+		for (String identifier : List.of("STRSUBTEST:Unknown", "0")) {
+			delete(identifier).then().
+				statusCode(400).
+				body("errorMessage", is("Could not find STR with identifier: " + identifier));
+		}
+	}
+
+	/** Deletes the STRs this test made, so later tests that count STRs don't find them. */
+	@Test
+	@Order(35)
 	public void deleteTheStrs() {
 		for (String identifier : List.of(STR_ID, CREATED_STR_ID)) {
-			RestAssured.given().when().delete("/api/sqtr/" + identifier).then().
+			delete(identifier).then().
 				statusCode(200);
 			RestAssured.given().when().get("/api/sqtr/" + identifier).then().
 				statusCode(200).
 				body("entity", nullValue());
 		}
+	}
+
+	private Response delete(String identifier) {
+		return RestAssured.given().when().delete("/api/sqtr/" + identifier);
+	}
+
+	/** The rows are an array: the elements of a list would lose their type. */
+	private void putRows(String path, Object[] rows) {
+		RestAssured.given().contentType("application/json").body(rows).when().put(path).then().
+			statusCode(200);
+	}
+
+	private Cassette createCassette() {
+		CassetteSymbolSlotAnnotation symbol = new CassetteSymbolSlotAnnotation();
+		symbol.setNameType(getVocabularyTerm(getVocabulary(VocabularyConstants.NAME_TYPE_VOCABULARY), "nomenclature_symbol"));
+		symbol.setDisplayText("strsubtest-cassette");
+		symbol.setFormatText("strsubtest-cassette");
+
+		Cassette cassette = new Cassette();
+		cassette.setModInternalId(CASSETTE_ID);
+		cassette.setCassetteSymbol(symbol);
+		cassette.setPlaceholder(false);
+		cassette.setInternal(false);
+		RestAssured.given().contentType("application/json").body(cassette).when().post("/api/cassette").then().
+			statusCode(200);
+		return getCassette(CASSETTE_ID);
 	}
 
 	private SequenceTargetingReagentGeneAssociation association(Long id, Gene associationGene, List<Reference> associationEvidence) {

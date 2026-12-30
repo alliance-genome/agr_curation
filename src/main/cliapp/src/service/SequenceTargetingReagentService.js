@@ -1,6 +1,7 @@
 import { BaseAuthService } from './BaseAuthService';
+import { DeletionService } from './DeletionService';
 import { Endpoints } from '../constants/Endpoints';
-import { encodeIdentifier } from '../utils/utils';
+import { encodeIdentifier, getDetailIdentifier } from '../utils/utils';
 
 const STR_PATH = Endpoints.Entity.SEQUENCE_TARGETING_REAGENT;
 
@@ -49,5 +50,18 @@ export class SequenceTargetingReagentService extends BaseAuthService {
 	 */
 	async saveSequenceTargetingReagentDetail(sequenceTargetingReagent) {
 		return this.api.put(`/${STR_PATH}/updateDetail`, sequenceTargetingReagent);
+	}
+
+	/**
+	 * Deletes an STR with its lists and its links to the genes it targets. The API refuses one an AGM or a cassette
+	 * uses.
+	 *
+	 * @param {Object} sequenceTargetingReagent the STR, found by its curie, else another identifier, else its database id
+	 * @returns {Promise<{isSuccess: boolean, isError: boolean, message?: string}>} the outcome, with the reason for a
+	 *   refusal as `message`
+	 */
+	async deleteSequenceTargetingReagent(sequenceTargetingReagent) {
+		const identifier = getDetailIdentifier(sequenceTargetingReagent) || sequenceTargetingReagent.id;
+		return new DeletionService().delete(STR_PATH, encodeIdentifier(identifier));
 	}
 }
