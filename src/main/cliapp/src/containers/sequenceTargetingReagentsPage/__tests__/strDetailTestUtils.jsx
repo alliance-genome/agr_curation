@@ -22,17 +22,23 @@ export const storedStr = {
 };
 
 /**
- * Module factories for the services the STR detail page builds, for `vi.mock`. Each test file makes its own hoisted
+ * Module factories for the services the STR detail and create pages build, for `vi.mock`. Each test file makes its own hoisted
  * `vi.mock` call that loads these inside the factory.
  *
  * @param {Object} functions
- * @param {Function} functions.getSequenceTargetingReagent
+ * @param {Function} [functions.getSequenceTargetingReagent]
+ * @param {Function} [functions.createSequenceTargetingReagent]
  * @param {Function} functions.saveSequenceTargetingReagentDetail
  * @returns {Object} the mocked `SequenceTargetingReagentService` module
  */
-export const mockStrService = ({ getSequenceTargetingReagent, saveSequenceTargetingReagentDetail }) => ({
+export const mockStrService = ({
+	getSequenceTargetingReagent,
+	createSequenceTargetingReagent,
+	saveSequenceTargetingReagentDetail,
+}) => ({
 	SequenceTargetingReagentService: class {
 		getSequenceTargetingReagent = getSequenceTargetingReagent;
+		createSequenceTargetingReagent = createSequenceTargetingReagent;
 		saveSequenceTargetingReagentDetail = saveSequenceTargetingReagentDetail;
 	},
 });
@@ -41,7 +47,7 @@ export const mockStrService = ({ getSequenceTargetingReagent, saveSequenceTarget
  * Routes each list's reads and writes to `getRows(path, strId)` and `replaceRows(path, strId, rows)`.
  *
  * @param {Object} functions
- * @param {Function} functions.getRows
+ * @param {Function} [functions.getRows]
  * @param {Function} functions.replaceRows
  * @returns {Object} the mocked `SequenceTargetingReagentSubResourceService` module
  */

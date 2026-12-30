@@ -42,6 +42,7 @@ import {
 import {
 	SequenceTargetingReagentsPage,
 	SequenceTargetingReagentDetailPage,
+	SequenceTargetingReagentCreatePage,
 } from './containers/sequenceTargetingReagentsPage';
 import { ProfilePage } from './containers/profilePage';
 import { MoleculesPage } from './containers/moleculesPage';
@@ -294,6 +295,14 @@ export default function AppRoutes() {
 						element={
 							<ErrorBoundary>
 								<SequenceTargetingReagentsPage />
+							</ErrorBoundary>
+						}
+					/>
+					<Route
+						path="/sequencetargetingreagent/create"
+						element={
+							<ErrorBoundary>
+								<SequenceTargetingReagentCreatePage />
 							</ErrorBoundary>
 						}
 					/>

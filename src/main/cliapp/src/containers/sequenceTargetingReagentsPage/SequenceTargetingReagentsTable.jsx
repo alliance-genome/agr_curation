@@ -10,6 +10,7 @@ import { RelatedNotesReadOnlyDialog } from '../../components/RelatedNotesReadOnl
 import { RelatedNotesEditDialog } from '../../components/RelatedNotesEditDialog';
 import { CrossReferencesEditDialog } from '../../components/crossReferences/CrossReferencesEditDialog';
 import { PlainSynonymsEditDialog } from './PlainSynonymsEditDialog';
+import { NewStrButton } from './NewStrButton';
 import { DialogTriggerTableEditor } from '../../components/Editors/dialog/DialogTriggerTableEditor';
 import { InputTextTableEditor } from '../../components/Editors/text/InputTextTableEditor';
 import { StringListTableEditor } from '../../components/Editors/text/StringListTableEditor';
@@ -343,6 +344,13 @@ export const SequenceTargetingReagentsTable = () => {
 		searchService,
 	});
 
+	const headerButtons = (disabled = false) => (
+		<>
+			<NewStrButton disabled={disabled} />
+			&nbsp;&nbsp;
+		</>
+	);
+
 	return (
 		<>
 			<div className="card">
@@ -352,6 +360,7 @@ export const SequenceTargetingReagentsTable = () => {
 					dataKey="id"
 					endpoint={SEARCH_ENDPOINT}
 					tableName="Sequence Targeting Reagents"
+					headerButtons={headerButtons}
 					entities={sequenceTargetingReagents}
 					setEntities={setSequenceTargetingReagents}
 					totalRecords={totalRecords}
