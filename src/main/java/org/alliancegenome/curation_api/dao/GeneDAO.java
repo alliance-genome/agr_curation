@@ -22,6 +22,7 @@ import org.alliancegenome.curation_api.dao.base.BaseCurieSQLDAO;
 import org.alliancegenome.curation_api.dao.orthology.GeneToGeneOrthologyDAO;
 import org.alliancegenome.curation_api.dao.slotAnnotations.GeneSymbolSlotAnnotationDAO;
 import org.alliancegenome.curation_api.model.entities.Gene;
+import org.alliancegenome.curation_api.services.helpers.SearchResultDocumentHelper;
 import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -929,11 +930,7 @@ public class GeneDAO extends BaseCurieSQLDAO<Gene> {
 	private Map<Long, Set<String>> collectToSetMap(List<Object[]> rows) {
 		Map<Long, Set<String>> map = new HashMap<>();
 		for (Object[] row : rows) {
-			Long id = (Long) row[0];
-			String value = (String) row[1];
-			if (value != null) {
-				map.computeIfAbsent(id, k -> new HashSet<>()).add(value);
-			}
+			SearchResultDocumentHelper.addIfNotNull(map, (Long) row[0], (String) row[1]);
 		}
 		return map;
 	}

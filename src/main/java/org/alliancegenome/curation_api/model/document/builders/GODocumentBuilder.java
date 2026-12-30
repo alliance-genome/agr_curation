@@ -49,13 +49,15 @@ public class GODocumentBuilder {
 				}
 				String geneSymbol = gene.getGeneSymbol().getDisplayText();
 				String speciesAbbreviation = gene.getTaxon().getSpecies().getAbbreviation();
-				String geneDisplayString = geneSymbol + " (" + speciesAbbreviation + ")";
+				String geneDisplayString = SearchResultDocumentHelper.composeWithSpecies(geneSymbol, speciesAbbreviation);
 
 				String taxonName = gene.getTaxon().getSpecies().getFullName() != null
 						? gene.getTaxon().getSpecies().getFullName()
 						: gene.getTaxon().getName();
 
-				genes.add(geneDisplayString);
+				if (geneDisplayString != null) {
+					genes.add(geneDisplayString);
+				}
 				if (gene.getPrimaryExternalId() != null) {
 					geneIds.add(gene.getPrimaryExternalId());
 				}

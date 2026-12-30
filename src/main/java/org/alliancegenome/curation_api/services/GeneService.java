@@ -607,11 +607,7 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			if (fullName != null) {
 				doc.setName(fullName);
 			}
-			if (symbol != null && speciesAbbrev != null) {
-				doc.setNameKey(symbol + " (" + speciesAbbrev + ")");
-			} else if (symbol != null) {
-				doc.setNameKey(symbol);
-			}
+			doc.setNameKey(SearchResultDocumentHelper.composeWithSpecies(symbol, speciesAbbrev));
 
 			if (taxonName != null) {
 				doc.setSpecies(taxonName);
@@ -660,7 +656,7 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			if (abbrev != null && !rawAlleles.isEmpty()) {
 				Set<String> formattedAlleles = new HashSet<>();
 				for (String allele : rawAlleles) {
-					formattedAlleles.add(allele + " (" + abbrev + ")");
+					formattedAlleles.add(SearchResultDocumentHelper.composeWithSpecies(allele, abbrev));
 				}
 				doc.setAlleles(formattedAlleles);
 			} else {
@@ -843,7 +839,7 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			if (abbrev != null && !rawModels.isEmpty()) {
 				Set<String> formattedModels = new HashSet<>();
 				for (String model : rawModels) {
-					formattedModels.add(model + " (" + abbrev + ")");
+					formattedModels.add(SearchResultDocumentHelper.composeWithSpecies(model, abbrev));
 				}
 				entry.getValue().setModels(formattedModels);
 			} else {

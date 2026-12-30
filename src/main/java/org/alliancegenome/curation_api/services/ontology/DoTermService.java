@@ -91,7 +91,7 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			String symbol = geneInfo[0];
 			String abbreviation = geneInfo[1];
 			String genusSpecies = geneInfo[2];
-			genesMap.computeIfAbsent(dotermId, k -> new HashSet<>()).add(symbol + " (" + abbreviation + ")");
+			SearchResultDocumentHelper.addIfNotNull(genesMap, dotermId, SearchResultDocumentHelper.composeWithSpecies(symbol, abbreviation));
 			SearchResultDocumentHelper.addIfNotNull(geneIdsMap, dotermId, geneInfo[3]);
 			speciesMap.computeIfAbsent(dotermId, k -> new HashSet<>()).add(genusSpecies);
 		}
@@ -111,7 +111,7 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			}
 			String symbol = alleleInfo[0];
 			String abbreviation = alleleInfo[1];
-			allelesMap.computeIfAbsent(dotermId, k -> new HashSet<>()).add(symbol + " (" + abbreviation + ")");
+			SearchResultDocumentHelper.addIfNotNull(allelesMap, dotermId, SearchResultDocumentHelper.composeWithSpecies(symbol, abbreviation));
 			SearchResultDocumentHelper.addIfNotNull(alleleIdsMap, dotermId, alleleInfo[3]);
 		}
 
@@ -130,7 +130,7 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			}
 			String name = agmInfo[0];
 			String abbreviation = agmInfo[1];
-			modelsMap.computeIfAbsent(dotermId, k -> new HashSet<>()).add(name + " (" + abbreviation + ")");
+			SearchResultDocumentHelper.addIfNotNull(modelsMap, dotermId, SearchResultDocumentHelper.composeWithSpecies(name, abbreviation));
 			SearchResultDocumentHelper.addIfNotNull(modelIdsMap, dotermId, agmInfo[3]);
 		}
 
