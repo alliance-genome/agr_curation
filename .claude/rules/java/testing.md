@@ -9,10 +9,12 @@ paths:
 
 | Testing | Use |
 |---|---|
-| Endpoints, bulk loads, or anything saved to or read from the database | Integration test, `IT_<number>_<Name>ITCase.java` |
+| Endpoints, bulk loads, or anything saved to the database | Integration test, `IT_<number>_<Name>ITCase.java` |
 | Helpers, JSON output, or validator logic that needs no database | Unit test, `<Class>Test.java`, with Mockito where needed |
 
 Don't mock the database to test persistence. Cover it with an integration test through the API.
+
+Test the database where data goes in: the bulk load, create and update endpoints. Don't write integration tests that build a dataset to check output, such as the `/document/` endpoints the indexers read. Cover how a document is built with a unit test of its service or builder.
 
 ## Running tests
 
