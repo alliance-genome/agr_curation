@@ -19,6 +19,8 @@ import { BooleanTableEditor } from '../../../components/Editors/dropdown/boolean
 import { markPendingEdits } from '../../../utils/pendingEdits';
 import { NewButton } from '../../../components/Actions/NewButton';
 
+const DEFAULT_NAME_TYPE = 'nomenclature_symbol';
+
 /**
  * Dialog for editing a main-table row's synonyms, shared by the Alleles, Genes and Affected
  * Genomic Models tables. Edits stay local until Keep Edits validates every row and hands them
@@ -104,7 +106,7 @@ export const SynonymsEditDialog = ({
 		const _localSynonyms = structuredClone(localSynonyms);
 		const newRow = {
 			internal: false,
-			nameType: synonymTypeTerms?.[0] || null,
+			nameType: synonymTypeTerms?.find((term) => term.name === DEFAULT_NAME_TYPE) ?? null,
 			displayText: '',
 			formatText: '',
 		};

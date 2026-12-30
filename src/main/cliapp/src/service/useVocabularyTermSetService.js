@@ -1,28 +1,28 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { SearchService } from './SearchService';
-import { Endpoints } from '../constants/Endpoints';
+import { findSortedVocabularyTerms } from './vocabularyTerms';
 
+/**
+ * Loads a vocabulary term set's terms, for a dropdown to list.
+ *
+ * @param {string} vocabularyLabel - the term set's label, such as `gene_note_type`
+ * @returns {Object[]|undefined} the terms sorted by name, ignoring case, or undefined until they have loaded
+ */
 export function useVocabularyTermSetService(vocabularyLabel) {
 	const [terms, setTerms] = useState();
 	const searchService = new SearchService();
 
 	const { data, isSuccess } = useQuery({
 		queryKey: ['terms', vocabularyLabel],
-		queryFn: () => {
-			return searchService.find(Endpoints.Vocabulary.TERM, 30, 0, {
-				'vocabularyTermSets.vocabularyLabel': vocabularyLabel,
-			});
-		},
+		queryFn: () => findSortedVocabularyTerms(searchService, { 'vocabularyTermSets.vocabularyLabel': vocabularyLabel }),
 		placeholderData: (previousData) => previousData,
-
 		refetchOnWindowFocus: false,
 	});
 
-	// Handle query success in useEffect (v5 removed onSuccess from useQuery)
 	useEffect(() => {
 		if (isSuccess && data) {
-			setTerms(data.results);
+			setTerms(data);
 		}
 	}, [data, isSuccess]);
 
