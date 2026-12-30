@@ -1,7 +1,9 @@
 package org.alliancegenome.curation_api.model.document.es;
 
+import java.util.List;
 import java.util.Set;
 
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.view.CurationView;
 
 import com.fasterxml.jackson.annotation.JsonView;
@@ -13,7 +15,7 @@ import lombok.Data;
 public class GOSearchResultDocument extends ESDocument {
 
 	{
-		category = "go_search_result";
+		category = SearchResultConstants.GO_CATEGORY;
 		searchable = true;
 	}
 
@@ -25,6 +27,8 @@ public class GOSearchResultDocument extends ESDocument {
 	private String nameKey;
 	private Set<String> associatedSpecies;
 	private Set<String> genes;
+	private Set<String> geneIds;
+	private List<RelatedDataLink> relatedData;
 	private Set<String> synonyms;
 
 }

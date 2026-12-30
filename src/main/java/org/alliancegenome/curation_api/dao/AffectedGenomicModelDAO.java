@@ -10,11 +10,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.constants.YeastStrainTaxonConstants;
 import org.alliancegenome.curation_api.dao.base.BaseCurieSQLDAO;
 import org.alliancegenome.curation_api.model.document.es.ModelSearchResultDocument;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
-import org.alliancegenome.curation_api.response.SearchResponse;
+import org.alliancegenome.curation_api.services.helpers.SearchResultDocumentHelper;
 import org.apache.commons.collections.CollectionUtils;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -117,11 +118,9 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 	 * page size. Replaces the per-AGM Hibernate.initialize() walker in ModelDocumentController.
 	 */
 	@SuppressWarnings("unchecked")
-	public SearchResponse<ModelSearchResultDocument> findAgmsForSummaryByIds(List<Long> agmIds) {
+	public Map<Long, ModelSearchResultDocument> findAgmSummaryDocumentsByIds(List<Long> agmIds) {
 		if (CollectionUtils.isEmpty(agmIds)) {
-			SearchResponse<ModelSearchResultDocument> empty = new SearchResponse<>();
-			empty.setTotalResults(0L);
-			return empty;
+			return new LinkedHashMap<>();
 		}
 
 		// Step 1: AGM root + *ToOne hops + agmFullName + species + xref + RDP in one query.
@@ -179,7 +178,7 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 			doc.setLocalId(modInternalId);
 			doc.setName(fullDisplay);
 			doc.setNameText(fullFormat);
-			doc.setNameKey(composeWithSpecies(fullFormat, speciesAbbrev));
+			doc.setNameKey(SearchResultDocumentHelper.composeWithSpecies(fullFormat, speciesAbbrev));
 			doc.setSpecies(speciesFull);
 			if (urlTemplate != null && xrefCurie != null) {
 				int colon = xrefCurie.indexOf(":");
@@ -208,10 +207,7 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 		runEnrichment("enrichWithDiseases", agmIds, () -> enrichWithDiseases(ordered, agmIds));
 		runEnrichment("enrichWithComponents", agmIds, () -> enrichWithComponents(ordered, agmIds));
 
-		SearchResponse<ModelSearchResultDocument> response = new SearchResponse<>();
-		response.setResults(new ArrayList<>(ordered.values()));
-		response.setTotalResults((long) ordered.size());
-		return response;
+		return ordered;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -314,6 +310,9 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 			}
 			doc.getDiseases().add(key);
 			doc.getDiseasesWithParents().add(key);
+			if (curie != null) {
+				doc.getDiseaseIdsWithParents().add(curie);
+			}
 			if (Boolean.TRUE.equals(inSlim)) {
 				doc.getDiseasesAgrSlim().add(key);
 			}
@@ -365,6 +364,9 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 						continue;
 					}
 					doc.getDiseasesWithParents().add(key);
+					if (row[2] != null) {
+						doc.getDiseaseIdsWithParents().add((String) row[2]);
+					}
 					if (Boolean.TRUE.equals(row[3])) {
 						doc.getDiseasesAgrSlim().add(key);
 					}
@@ -379,7 +381,8 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 			SELECT comp.agmassociationsubject_id,
 				allele.id,
 				sa_allele.formattext,
-				sp_a.abbreviation
+				sp_a.abbreviation,
+				be_a.primaryexternalid
 			FROM agmalleleassociation comp
 			INNER JOIN allele allele ON allele.id = comp.agmalleleassociationobject_id
 			INNER JOIN biologicalentity be_a ON be_a.id = allele.id
@@ -399,13 +402,17 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 			Long alleleId = (Long) row[1];
 			String alleleFormat = (String) row[2];
 			String alleleSpecies = (String) row[3];
+			String allelePrimaryExternalId = (String) row[4];
 
 			ModelSearchResultDocument doc = docMap.get(agmId);
 			if (doc == null) {
 				continue;
 			}
 			if (alleleFormat != null) {
-				doc.getAlleles().add(composeWithSpecies(alleleFormat, alleleSpecies));
+				doc.getAlleles().add(SearchResultDocumentHelper.composeWithSpecies(alleleFormat, alleleSpecies));
+				if (allelePrimaryExternalId != null) {
+					doc.getAlleleIds().add(allelePrimaryExternalId);
+				}
 			}
 			if (alleleId != null) {
 				agmToAlleleIds.computeIfAbsent(agmId, k -> new HashSet<>()).add(alleleId);
@@ -422,7 +429,8 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 		String geneSql = """
 			SELECT aga.alleleassociationsubject_id,
 				sa_gene.formattext,
-				sp_g.abbreviation
+				sp_g.abbreviation,
+				be_g.primaryexternalid
 			FROM allelegeneassociation aga
 			INNER JOIN gene g ON g.id = aga.allelegeneassociationobject_id
 			INNER JOIN biologicalentity be_g ON be_g.id = g.id
@@ -437,6 +445,7 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 		// PostgreSQL caps prepared statements at 65,535 parameters; a 1,500-AGM batch
 		// can blow past that once allele components are flattened. Chunk to stay safe.
 		Map<Long, List<String>> genesByAllele = new HashMap<>();
+		Map<Long, List<String>> geneIdsByAllele = new HashMap<>();
 		List<Long> alleleIdList = new ArrayList<>(allAlleleIds);
 		final int inClauseChunk = 10_000;
 		for (int from = 0; from < alleleIdList.size(); from += inClauseChunk) {
@@ -447,11 +456,15 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 				Long alleleId = (Long) row[0];
 				String geneFormat = (String) row[1];
 				String geneSpecies = (String) row[2];
+				String genePrimaryExternalId = (String) row[3];
 				if (geneFormat == null) {
 					continue;
 				}
 				genesByAllele.computeIfAbsent(alleleId, k -> new ArrayList<>())
-					.add(composeWithSpecies(geneFormat, geneSpecies));
+					.add(SearchResultDocumentHelper.composeWithSpecies(geneFormat, geneSpecies));
+				if (genePrimaryExternalId != null) {
+					geneIdsByAllele.computeIfAbsent(alleleId, key -> new ArrayList<>()).add(genePrimaryExternalId);
+				}
 			}
 		}
 
@@ -465,8 +478,88 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 				if (genes != null) {
 					doc.getGenes().addAll(genes);
 				}
+				List<String> geneIds = geneIdsByAllele.get(alleleId);
+				if (geneIds != null) {
+					doc.getGeneIds().addAll(geneIds);
+				}
 			}
 		}
+	}
+
+	/**
+	 * Number of gene search result docs whose modelIds hold each AGM. Reverse of GeneDAO.getGeneModels, with the
+	 * filters that decide whether the gene document exists at all.
+	 */
+	public Map<Long, Long> getAgmGeneCounts(List<Long> agmIds) {
+		String sql = """
+			WITH named_agms AS MATERIALIZED (
+				SELECT DISTINCT slag.singleagm_id AS agm_id
+				FROM slotannotation slag
+				WHERE slag.singleagm_id IN :ids
+				AND slag.slotannotationtype = 'AgmFullNameSlotAnnotation'
+				AND slag.formattext IS NOT NULL
+			)
+			SELECT aa.agmassociationsubject_id, COUNT(DISTINCT ag.allelegeneassociationobject_id)
+			FROM named_agms na
+			JOIN agmalleleassociation aa ON aa.agmassociationsubject_id = na.agm_id
+			JOIN allelegeneassociation ag ON ag.alleleassociationsubject_id = aa.agmalleleassociationobject_id
+			JOIN gene g ON g.id = ag.allelegeneassociationobject_id
+			JOIN biologicalentity be_g ON be_g.id = g.id AND be_g.obsolete = false AND be_g.internal = false
+			JOIN species sp_g ON sp_g.taxon_id = be_g.taxon_id
+			WHERE ag.internal = false AND ag.obsolete = false
+			AND aa.internal = false AND aa.obsolete = false
+			GROUP BY aa.agmassociationsubject_id
+			""";
+		return findCountsByNativeQuery(sql, Map.of("ids", agmIds));
+	}
+
+	/**
+	 * Number of allele search result docs whose modelIds hold each AGM. Reverse of AlleleDAO.findAlleleModels, with
+	 * the filters that decide whether the allele document exists at all.
+	 */
+	public Map<Long, Long> getAgmAlleleCounts(List<Long> agmIds) {
+		String sql = """
+			SELECT aa.agmassociationsubject_id, COUNT(DISTINCT a.id)
+			FROM agmalleleassociation aa
+			JOIN allele a ON a.id = aa.agmalleleassociationobject_id
+			JOIN biologicalentity be_a ON be_a.id = a.id AND be_a.obsolete = false AND be_a.internal = false
+			JOIN slotannotation sa_sym ON sa_sym.singleallele_id = a.id
+				AND sa_sym.slotannotationtype = 'AlleleSymbolSlotAnnotation'
+				AND sa_sym.formattext IS NOT NULL
+			JOIN ontologyterm ot_a ON ot_a.id = be_a.taxon_id
+			JOIN crossreference cr ON cr.id = be_a.dataprovidercrossreference_id
+			JOIN resourcedescriptorpage rd ON rd.id = cr.resourcedescriptorpage_id
+			JOIN organization org ON org.id = be_a.dataprovider_id
+			LEFT JOIN slotannotation sa_full ON sa_full.singleallele_id = a.id
+				AND sa_full.slotannotationtype = 'AlleleFullNameSlotAnnotation'
+			WHERE aa.agmassociationsubject_id IN :ids
+			AND (sa_full.displaytext IS NULL OR sa_full.displaytext <> :wildType)
+			GROUP BY aa.agmassociationsubject_id
+			""";
+		return findCountsByNativeQuery(sql, Map.of("ids", agmIds, "wildType", SearchResultConstants.WILD_TYPE_ALLELE_FULL_NAME));
+	}
+
+	/**
+	 * Number of disease search result docs whose modelIds hold each AGM. Reverse of DoTermDAO.findDiseaseAgmIds, with
+	 * the filters that decide whether the disease document exists at all.
+	 */
+	public Map<Long, Long> getAgmDiseaseCounts(List<Long> agmIds) {
+		String sql = """
+			SELECT agmda.diseaseannotationsubject_id, COUNT(DISTINCT da.diseaseannotationobject_id)
+			FROM diseaseannotation da
+			JOIN agmdiseaseannotation agmda ON agmda.id = da.id
+			JOIN ontologyterm doterm ON doterm.id = da.diseaseannotationobject_id
+				AND doterm.ontologytermtype = 'DOTerm' AND doterm.obsolete = false AND doterm.internal = false
+			WHERE agmda.diseaseannotationsubject_id IN :ids
+			AND da.internal = false AND da.obsolete = false
+			AND EXISTS (SELECT 1 FROM slotannotation sa
+				JOIN biologicalentity be ON be.id = sa.singleagm_id
+				JOIN species sp ON sp.taxon_id = be.taxon_id
+				WHERE sa.singleagm_id = agmda.diseaseannotationsubject_id
+				AND sa.slotannotationtype = 'AgmFullNameSlotAnnotation')
+			GROUP BY agmda.diseaseannotationsubject_id
+			""";
+		return findCountsByNativeQuery(sql, Map.of("ids", agmIds));
 	}
 
 	/**
@@ -481,17 +574,10 @@ public class AffectedGenomicModelDAO extends BaseCurieSQLDAO<AffectedGenomicMode
 		} catch (RuntimeException e) {
 			Long first = agmIds.isEmpty() ? null : agmIds.get(0);
 			Long last = agmIds.isEmpty() ? null : agmIds.get(agmIds.size() - 1);
-			log.error("[findAgmsForSummaryByIds] step={} failed; batchSize={} firstId={} lastId={}",
+			log.error("[findAgmSummaryDocumentsByIds] step={} failed; batchSize={} firstId={} lastId={}",
 					step, agmIds.size(), first, last, e);
 			throw e;
 		}
-	}
-
-	private static String composeWithSpecies(String text, String speciesAbbrev) {
-		if (text == null) {
-			return null;
-		}
-		return speciesAbbrev != null ? text + " (" + speciesAbbrev + ")" : text;
 	}
 
 	private static String displayKey(String name, String curie) {

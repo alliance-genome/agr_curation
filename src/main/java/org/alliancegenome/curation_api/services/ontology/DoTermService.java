@@ -7,11 +7,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.dao.ontology.DoTermDAO;
 import org.alliancegenome.curation_api.interfaces.base.BasePopularityInterface;
 import org.alliancegenome.curation_api.model.document.es.DiseaseSearchResultDocument;
+import org.alliancegenome.curation_api.model.document.es.RelatedDataLink;
 import org.alliancegenome.curation_api.model.entities.ontology.DOTerm;
 import org.alliancegenome.curation_api.services.base.BaseOntologyTermService;
+import org.alliancegenome.curation_api.services.helpers.SearchResultDocumentHelper;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
@@ -76,6 +79,7 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 		log.info("Loaded {} disease-gene pairs", geneIdRows.size());
 
 		Map<Long, Set<String>> genesMap = new HashMap<>();
+		Map<Long, Set<String>> geneIdsMap = new HashMap<>();
 		Map<Long, Set<String>> speciesMap = new HashMap<>();
 		for (Object[] row : geneIdRows) {
 			Long dotermId = (Long) row[0];
@@ -87,7 +91,8 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			String symbol = geneInfo[0];
 			String abbreviation = geneInfo[1];
 			String genusSpecies = geneInfo[2];
-			genesMap.computeIfAbsent(dotermId, k -> new HashSet<>()).add(symbol + " (" + abbreviation + ")");
+			SearchResultDocumentHelper.addIfNotNull(genesMap, dotermId, SearchResultDocumentHelper.composeWithSpecies(symbol, abbreviation));
+			SearchResultDocumentHelper.addIfNotNull(geneIdsMap, dotermId, geneInfo[3]);
 			speciesMap.computeIfAbsent(dotermId, k -> new HashSet<>()).add(genusSpecies);
 		}
 
@@ -96,6 +101,7 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 		log.info("Loaded {} disease-allele pairs", alleleIdRows.size());
 
 		Map<Long, Set<String>> allelesMap = new HashMap<>();
+		Map<Long, Set<String>> alleleIdsMap = new HashMap<>();
 		for (Object[] row : alleleIdRows) {
 			Long dotermId = (Long) row[0];
 			Long alleleId = (Long) row[1];
@@ -105,7 +111,8 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			}
 			String symbol = alleleInfo[0];
 			String abbreviation = alleleInfo[1];
-			allelesMap.computeIfAbsent(dotermId, k -> new HashSet<>()).add(symbol + " (" + abbreviation + ")");
+			SearchResultDocumentHelper.addIfNotNull(allelesMap, dotermId, SearchResultDocumentHelper.composeWithSpecies(symbol, abbreviation));
+			SearchResultDocumentHelper.addIfNotNull(alleleIdsMap, dotermId, alleleInfo[3]);
 		}
 
 		log.info("Loading disease-model mappings...");
@@ -113,6 +120,7 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 		log.info("Loaded {} disease-model pairs", agmIdRows.size());
 
 		Map<Long, Set<String>> modelsMap = new HashMap<>();
+		Map<Long, Set<String>> modelIdsMap = new HashMap<>();
 		for (Object[] row : agmIdRows) {
 			Long dotermId = (Long) row[0];
 			Long agmId = (Long) row[1];
@@ -122,8 +130,14 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			}
 			String name = agmInfo[0];
 			String abbreviation = agmInfo[1];
-			modelsMap.computeIfAbsent(dotermId, k -> new HashSet<>()).add(name + " (" + abbreviation + ")");
+			SearchResultDocumentHelper.addIfNotNull(modelsMap, dotermId, SearchResultDocumentHelper.composeWithSpecies(name, abbreviation));
+			SearchResultDocumentHelper.addIfNotNull(modelIdsMap, dotermId, agmInfo[3]);
 		}
+
+		log.info("Loading related data counts...");
+		Map<Long, Long> geneCounts = doTermDAO.findGeneCountsByDiseaseWithParents();
+		Map<Long, Long> alleleCounts = doTermDAO.findAlleleCountsByDiseaseWithParents();
+		Map<Long, Long> modelCounts = doTermDAO.findAgmCountsByDiseaseWithParents();
 
 		log.info("Assembling documents...");
 		List<DiseaseSearchResultDocument> docs = new ArrayList<>();
@@ -145,6 +159,14 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			doc.setGenes(genesMap.getOrDefault(id, new HashSet<>()));
 			doc.setAlleles(allelesMap.getOrDefault(id, new HashSet<>()));
 			doc.setModels(modelsMap.getOrDefault(id, new HashSet<>()));
+			doc.setGeneIds(geneIdsMap.getOrDefault(id, new HashSet<>()));
+			doc.setAlleleIds(alleleIdsMap.getOrDefault(id, new HashSet<>()));
+			doc.setModelIds(modelIdsMap.getOrDefault(id, new HashSet<>()));
+			List<RelatedDataLink> relatedData = new ArrayList<>();
+			SearchResultDocumentHelper.addRelatedDataLink(relatedData, SearchResultConstants.GENE_CATEGORY, SearchResultConstants.DISEASE_IDS_WITH_PARENTS_FIELD, curie, geneCounts.get(id));
+			SearchResultDocumentHelper.addRelatedDataLink(relatedData, SearchResultConstants.ALLELE_CATEGORY, SearchResultConstants.DISEASE_IDS_WITH_PARENTS_FIELD, curie, alleleCounts.get(id));
+			SearchResultDocumentHelper.addRelatedDataLink(relatedData, SearchResultConstants.MODEL_CATEGORY, SearchResultConstants.DISEASE_IDS_WITH_PARENTS_FIELD, curie, modelCounts.get(id));
+			doc.setRelatedData(relatedData);
 			doc.setAssociatedSpecies(speciesMap.getOrDefault(id, new HashSet<>()));
 			doc.setDiseaseGroup(diseaseGroupMap.getOrDefault(id, new HashSet<>()));
 			docs.add(doc);
@@ -162,7 +184,8 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			String symbol = (String) row[1];
 			String abbreviation = (String) row[2];
 			String genusSpecies = (String) row[3];
-			cache.put(geneId, new String[]{symbol, abbreviation, genusSpecies});
+			String primaryExternalId = (String) row[4];
+			cache.put(geneId, new String[]{symbol, abbreviation, genusSpecies, primaryExternalId});
 		}
 		return cache;
 	}
@@ -175,7 +198,8 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			String symbol = (String) row[1];
 			String abbreviation = (String) row[2];
 			String genusSpecies = (String) row[3];
-			cache.put(alleleId, new String[]{symbol, abbreviation, genusSpecies});
+			String primaryExternalId = (String) row[4];
+			cache.put(alleleId, new String[]{symbol, abbreviation, genusSpecies, primaryExternalId});
 		}
 		return cache;
 	}
@@ -188,7 +212,8 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 			String name = (String) row[1];
 			String abbreviation = (String) row[2];
 			String genusSpecies = (String) row[3];
-			cache.put(agmId, new String[]{name, abbreviation, genusSpecies});
+			String primaryExternalId = (String) row[4];
+			cache.put(agmId, new String[]{name, abbreviation, genusSpecies, primaryExternalId});
 		}
 		return cache;
 	}
@@ -196,11 +221,7 @@ public class DoTermService extends BaseOntologyTermService<DOTerm, DoTermDAO> im
 	private Map<Long, Set<String>> groupToSet(List<Object[]> rows) {
 		Map<Long, Set<String>> map = new HashMap<>();
 		for (Object[] row : rows) {
-			Long id = (Long) row[0];
-			String value = (String) row[1];
-			if (value != null) {
-				map.computeIfAbsent(id, k -> new HashSet<>()).add(value);
-			}
+			SearchResultDocumentHelper.addIfNotNull(map, (Long) row[0], (String) row[1]);
 		}
 		return map;
 	}

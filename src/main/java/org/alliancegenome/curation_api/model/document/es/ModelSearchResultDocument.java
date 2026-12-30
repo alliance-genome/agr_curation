@@ -1,8 +1,10 @@
 package org.alliancegenome.curation_api.model.document.es;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.view.CurationView;
 
 import com.fasterxml.jackson.annotation.JsonView;
@@ -27,7 +29,7 @@ import lombok.Data;
 public class ModelSearchResultDocument extends ESDocument {
 
 	{
-		category = "model_search_result";
+		category = SearchResultConstants.MODEL_CATEGORY;
 		searchable = true;
 	}
 
@@ -60,6 +62,10 @@ public class ModelSearchResultDocument extends ESDocument {
 	// --- Multi-hop allele/gene aggregates (formatted with species suffix, e.g. "T<2J> (Mmu)") ---
 	private Set<String> alleles = new HashSet<>(); // components[*].agmAlleleAssociationObject.alleleSymbol.formatText + species suffix
 	private Set<String> genes = new HashSet<>();   // components[*].agmAlleleAssociationObject.alleleGeneAssociations[*].alleleGeneAssociationObject.geneSymbol.formatText + species suffix
+	private Set<String> geneIds = new HashSet<>();
+	private Set<String> alleleIds = new HashSet<>();
+	private Set<String> diseaseIdsWithParents = new HashSet<>();
+	private List<RelatedDataLink> relatedData;
 
 	// --- Sort/relevance hint (legacy doc always emits 0 by default) ---
 	private Double popularity = 0D;

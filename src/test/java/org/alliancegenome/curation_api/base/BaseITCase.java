@@ -37,6 +37,7 @@ import org.alliancegenome.curation_api.model.entities.Reference;
 import org.alliancegenome.curation_api.model.entities.ResourceDescriptor;
 import org.alliancegenome.curation_api.model.entities.ResourceDescriptorPage;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
+import org.alliancegenome.curation_api.model.entities.Species;
 import org.alliancegenome.curation_api.model.entities.Variant;
 import org.alliancegenome.curation_api.model.entities.TransgenicTool;
 import org.alliancegenome.curation_api.model.entities.Vocabulary;
@@ -67,6 +68,7 @@ import org.alliancegenome.curation_api.model.entities.ontology.UBERONTerm;
 import org.alliancegenome.curation_api.model.entities.ontology.WBPhenotypeTerm;
 import org.alliancegenome.curation_api.model.entities.ontology.ZECOTerm;
 import org.alliancegenome.curation_api.model.entities.ontology.ZFATerm;
+import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmFullNameSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.AlleleSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.ConstructSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.model.entities.slotAnnotations.GeneSymbolSlotAnnotation;
@@ -196,6 +198,11 @@ public class BaseITCase {
 	}
 
 	public AffectedGenomicModel createAffectedGenomicModel(String primaryExternalId, String taxonCurie, String subtypeName, Boolean obsolete, Organization dataProvider) {
+		return createAffectedGenomicModel(primaryExternalId, null, null, taxonCurie, subtypeName, obsolete, dataProvider, null);
+	}
+
+	/** An AGM with a full name and a data provider cross reference, each only when it is given. */
+	public AffectedGenomicModel createAffectedGenomicModel(String primaryExternalId, String fullName, VocabularyTerm fullNameType, String taxonCurie, String subtypeName, Boolean obsolete, Organization dataProvider, ResourceDescriptorPage dataProviderCrossReferencePage) {
 		Vocabulary subtypeVocabulary = getVocabulary(VocabularyConstants.AGM_SUBTYPE_VOCABULARY);
 		VocabularyTerm subtype = getVocabularyTerm(subtypeVocabulary, subtypeName);
 
@@ -203,8 +210,21 @@ public class BaseITCase {
 		model.setPrimaryExternalId(primaryExternalId);
 		model.setTaxon(getNCBITaxonTerm(taxonCurie));
 		model.setSubtype(subtype);
+		model.setInternal(false);
 		model.setObsolete(obsolete);
 		model.setDataProvider(dataProvider);
+
+		if (fullName != null) {
+			AgmFullNameSlotAnnotation agmFullName = new AgmFullNameSlotAnnotation();
+			agmFullName.setNameType(fullNameType);
+			agmFullName.setDisplayText(fullName);
+			agmFullName.setFormatText(fullName);
+			model.setAgmFullName(agmFullName);
+		}
+
+		if (dataProviderCrossReferencePage != null) {
+			model.setDataProviderCrossReference(buildCrossReference(primaryExternalId, dataProviderCrossReferencePage));
+		}
 
 		ObjectResponse<AffectedGenomicModel> response = given().
 				contentType("application/json").
@@ -222,12 +242,23 @@ public class BaseITCase {
 	}
 
 	public Allele createAllele(String primaryExternalId, String symbol, String taxonCurie, VocabularyTerm symbolNameTerm, Boolean obsolete, Organization dataProvider) {
+		return createAllele(primaryExternalId, symbol, taxonCurie, symbolNameTerm, obsolete, dataProvider, null);
+	}
+
+	/**
+	 * An allele with a data provider cross reference when its page is given. The allele summary query inner-joins the
+	 * data provider cross reference and its page, so an allele without one is not returned at all.
+	 */
+	public Allele createAllele(String primaryExternalId, String symbol, String taxonCurie, VocabularyTerm symbolNameTerm, Boolean obsolete, Organization dataProvider, ResourceDescriptorPage dataProviderCrossReferencePage) {
 		Allele allele = new Allele();
 		allele.setPrimaryExternalId(primaryExternalId);
 		allele.setTaxon(getNCBITaxonTerm(taxonCurie));
 		allele.setObsolete(obsolete);
 		allele.setInternal(false);
 		allele.setDataProvider(dataProvider);
+		if (dataProviderCrossReferencePage != null) {
+			allele.setDataProviderCrossReference(buildCrossReference(primaryExternalId, dataProviderCrossReferencePage));
+		}
 
 		AlleleSymbolSlotAnnotation alleleSymbol = new AlleleSymbolSlotAnnotation();
 		alleleSymbol.setNameType(symbolNameTerm);
@@ -833,6 +864,40 @@ public class BaseITCase {
 			then().
 			statusCode(200).
 			extract().body().as(getObjectResponseTypeRefResourceDescriptorPage());
+
+		return response.getEntity();
+	}
+
+	/** A cross reference to the given curie on the given page, not saved: it is meant to be set on an entity. */
+	public CrossReference buildCrossReference(String referencedCurie, ResourceDescriptorPage resourceDescriptorPage) {
+		CrossReference crossReference = new CrossReference();
+		crossReference.setReferencedCurie(referencedCurie);
+		crossReference.setDisplayName(referencedCurie);
+		crossReference.setResourceDescriptorPage(resourceDescriptorPage);
+		return crossReference;
+	}
+
+	/**
+	 * A species row for the taxon. The IT database ships with no species rows. The data provider is the organization
+	 * whose abbreviation is the display name, such as "SGD": SpeciesValidator requires a data provider.
+	 */
+	public Species createSpecies(String taxonCurie, String fullName, String abbreviation, String displayName, Integer phylogeneticOrder) {
+		Species species = new Species();
+		species.setTaxon(getNCBITaxonTerm(taxonCurie));
+		species.setFullName(fullName);
+		species.setAbbreviation(abbreviation);
+		species.setDisplayName(displayName);
+		species.setPhylogeneticOrder(phylogeneticOrder);
+		species.setDataProvider(getOrganization(displayName));
+
+		ObjectResponse<Species> response = RestAssured.given().
+			contentType("application/json").
+			body(species).
+			when().
+			post("/api/species").
+			then().
+			statusCode(200).
+			extract().body().as(new TypeRef<ObjectResponse<Species>>() { });
 
 		return response.getEntity();
 	}

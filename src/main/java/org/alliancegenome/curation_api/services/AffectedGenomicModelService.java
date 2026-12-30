@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.AffectedGenomicModelDAO;
 import org.alliancegenome.curation_api.dao.NucleicAcidLibraryDAO;
@@ -15,6 +16,7 @@ import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
 import org.alliancegenome.curation_api.model.document.es.ModelSearchResultDocument;
+import org.alliancegenome.curation_api.model.document.es.RelatedDataLink;
 import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.SequenceTargetingReagent;
@@ -28,6 +30,7 @@ import org.alliancegenome.curation_api.response.SearchResponse;
 import org.alliancegenome.curation_api.services.associations.ConstructGenomicEntityAssociationService;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
 import org.alliancegenome.curation_api.services.helpers.AssociationListHelper;
+import org.alliancegenome.curation_api.services.helpers.SearchResultDocumentHelper;
 import org.alliancegenome.curation_api.services.helpers.SubResourceListHelper;
 import org.alliancegenome.curation_api.services.validation.AffectedGenomicModelValidator;
 import org.alliancegenome.curation_api.services.validation.dto.AffectedGenomicModelDTOValidator;
@@ -306,7 +309,37 @@ public class AffectedGenomicModelService extends SubmittedObjectCrudService<Affe
 	}
 
 	public SearchResponse<ModelSearchResultDocument> findAgmsForSummaryByIds(List<Long> ids) {
-		return agmDAO.findAgmsForSummaryByIds(ids);
+		SearchResponse<ModelSearchResultDocument> response = new SearchResponse<>();
+		if (CollectionUtils.isEmpty(ids)) {
+			response.setTotalResults(0L);
+			return response;
+		}
+		Map<Long, ModelSearchResultDocument> docMap = agmDAO.findAgmSummaryDocumentsByIds(ids);
+		if (!docMap.isEmpty()) {
+			addRelatedData(docMap, ids);
+		}
+		response.setResults(new ArrayList<>(docMap.values()));
+		response.setTotalResults((long) docMap.size());
+		return response;
+	}
+
+	/**
+	 * Builds the related data links of each model. Each count is the number of target search-result documents whose
+	 * modelIds hold this model's primaryExternalId: gene modelIds, allele modelIds and disease modelIds.
+	 */
+	private void addRelatedData(Map<Long, ModelSearchResultDocument> docMap, List<Long> ids) {
+		Map<Long, Long> geneCounts = agmDAO.getAgmGeneCounts(ids);
+		Map<Long, Long> alleleCounts = agmDAO.getAgmAlleleCounts(ids);
+		Map<Long, Long> diseaseCounts = agmDAO.getAgmDiseaseCounts(ids);
+		for (Map.Entry<Long, ModelSearchResultDocument> entry : docMap.entrySet()) {
+			ModelSearchResultDocument doc = entry.getValue();
+			String sourceName = doc.getPrimaryKey();
+			List<RelatedDataLink> links = new ArrayList<>();
+			SearchResultDocumentHelper.addRelatedDataLink(links, SearchResultConstants.GENE_CATEGORY, SearchResultConstants.MODEL_IDS_FIELD, sourceName, geneCounts.get(entry.getKey()));
+			SearchResultDocumentHelper.addRelatedDataLink(links, SearchResultConstants.ALLELE_CATEGORY, SearchResultConstants.MODEL_IDS_FIELD, sourceName, alleleCounts.get(entry.getKey()));
+			SearchResultDocumentHelper.addRelatedDataLink(links, SearchResultConstants.DISEASE_CATEGORY, SearchResultConstants.MODEL_IDS_FIELD, sourceName, diseaseCounts.get(entry.getKey()));
+			doc.setRelatedData(links);
+		}
 	}
 
 	public List<Long> getIdsByDataProvider(String dataProvider) {

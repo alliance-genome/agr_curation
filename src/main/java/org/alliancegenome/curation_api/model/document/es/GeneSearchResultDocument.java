@@ -1,7 +1,9 @@
 package org.alliancegenome.curation_api.model.document.es;
 
+import java.util.List;
 import java.util.Set;
 
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.view.CurationView;
 
 import com.fasterxml.jackson.annotation.JsonView;
@@ -13,7 +15,7 @@ import lombok.Data;
 public class GeneSearchResultDocument extends ESDocument {
 
 	{
-		category = "gene_search_result";
+		category = SearchResultConstants.GENE_CATEGORY;
 		searchable = true;
 	}
 
@@ -56,5 +58,13 @@ public class GeneSearchResultDocument extends ESDocument {
 	private Set<String> anatomicalExpressionWithParents;
 	private Set<String> strictOrthologySymbols;
 	private Set<String> models;
+	private Set<String> alleleIds;
+	private Set<String> modelIds;
+	private Set<String> diseaseIdsWithParents;
+	private Set<String> biologicalProcessIdsWithParents;
+	private Set<String> molecularFunctionIdsWithParents;
+	private Set<String> cellularComponentIdsWithParents;
+	private Set<String> subcellularExpressionIdsWithParents;
+	private List<RelatedDataLink> relatedData;
 
 }

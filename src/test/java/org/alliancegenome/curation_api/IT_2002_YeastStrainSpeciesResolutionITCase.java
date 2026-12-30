@@ -11,20 +11,12 @@ import java.util.Map;
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.constants.YeastStrainTaxonConstants;
-import org.alliancegenome.curation_api.model.entities.AffectedGenomicModel;
-import org.alliancegenome.curation_api.model.entities.Allele;
-import org.alliancegenome.curation_api.model.entities.CrossReference;
 import org.alliancegenome.curation_api.model.entities.Organization;
 import org.alliancegenome.curation_api.model.entities.ResourceDescriptor;
 import org.alliancegenome.curation_api.model.entities.ResourceDescriptorPage;
-import org.alliancegenome.curation_api.model.entities.Species;
 import org.alliancegenome.curation_api.model.entities.Vocabulary;
 import org.alliancegenome.curation_api.model.entities.VocabularyTerm;
-import org.alliancegenome.curation_api.model.entities.ontology.NCBITaxonTerm;
-import org.alliancegenome.curation_api.model.entities.slotAnnotations.AgmFullNameSlotAnnotation;
-import org.alliancegenome.curation_api.model.entities.slotAnnotations.AlleleSymbolSlotAnnotation;
 import org.alliancegenome.curation_api.resources.TestContainerResource;
-import org.alliancegenome.curation_api.response.ObjectResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -35,7 +27,6 @@ import org.junit.jupiter.api.TestMethodOrder;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.RestAssured;
-import io.restassured.common.mapper.TypeRef;
 
 /**
  * SCRUM-6152 - all 13 SGD models must be reachable under the single "Saccharomyces cerevisiae"
@@ -81,7 +72,6 @@ public class IT_2002_YeastStrainSpeciesResolutionITCase extends BaseITCase {
 
 	private VocabularyTerm fullNameType;
 	private VocabularyTerm symbolNameType;
-	private VocabularyTerm strainSubtype;
 	private Organization dataProvider;
 	private ResourceDescriptorPage resourceDescriptorPage;
 
@@ -89,9 +79,6 @@ public class IT_2002_YeastStrainSpeciesResolutionITCase extends BaseITCase {
 		Vocabulary nameTypeVocabulary = getVocabulary(VocabularyConstants.NAME_TYPE_VOCABULARY);
 		fullNameType = getVocabularyTerm(nameTypeVocabulary, "full_name");
 		symbolNameType = getVocabularyTerm(nameTypeVocabulary, "nomenclature_symbol");
-
-		Vocabulary subtypeVocabulary = getVocabulary(VocabularyConstants.AGM_SUBTYPE_VOCABULARY);
-		strainSubtype = getVocabularyTerm(subtypeVocabulary, "strain");
 
 		dataProvider = getOrganization("SGD");
 		ResourceDescriptor resourceDescriptor = createResourceDescriptor("YEASTTEST");
@@ -214,95 +201,11 @@ public class IT_2002_YeastStrainSpeciesResolutionITCase extends BaseITCase {
 			body("results.allele.taxon.curie", hasItems("NCBITaxon:4932", YeastStrainTaxonConstants.CANONICAL_SCE_TAXON));
 	}
 
-	private Species createSpecies(String taxonCurie, String fullName, String abbreviation, String displayName, Integer phylogeneticOrder) {
-		Species species = new Species();
-		species.setTaxon(getNCBITaxonTerm(taxonCurie));
-		species.setFullName(fullName);
-		species.setAbbreviation(abbreviation);
-		species.setDisplayName(displayName);
-		species.setPhylogeneticOrder(phylogeneticOrder);
-		// SpeciesValidator.validateSpecies calls validateDataProvider(..., newEntity = false).
-		// That third argument is newEntity, not isRequired: with it false and no dataProvider
-		// supplied, the validator adds REQUIRED_MESSAGE and the create 400s. displayName is
-		// the MOD abbreviation here ("SGD"/"MGI"), which is also the organization abbreviation.
-		species.setDataProvider(getOrganization(displayName));
-
-		ObjectResponse<Species> response = RestAssured.given().
-			contentType("application/json").
-			body(species).
-			when().
-			post("/api/species").
-			then().
-			statusCode(200).
-			extract().body().as(new TypeRef<ObjectResponse<Species>>() { });
-
-		return response.getEntity();
-	}
-
 	private Long createYeastAgm(String primaryExternalId, String taxonCurie, String fullName) {
-		NCBITaxonTerm taxon = getNCBITaxonTerm(taxonCurie);
-
-		AgmFullNameSlotAnnotation agmFullName = new AgmFullNameSlotAnnotation();
-		agmFullName.setDisplayText(fullName);
-		agmFullName.setFormatText(fullName);
-		agmFullName.setNameType(fullNameType);
-
-		AffectedGenomicModel agm = new AffectedGenomicModel();
-		agm.setPrimaryExternalId(primaryExternalId);
-		agm.setTaxon(taxon);
-		agm.setSubtype(strainSubtype);
-		agm.setAgmFullName(agmFullName);
-		agm.setDataProvider(dataProvider);
-		agm.setDataProviderCrossReference(buildCrossReference(primaryExternalId));
-		agm.setInternal(false);
-		agm.setObsolete(false);
-
-		ObjectResponse<AffectedGenomicModel> response = RestAssured.given().
-			contentType("application/json").
-			body(agm).
-			when().
-			post("/api/agm").
-			then().
-			statusCode(200).
-			extract().body().as(new TypeRef<ObjectResponse<AffectedGenomicModel>>() { });
-
-		return response.getEntity().getId();
+		return createAffectedGenomicModel(primaryExternalId, fullName, fullNameType, taxonCurie, "strain", false, dataProvider, resourceDescriptorPage).getId();
 	}
 
 	private Long createYeastAllele(String primaryExternalId, String taxonCurie, String symbol) {
-		AlleleSymbolSlotAnnotation alleleSymbol = new AlleleSymbolSlotAnnotation();
-		alleleSymbol.setDisplayText(symbol);
-		alleleSymbol.setFormatText(symbol);
-		alleleSymbol.setNameType(symbolNameType);
-
-		Allele allele = new Allele();
-		allele.setPrimaryExternalId(primaryExternalId);
-		allele.setTaxon(getNCBITaxonTerm(taxonCurie));
-		allele.setAlleleSymbol(alleleSymbol);
-		allele.setDataProvider(dataProvider);
-		// the allele summary query inner-joins the data provider cross reference and its page,
-		// so an allele without one would not be returned at all
-		allele.setDataProviderCrossReference(buildCrossReference(primaryExternalId));
-		allele.setInternal(false);
-		allele.setObsolete(false);
-
-		ObjectResponse<Allele> response = RestAssured.given().
-			contentType("application/json").
-			body(allele).
-			when().
-			post("/api/allele").
-			then().
-			statusCode(200).
-			extract().body().as(new TypeRef<ObjectResponse<Allele>>() { });
-
-		return response.getEntity().getId();
-	}
-
-	private CrossReference buildCrossReference(String referencedCurie) {
-		CrossReference crossReference = new CrossReference();
-		crossReference.setReferencedCurie(referencedCurie);
-		crossReference.setDisplayName(referencedCurie);
-		crossReference.setResourceDescriptorPage(resourceDescriptorPage);
-		return crossReference;
+		return createAllele(primaryExternalId, symbol, taxonCurie, symbolNameType, false, dataProvider, resourceDescriptorPage).getId();
 	}
 }
