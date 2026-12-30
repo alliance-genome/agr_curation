@@ -20,6 +20,16 @@ export class SequenceTargetingReagentService extends BaseAuthService {
 	}
 
 	/**
+	 * Creates an STR, which mints its AGRKB curie and gives it the curator's data provider.
+	 *
+	 * @param {Object} sequenceTargetingReagent the STR as the create form holds it, with its `type` and without an id
+	 * @returns {Promise<Object>} the API's response, holding the created STR as `entity`
+	 */
+	async createSequenceTargetingReagent(sequenceTargetingReagent) {
+		return this.api.post(`/${STR_PATH}`, sequenceTargetingReagent);
+	}
+
+	/**
 	 * Saves an STR with its synonyms, secondary IDs, cross references, related notes and references. A missing or
 	 * empty list clears the stored one. Its targeted genes are left as stored.
 	 *

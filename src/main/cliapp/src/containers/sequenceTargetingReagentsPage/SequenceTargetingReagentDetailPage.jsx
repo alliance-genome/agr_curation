@@ -19,6 +19,7 @@ import { processErrors } from '../../utils/processErrors';
 import { capitalize, errorMessageOf } from '../../utils/utils';
 import { useSequenceTargetingReagentReducer } from './useSequenceTargetingReagentReducer';
 import { useSequenceTargetingReagentSubResources } from './useSequenceTargetingReagentSubResources';
+import { NewStrButton } from './NewStrButton';
 import { buildStrDetailPayload, getPendingStrFields } from './utils';
 import { SequenceTargetingReagentForm, STR_DETAIL_TOGGLEABLE_FIELDS } from './SequenceTargetingReagentForm';
 
@@ -205,7 +206,7 @@ export default function SequenceTargetingReagentDetailPage() {
 			<ErrorBoundary>
 				<StickyHeader>
 					<Splitter className="bg-primary-reverse border-none lg:h-5rem" gutterSize={0}>
-						<SplitterPanel size={50} className="flex justify-content-start min-w-0 ml-5 py-3 ">
+						<SplitterPanel size={45} className="flex justify-content-start min-w-0 ml-5 py-3 ">
 							<DetailPageHeading entityType="Sequence Targeting Reagent" entity={str} label={str?.name} />
 						</SplitterPanel>
 						<SplitterPanel size={30} className="flex align-items-center justify-content-end gap-2 py-3">
@@ -216,7 +217,7 @@ export default function SequenceTargetingReagentDetailPage() {
 								showAllFields={showAllFields}
 							/>
 						</SplitterPanel>
-						<SplitterPanel size={20} className="flex align-items-center justify-content-start gap-2 pl-2 py-3">
+						<SplitterPanel size={25} className="flex align-items-center justify-content-start gap-2 pl-2 py-3">
 							<Button
 								label="Save"
 								icon="pi pi-check"
@@ -224,6 +225,7 @@ export default function SequenceTargetingReagentDetailPage() {
 								onClick={handleSubmit}
 								disabled={!hasPendingEdits || saveProgress.isSaving}
 							/>
+							<NewStrButton />
 						</SplitterPanel>
 					</Splitter>
 				</StickyHeader>

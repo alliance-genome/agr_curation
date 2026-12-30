@@ -40,6 +40,27 @@ export const STR_DETAIL_TOGGLEABLE_FIELDS = [
 	'Obsolete',
 ];
 
+// The sections create mode does not render, so its menu does not offer them.
+const FIELDS_OMITTED_ON_CREATE = [
+	'Curie',
+	'Primary External ID',
+	'MOD Internal ID',
+	'Data Provider',
+	'Updated By',
+	'Date Updated',
+	'Created By',
+	'Date Created',
+	'Obsolete',
+];
+
+// The fields the API does not accept as empty, which the create form does not let a curator hide.
+const REQUIRED_FIELDS = ['Name', 'Taxon'];
+
+// The sections a curator can hide on the create page, in display order.
+export const STR_CREATE_TOGGLEABLE_FIELDS = STR_DETAIL_TOGGLEABLE_FIELDS.filter(
+	(field) => !FIELDS_OMITTED_ON_CREATE.includes(field) && !REQUIRED_FIELDS.includes(field)
+);
+
 /**
  * The STR form's sections, in display order. Name, STR type, taxon, internal and obsolete are saved with the STR; each
  * list is saved through its own sub-resource, read from the page's `SubResourcesProvider`.
@@ -49,9 +70,11 @@ export const STR_DETAIL_TOGGLEABLE_FIELDS = [
  * @param {Function} props.dispatch - useSequenceTargetingReagentReducer dispatch
  * @param {(field: string) => boolean} props.isVisible - whether a named section renders
  * @param {Set<string>} [props.pendingFields] - the single-value fields to mark as having pending edits
+ * @param {'detail'|'create'} [props.mode='detail'] - 'create' leaves out the fields the server assigns, and Obsolete
  */
-export const SequenceTargetingReagentForm = ({ state, dispatch, isVisible, pendingFields }) => {
+export const SequenceTargetingReagentForm = ({ state, dispatch, isVisible, pendingFields, mode = 'detail' }) => {
 	const str = state.sequenceTargetingReagent;
+	const isShown = (field) => isVisible(field) && !(mode === 'create' && FIELDS_OMITTED_ON_CREATE.includes(field));
 	const edit = (field) => (value) => dispatch({ type: 'EDIT', field, value });
 
 	const booleanSection = (field, label) => (
@@ -69,24 +92,24 @@ export const SequenceTargetingReagentForm = ({ state, dispatch, isVisible, pendi
 	return (
 		// Enter in a table's filters must not submit and reload the page.
 		<form className="mt-8" onSubmit={(event) => event.preventDefault()}>
-			<FormSection isVisible={isVisible('Curie')}>
+			<FormSection isVisible={isShown('Curie')}>
 				<IdentifierDetailPageTemplate identifier={str?.curie} label="Curie" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Primary External ID')}>
+			<FormSection isVisible={isShown('Primary External ID')}>
 				<IdentifierDetailPageTemplate
 					identifier={str?.primaryExternalId}
 					label="Primary External ID"
 					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
-			<FormSection isVisible={isVisible('MOD Internal ID')}>
+			<FormSection isVisible={isShown('MOD Internal ID')}>
 				<IdentifierDetailPageTemplate
 					identifier={str?.modInternalId}
 					label="MOD Internal ID"
 					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
-			<FormSection isVisible={isVisible('Name')}>
+			<FormSection isVisible={isShown('Name')}>
 				<FormField
 					label="Name"
 					name="name"
@@ -100,7 +123,7 @@ export const SequenceTargetingReagentForm = ({ state, dispatch, isVisible, pendi
 					{(binding) => <TextInput {...binding} />}
 				</FormField>
 			</FormSection>
-			<FormSection isVisible={isVisible('STR Type')}>
+			<FormSection isVisible={isShown('STR Type')}>
 				<StrTypeDetailPageEditor
 					strType={str?.strType}
 					onChange={(value) => dispatch({ type: 'EDIT', field: 'strType', value: termFrom(value) })}
@@ -109,16 +132,16 @@ export const SequenceTargetingReagentForm = ({ state, dispatch, isVisible, pendi
 					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
-			<FormSection isVisible={isVisible('Synonyms')}>
-				<SynonymsForm type="synonyms" plainSynonyms />
+			<FormSection isVisible={isShown('Synonyms')}>
+				<SynonymsForm type="synonyms" plainSynonyms mode={mode} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Secondary IDs')}>
-				<SecondaryIdsForm type="secondaryIdentifiers" plainIds />
+			<FormSection isVisible={isShown('Secondary IDs')}>
+				<SecondaryIdsForm type="secondaryIdentifiers" plainIds mode={mode} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Cross References')}>
-				<CrossReferencesForm type="crossReferences" />
+			<FormSection isVisible={isShown('Cross References')}>
+				<CrossReferencesForm type="crossReferences" mode={mode} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Taxon')}>
+			<FormSection isVisible={isShown('Taxon')}>
 				<TaxonDetailPageEditor
 					taxon={str?.taxon}
 					onChange={(value) => dispatch({ type: 'EDIT', field: 'taxon', value: termFrom(value) })}
@@ -128,32 +151,32 @@ export const SequenceTargetingReagentForm = ({ state, dispatch, isVisible, pendi
 					{...DETAIL_FIELD_LAYOUT}
 				/>
 			</FormSection>
-			<FormSection isVisible={isVisible('Targeted Genes')}>
-				<TargetedGenesForm />
+			<FormSection isVisible={isShown('Targeted Genes')}>
+				<TargetedGenesForm mode={mode} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Related Notes')}>
-				<RelatedNotesForm type="relatedNotes" noteTypeVocabType="str_note_type" />
+			<FormSection isVisible={isShown('Related Notes')}>
+				<RelatedNotesForm type="relatedNotes" noteTypeVocabType="str_note_type" mode={mode} />
 			</FormSection>
-			<FormSection isVisible={isVisible('References')}>
-				<ReferencesForm />
+			<FormSection isVisible={isShown('References')}>
+				<ReferencesForm mode={mode} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Data Provider')}>
+			<FormSection isVisible={isShown('Data Provider')}>
 				<DataProviderDetailPageTemplate dataProvider={str?.dataProvider?.abbreviation} {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Updated By')}>
+			<FormSection isVisible={isShown('Updated By')}>
 				<UserDetailPageTemplate user={str?.updatedBy?.uniqueId} fieldName="Updated By" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Date Updated')}>
+			<FormSection isVisible={isShown('Date Updated')}>
 				<DateDetailPageTemplate date={str?.dateUpdated} fieldName="Date Updated" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Created By')}>
+			<FormSection isVisible={isShown('Created By')}>
 				<UserDetailPageTemplate user={str?.createdBy?.uniqueId} fieldName="Created By" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Date Created')}>
+			<FormSection isVisible={isShown('Date Created')}>
 				<DateDetailPageTemplate date={str?.dateCreated} fieldName="Date Created" {...DETAIL_FIELD_LAYOUT} />
 			</FormSection>
-			<FormSection isVisible={isVisible('Internal')}>{booleanSection('internal', 'Internal')}</FormSection>
-			<FormSection isVisible={isVisible('Obsolete')}>{booleanSection('obsolete', 'Obsolete')}</FormSection>
+			<FormSection isVisible={isShown('Internal')}>{booleanSection('internal', 'Internal')}</FormSection>
+			<FormSection isVisible={isShown('Obsolete')}>{booleanSection('obsolete', 'Obsolete')}</FormSection>
 		</form>
 	);
 };

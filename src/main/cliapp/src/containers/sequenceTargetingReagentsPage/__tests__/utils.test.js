@@ -4,6 +4,8 @@ import {
 	targetedGenesFindParams,
 	buildStrDetailPayload,
 	buildStrRowPayload,
+	buildNewStr,
+	buildStrCopy,
 	getPendingStrFields,
 	summarizeTargetedGenes,
 } from '../utils';
@@ -77,6 +79,36 @@ describe('STR detail save helpers', () => {
 		);
 		expect(getPendingStrFields(savedStr, savedStr)).toEqual(new Set());
 		expect(getPendingStrFields(savedStr, undefined)).toEqual(new Set());
+	});
+});
+
+describe('STR create helpers', () => {
+	const strType = { curie: 'SO:0000034' };
+	const taxon = { curie: 'NCBITaxon:7955' };
+	const storedStr = {
+		id: 7,
+		curie: 'AGRKB:112000000000007',
+		name: 'MO1-pax6a',
+		strType,
+		taxon,
+		dataProvider: { abbreviation: 'ZFIN' },
+		internal: true,
+		obsolete: true,
+	};
+
+	it('copies only the fields the create form edits, not obsolete', () => {
+		expect(buildStrCopy(storedStr, () => true)).toEqual({
+			type: 'SequenceTargetingReagent',
+			name: 'MO1-pax6a',
+			strType,
+			taxon,
+			internal: true,
+			obsolete: false,
+		});
+	});
+
+	it('leaves the values of hidden fields behind', () => {
+		expect(buildStrCopy(storedStr, () => false)).toEqual({ ...buildNewStr(), name: 'MO1-pax6a', taxon });
 	});
 });
 
