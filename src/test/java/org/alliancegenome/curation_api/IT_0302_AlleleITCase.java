@@ -25,7 +25,6 @@ import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.model.entities.Allele;
 import org.alliancegenome.curation_api.model.entities.AlleleDiseaseAnnotation;
 import org.alliancegenome.curation_api.model.entities.Construct;
-import org.alliancegenome.curation_api.model.entities.CrossReference;
 import org.alliancegenome.curation_api.model.entities.Gene;
 import org.alliancegenome.curation_api.model.entities.Note;
 import org.alliancegenome.curation_api.model.entities.Organization;
@@ -2007,14 +2006,6 @@ public class IT_0302_AlleleITCase extends BaseITCase {
 
 		assertThat("updateDetail deleted the allele's cross references",
 				storedCrossReferences(CROSS_REFERENCE_ALLELE), hasSize(1));
-	}
-
-	private CrossReference buildCrossReference(String referencedCurie, ResourceDescriptorPage page) {
-		CrossReference crossReference = new CrossReference();
-		crossReference.setReferencedCurie(referencedCurie);
-		crossReference.setDisplayName(referencedCurie);
-		crossReference.setResourceDescriptorPage(page);
-		return crossReference;
 	}
 
 	// The allele's endpoints omit construct associations, so they are found by their subject. Returns null when the

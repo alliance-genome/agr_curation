@@ -18,7 +18,6 @@ import java.util.Set;
 import org.alliancegenome.curation_api.base.BaseITCase;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.VocabularyConstants;
-import org.alliancegenome.curation_api.model.entities.CrossReference;
 import org.alliancegenome.curation_api.model.entities.Gene;
 import org.alliancegenome.curation_api.model.entities.GeneDiseaseAnnotation;
 import org.alliancegenome.curation_api.model.entities.Organization;
@@ -1404,14 +1403,6 @@ public class IT_0301_GeneITCase extends BaseITCase {
 				statusCode(200);
 	}
 
-	private CrossReference buildCrossReference(String referencedCurie, ResourceDescriptorPage page) {
-		CrossReference crossReference = new CrossReference();
-		crossReference.setReferencedCurie(referencedCurie);
-		crossReference.setDisplayName(referencedCurie);
-		crossReference.setResourceDescriptorPage(page);
-		return crossReference;
-	}
-	
 	private GeneSymbolSlotAnnotation createGeneSymbolSlotAnnotation(List<Reference> evidence, String name, VocabularyTerm nameType, VocabularyTerm synonymScope, String synonymUrl) {
 		GeneSymbolSlotAnnotation symbol = new GeneSymbolSlotAnnotation();
 		symbol.setEvidence(evidence);

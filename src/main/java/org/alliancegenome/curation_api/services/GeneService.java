@@ -15,8 +15,11 @@ import java.util.concurrent.Executors;
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.constants.CrossReferenceConstants;
+import org.alliancegenome.curation_api.constants.OntologyConstants;
+import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.dao.GeneDAO;
 import org.alliancegenome.curation_api.model.document.es.GeneSearchResultDocument;
+import org.alliancegenome.curation_api.model.document.es.RelatedDataLink;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.KnownIssueValidationException;
@@ -37,6 +40,7 @@ import org.alliancegenome.curation_api.services.associations.AlleleGeneAssociati
 import org.alliancegenome.curation_api.services.associations.ConstructGenomicEntityAssociationService;
 import org.alliancegenome.curation_api.services.base.SubmittedObjectCrudService;
 import org.alliancegenome.curation_api.services.helpers.GeneXrefHelper;
+import org.alliancegenome.curation_api.services.helpers.SearchResultDocumentHelper;
 import org.alliancegenome.curation_api.services.helpers.SubResourceListHelper;
 import org.alliancegenome.curation_api.services.ontology.NcbiTaxonTermService;
 import org.alliancegenome.curation_api.services.orthology.GeneToGeneOrthologyService;
@@ -526,7 +530,7 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 		CompletableFuture<Map<Long, Set<String>>> secondaryIdsFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneSecondaryIds(geneIds), executor);
 		CompletableFuture<Map<Long, Set<String>>> crossRefsFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneCrossReferences(geneIds), executor);
 		CompletableFuture<Map<Long, Set<String>>> chromosomesFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneChromosomes(geneIds), executor);
-		CompletableFuture<Map<Long, Set<String>>> allelesFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneAlleles(geneIds), executor);
+		CompletableFuture<List<Object[]>> allelesFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneAlleles(geneIds), executor);
 		CompletableFuture<Map<Long, Set<String>>> phenotypesFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGenePhenotypeStatements(geneIds), executor);
 		CompletableFuture<List<Object[]>> directDiseaseFuture = CompletableFuture.supplyAsync(() -> geneDAO.getDirectGeneDiseases(geneIds), executor);
 		CompletableFuture<Map<Long, Set<String>>> strictOrthoFuture = CompletableFuture.supplyAsync(() -> geneDAO.getStrictOrthologySymbols(geneIds), executor);
@@ -537,13 +541,18 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 		CompletableFuture<Map<Long, Set<String>>> anatomicalSlimFuture = CompletableFuture.supplyAsync(() -> geneDAO.getExpressionAnatomicalSlim(geneIds), executor);
 		CompletableFuture<List<Object[]>> whereExpressedFuture = CompletableFuture.supplyAsync(() -> geneDAO.getWhereExpressedAndStages(geneIds), executor);
 		CompletableFuture<List<Object[]>> descriptionFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneDescriptions(geneIds), executor);
-		CompletableFuture<Map<Long, Set<String>>> modelsFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneModels(geneIds), executor);
+		CompletableFuture<List<Object[]>> modelsFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneModels(geneIds), executor);
 		CompletableFuture<Map<Long, Set<String>>> diseaseAgrSlimFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneDiseaseAgrSlim(geneIds), executor);
+		CompletableFuture<Map<Long, Long>> diseaseCountsFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneDiseaseCounts(geneIds), executor);
+		CompletableFuture<Map<Long, Long>> alleleCountsFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneAlleleCounts(geneIds), executor);
+		CompletableFuture<Map<Long, Long>> goTermCountsFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneGoTermCounts(geneIds), executor);
+		CompletableFuture<Map<Long, Long>> modelCountsFuture = CompletableFuture.supplyAsync(() -> geneDAO.getGeneModelCounts(geneIds), executor);
 
 		CompletableFuture.allOf(baseInfoFuture, soAncestorsFuture, synonymsFuture, systematicNamesFuture, secondaryIdsFuture,
 			crossRefsFuture, chromosomesFuture, allelesFuture, phenotypesFuture, directDiseaseFuture,
 			strictOrthoFuture, orthoDiseaseFuture, goFuture, subcellularFuture, anatomicalFuture,
-			anatomicalSlimFuture, whereExpressedFuture, descriptionFuture, modelsFuture, diseaseAgrSlimFuture).join();
+			anatomicalSlimFuture, whereExpressedFuture, descriptionFuture, modelsFuture, diseaseAgrSlimFuture,
+			diseaseCountsFuture, alleleCountsFuture, goTermCountsFuture, modelCountsFuture).join();
 		executor.shutdown();
 
 		List<Object[]> baseInfoRows = baseInfoFuture.join();
@@ -553,7 +562,7 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 		Map<Long, Set<String>> secondaryIds = secondaryIdsFuture.join();
 		Map<Long, Set<String>> crossRefs = crossRefsFuture.join();
 		Map<Long, Set<String>> chromosomes = chromosomesFuture.join();
-		Map<Long, Set<String>> alleles = allelesFuture.join();
+		List<Object[]> alleleRows = allelesFuture.join();
 		Map<Long, Set<String>> phenotypes = phenotypesFuture.join();
 		List<Object[]> directDiseaseRows = directDiseaseFuture.join();
 		Map<Long, Set<String>> strictOrthoSymbols = strictOrthoFuture.join();
@@ -564,8 +573,18 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 		Map<Long, Set<String>> anatomicalSlim = anatomicalSlimFuture.join();
 		List<Object[]> whereExpressedRows = whereExpressedFuture.join();
 		List<Object[]> descriptionRows = descriptionFuture.join();
-		Map<Long, Set<String>> models = modelsFuture.join();
+		List<Object[]> modelRows = modelsFuture.join();
 		Map<Long, Set<String>> diseaseAgrSlim = diseaseAgrSlimFuture.join();
+		Map<Long, Long> diseaseCounts = diseaseCountsFuture.join();
+		Map<Long, Long> alleleCounts = alleleCountsFuture.join();
+		Map<Long, Long> goTermCounts = goTermCountsFuture.join();
+		Map<Long, Long> modelCounts = modelCountsFuture.join();
+		Map<Long, Set<String>> alleles = new HashMap<>();
+		Map<Long, Set<String>> alleleIds = new HashMap<>();
+		collectNamesAndIds(alleleRows, alleles, alleleIds);
+		Map<Long, Set<String>> models = new HashMap<>();
+		Map<Long, Set<String>> modelIds = new HashMap<>();
+		collectNamesAndIds(modelRows, models, modelIds);
 
 		// Build base documents from Q1
 		Map<Long, GeneSearchResultDocument> docMap = new HashMap<>();
@@ -588,11 +607,7 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			if (fullName != null) {
 				doc.setName(fullName);
 			}
-			if (symbol != null && speciesAbbrev != null) {
-				doc.setNameKey(symbol + " (" + speciesAbbrev + ")");
-			} else if (symbol != null) {
-				doc.setNameKey(symbol);
-			}
+			doc.setNameKey(SearchResultDocumentHelper.composeWithSpecies(symbol, speciesAbbrev));
 
 			if (taxonName != null) {
 				doc.setSpecies(taxonName);
@@ -641,12 +656,13 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			if (abbrev != null && !rawAlleles.isEmpty()) {
 				Set<String> formattedAlleles = new HashSet<>();
 				for (String allele : rawAlleles) {
-					formattedAlleles.add(allele + " (" + abbrev + ")");
+					formattedAlleles.add(SearchResultDocumentHelper.composeWithSpecies(allele, abbrev));
 				}
 				doc.setAlleles(formattedAlleles);
 			} else {
 				doc.setAlleles(rawAlleles);
 			}
+			doc.setAlleleIds(alleleIds.getOrDefault(id, new HashSet<>()));
 		}
 
 		// Q8: Phenotype statements
@@ -657,10 +673,15 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 		// Q9 + Q10b: Diseases (direct gene + ortholog)
 		Map<Long, Set<String>> diseases = new HashMap<>();
 		Map<Long, Set<String>> diseasesWithParents = new HashMap<>();
-		for (Object[] row : directDiseaseRows) {
+		Map<Long, Set<String>> diseaseIdsWithParents = new HashMap<>();
+		List<Object[]> diseaseRows = new ArrayList<>(directDiseaseRows);
+		diseaseRows.addAll(orthoDiseaseRows);
+		for (Object[] row : diseaseRows) {
 			Long id = (Long) row[0];
 			String diseaseName = (String) row[1];
 			String ancestorName = (String) row[2];
+			String diseaseCurie = (String) row[3];
+			String ancestorCurie = (String) row[4];
 			if (diseaseName != null) {
 				diseases.computeIfAbsent(id, k -> new HashSet<>()).add(diseaseName);
 				diseasesWithParents.computeIfAbsent(id, k -> new HashSet<>()).add(diseaseName);
@@ -668,24 +689,15 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			if (ancestorName != null) {
 				diseasesWithParents.computeIfAbsent(id, k -> new HashSet<>()).add(ancestorName);
 			}
-		}
-		for (Object[] row : orthoDiseaseRows) {
-			Long id = (Long) row[0];
-			String diseaseName = (String) row[1];
-			String ancestorName = (String) row[2];
-			if (diseaseName != null) {
-				diseases.computeIfAbsent(id, k -> new HashSet<>()).add(diseaseName);
-				diseasesWithParents.computeIfAbsent(id, k -> new HashSet<>()).add(diseaseName);
-			}
-			if (ancestorName != null) {
-				diseasesWithParents.computeIfAbsent(id, k -> new HashSet<>()).add(ancestorName);
-			}
+			SearchResultDocumentHelper.addIfNotNull(diseaseIdsWithParents, id, diseaseCurie);
+			SearchResultDocumentHelper.addIfNotNull(diseaseIdsWithParents, id, ancestorCurie);
 		}
 		for (Map.Entry<Long, GeneSearchResultDocument> entry : docMap.entrySet()) {
 			Long id = entry.getKey();
 			GeneSearchResultDocument doc = entry.getValue();
 			doc.setDiseases(diseases.getOrDefault(id, new HashSet<>()));
 			doc.setDiseasesWithParents(diseasesWithParents.getOrDefault(id, new HashSet<>()));
+			doc.setDiseaseIdsWithParents(diseaseIdsWithParents.getOrDefault(id, new HashSet<>()));
 			doc.setDiseasesAgrSlim(diseaseAgrSlim.getOrDefault(id, new HashSet<>()));
 		}
 
@@ -701,29 +713,36 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 		Map<Long, Set<String>> bpAgrSlim = new HashMap<>();
 		Map<Long, Set<String>> mfWithParents = new HashMap<>();
 		Map<Long, Set<String>> mfAgrSlim = new HashMap<>();
+		Map<Long, Set<String>> ccIdsWithParents = new HashMap<>();
+		Map<Long, Set<String>> bpIdsWithParents = new HashMap<>();
+		Map<Long, Set<String>> mfIdsWithParents = new HashMap<>();
 		for (Object[] row : goRows) {
 			Long id = (Long) row[0];
 			String namespace = (String) row[1];
 			String termName = (String) row[2];
 			boolean isAgrSlim = row[3] != null && (Boolean) row[3];
+			String termCurie = (String) row[4];
 			if (namespace == null || termName == null) {
 				continue;
 			}
 			switch (namespace) {
-				case "cellular_component" -> {
+				case OntologyConstants.GO_CELLULAR_COMPONENT_NAMESPACE -> {
 					ccWithParents.computeIfAbsent(id, k -> new HashSet<>()).add(termName);
+					SearchResultDocumentHelper.addIfNotNull(ccIdsWithParents, id, termCurie);
 					if (isAgrSlim) {
 						ccAgrSlim.computeIfAbsent(id, k -> new HashSet<>()).add(termName);
 					}
 				}
-				case "biological_process" -> {
+				case OntologyConstants.GO_BIOLOGICAL_PROCESS_NAMESPACE -> {
 					bpWithParents.computeIfAbsent(id, k -> new HashSet<>()).add(termName);
+					SearchResultDocumentHelper.addIfNotNull(bpIdsWithParents, id, termCurie);
 					if (isAgrSlim) {
 						bpAgrSlim.computeIfAbsent(id, k -> new HashSet<>()).add(termName);
 					}
 				}
-				case "molecular_function" -> {
+				case OntologyConstants.GO_MOLECULAR_FUNCTION_NAMESPACE -> {
 					mfWithParents.computeIfAbsent(id, k -> new HashSet<>()).add(termName);
+					SearchResultDocumentHelper.addIfNotNull(mfIdsWithParents, id, termCurie);
 					if (isAgrSlim) {
 						mfAgrSlim.computeIfAbsent(id, k -> new HashSet<>()).add(termName);
 					}
@@ -740,17 +759,23 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			doc.setBiologicalProcessAgrSlim(bpAgrSlim.getOrDefault(id, new HashSet<>()));
 			doc.setMolecularFunctionWithParents(mfWithParents.getOrDefault(id, new HashSet<>()));
 			doc.setMolecularFunctionAgrSlim(mfAgrSlim.getOrDefault(id, new HashSet<>()));
+			doc.setCellularComponentIdsWithParents(ccIdsWithParents.getOrDefault(id, new HashSet<>()));
+			doc.setBiologicalProcessIdsWithParents(bpIdsWithParents.getOrDefault(id, new HashSet<>()));
+			doc.setMolecularFunctionIdsWithParents(mfIdsWithParents.getOrDefault(id, new HashSet<>()));
 		}
 
 		// Q12: Expression subcellular CC
 		Map<Long, Set<String>> subCCWithParents = new HashMap<>();
 		Map<Long, Set<String>> subCCAgrSlim = new HashMap<>();
+		Map<Long, Set<String>> subCCIdsWithParents = new HashMap<>();
 		for (Object[] row : subcellularRows) {
 			Long id = (Long) row[0];
 			String termName = (String) row[1];
 			boolean isAgrSlim = row[2] != null && (Boolean) row[2];
+			String termCurie = (String) row[3];
 			if (termName != null) {
 				subCCWithParents.computeIfAbsent(id, k -> new HashSet<>()).add(termName);
+				SearchResultDocumentHelper.addIfNotNull(subCCIdsWithParents, id, termCurie);
 				if (isAgrSlim) {
 					subCCAgrSlim.computeIfAbsent(id, k -> new HashSet<>()).add(termName);
 				}
@@ -761,6 +786,7 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			GeneSearchResultDocument doc = entry.getValue();
 			doc.setSubcellularExpressionWithParents(subCCWithParents.getOrDefault(id, new HashSet<>()));
 			doc.setSubcellularExpressionAgrSlim(subCCAgrSlim.getOrDefault(id, new HashSet<>()));
+			doc.setSubcellularExpressionIdsWithParents(subCCIdsWithParents.getOrDefault(id, new HashSet<>()));
 		}
 
 		// Q13: Expression anatomical
@@ -813,12 +839,26 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			if (abbrev != null && !rawModels.isEmpty()) {
 				Set<String> formattedModels = new HashSet<>();
 				for (String model : rawModels) {
-					formattedModels.add(model + " (" + abbrev + ")");
+					formattedModels.add(SearchResultDocumentHelper.composeWithSpecies(model, abbrev));
 				}
 				entry.getValue().setModels(formattedModels);
 			} else {
 				entry.getValue().setModels(rawModels);
 			}
+			entry.getValue().setModelIds(modelIds.getOrDefault(id, new HashSet<>()));
+		}
+
+		// Q17: Related data links, each count is the number of target docs whose geneIds list contains this gene
+		for (Map.Entry<Long, GeneSearchResultDocument> entry : docMap.entrySet()) {
+			Long id = entry.getKey();
+			GeneSearchResultDocument doc = entry.getValue();
+			List<RelatedDataLink> relatedData = new ArrayList<>();
+			String sourceName = doc.getCurie();
+			SearchResultDocumentHelper.addRelatedDataLink(relatedData, SearchResultConstants.DISEASE_CATEGORY, SearchResultConstants.GENE_IDS_FIELD, sourceName, diseaseCounts.get(id));
+			SearchResultDocumentHelper.addRelatedDataLink(relatedData, SearchResultConstants.ALLELE_CATEGORY, SearchResultConstants.GENE_IDS_FIELD, sourceName, alleleCounts.get(id));
+			SearchResultDocumentHelper.addRelatedDataLink(relatedData, SearchResultConstants.GO_CATEGORY, SearchResultConstants.GENE_IDS_FIELD, sourceName, goTermCounts.get(id));
+			SearchResultDocumentHelper.addRelatedDataLink(relatedData, SearchResultConstants.MODEL_CATEGORY, SearchResultConstants.GENE_IDS_FIELD, sourceName, modelCounts.get(id));
+			doc.setRelatedData(relatedData);
 		}
 
 		// Return documents in input order
@@ -830,6 +870,14 @@ public class GeneService extends SubmittedObjectCrudService<Gene, GeneDTO, GeneD
 			}
 		}
 		return result;
+	}
+
+	private static void collectNamesAndIds(List<Object[]> rows, Map<Long, Set<String>> names, Map<Long, Set<String>> ids) {
+		for (Object[] row : rows) {
+			Long id = (Long) row[0];
+			SearchResultDocumentHelper.addIfNotNull(names, id, (String) row[1]);
+			SearchResultDocumentHelper.addIfNotNull(ids, id, (String) row[2]);
+		}
 	}
 
 	private static void handleBioTypes(GeneSearchResultDocument doc) {

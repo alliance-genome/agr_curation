@@ -46,6 +46,7 @@ import io.quarkus.logging.Log;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
+import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -777,6 +778,23 @@ public class BaseSQLDAO<E extends AuditedObject> extends BaseEntityDAO<E> {
 
 	public E getShallowEntity(Class<E> entityClass, long id) {
 		return entityManager.getReference(entityClass, id);
+	}
+
+	/** Runs a native query whose rows are an id and a count, and returns the counts by id. */
+	@SuppressWarnings("unchecked")
+	protected Map<Long, Long> findCountsByNativeQuery(String sql, Map<String, Object> parameters) {
+		Query query = entityManager.createNativeQuery(sql);
+		parameters.forEach(query::setParameter);
+		return toCountMap(query.getResultList());
+	}
+
+	/** Turns rows of an id and a count into a map from id to count. */
+	protected static Map<Long, Long> toCountMap(List<Object[]> rows) {
+		Map<Long, Long> counts = new HashMap<>();
+		for (Object[] row : rows) {
+			counts.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
+		}
+		return counts;
 	}
 
 }

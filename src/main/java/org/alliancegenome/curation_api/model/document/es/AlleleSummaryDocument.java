@@ -38,6 +38,10 @@ public class AlleleSummaryDocument extends AVSParentDocument {
 	private Set<String> geneSynonyms;
 	private String geneSystematicName;
 	private Set<String> phenotypeStatements;
+	private Set<String> models;
+	private Set<String> modelIds;
+	private Set<String> diseaseIdsWithParents;
+	private List<RelatedDataLink> relatedData;
 
 	public void setAlleleOfGene(Gene alleleOfGene) {
 		this.alleleOfGene = alleleOfGene;
@@ -59,6 +63,10 @@ public class AlleleSummaryDocument extends AVSParentDocument {
 		geneSynonyms = null;
 		geneSystematicName = null;
 		phenotypeStatements = null;
+		models = null;
+		modelIds = null;
+		diseaseIdsWithParents = null;
+		relatedData = null;
 		dereferenceGeneCrossReferences();
 		dereferenceVariantAssociationSubjectReferences();
 	}

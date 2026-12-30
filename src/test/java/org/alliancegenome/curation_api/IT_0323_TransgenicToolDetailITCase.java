@@ -503,14 +503,6 @@ public class IT_0323_TransgenicToolDetailITCase extends BaseITCase {
 			put("/api/transgenic-tool");
 	}
 
-	private CrossReference buildCrossReference(String referencedCurie, ResourceDescriptorPage page) {
-		CrossReference crossReference = new CrossReference();
-		crossReference.setReferencedCurie(referencedCurie);
-		crossReference.setDisplayName(referencedCurie);
-		crossReference.setResourceDescriptorPage(page);
-		return crossReference;
-	}
-
 	private String endpoint(Long id) {
 		return "/api/transgenic-tool/" + id + "/transgenic-tool-associations";
 	}
