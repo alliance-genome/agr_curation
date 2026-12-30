@@ -28,6 +28,7 @@ export const targetedGenesFindParams = (sequenceTargetingReagentId) => ({
 // The value each of the STR's single-value fields is compared by, with an unset or blank value read as none.
 const STR_FIELD_VALUES = {
 	name: (str) => str?.name || null,
+	strType: (str) => str?.strType?.curie || null,
 	taxon: (str) => str?.taxon?.curie || null,
 	internal: (str) => str?.internal ?? null,
 	obsolete: (str) => str?.obsolete ?? null,
@@ -44,8 +45,9 @@ export const getPendingStrFields = (str, savedStr) => getPendingFields(str, save
 
 /**
  * The STR as the detail save sends it. A cleared taxon is held as a term with a blank curie, which the API would read
- * as none without reporting it missing, so it is sent as unset and reported as required. The association lists are
- * left out: the detail save ignores them, and the page reads and saves them through their own endpoints.
+ * as none without reporting it missing, so it is sent as unset and reported as required. A cleared STR type is
+ * held the same way and sent as null, which removes the stored one. The association lists are left out: the detail save
+ * ignores them, and the page reads and saves them through their own endpoints.
  *
  * @param {Object} str the STR as the form holds it
  * @returns {Object} a copy to send; the argument is not modified
@@ -53,7 +55,11 @@ export const getPendingStrFields = (str, savedStr) => getPendingFields(str, save
 export const buildStrDetailPayload = (str) => {
 	/* eslint-disable-next-line no-unused-vars */
 	const { sequenceTargetingReagentGeneAssociations, agmSequenceTargetingReagentAssociations, ...fields } = str;
-	return { ...fields, taxon: str.taxon?.curie ? str.taxon : undefined };
+	return {
+		...fields,
+		strType: str.strType?.curie ? str.strType : null,
+		taxon: str.taxon?.curie ? str.taxon : undefined,
+	};
 };
 
 /**
