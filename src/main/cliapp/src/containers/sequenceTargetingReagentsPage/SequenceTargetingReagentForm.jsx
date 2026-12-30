@@ -1,5 +1,6 @@
 import { FormField } from '../../components/Editors/fields/FormField';
 import { TextInput } from '../../components/Editors/widgets/TextInput';
+import { StrTypeDetailPageEditor } from '../../components/Editors/autocomplete/strType/StrTypeDetailPageEditor';
 import { TaxonDetailPageEditor } from '../../components/Editors/autocomplete/taxon/TaxonDetailPageEditor';
 import { BooleanDetailPageEditor } from '../../components/Editors/dropdown/boolean/BooleanDetailPageEditor';
 import { IdentifierDetailPageTemplate } from '../../components/Templates/IdentifierDetailPageTemplate';
@@ -22,6 +23,7 @@ export const STR_DETAIL_TOGGLEABLE_FIELDS = [
 	'Primary External ID',
 	'MOD Internal ID',
 	'Name',
+	'STR Type',
 	'Synonyms',
 	'Secondary IDs',
 	'Cross References',
@@ -39,8 +41,8 @@ export const STR_DETAIL_TOGGLEABLE_FIELDS = [
 ];
 
 /**
- * The STR form's sections, in display order. Name, taxon, internal and obsolete are saved with the STR; each list is
- * saved through its own sub-resource, read from the page's `SubResourcesProvider`.
+ * The STR form's sections, in display order. Name, STR type, taxon, internal and obsolete are saved with the STR; each
+ * list is saved through its own sub-resource, read from the page's `SubResourcesProvider`.
  *
  * @param {Object} props
  * @param {Object} props.state - useSequenceTargetingReagentReducer state
@@ -97,6 +99,15 @@ export const SequenceTargetingReagentForm = ({ state, dispatch, isVisible, pendi
 				>
 					{(binding) => <TextInput {...binding} />}
 				</FormField>
+			</FormSection>
+			<FormSection isVisible={isVisible('STR Type')}>
+				<StrTypeDetailPageEditor
+					strType={str?.strType}
+					onChange={(value) => dispatch({ type: 'EDIT', field: 'strType', value: termFrom(value) })}
+					isPending={pendingFields?.has('strType')}
+					errorMessages={state.errorMessages}
+					{...DETAIL_FIELD_LAYOUT}
+				/>
 			</FormSection>
 			<FormSection isVisible={isVisible('Synonyms')}>
 				<SynonymsForm type="synonyms" plainSynonyms />

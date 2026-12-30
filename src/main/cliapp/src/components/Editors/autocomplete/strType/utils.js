@@ -1,3 +1,4 @@
+import { buildSearchFn } from '../base/buildSearchFn';
 import { Endpoints } from '../../../../constants/Endpoints';
 import { AUTOCOMPLETE_CONFIGS, getAutocompleteFields } from '../../../../constants/FilterFields';
 
@@ -7,3 +8,6 @@ export const strTypeSearchConfig = {
 	autocompleteFields: getAutocompleteFields(AUTOCOMPLETE_CONFIGS.ontologyTermAutocompleteConfig),
 	filterName: 'strTypeFilter',
 };
+
+/** Searches the SO terms an STR Type field suggests. */
+export const strTypeSearch = buildSearchFn(strTypeSearchConfig);

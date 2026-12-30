@@ -23,9 +23,9 @@ import { buildStrDetailPayload, getPendingStrFields } from './utils';
 import { SequenceTargetingReagentForm, STR_DETAIL_TOGGLEABLE_FIELDS } from './SequenceTargetingReagentForm';
 
 /**
- * The detail page of the sequence targeting reagent named in the route. Its main Save writes the STR's name, taxon,
- * internal and obsolete, then each list with unsaved changes through the list's own endpoint; each list can also be
- * saved on its own.
+ * The detail page of the sequence targeting reagent named in the route. Its main Save writes the STR's name, STR type,
+ * taxon, internal and obsolete, then each list with unsaved changes through the list's own endpoint; each list can
+ * also be saved on its own.
  *
  * @returns {JSX.Element}
  */

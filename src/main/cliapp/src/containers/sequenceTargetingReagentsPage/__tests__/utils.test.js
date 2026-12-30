@@ -30,7 +30,8 @@ describe('targeted gene helpers', () => {
 
 describe('STR detail save helpers', () => {
 	const taxon = { curie: 'NCBITaxon:7955' };
-	const savedStr = { id: 7, name: 'MO1-pax6a', taxon, internal: false, obsolete: false };
+	const strType = { curie: 'SO:0000034' };
+	const savedStr = { id: 7, name: 'MO1-pax6a', strType, taxon, internal: false, obsolete: false };
 
 	it("sends the STR with its taxon, leaving the form's copy as it is", () => {
 		const str = { ...savedStr, name: 'MO1-pax6ab' };
@@ -57,11 +58,23 @@ describe('STR detail save helpers', () => {
 		expect(str.taxon).toEqual({ curie: '' });
 	});
 
+	it('sends an STR type that is cleared or was never set as null', () => {
+		const str = { ...savedStr, strType: { curie: '' } };
+
+		expect(buildStrDetailPayload(str).strType).toBeNull();
+		expect(str.strType).toEqual({ curie: '' });
+		expect(buildStrDetailPayload({ ...savedStr, strType: undefined }).strType).toBeNull();
+	});
+
 	it('lists the fields that differ from the STR as saved, and none before it is read', () => {
 		expect(getPendingStrFields({ ...savedStr, name: 'MO1-pax6ab', obsolete: true }, savedStr)).toEqual(
 			new Set(['name', 'obsolete'])
 		);
 		expect(getPendingStrFields({ ...savedStr, taxon: { curie: '' } }, savedStr)).toEqual(new Set(['taxon']));
+		expect(getPendingStrFields({ ...savedStr, strType: { curie: '' } }, savedStr)).toEqual(new Set(['strType']));
+		expect(getPendingStrFields({ ...savedStr, strType: { curie: '' } }, { ...savedStr, strType: undefined })).toEqual(
+			new Set()
+		);
 		expect(getPendingStrFields(savedStr, savedStr)).toEqual(new Set());
 		expect(getPendingStrFields(savedStr, undefined)).toEqual(new Set());
 	});

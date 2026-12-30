@@ -13,6 +13,7 @@ vi.mock('../../../../service/SearchService', () => ({
 const { TaxonDetailPageEditor } = await import('../taxon/TaxonDetailPageEditor');
 const { InCollectionDetailPageEditor } = await import('../inCollection/InCollectionDetailPageEditor');
 const { VariantTypeDetailPageEditor } = await import('../variantType/VariantTypeDetailPageEditor');
+const { StrTypeDetailPageEditor } = await import('../strType/StrTypeDetailPageEditor');
 const { SourceGeneralConsequenceDetailPageEditor } = await import(
 	'../sourceGeneralConsequence/SourceGeneralConsequenceDetailPageEditor'
 );
@@ -31,6 +32,7 @@ const EDITORS = [
 		'inCollectionFilter',
 	],
 	['Variant Type', VariantTypeDetailPageEditor, 'variantType', 'variantType', 'curie', 'soterm', 'variantTypeFilter'],
+	['STR Type', StrTypeDetailPageEditor, 'strType', 'strType', 'curie', 'soterm', 'strTypeFilter'],
 	[
 		'Source General Consequence',
 		SourceGeneralConsequenceDetailPageEditor,

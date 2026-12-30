@@ -13,6 +13,7 @@ export const storedStr = {
 	curie: 'AGRKB:105000000000007',
 	primaryExternalId: IDENTIFIER,
 	name: 'MO1-pax6a',
+	strType: { curie: 'SO:0000034', name: 'morpholino_oligo' },
 	taxon: { curie: 'NCBITaxon:7955', name: 'Danio rerio' },
 	dataProvider: { abbreviation: 'ZFIN' },
 	createdBy: { uniqueId: 'ZFIN:CURATOR' },
