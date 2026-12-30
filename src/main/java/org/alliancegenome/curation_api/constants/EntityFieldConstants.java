@@ -35,6 +35,9 @@ public final class EntityFieldConstants {
 	public static final String ALLELE_CONSTRUCT_ASSOCIATION_OBJECT = "alleleConstructAssociationObject";
 	public static final String AGM_STR_ASSOCIATION_OBJECT = "agmSequenceTargetingReagentAssociationObject";
 	public static final String CASSETTE_STR_ASSOCIATION_OBJECT = "cassetteStrAssociationObject";
+	public static final String CASSETTE_GENOMIC_ENTITY_ASSOCIATION_OBJECT = "cassetteGenomicEntityAssociationObject";
+	public static final String CONSTRUCT_GENOMIC_ENTITY_ASSOCIATION_OBJECT = "constructGenomicEntityAssociationObject";
+	public static final String NUCLEIC_ACID_REAGENT_GENOMIC_ENTITY_ASSOCIATION_OBJECT = "nucleicAcidReagentGenomicEntityAssociationObject";
 	public static final String SQTR_GENE_ASSOCIATION_OBJECT = "sequenceTargetingReagentGeneAssociationObject";
 	public static final String DA_MODIFIER_AGMS = "diseaseGeneticModifierAgms";
 	public static final String DA_MODIFIER_ALLELES = "diseaseGeneticModifierAlleles";

@@ -12,8 +12,12 @@ import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
 import org.alliancegenome.curation_api.dao.SequenceTargetingReagentDAO;
 import org.alliancegenome.curation_api.dao.associations.AgmSequenceTargetingReagentAssociationDAO;
+import org.alliancegenome.curation_api.dao.associations.CassetteGenomicEntityAssociationDAO;
 import org.alliancegenome.curation_api.dao.associations.CassetteStrAssociationDAO;
+import org.alliancegenome.curation_api.dao.associations.ConstructGenomicEntityAssociationDAO;
+import org.alliancegenome.curation_api.dao.associations.NucleicAcidReagentGenomicEntityAssociationDAO;
 import org.alliancegenome.curation_api.dao.associations.SequenceTargetingReagentGeneAssociationDAO;
+import org.alliancegenome.curation_api.dao.base.BaseSQLDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
 import org.alliancegenome.curation_api.exceptions.ValidationException;
@@ -51,6 +55,9 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	@Inject SequenceTargetingReagentGeneAssociationDAO strGeneAssociationDAO;
 	@Inject AgmSequenceTargetingReagentAssociationDAO agmStrAssociationDAO;
 	@Inject CassetteStrAssociationDAO cassetteStrAssociationDAO;
+	@Inject CassetteGenomicEntityAssociationDAO cassetteGenomicEntityAssociationDAO;
+	@Inject ConstructGenomicEntityAssociationDAO constructGenomicEntityAssociationDAO;
+	@Inject NucleicAcidReagentGenomicEntityAssociationDAO nucleicAcidReagentGenomicEntityAssociationDAO;
 	@Inject PersonService personService;
 	@Inject NoteService noteService;
 	@Inject SequenceTargetingReagentValidator strValidator;
@@ -230,8 +237,8 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	}
 
 	/**
-	 * Hard-deletes an STR on a curator's request, with its lists and its associations to the genes it targets. An AGM
-	 * or a cassette using the STR blocks the deletion. A curator can deprecate such an STR instead.
+	 * Hard-deletes an STR on a curator's request, with its lists and its associations to the genes it targets. Anything
+	 * listed by {@link #getReferencingReasons} blocks the deletion. A curator can deprecate such an STR instead.
 	 *
 	 * An STR saved without any identifier (one created while MaTI was down) is deleted by its database ID, which is
 	 * tried when no identifier matches.
@@ -262,20 +269,32 @@ public class SequenceTargetingReagentService extends SubmittedObjectCrudService<
 	}
 
 	/**
-	 * What uses the STR, each as a reason it cannot be deleted.
+	 * The AGMs, constructs, cassettes and nucleic acid reagents that use the STR, each kind as a reason it cannot be
+	 * deleted. An STR is also a genomic entity, so a cassette can hold it in either of two associations.
 	 *
-	 * @param id the STR
-	 * @return the reasons, empty when neither an AGM nor a cassette uses the STR
+	 * @param id database ID of the STR
+	 * @return the reasons, empty when nothing uses the STR
 	 */
 	private List<String> getReferencingReasons(Long id) {
 		List<String> reasons = new ArrayList<>();
-		if (CollectionUtils.isNotEmpty(agmStrAssociationDAO.findIdsByParams(Map.of(EntityFieldConstants.AGM_STR_ASSOCIATION_OBJECT + ".id", id)))) {
+		if (isReferenced(agmStrAssociationDAO, EntityFieldConstants.AGM_STR_ASSOCIATION_OBJECT, id)) {
 			reasons.add("STR is used by AGM(s)");
 		}
-		if (CollectionUtils.isNotEmpty(cassetteStrAssociationDAO.findIdsByParams(Map.of(EntityFieldConstants.CASSETTE_STR_ASSOCIATION_OBJECT + ".id", id)))) {
+		if (isReferenced(constructGenomicEntityAssociationDAO, EntityFieldConstants.CONSTRUCT_GENOMIC_ENTITY_ASSOCIATION_OBJECT, id)) {
+			reasons.add("STR is used by construct(s)");
+		}
+		if (isReferenced(cassetteStrAssociationDAO, EntityFieldConstants.CASSETTE_STR_ASSOCIATION_OBJECT, id)
+			|| isReferenced(cassetteGenomicEntityAssociationDAO, EntityFieldConstants.CASSETTE_GENOMIC_ENTITY_ASSOCIATION_OBJECT, id)) {
 			reasons.add("STR is used by cassette(s)");
 		}
+		if (isReferenced(nucleicAcidReagentGenomicEntityAssociationDAO, EntityFieldConstants.NUCLEIC_ACID_REAGENT_GENOMIC_ENTITY_ASSOCIATION_OBJECT, id)) {
+			reasons.add("STR is used by nucleic acid reagent(s)");
+		}
 		return reasons;
+	}
+
+	private boolean isReferenced(BaseSQLDAO<?> associationDAO, String objectField, Long id) {
+		return CollectionUtils.isNotEmpty(associationDAO.findIdsByParams(Map.of(objectField + ".id", id)));
 	}
 
 	@Override

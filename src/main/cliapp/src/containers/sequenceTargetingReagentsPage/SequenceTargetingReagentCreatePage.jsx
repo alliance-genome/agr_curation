@@ -43,10 +43,8 @@ export default function SequenceTargetingReagentCreatePage() {
 	const toastSuccess = useRef(null);
 	const toastError = useRef(null);
 	const { strState, strDispatch } = useSequenceTargetingReagentReducer();
-	const { visibleFields, setVisibleFields, showAllFields, isVisible } = useFormFieldVisibility(
-		'SequenceTargetingReagentCreate',
-		STR_CREATE_TOGGLEABLE_FIELDS
-	);
+	const fieldVisibility = useFormFieldVisibility('SequenceTargetingReagentCreate', STR_CREATE_TOGGLEABLE_FIELDS);
+	const { visibleFields, setVisibleFields, showAllFields, isVisible } = fieldVisibility;
 	const {
 		subResources,
 		saveDirty: saveDirtySubResources,
@@ -65,7 +63,12 @@ export default function SequenceTargetingReagentCreatePage() {
 		strDispatch({ type: 'SET', value: buildNewStr() });
 	}, [strDispatch]);
 
-	const { isLoading: copySourceIsLoading } = useCopyStrSource({ strDispatch, subResources, isVisible, toastError });
+	const { isLoading: copySourceIsLoading } = useCopyStrSource({
+		strDispatch,
+		subResources,
+		fieldVisibility,
+		toastError,
+	});
 
 	const { mutateAsync: createStr } = useMutation({
 		mutationFn: (str) => strService.createSequenceTargetingReagent(str),

@@ -17,11 +17,16 @@ import { useGetUserSettings } from '../service/useGetUserSettings';
  * @param {string[]} [defaultVisibleFields] - labels visible before any selection is saved;
  *   defaults to all of `toggleableFields`
  * @returns {{visibleFields: string[], setVisibleFields: (fields: string[]) => void,
- *   showAllFields: () => void, isVisible: (field: string) => boolean}}
+ *   showAllFields: () => void, isVisible: (field: string) => boolean, isLoaded: boolean}} `isLoaded` is false until
+ *   the server has answered with the saved selection, which can change what is visible
  */
 export const useFormFieldVisibility = (formName, toggleableFields, defaultVisibleFields) => {
 	const defaultSettings = getDefaultFormState(formName, toggleableFields, defaultVisibleFields);
-	const { settings, mutate } = useGetUserSettings(defaultSettings.formSettingsKeyName, defaultSettings, false);
+	const { settings, isLoaded, mutate } = useGetUserSettings(
+		defaultSettings.formSettingsKeyName,
+		defaultSettings,
+		false
+	);
 
 	// A saved selection with nothing selected arrives without its selectedFormFields key: the
 	// API's REST ObjectMapper serializes with JsonInclude.Include.NON_EMPTY, which omits empty
@@ -44,7 +49,7 @@ export const useFormFieldVisibility = (formName, toggleableFields, defaultVisibl
 
 	const isVisible = (field) => !toggleableFields.includes(field) || visibleFields.includes(field);
 
-	return { visibleFields, setVisibleFields, showAllFields, isVisible };
+	return { visibleFields, setVisibleFields, showAllFields, isVisible, isLoaded };
 };
 
 /**

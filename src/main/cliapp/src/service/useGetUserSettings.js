@@ -22,7 +22,9 @@ const removeOldColumns = (settings, currentColumnNames) => {
  * @param {string} key The name the settings are saved under.
  * @param {object} defaultValue The settings for a user who has none saved.
  * @param {boolean} [isTable] Whether these are the settings of a table. Others are returned as saved.
- * @returns {{ settings: object, mutate: function(object): void }} The settings, and a function that saves new ones.
+ * @returns {{ settings: object, isLoaded: boolean, mutate: function(object): void }} The settings, whether the server has
+ *   answered (the settings then hold its answer, or stay as they were if it had none or failed), and a function that
+ *   saves new ones.
  */
 export const useGetUserSettings = (key, defaultValue, isTable = true) => {
 	const personSettingsService = new PersonSettingsService();
@@ -50,7 +52,9 @@ export const useGetUserSettings = (key, defaultValue, isTable = true) => {
 		return stickyObject;
 	});
 
-	const { data, isSuccess } = useQuery({
+	const [isLoaded, setIsLoaded] = useState(false);
+
+	const { data, isSuccess, isPending } = useQuery({
 		queryKey: [`${key}`],
 		queryFn: () => personSettingsService.getUserSettings(key),
 		refetchOnWindowFocus: false,
@@ -94,6 +98,11 @@ export const useGetUserSettings = (key, defaultValue, isTable = true) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [data, isSuccess, key, isTable]);
 
+	// Set in an effect, as the settings are, so that both change in the same render.
+	useEffect(() => {
+		if (!isPending) setIsLoaded(true);
+	}, [isPending]);
+
 	const { mutate } = useMutation({
 		mutationFn: (updatedSettings) => {
 			setSettings(updatedSettings);
@@ -102,5 +111,5 @@ export const useGetUserSettings = (key, defaultValue, isTable = true) => {
 		},
 	});
 
-	return { settings, mutate };
+	return { settings, isLoaded, mutate };
 };

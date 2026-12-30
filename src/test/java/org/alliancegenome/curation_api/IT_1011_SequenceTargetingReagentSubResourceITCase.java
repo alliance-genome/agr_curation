@@ -65,6 +65,8 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	private static final String DELETED_STR_ID = "STRSUBTEST:Str0003";
 	private static final String AGM_ID = "STRSUBTEST:Agm0001";
 	private static final String CASSETTE_ID = "STRSUBTEST:Cassette0001";
+	private static final String CONSTRUCT_ID = "STRSUBTEST:Construct0001";
+	private static final String OLIGO_ID = "STRSUBTEST:Oligo0001";
 	private static final String GENE_ID = "STRSUBTEST:Gene0001";
 	private static final String OTHER_GENE_ID = "STRSUBTEST:Gene0002";
 	private static final String OBSOLETE_GENE_ID = "STRSUBTEST:Gene0003";
@@ -656,7 +658,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		AffectedGenomicModel agm = createAffectedGenomicModel(AGM_ID, TAXON, "fish", false, getOrganization("ZFIN"));
 		String agmList = "/api/agm/" + agm.getId() + "/strassociations";
 		AgmSequenceTargetingReagentAssociation agmAssociation = new AgmSequenceTargetingReagentAssociation();
-		agmAssociation.setRelation(getVocabularyTerm(getVocabulary("agm_relation"), "contains"));
+		agmAssociation.setRelation(getVocabularyTerm(getVocabulary(VocabularyConstants.AGM_RELATION_VOCABULARY), "contains"));
 		agmAssociation.setAgmSequenceTargetingReagentAssociationObject(str);
 		putRows(agmList, new AgmSequenceTargetingReagentAssociation[] {agmAssociation});
 
@@ -672,18 +674,14 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 			body("errorMessage", allOf(containsString("cannot be deleted"), containsString("used by AGM(s)"), containsString("used by cassette(s)")));
 
 		putRows(cassetteList, new CassetteStrAssociation[0]);
-		delete(STR_ID).then().
-			statusCode(400).
-			body("errorMessage", is("STR " + STR_ID + " is in use and cannot be deleted: STR is used by AGM(s)"));
+		assertDeletionIsBlockedBy("AGM(s)");
 		RestAssured.given().when().get(agmList).then().
 			statusCode(200).
 			body("entities", hasSize(1));
 
 		putRows(agmList, new AgmSequenceTargetingReagentAssociation[0]);
 		putRows(cassetteList, new CassetteStrAssociation[] {cassetteAssociation});
-		delete(STR_ID).then().
-			statusCode(400).
-			body("errorMessage", is("STR " + STR_ID + " is in use and cannot be deleted: STR is used by cassette(s)"));
+		assertDeletionIsBlockedBy("cassette(s)");
 		RestAssured.given().when().get(cassetteList).then().
 			statusCode(200).
 			body("entities", hasSize(1));
@@ -693,8 +691,38 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 		RestAssured.given().when().delete("/api/cassette/" + CASSETTE_ID).then().statusCode(200);
 	}
 
+	/** An STR is also a genomic entity, which constructs, cassettes and nucleic acid reagents can hold. */
 	@Test
 	@Order(32)
+	public void deleteRefusesAnStrUsedAsAGenomicEntity() {
+		VocabularyTerm symbolNameType = getVocabularyTerm(getVocabulary(VocabularyConstants.NAME_TYPE_VOCABULARY), "nomenclature_symbol");
+		Map<String, Object> str = Map.of("type", "SequenceTargetingReagent", "id", strId);
+
+		Long constructId = createConstruct(CONSTRUCT_ID, false, symbolNameType).getId();
+		assertBlocksDeletion("constructgenomicentityassociation", "construct(s)", Map.of(
+			"constructAssociationSubject", Map.of("type", "Construct", "id", constructId),
+			"relation", getVocabularyTerm(getVocabulary(VocabularyConstants.CONSTRUCT_RELATION_VOCABULARY), "is_regulated_by"),
+			"constructGenomicEntityAssociationObject", str));
+		RestAssured.given().when().delete("/api/construct/" + CONSTRUCT_ID).then().statusCode(200);
+
+		Long oligoId = createdId("oligo", Map.of("type", "Oligo", "primaryExternalId", OLIGO_ID, "name", OLIGO_ID, "taxon", getNCBITaxonTerm(TAXON), "oligoSequence", "ACGTACGTACGT"));
+		assertBlocksDeletion("nucleicacidreagentgenomicentityassociation", "nucleic acid reagent(s)", Map.of(
+			"nucleicAcidReagentSubject", Map.of("type", "Oligo", "id", oligoId),
+			"relation", getVocabularyTerm(getVocabulary("nucleic_acid_reagent_genomic_entity_association_relation"), "encodes"),
+			"nucleicAcidReagentGenomicEntityAssociationObject", str));
+		RestAssured.given().when().delete("/api/oligo/" + OLIGO_ID).then().statusCode(200);
+
+		String cassetteList = "/api/cassette/" + createCassette().getId() + "/genomic-entity-associations";
+		putRows(cassetteList, new Object[] {Map.of(
+			"relation", getVocabularyTerm(getVocabulary("cassette_relation"), "expresses"),
+			"cassetteGenomicEntityAssociationObject", str)});
+		assertDeletionIsBlockedBy("cassette(s)");
+		putRows(cassetteList, new Object[0]);
+		RestAssured.given().when().delete("/api/cassette/" + CASSETTE_ID).then().statusCode(200);
+	}
+
+	@Test
+	@Order(33)
 	public void deleteRemovesAnUnusedStrWithItsListsAndLeavesItsGene() {
 		Long deletedId = createSequenceTargetingReagent(DELETED_STR_ID, false, "strsubtest-deleted").getId();
 		putList(deletedId, "geneassociations", List.of(association(null, gene, List.of(evidence)))).then().statusCode(200);
@@ -717,7 +745,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	/** An STR created while no curie could be minted has no other identifier. */
 	@Test
-	@Order(33)
+	@Order(34)
 	public void deleteFindsAnStrByItsDatabaseId() {
 		Long deletedId = createSequenceTargetingReagent(DELETED_STR_ID, false, "strsubtest-deleted-by-id").getId();
 
@@ -731,9 +759,9 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	}
 
 	@Test
-	@Order(34)
+	@Order(35)
 	public void deleteRefusesAnUnknownStr() {
-		for (String identifier : List.of("STRSUBTEST:Unknown", "0")) {
+		for (String identifier : List.of("STRSUBTEST:Unknown", "0", "99999999999999999999")) {
 			delete(identifier).then().
 				statusCode(400).
 				body("errorMessage", is("Could not find STR with identifier: " + identifier));
@@ -742,7 +770,7 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 
 	/** Deletes the STRs this test made, so later tests that count STRs don't find them. */
 	@Test
-	@Order(35)
+	@Order(36)
 	public void deleteTheStrs() {
 		for (String identifier : List.of(STR_ID, CREATED_STR_ID)) {
 			delete(identifier).then().
@@ -761,6 +789,25 @@ public class IT_1011_SequenceTargetingReagentSubResourceITCase extends BaseITCas
 	private void putRows(String path, Object[] rows) {
 		RestAssured.given().contentType("application/json").body(rows).when().put(path).then().
 			statusCode(200);
+	}
+
+	private Long createdId(String endpoint, Map<String, Object> body) {
+		return RestAssured.given().contentType("application/json").body(body).when().post("/api/" + endpoint).then().
+			statusCode(200).
+			extract().jsonPath().getLong("entity.id");
+	}
+
+	/** Checks that the STR can't be deleted while the association exists, then deletes the association. */
+	private void assertBlocksDeletion(String endpoint, String user, Map<String, Object> association) {
+		Long associationId = createdId(endpoint, association);
+		assertDeletionIsBlockedBy(user);
+		RestAssured.given().when().delete("/api/" + endpoint + "/" + associationId).then().statusCode(200);
+	}
+
+	private void assertDeletionIsBlockedBy(String user) {
+		delete(STR_ID).then().
+			statusCode(400).
+			body("errorMessage", is("STR " + STR_ID + " is in use and cannot be deleted: STR is used by " + user));
 	}
 
 	private Cassette createCassette() {

@@ -78,7 +78,12 @@ public abstract class SubmittedObjectCrudService<E extends SubmittedObject, T ex
 	protected E findByIdentifierStringOrDatabaseId(String identifierString) {
 		E object = findByIdentifierString(identifierString);
 		if (object == null && identifierString != null && identifierString.matches("\\d+")) {
-			return dao.find(Long.valueOf(identifierString));
+			try {
+				return dao.find(Long.valueOf(identifierString));
+			} catch (NumberFormatException e) {
+				// Too large to be a database ID, so no record has it.
+				return null;
+			}
 		}
 		return object;
 	}

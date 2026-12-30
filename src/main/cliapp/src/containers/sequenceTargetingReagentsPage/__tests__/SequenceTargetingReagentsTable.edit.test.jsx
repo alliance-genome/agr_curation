@@ -157,6 +157,23 @@ describe('<SequenceTargetingReagentsTable /> row editing', () => {
 		);
 	});
 
+	it('says why a row without an identifier cannot be cloned, instead of opening an empty form', async () => {
+		const unidentified = structuredClone(data);
+		unidentified.results.forEach((result) => {
+			['curie', 'primaryExternalId', 'modInternalId'].forEach((field) => delete result[field]);
+		});
+		search.mockResolvedValue(unidentified);
+		const user = userEvent.setup();
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+		await renderAndEdit(user);
+		await user.click(screen.getByRole('button', { name: 'Cancel row edit' }));
+
+		await user.click(screen.getByRole('button', { name: 'Clone row' }));
+
+		expect(await screen.findByText('STR not cloned:')).toBeInTheDocument();
+		expect(open).not.toHaveBeenCalled();
+	});
+
 	it('deletes a row once confirmed', async () => {
 		deleteSequenceTargetingReagent.mockResolvedValue({ isSuccess: true, isError: false });
 		const user = userEvent.setup();

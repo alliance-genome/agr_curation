@@ -347,7 +347,20 @@ export const SequenceTargetingReagentsTable = () => {
 
 	const openStrCreatePage = useOpenStrCreatePage();
 
-	const handleDuplication = (str) => openStrCreatePage(getDetailIdentifier(str));
+	const handleDuplication = (str) => {
+		const identifier = getDetailIdentifier(str);
+		if (!identifier) {
+			toast_topleft.current.show({
+				life: 7000,
+				severity: 'error',
+				summary: 'STR not cloned: ',
+				detail: `${str.name} has no identifier, so it can't be copied`,
+				sticky: false,
+			});
+			return;
+		}
+		openStrCreatePage(identifier);
+	};
 
 	const headerButtons = (disabled = false) => (
 		<>

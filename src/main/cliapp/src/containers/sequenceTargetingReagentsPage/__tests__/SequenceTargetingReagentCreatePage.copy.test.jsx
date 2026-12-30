@@ -6,15 +6,15 @@ import { setLocalStorage } from '../../../tools/jest/setupTests';
 import { fieldInput } from '../../../tools/jest/detailFieldTestUtils';
 import { PAGE_LOAD_WAIT, section, storedStr } from './strDetailTestUtils';
 
-const { getSequenceTargetingReagent, createSequenceTargetingReagent, getRows, replaceRows, search } = vi.hoisted(
-	() => ({
+const { getSequenceTargetingReagent, createSequenceTargetingReagent, getRows, replaceRows, search, getUserSettings } =
+	vi.hoisted(() => ({
 		getSequenceTargetingReagent: vi.fn(),
 		createSequenceTargetingReagent: vi.fn(),
 		getRows: vi.fn(),
 		replaceRows: vi.fn(),
 		search: vi.fn(),
-	})
-);
+		getUserSettings: vi.fn(),
+	}));
 
 vi.mock('../../../service/SequenceTargetingReagentService', async () =>
 	(await import('./strDetailTestUtils')).mockStrService({ getSequenceTargetingReagent, createSequenceTargetingReagent })
@@ -28,6 +28,11 @@ vi.mock('../../../service/SearchService', async () =>
 vi.mock('../../../service/ResourceDescriptorService', async () =>
 	(await import('../../genesPage/__tests__/geneServiceMocks')).mockResourceDescriptorService()
 );
+vi.mock('../../../service/PersonSettingsService', () => ({
+	PersonSettingsService: class {
+		getUserSettings = getUserSettings;
+	},
+}));
 vi.mock('../../../service/useControlledVocabularyService');
 vi.mock('../../../service/useVocabularyTermSetService');
 
@@ -106,9 +111,14 @@ const saveAndAddAnother = async (user) => {
 describe('<SequenceTargetingReagentCreatePage /> copying an STR', { timeout: 60000 }, () => {
 	beforeEach(() => {
 		window.localStorage.removeItem('SequenceTargetingReagentCreateFormSettings');
-		[getSequenceTargetingReagent, createSequenceTargetingReagent, getRows, replaceRows, search].forEach((stub) =>
-			stub.mockReset()
-		);
+		[
+			getSequenceTargetingReagent,
+			createSequenceTargetingReagent,
+			getRows,
+			replaceRows,
+			search,
+			getUserSettings,
+		].forEach((stub) => stub.mockReset());
 		getSequenceTargetingReagent.mockResolvedValue({
 			data: { entity: { ...storedStr, internal: true, obsolete: true } },
 		});
@@ -118,6 +128,7 @@ describe('<SequenceTargetingReagentCreatePage /> copying an STR', { timeout: 600
 		getRows.mockImplementation((path) => Promise.resolve({ data: { entities: structuredClone(SOURCE_LISTS[path]) } }));
 		replaceRows.mockImplementation((path, strId, rows) => Promise.resolve({ data: { entities: rows } }));
 		search.mockResolvedValue({ results: [], totalResults: 0 });
+		getUserSettings.mockResolvedValue({ entity: null });
 	});
 
 	it('creates a new STR with every field of the source, but not its ids, data provider or obsolete flag', async () => {
@@ -185,6 +196,39 @@ describe('<SequenceTargetingReagentCreatePage /> copying an STR', { timeout: 600
 		expect(createSequenceTargetingReagent.mock.calls[0][0].strType).toBeNull();
 		expect(getRows.mock.calls.map(([path]) => path)).not.toContain('synonyms');
 		expect(replaceRows.mock.calls.map(([path]) => path)).not.toContain('synonyms');
+	});
+
+	it('copies nothing into a section the saved settings hide, even when they arrive after the STR', async () => {
+		let answerSettings;
+		getUserSettings.mockReturnValue(new Promise((resolve) => (answerSettings = resolve)));
+		const user = userEvent.setup();
+		renderCopyOf(storedStr.curie);
+		await waitFor(() => expect(getSequenceTargetingReagent).toHaveBeenCalled());
+		expect(await screen.findByText('Loading STR to clone...')).toBeInTheDocument();
+		expect(getRows).not.toHaveBeenCalled();
+
+		answerSettings({
+			entity: {
+				settingsMap: {
+					selectedFormFields: ['Secondary IDs'],
+					orderedFormFields: ['Synonyms', 'Secondary IDs'],
+				},
+			},
+		});
+		await waitFor(() => expect(fieldInput('Name')).toHaveValue('MO1-pax6a'), PAGE_LOAD_WAIT);
+		await waitFor(() => expect(screen.queryByText('Loading STR to clone...')).not.toBeInTheDocument());
+		await saveAndAddAnother(user);
+
+		await waitFor(() => expect(replaceRows).toHaveBeenCalledWith('secondaryids', NEW_ID, SOURCE_LISTS.secondaryids));
+		expect(getRows.mock.calls.map(([path]) => path)).not.toContain('synonyms');
+		expect(replaceRows.mock.calls.map(([path]) => path)).not.toContain('synonyms');
+	});
+
+	it('copies the STR when the saved settings cannot be loaded', async () => {
+		getUserSettings.mockRejectedValue({ response: { status: 500, data: {} } });
+		await renderFilledIn();
+
+		expect(within(section('Synonyms')).getByRole('table')).toBeInTheDocument();
 	});
 
 	it('reports a list that cannot be loaded, and copies the rest', async () => {
