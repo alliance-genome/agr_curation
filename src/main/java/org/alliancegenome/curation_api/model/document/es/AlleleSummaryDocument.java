@@ -34,6 +34,8 @@ public class AlleleSummaryDocument extends AVSParentDocument {
 	private Set<String> constructExpressedComponents;
 	private Set<String> constructRegulatoryRegions;
 	private Set<String> constructKnockdownComponents;
+	private Set<String> constructTaggedWithComponents;
+	private Set<String> constructOtherComponents;
 	private Set<String> geneCrossReferences;
 	private Set<String> geneSynonyms;
 	private String geneSystematicName;
@@ -59,6 +61,8 @@ public class AlleleSummaryDocument extends AVSParentDocument {
 		constructExpressedComponents = null;
 		constructRegulatoryRegions = null;
 		constructKnockdownComponents = null;
+		constructTaggedWithComponents = null;
+		constructOtherComponents = null;
 		geneCrossReferences = null;
 		geneSynonyms = null;
 		geneSystematicName = null;

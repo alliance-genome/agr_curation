@@ -12,6 +12,7 @@ import java.util.Set;
 import org.alliancegenome.curation_api.constants.EntityFieldConstants;
 import org.alliancegenome.curation_api.constants.SearchResultConstants;
 import org.alliancegenome.curation_api.constants.ValidationConstants;
+import org.alliancegenome.curation_api.constants.VocabularyConstants;
 import org.alliancegenome.curation_api.dao.AlleleDAO;
 import org.alliancegenome.curation_api.enums.BackendBulkDataProvider;
 import org.alliancegenome.curation_api.exceptions.ApiErrorException;
@@ -389,8 +390,32 @@ public class AlleleService extends SubmittedObjectCrudService<Allele, AlleleDTO,
 		SearchResponse<AlleleSummaryDocument> response = alleleDAO.findAllelesForSummaryByIds(ids);
 		if (CollectionUtils.isNotEmpty(response.getResults())) {
 			addModelsAndRelatedData(response.getResults());
+			addConstructComponents(response.getResults());
 		}
 		return response;
+	}
+
+	/**
+	 * Fills the construct component fields from the cassettes of each allele's constructs, one field for each relation a
+	 * component has to its cassette. A gene is shown with its species.
+	 */
+	private void addConstructComponents(List<AlleleSummaryDocument> docs) {
+		List<Long> alleleIds = docs.stream().map(doc -> doc.getAllele().getId()).toList();
+
+		Map<String, Map<Long, Set<String>>> componentsByRelation = new HashMap<>();
+		for (Object[] row : alleleDAO.findAlleleConstructComponents(alleleIds)) {
+			Map<Long, Set<String>> alleleComponentsMap = componentsByRelation.computeIfAbsent((String) row[1], key -> new HashMap<>());
+			SearchResultDocumentHelper.addIfNotNull(alleleComponentsMap, (Long) row[0], SearchResultDocumentHelper.composeWithSpecies((String) row[2], (String) row[3]));
+		}
+
+		for (AlleleSummaryDocument doc : docs) {
+			Long alleleId = doc.getAllele().getId();
+			doc.setConstructExpressedComponents(componentsByRelation.getOrDefault("expresses", Map.of()).get(alleleId));
+			doc.setConstructRegulatoryRegions(componentsByRelation.getOrDefault("is_regulated_by", Map.of()).get(alleleId));
+			doc.setConstructKnockdownComponents(componentsByRelation.getOrDefault(VocabularyConstants.TARGETS_RELATION_TERM, Map.of()).get(alleleId));
+			doc.setConstructTaggedWithComponents(componentsByRelation.getOrDefault("tagged_with", Map.of()).get(alleleId));
+			doc.setConstructOtherComponents(componentsByRelation.getOrDefault("contains", Map.of()).get(alleleId));
+		}
 	}
 
 	/**
